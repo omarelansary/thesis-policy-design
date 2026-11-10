@@ -13,7 +13,7 @@ Windows/Linux switch). `ops/STATE.md` section A points here.
       run without "The task is doable" on the unchanged tasks. Waits for the end-to-end authorization.
 
 ## 2. Waiting on the human (or Windows)
-- [ ] **Answer the analysis questions** (AUTH-034; artifact https://claude.ai/artifact/DmcYSDBuCxEgyq52wBkjDR, section "Questions for you"):
+- [ ] **Decide H1 to H10 of the readiness assessment** (AUTH-036, WD-090; `design/package-v5/18-e2e-readiness.md` section 9; they replace the seven questions of the AUTH-034 analysis, which section 9.3 maps; first: H1 per-component, H2 memory, H3 route and price table, H5 supervisor question). Reading copy: https://claude.ai/artifact/31aPNzwuTrvLtWbbdyUPHb. Old list:
       P4 on long tasks or parked; P1 choices (per-user memory live, synthetic users); discovery form for the end-to-end study;
       university API or OpenRouter; models; HYP-0019; review of the lead's AUTH-033 limits.
 - [ ] **Push** (INT-T-047, WD-082): `v5-p5-break-even` (the research records now live here, with the P5, P3 and P2 work), and
