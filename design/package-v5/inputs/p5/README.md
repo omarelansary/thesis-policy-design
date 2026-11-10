@@ -43,3 +43,7 @@ Status (2026-11-08): **P5's test (part A, ScaDS, our route) is done** (`RESULTS-
 
 ## Not covered
 P1 to P4, any policy parameter, any accuracy claim. A result that contradicts D-01 or D-04 by more than the run-to-run spread is reported, and the design is revised before the next item (AUTH-028 stop rule).
+
+## Corrections of 2026-11-10 (lead, AUTH-037, from the readiness assessment `18-e2e-readiness.md` section 2 and its reviews)
+The text above is left as it was; each point names the line it corrects. Evidence is cited; nothing here changes a rule, a hypothesis or an approved record.
+- Line 7 ("about 275 tokens"): `RESULTS-P5-A.md` measured 229 to 236 tokens per stub on GLM-5.3 (D-01 assumed 250).

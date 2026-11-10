@@ -13,9 +13,7 @@ Windows/Linux switch). `ops/STATE.md` section A points here.
       run without "The task is doable" on the unchanged tasks. Waits for the end-to-end authorization.
 
 ## 2. Waiting on the human (or Windows)
-- [ ] **Decide H1 to H10 of the readiness assessment** (AUTH-036, WD-090; `design/package-v5/18-e2e-readiness.md` section 9; they replace the seven questions of the AUTH-034 analysis, which section 9.3 maps; first: H1 per-component, H2 memory, H3 route and price table, H5 supervisor question). Reading copy: https://claude.ai/artifact/31aPNzwuTrvLtWbbdyUPHb. Old list:
-      P4 on long tasks or parked; P1 choices (per-user memory live, synthetic users); discovery form for the end-to-end study;
-      university API or OpenRouter; models; HYP-0019; review of the lead's AUTH-033 limits.
+- [ ] **After Stage 0 (AUTH-037, WD-091; `design/package-v5/18-e2e-readiness.md` section 12 and 13.2):** (1) send the supervisor questions S1 to S5 (section 4.3); (2) authorize a free download of AppWorld test_normal (D2); (3) authorize the pilot only, about $7.3 to 8 with a hard cap (D5), after the free checks; (4) decide D1 (AppWorld only), D4 (the stop and memory as gaps), D6, D7. Nothing runs before. Reading copy: https://claude.ai/artifact/31aPNzwuTrvLtWbbdyUPHb.
 - [ ] **Push** (INT-T-047, WD-082): `v5-p5-break-even` (the research records now live here, with the P5, P3 and P2 work), and
       force-push the Linux branch, reset to 5abc9ac (administrative only; origin has d5ae226). Its rebase onto `v5-audit` 77357c1 is
       still to do (WD-072). The human pushes.

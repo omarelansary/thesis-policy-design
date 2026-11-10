@@ -69,3 +69,8 @@ This section supersedes the rows of section 1 for P5, P3 and P2. Branch `v5-r3-p
 Found while building the results deck (`design/package-v5/deck/CLAIM-LEDGER.md`). The text above is left as it was; each point names the line it corrects.
 - Line 10: P3 "Not yet" is superseded: P3 ran on 2026-11-07/08 and was closed (line 35; `inputs/p3/P3-LOG.md`).
 - Line 42: 3,328 of 3,426 holds for gpt-4.1-mini; gpt-5-mini cached 3,328 of 3,510.
+
+## Corrections of 2026-11-10 (lead, AUTH-037, from the readiness assessment `18-e2e-readiness.md` section 2 and its reviews)
+The text above is left as it was; each point names the line it corrects. Evidence is cited; nothing here changes a rule, a hypothesis or an approved record.
+- Line 3 and section 1 rows P1 and P4 ("No", "Not needed yet"): P1 and P4 ran on 2026-11-10 (WD-086); P4's own condition check was not met and masking is parked pending the human's decision (`18` H9).
+- Line 52: "OpenAI takes at most 128 tools per request" was seen on Chat Completions (`17` section 5, R1 part 3). A 300-tool array on gpt-5.4-mini through the Responses API returned HTTP 200 (`inputs/p5/openai-gpt54mini-r2/requests.jsonl`, eager arm, n_tools_array 300). P2's 128 is a design choice, not a vendor limit.

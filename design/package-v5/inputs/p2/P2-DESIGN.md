@@ -172,3 +172,7 @@ places searched.
   - offering that changes during a session (V5's M2 seeds after a search; Anthropic's `tool_addition`/`tool_removal` are not on
     this route);
   - the bill (HYP-0018 claims none; it follows from the cached share).
+
+## Corrections of 2026-11-10 (lead, AUTH-037, from the readiness assessment `18-e2e-readiness.md` section 2 and its reviews)
+The text above is left as it was; each point names the line it corrects. Evidence is cited; nothing here changes a rule, a hypothesis or an approved record.
+- Lines 29, 70 and 74 ("OpenAI accepts at most 128 tools"): "OpenAI takes at most 128 tools per request" was seen on Chat Completions (`17` section 5, R1 part 3). A 300-tool array on gpt-5.4-mini through the Responses API returned HTTP 200 (`inputs/p5/openai-gpt54mini-r2/requests.jsonl`, eager arm, n_tools_array 300). P2's 128 is a design choice, not a vendor limit.

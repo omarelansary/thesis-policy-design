@@ -201,3 +201,7 @@ Result (P passed, F failed), steps (B1's include the predictor step, which makes
 | `4fab96f_1` | F 13 12 0 | P 11 11 0 | 9 yes | 2 |
 | `4fab96f_2` | F 6 5 0 | F 2 2 0 | 4 **no** | 2 |
 | `4fab96f_3` | F 16 15 0 | P 12 12 0 | 9 yes | 2 |
+
+## Corrections of 2026-11-10 (lead, AUTH-037, from the readiness assessment `18-e2e-readiness.md` section 2 and its reviews)
+The text above is left as it was; each point names the line it corrects. Evidence is cited; nothing here changes a rule, a hypothesis or an approved record.
+- Line 15 ("two reasons are visible in the counts"): the same file's line 17 reports 7 step-capped tasks in the subset arm against 3; `inputs/react-resend/ASSESSMENT.md` section 9.6 shows those 7 runs are 75% of the subset bill, and the ratio of mean bill per uncapped run is 4.1. The all-tools to subset ratios (MiniMax 2.2 to 2.6, GLM about 1.5) hold for one host (GMICloud fp8), a warm back-to-back cache and reasoning on; the GLM bill is computed from list prices on a free server. The GLM 1.5 is mostly a runaway-loop effect: 7 step-capped runs are 75% of the subset arm's bill, and the ratio of mean bill per uncapped run, each arm's own capped runs removed, is 4.1 (`inputs/react-resend/ASSESSMENT.md` section 9.6; recomputed twice). Pricing every first agent request as uncached raises the all-tools bills by 22.7% (MiniMax) and 21.2% (GLM). The 75 timed-out subset requests are not in the computed bill.

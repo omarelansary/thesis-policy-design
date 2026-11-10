@@ -145,3 +145,7 @@ Files: `exchange/prior-work/v5-probes/results/RESULTS-R1.md`, `r1-scads-2026-11-
 Found while building the results deck (`design/package-v5/deck/CLAIM-LEDGER.md`). The text above is left as it was; each point names the line it corrects.
 - Line 132: 3,426 is gpt-4.1-mini's prompt. gpt-5-mini's prompt was 3,510 (`exchange/prior-work/v5-probes/results/raw/r1-openai-gpt-5-mini-2026-11-01.json` on `v5-audit`), so gpt-5-mini's C2 cached 3,328 of 3,510.
 - Line 137: "45 of 45" is per cell. C2 and C4 together returned HTTP 400 in 90 of 90 ScaDS requests (9 models × 5 repeats × 2 cells; `results/R2/r2-scads-2026-11-02.json` on `v5-audit`).
+
+## Corrections of 2026-11-10 (lead, AUTH-037, from the readiness assessment `18-e2e-readiness.md` section 2 and its reviews)
+The text above is left as it was; each point names the line it corrects. Evidence is cited; nothing here changes a rule, a hypothesis or an approved record.
+- Line 48 ("appends keep the cache"): "appends keep the cache" holds for an appended **turn** (P0 probe, `10` section 7) and for definitions placed in **messages**, which no run has tested on real tasks. A tool appended to the **tools array** does not keep it on GLM-5.3: one tool added at the end rewrote 65% of the prompt (`10` section 7), and in P1 calls right after an array change had a cached share of 0.166 to 0.198 against 0.767 to 0.857 when the array was unchanged (`inputs/analysis/ANALYSIS-P1-P4-draft.md:262`; recomputed from the P1 traces by an independent checker).

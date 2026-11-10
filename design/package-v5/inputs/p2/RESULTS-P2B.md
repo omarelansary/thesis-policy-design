@@ -56,3 +56,8 @@
 - One model, one provider, 30 tasks in 10 scenarios (the interval is rough), oracle subsets, catalogue of 128.
 - Not the university route (see above). The ScaDS attempts give no scored comparison.
 - Accuracy differences of a few points cannot be shown by a loop item (`05` section 1).
+
+## Corrections of 2026-11-10 (lead, AUTH-037, from the readiness assessment `18-e2e-readiness.md` section 2 and its reviews)
+The text above is left as it was; each point names the line it corrects. Evidence is cited; nothing here changes a rule, a hypothesis or an approved record.
+- Line 49 (gpt-5-mini "5 and 14 calls outside, calls doubled"): corrected in `RESULTS-P2-MAIN.md` (2026-11-10): 19 of 1,507 tool calls outside the named subset against 29 of 1,936 in `all`; the doubling of requests is a batching change (1.06 tool calls per request against 2.78).
+- Units and fields: "calls outside" beside "calls" counts requests in places (the `instr` arms had 412 requests and 2,602 tool calls); `p2b-or-analysis.json` says `reasoning_effort: low` but no reasoning parameter was sent (`no_reasoning_param: true` in the run metadata); its four costs sum to $5.797 against the stated $5.781.
