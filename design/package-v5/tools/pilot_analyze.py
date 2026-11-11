@@ -35,10 +35,13 @@ def collect(model, arm):
     rows, per, success, steps, term = [], {}, {}, {}, {}
     for d in runs_of(model, arm):
         tr = [json.loads(l) for l in open(f"{d}/trace/calls.jsonl")]
-        rows += [dict(r, run=os.path.basename(d)) for r in tr]
         st = json.load(open(f"{d}/stats.json"))["tasks"]
+        aborted = {t for t, rec in st.items() if rec.get("exception") == "Stop"}     # a task cut by a harness stop is rerun (amendment 3): excluded here
+        rows += [dict(r, run=os.path.basename(d)) for r in tr if r.get("task") not in aborted]
         ev = json.load(open(f"{d}/evaluation.json"))["individual"]
         for t, rec in st.items():
+            if t in aborted:
+                continue
             per[t] = rec
             success[t] = bool(ev.get(t, {}).get("success")) if t in ev else False
             steps[t] = rec.get("steps")
@@ -113,7 +116,7 @@ for model in ("mm", "glm"):
                 for t, v in A.bill_by_task(rr, P).items():
                     cold[arm][t] = cold[arm].get(t, 0.0) + v
         m["bill_ratio_cold_first_request"] = round(E.ratio_of_totals(cold["a1"], cold["k0"], both), 3)
-        sweep = A.reprice_sweep({arm: [r for r in data[arm][0]] for arm in ("k0", "a1")}, P)
+        sweep = A.reprice_sweep({arm: [r for r in data[arm][0] if r["task"] in set(both)] for arm in ("k0", "a1")}, P)   # paired tasks only
         m["bill_ratio_by_cache_read_ratio"] = {str(r): round(sweep["a1"][r] / sweep["k0"][r], 3) for r in sweep["a1"]}
     res["models"][model] = m
 json.dump(res, open(f"{PILOT}/pilot-results.json", "w"), indent=1)
