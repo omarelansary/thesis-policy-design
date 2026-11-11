@@ -795,3 +795,9 @@ Lead's record (not the human's words): quoted lines are excerpts; the whole mess
 > i added 13$ you can run the 3 and extend beyond to run other stuff that needs to be run too
 
 Lead's record (not the human's words): the message is the whole text. The scope, the budget ($12.00 of new spend by the ledger, below the $13 stated and the $15.38 balance) and every other limit in the AUTH-039 row are the lead's reading of it, inside the constraints of INT-T-062; if the human meant more or less, the human can say so.
+
+**AUTH-039 continuation (INT-T-064, `requirements/intake/2026-11-11-user-continue-unattended.md`, body sha256 `34525aecfd43...`):**
+> keep going and donot stop again i authorize you i wnot be here, donot stop auntill you finish fully the tasks as much as possible
+
+Lead's record (not the human's words): read as continuing AUTH-039 within its limits; no amount or arm was added, so the $12.00 new-spend limit stands.
+
