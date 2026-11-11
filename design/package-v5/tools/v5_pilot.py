@@ -310,6 +310,7 @@ class PilotAgent(SimplifiedFunctionCallingAgent):  # type: ignore[misc]
             random.Random(hashlib.sha256(f"{args.dist_seed}|{CUR['task']}".encode()).hexdigest()).shuffle(rest)
             keep = set(core) | set(need) | set(rest[:max(0, args.size - len(core) - len(need))])
             self.functions, self.surface = [d for d in cleaned if d["function"]["name"] in keep], None
+            CUR["expected"] = max(args.size, len(core) + len(need))     # independent of the array: the wrapper checks every request against it
             if len(self.functions) != max(args.size, len(core) + len(need)):
                 raise Stop(f"ks declared {len(self.functions)} tools, expected {max(args.size, len(core) + len(need))}")
         elif args.arm == "ps":
@@ -479,7 +480,7 @@ def _get(*a, **kw):
         elif args.arm == "a1m":
             want = 17 + len(CUR["seeds"]) if CUR["declared"] is not None else 17
         elif args.arm == "ks":
-            want = CUR["declared"]
+            want = CUR.get("expected") if CUR["declared"] is not None else None
         else:                                    # ps: the predictor call carries no tools; the agent's calls carry the predicted subset
             want = 0 if CUR["declared"] is None else CUR["declared"]
         if want is None:
@@ -621,7 +622,7 @@ with AppWorld.initializer(update_defaults=True, experiment_name=exp, **agent.app
                 stats["stopped"] = str(e)
                 code = 3
                 break
-        CUR.update(task=tid, task_spend=0.0, called=[], queries=[], mock_step=0, surface=None, declared=None, declared_names=[], seeds=[])
+        CUR.update(task=tid, task_spend=0.0, called=[], queries=[], mock_step=0, surface=None, declared=None, declared_names=[], seeds=[], expected=None)
         t0, c0, s0 = now(), CUR["calls"], CUR["run_spend"]
         rec = {"index": i, "exception": None}
         try:

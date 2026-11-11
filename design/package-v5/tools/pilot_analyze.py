@@ -23,7 +23,7 @@ TASKS = json.load(open(f"{PILOT}/PILOT-TASKS.json"))["tasks"]
 
 def runs_of(model, arm):
     out = []
-    for d in sorted(glob.glob(f"{RUNS}/s[12]-{model}-{arm}*")):
+    for d in sorted(glob.glob(f"{RUNS}/s[123]-{model}-{arm}*")):
         if os.path.basename(d) == "s1-mm-a1":
             continue
         if os.path.exists(f"{d}/stats.json") and os.path.exists(f"{d}/evaluation.json"):
