@@ -153,7 +153,7 @@ class FixedSurface:
             try:
                 args = json.loads(args)
             except ValueError:
-                args = None
+                args = False          # unparsable: an error to the model, not a silent call without arguments
         if args is None:
             args = {}
         if not isinstance(name, str) or not isinstance(args, dict):

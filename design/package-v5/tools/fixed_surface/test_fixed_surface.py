@@ -142,7 +142,10 @@ class Hardening(unittest.TestCase):
         s, log = make()
         s.handle("call_tool", {"name": "music__play_song", "arguments": '{"title": "t"}'})
         self.assertEqual(log, [("music__play_song", {"title": "t"})])
-        s.handle("call_tool", {"name": "music__play_song", "arguments": "not json"})   # unparsable: treated as no arguments
+        out = s.handle("call_tool", {"name": "music__play_song", "arguments": "not json"})   # unparsable: an error, nothing is run
+        self.assertTrue(out.startswith("error"))
+        self.assertEqual((len(log), s.failure_counts()["bad_args"]), (1, 1))
+        s.handle("call_tool", {"name": "music__play_song"})                                   # omitted arguments: run with none
         self.assertEqual(log[-1], ("music__play_song", {}))
 
     def test_executor_exception_is_the_tools_result_not_a_crash(self):
