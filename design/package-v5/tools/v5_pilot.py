@@ -61,6 +61,7 @@ ap.add_argument("--task-cap", type=float, default=0.75)
 ap.add_argument("--reserve", type=float, default=0.10)
 ap.add_argument("--max-calls", type=int, default=800)
 ap.add_argument("--init-ledger", action="store_true", help="create the live ledger and the provider-usage baseline, then exit")
+ap.add_argument("--credit", action="store_true", help="print the ledger total, the provider-side usage since the pilot began and the key limit, then exit")
 ap.add_argument("--dry-run", action="store_true")
 ap.add_argument("--mock", action="store_true")
 ap.add_argument("--mock-fault", default="none", choices=["none", "cost_missing", "cost_zero", "cost_negative", "cost_string", "usage_missing",
@@ -68,10 +69,10 @@ ap.add_argument("--mock-fault", default="none", choices=["none", "cost_missing",
 args = ap.parse_args()
 
 # ---- validation before anything is created
-live = not (args.dry_run or args.mock or args.init_ledger)
+live = not (args.dry_run or args.mock or args.init_ledger or args.credit)
 if args.global_cap > 9.50:
     sys.exit("the global cap may not exceed 9.50 (AUTH-038: absolute maximum $10 including retries); nothing was run")
-if not args.init_ledger and not (args.tag and args.arm and args.model):
+if not (args.init_ledger or args.credit) and not (args.tag and args.arm and args.model):
     sys.exit("--tag, --arm and --model are required; nothing was run")
 if args.surface_note and args.arm == "k0":
     sys.exit("--surface-note applies to a1 only; nothing was run")
@@ -114,7 +115,7 @@ class TaskCap(BaseException):
 
 
 key = os.environ.get(args.key_env, "")
-if (live or args.init_ledger) and not key:
+if (live or args.init_ledger or args.credit) and not key:
     sys.exit(f"{args.key_env} is not set; nothing was run")
 os.environ.pop(args.key_env, None)
 _KEY = key or "no-key-offline"
@@ -143,6 +144,19 @@ if args.init_ledger:
     print(f"ledger and baseline created; provider-side usage at start ${c['usage']:.4f}, limit {c['limit']}, remaining {c['limit_remaining']}")
     sys.exit(0)
 
+if args.credit:
+    c = credit()
+    base = json.load(open(BASELINE))["usage"]
+    tot = 0.0
+    for l in open(DEFAULT_LEDGER):
+        r = json.loads(l)
+        tot += r.get("spend", 0.0) if r["kind"] == "done" else 0.0
+    pend = sum(json.loads(l).get("est", 0) for l in open(DEFAULT_LEDGER) if json.loads(l)["kind"] == "pending") - sum(
+        json.loads(l).get("est", 0) for l in open(DEFAULT_LEDGER) if json.loads(l)["kind"] == "pending" and any(
+            json.loads(m).get("id") == json.loads(l)["id"] and json.loads(m)["kind"] == "done" for m in open(DEFAULT_LEDGER)))
+    print(f"ledger (done lines) ${tot:.4f}; unmatched pending estimates ${pend:.4f}; provider-side usage since the pilot began "
+          f"${c['usage'] - base:.4f}; key limit {c['limit']}, remaining {c['limit_remaining']}")
+    sys.exit(0)
 RUN = PILOT / "local/runs" / args.tag
 if RUN.exists():
     sys.exit(f"{RUN} already exists: every run needs a new tag; nothing was run")
@@ -396,7 +410,7 @@ def _get(*a, **kw):
             want = -1
         if ntools != want:
             raise Stop(f"{ntools} tools declared in the request, expected {want} for {args.arm}")
-        extra = {"provider": {"order": [args.provider], "allow_fallbacks": False, "require_parameters": True}, "usage": {"include": True}}
+        extra = {"provider": {"order": [args.provider], "allow_fallbacks": False}, "usage": {"include": True}}
         if args.reasoning_effort:
             extra["reasoning"] = {"effort": args.reasoning_effort}
         elif args.reasoning_enabled:
@@ -493,7 +507,7 @@ meta = dict(tag=args.tag, arm=args.arm, model=args.model, base=args.base, provid
             timeout=args.timeout, max_retries=args.max_retries, sdk_max_retries=0, max_tokens=args.max_tokens, k=args.k,
             surface_note=bool(args.surface_note), price=args.price, global_cap=args.global_cap, task_cap=args.task_cap, reserve=args.reserve,
             reasoning_effort=args.reasoning_effort or None, reasoning_enabled=args.reasoning_enabled,
-            extra_body_provider={"order": [args.provider], "allow_fallbacks": False, "require_parameters": True}, tasks=ids,
+            extra_body_provider={"order": [args.provider], "allow_fallbacks": False}, tasks=ids,
             task_file_sha256=hashlib.sha256(open(args.task_file, "rb").read()).hexdigest(), mock=args.mock, mock_fault=args.mock_fault,
             dry_run=args.dry_run, started=utc(), harness_sha256=hashlib.sha256(open(__file__, "rb").read()).hexdigest(),
             fixed_surface_sha256=hashlib.sha256(open(WS / "design/package-v5/tools/fixed_surface/fixed_surface.py", "rb").read()).hexdigest(),
