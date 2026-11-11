@@ -25,8 +25,11 @@ elif [ "$PHASE" = 3 ]; then
   done
 elif [ "$PHASE" = 4 ]; then
   CAP=15.50
-  run x-mm-ca --arm ca ${FLAGS[mm]} --global-cap $CAP
-  SPENT=$(python3 -I -c "import json,sys;print(json.load(open('design/package-v5/inputs/pilot/local/runs/x-mm-ca/stats.json')).get('spend',99))")
-  python3 -I -c "import sys;sys.exit(0 if float('$SPENT')<=2.50 else 1)" && run x-glm-ca --arm ca ${FLAGS[glm]} --global-cap $CAP || echo "$(date -u +%FT%TZ) GLM CA skipped: the MiniMax CA arm cost $SPENT (> 2.50)" >> $PROG
+  IDS=$(python3 -I -c "import json;print(' '.join(json.load(open('design/package-v5/inputs/pilot/PILOT-TASKS.json'))['tasks']))")
+  FIRST=${IDS%% *}; REST=${IDS#* }
+  run x-mm-ca-smoke --arm ca ${FLAGS[mm]} --global-cap $CAP --ids $FIRST
+  run x-mm-ca --arm ca ${FLAGS[mm]} --global-cap $CAP --ids $REST
+  SPENT=$(python3 -I -c "import json;print(sum(json.load(open('design/package-v5/inputs/pilot/local/runs/'+t+'/stats.json')).get('spend',99) for t in ('x-mm-ca-smoke','x-mm-ca')))")
+  python3 -I -c "import sys;sys.exit(0 if float('$SPENT')<=2.50 else 1)" && { run x-glm-ca-smoke --arm ca ${FLAGS[glm]} --global-cap $CAP --ids $FIRST; run x-glm-ca --arm ca ${FLAGS[glm]} --global-cap $CAP --ids $REST; } || echo "$(date -u +%FT%TZ) GLM CA skipped: the MiniMax CA arm cost $SPENT (> 2.50)" >> $PROG
 else echo "usage: ext_phase.sh 2|3|4 PROGRESS_FILE"; exit 2; fi
 echo "$(date -u +%FT%TZ) PHASE $PHASE DONE" >> $PROG

@@ -19,3 +19,10 @@ A run is invalid, and is reported as such rather than analysed, if the declared 
 
 ## What would count as a result (stated before the data)
 Nothing is a pass or fail threshold. The claims allowed: the cost of each arm against K0 and A1 on these tasks with the cache-priced bill; the catalogue size at which declaring all tools stops being more expensive than A1 on these tasks; whether the benchmark's selector, a seeded memory or a repeat changes the picture; and, for success, counts and paired outcomes only.
+
+## Clarifications for arm 5 (CA), from the independent review, written before any CA request
+- For CA, `terminated = completed_called` is a **text proxy** (a regex over the code the agent wrote), not execution: it can be wrong in both directions. **Success is taken only from `evaluation.json`.** The validity rule "more than 20% of tasks ending without calling complete_task" is applied to CA with the proxy only as a screening signal; a doubt is resolved from the evaluator, not the label.
+- CA's `tool_calls_total` counts `api_docs__*` lookups, which the function-calling arms exclude: **do not compare call counts across arms**; compare requests, tokens and the bill.
+- The per-task stop ($0.75) may end CA tasks that would finish (the history grows every step): `task_cap` counts are reported separately and a capped task counts as a failure with its spend, as in the other arms.
+- CA starts with a 1-task smoke run (task 3ab5b8b_1, MiniMax) to confirm the provider accepts the shipped history format (reasoning fields, `cache_control` on the last message); a 400 costs $0 but counts toward the two-failure stop. The other 14 tasks follow only if the smoke run succeeds.
+
