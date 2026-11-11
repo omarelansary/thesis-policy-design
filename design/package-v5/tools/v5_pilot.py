@@ -21,7 +21,7 @@ own ledger; `--mock-fault` injects spend and HTTP faults to verify the stops).
 Keys only from the environment (`--key-env`), never printed or written; the variable is popped from the environment after use. Run live from a
 scrubbed environment (see `run_scripts/pilot_run.sh`).
 """
-import argparse, collections, datetime, hashlib, json, math, os, pathlib, re, sys, time, traceback
+import argparse, collections, datetime, hashlib, json, math, os, pathlib, random, re, sys, time, traceback
 
 WS = pathlib.Path(__file__).resolve().parents[3]
 AW = pathlib.Path(os.path.expanduser("~/r3-work"))
@@ -37,7 +37,10 @@ SURFACE_NOTE = ("Tool access in this session: the tools you can call directly ar
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--tag")
-ap.add_argument("--arm", choices=["k0", "a1"])
+ap.add_argument("--arm", choices=["k0", "a1", "ks", "ps", "a1m", "ca"], help="ca the benchmark's ReAct code agent (no tools declared); k0 all declared; a1 fixed surface; ks catalogue of --size (core + required + random distractors); ps benchmark predicted subset; a1m a1 + seeds from --memory-file")
+ap.add_argument("--size", type=int, default=0, help="ks only: declared tools in total")
+ap.add_argument("--dist-seed", type=int, default=20261111, help="ks only: constant of the per-task distractor permutation")
+ap.add_argument("--memory-file", default="", help="a1m only: JSON {task id: [seed tool names]} built by build_memory_seeds.py")
 ap.add_argument("--model")
 ap.add_argument("--base", default="https://openrouter.ai/api/v1")
 ap.add_argument("--key-env", default="OPENROUTER_API_KEY")
@@ -74,8 +77,12 @@ if args.global_cap > 16.12:
     sys.exit("the global cap may not exceed 16.12 (AUTH-039: new spend at most $12.00 counted from the ledger value 4.1183 at its start; AUTH-038 had 9.50); nothing was run")
 if not (args.init_ledger or args.credit) and not (args.tag and args.arm and args.model):
     sys.exit("--tag, --arm and --model are required; nothing was run")
-if args.surface_note and args.arm == "k0":
+if args.surface_note and args.arm != "a1":
     sys.exit("--surface-note applies to a1 only; nothing was run")
+if args.arm == "ks" and args.size < 20:
+    sys.exit("--size (at least 20) is required for ks; nothing was run")
+if args.arm == "a1m" and not args.memory_file:
+    sys.exit("--memory-file is required for a1m; nothing was run")
 if live:
     if args.reserve < 0.10 or args.task_cap > 0.75 or args.max_calls > 800 or args.max_tokens > 16384:
         sys.exit("live runs need reserve >= 0.10, task-cap <= 0.75, max-calls <= 800, max-tokens <= 16384; nothing was run")
@@ -261,6 +268,7 @@ from appworld.evaluator import evaluate_tasks  # noqa: E402
 from appworld_agents.code.simplified.agent import Agent, Status  # noqa: E402
 from appworld_agents.code.common.usage_tracker import Usage  # noqa: E402
 from appworld_agents.code.simplified.function_calling_agent import SimplifiedFunctionCallingAgent  # noqa: E402
+from appworld_agents.code.simplified.react_code_agent import SimplifiedReActCodeAgent  # noqa: E402
 import fixed_surface as FS  # noqa: E402
 
 NAME_OK = re.compile(r"^[a-z][a-z0-9_]*__[a-z][a-z0-9_]*$")
@@ -269,6 +277,9 @@ NAME_OK = re.compile(r"^[a-z][a-z0-9_]*__[a-z][a-z0-9_]*$")
 def event(rec):
     with open(RUN / "events.jsonl", "a") as f:
         f.write(json.dumps({"task": CUR["task"], **rec}) + "\n")
+
+
+MEMORY = json.load(open(args.memory_file)) if args.arm == "a1m" else {}
 
 
 @Agent.register("v5_pilot_function_calling")
@@ -289,14 +300,35 @@ class PilotAgent(SimplifiedFunctionCallingAgent):  # type: ignore[misc]
     def first_execution_inputs_usage_and_status(self):
         docs = [d for d in self.world.task.api_docs.function_calling() if not d["function"]["name"].startswith("api_docs__")]
         cleaned = [self._clean(d) for d in docs]
+        names = [d["function"]["name"] for d in cleaned]
+        core = [n for n in names if is_core(n)]
         if args.arm == "k0":
             self.functions, self.surface = cleaned, None
+        elif args.arm == "ks":
+            need = sorted(n for n in NEED[CUR["task"]] if n in names)
+            rest = sorted(n for n in names if n not in core and n not in need)
+            random.Random(hashlib.sha256(f"{args.dist_seed}|{CUR['task']}".encode()).hexdigest()).shuffle(rest)
+            keep = set(core) | set(need) | set(rest[:max(0, args.size - len(core) - len(need))])
+            self.functions, self.surface = [d for d in cleaned if d["function"]["name"] in keep], None
+            if len(self.functions) != max(args.size, len(core) + len(need)):
+                raise Stop(f"ks declared {len(self.functions)} tools, expected {max(args.size, len(core) + len(need))}")
+        elif args.arm == "ps":
+            _, usage, status = super().first_execution_inputs_usage_and_status()     # the benchmark's own predictor (one billed call), then its subset
+            if status.failed:
+                return [], usage, status
+            self.functions = [d for d in self.functions if not d["function"]["name"].startswith("api_docs__")]
+            self.surface = None
+            if not 1 <= len(self.functions) <= 20:
+                raise Stop(f"the predictor left {len(self.functions)} tools declared (expected 1 to 20)")
+            CUR.update(declared=len(self.functions), declared_names=[d["function"]["name"] for d in self.functions])
+            return [], usage, status
         else:
-            core = [d["function"]["name"] for d in cleaned if is_core(d["function"]["name"])]
-            self.surface = FS.FixedSurface(cleaned, core, None, k=args.k, search_name=SEARCH, call_name=CALL)
+            seeds = [n for n in (MEMORY.get(CUR["task"], []) if args.arm == "a1m" else []) if n in names and n not in core][:12]
+            self.surface = FS.FixedSurface(cleaned, core + seeds, None, k=args.k, search_name=SEARCH, call_name=CALL)
             self.functions = self.surface.tools()
             self.surface.assert_request_tools(self.functions)
-        CUR.update(surface=self.surface, declared=len(self.functions))
+            CUR.update(seeds=seeds)
+        CUR.update(surface=self.surface, declared=len(self.functions), declared_names=[d["function"]["name"] for d in self.functions])
         return [], Usage(), Status(failed=False)
 
     def second_onwards_execution_inputs_usage_and_status(self, last_execution_outputs):
@@ -346,6 +378,29 @@ class PilotAgent(SimplifiedFunctionCallingAgent):  # type: ignore[misc]
         return inputs, usage, status
 
 
+@Agent.register("v5_pilot_react_code")
+class PilotReactAgent(SimplifiedReActCodeAgent):  # type: ignore[misc]
+    """The benchmark's ReAct code agent, unchanged except for the event log (code steps and the APIs named in the code) and the prefix hash."""
+
+    def initialize(self, world):
+        super().initialize(world)
+        CUR["prefix_sha"] = hashlib.sha256(json.dumps(self.messages[:1], sort_keys=True).encode()).hexdigest()[:16]
+        CUR.update(declared=0)
+
+    def next_execution_inputs_usage_and_status(self, last_execution_outputs):
+        step = self.step_number
+        for o in last_execution_outputs or []:
+            c = getattr(o, "content", "") or ""
+            event({"type": "result", "step": step - 1, "chars": len(c), "error": ("Traceback" in c) or c.startswith("Execution failed")})
+        inputs, usage, status = super().next_execution_inputs_usage_and_status(last_execution_outputs)
+        for ei in inputs:
+            code = ei.content or ""
+            names = [f"{a}__{b}" for a, b in re.findall(r"apis\.([a-z][a-z0-9_]*)\.([a-z][a-z0-9_]*)\s*\(", code)]
+            CUR["called"].extend(names)
+            event({"type": "code", "step": step, "names": names, "chars": len(code)})
+        return inputs, usage, status
+
+
 _OpenAI = lmm.OpenAI
 lmm.OpenAI = lambda **kw: _OpenAI(timeout=args.timeout, max_retries=0, **kw)     # no hidden SDK retries
 _orig_get = lmm.get_raw_lm_caller
@@ -354,6 +409,12 @@ _orig_get = lmm.get_raw_lm_caller
 def _mock_response(ckw):
     """A scripted model for --mock: exercises the real environment, wrapper and logging without any request."""
     from openai.types.chat import ChatCompletion
+    if args.arm == "ps" and not ckw.get("tools") and CUR["declared"] is None:       # the predictor call: a text answer, not a tool call
+        content = "supervisor.show_profile\nsupervisor.complete_task\nspotify.login"
+        u = {"prompt_tokens": 24000, "completion_tokens": 30, "total_tokens": 24030, "prompt_tokens_details": {"cached_tokens": 0},
+             "completion_tokens_details": {"reasoning_tokens": 5}, "cost": round((24000 * 0.70 + 30 * 2.2) / 1e6, 8)}
+        return ChatCompletion.model_validate({"id": "mock-pred", "object": "chat.completion", "created": 0, "model": args.model, "provider": args.provider,
+                                              "choices": [{"index": 0, "finish_reason": "stop", "message": {"role": "assistant", "content": content}}], "usage": u})
     CUR["mock_step"] += 1
     st, surf = CUR["mock_step"], CUR["surface"]
     f = args.mock_fault
@@ -364,7 +425,7 @@ def _mock_response(ckw):
     if f == "timeout_always":
         raise TimeoutError("simulated timeout")
     some_noncore = next((n for n in sorted(surf.names) if n not in surf.core), "spotify__show_playlist_library") if surf else None
-    if args.arm == "k0":
+    if args.arm in ("k0", "ks", "ps"):
         script = [("supervisor__show_profile", {}), ("supervisor__complete_task", {"status": "fail"})]
     else:
         script = [(SEARCH, {"query": "show profile of the user"}), (CALL, {"name": "supervisor__show_profile", "arguments": {}}),
@@ -388,6 +449,10 @@ def _mock_response(ckw):
          "provider": {"other_provider": "SomeoneElse", "no_provider": None}.get(f, args.provider),
          "choices": [{"index": 0, "finish_reason": "tool_calls", "message": {"role": "assistant", "content": "", "reasoning": "x" * 40,
                       "tool_calls": [{"id": f"call_{st}", "type": "function", "function": {"name": name, "arguments": json.dumps(a)}}]}}]}
+    if args.arm == "ca":
+        code = ["print(apis.supervisor.show_profile())", "apis.supervisor.complete_task(status='fail')"][min(st, 2) - 1]
+        d["choices"][0]["message"] = {"role": "assistant", "content": f"```python\n{code}\n```\n"}
+        d["choices"][0]["finish_reason"] = "stop"
     if f != "usage_missing":
         d["usage"] = usage
     return ChatCompletion.model_validate(d)
@@ -405,7 +470,20 @@ def _get(*a, **kw):
         if CUR["calls"] >= args.max_calls:
             raise Stop(f"calls reached --max-calls {args.max_calls}")
         ntools = len(ckw.get("tools") or [])
-        want = 469 if args.arm == "k0" else 17
+        if args.arm == "k0":
+            want = 469
+        elif args.arm == "a1":
+            want = 17
+        elif args.arm == "ca":
+            want = 0                              # no tool block at all: the agent writes code
+        elif args.arm == "a1m":
+            want = 17 + len(CUR["seeds"]) if CUR["declared"] is not None else 17
+        elif args.arm == "ks":
+            want = CUR["declared"]
+        else:                                    # ps: the predictor call carries no tools; the agent's calls carry the predicted subset
+            want = 0 if CUR["declared"] is None else CUR["declared"]
+        if want is None:
+            raise Stop("tool count rule unresolved for this request")
         if args.mock_fault == "ntools":
             want = -1
         if ntools != want:
@@ -491,10 +569,10 @@ model_config = {"client_name": "openai", "api_type": "chat_completions", "name":
                 "retry_after_n_seconds": 15, "use_cache": False, "max_retries": args.max_retries}
 P = os.environ["APPWORLD_EXPERIMENT_PROMPTS_PATH"]
 agent_config = {
-    "type": "v5_pilot_function_calling",
+    "type": "v5_pilot_react_code" if args.arm == "ca" else "v5_pilot_function_calling",
     "model_config": {**model_config, "tool_choice": "auto", "parallel_tool_calls": True},
-    "api_predictor_config": {"mode": "all", "model_config": dict(model_config), "prompt_file_path": P + "/api_predictor.txt",
-                             "demo_task_ids": ["82e2fac_1", "29caf6f_1", "d0b1f43_1"], "max_predicted_apis": 1000},
+    "api_predictor_config": {"mode": "predicted" if args.arm == "ps" else "all", "model_config": dict(model_config), "prompt_file_path": P + "/api_predictor.txt",
+                             "demo_task_ids": ["82e2fac_1", "29caf6f_1", "d0b1f43_1"], "max_predicted_apis": 20 if args.arm == "ps" else 1000},
     "appworld_config": {"random_seed": 100, "raise_on_extra_parameters": True, "include_direct_functions": True, "direct_function_separator": "__"},
     "logger_config": {"color": False, "verbose": True},
     "usage_tracker_config": {"max_cost_overall": 1000, "max_cost_per_task": 10, "max_output_tokens_per_task": 100000},
@@ -502,10 +580,17 @@ agent_config = {
     "demo_messages_file_path": P + "/function_calling_agent/demos.json",
     "max_steps": 50, "log_lm_calls": True, "skip_if_finished": False,
 }
+if args.arm == "ca":       # the shipped ReAct code agent config (experiments/configs/simplified_react_code_agent/*): no tools, no predictor, as shipped
+    agent_config = {"type": "v5_pilot_react_code", "model_config": dict(model_config),
+                    "appworld_config": {"random_seed": 100, "raise_on_extra_parameters": True}, "logger_config": {"color": False, "verbose": True},
+                    "usage_tracker_config": agent_config["usage_tracker_config"], "prompt_file_path": P + "/react_code_agent/instructions.txt",
+                    "ignore_multiple_calls": True, "max_prompt_length": None, "max_output_length": None, "max_steps": 50, "log_lm_calls": True,
+                    "skip_if_finished": False}
 credit0 = provider_check("start") if live else None
 meta = dict(tag=args.tag, arm=args.arm, model=args.model, base=args.base, provider=args.provider, seed=args.seed, temperature=args.temperature,
             timeout=args.timeout, max_retries=args.max_retries, sdk_max_retries=0, max_tokens=args.max_tokens, k=args.k,
-            surface_note=bool(args.surface_note), price=args.price, global_cap=args.global_cap, task_cap=args.task_cap, reserve=args.reserve,
+            surface_note=bool(args.surface_note), size=args.size, dist_seed=args.dist_seed,
+            memory_file_sha256=hashlib.sha256(open(args.memory_file, "rb").read()).hexdigest() if args.memory_file else None, price=args.price, global_cap=args.global_cap, task_cap=args.task_cap, reserve=args.reserve,
             reasoning_effort=args.reasoning_effort or None, reasoning_enabled=args.reasoning_enabled,
             extra_body_provider={"order": [args.provider], "allow_fallbacks": False}, tasks=ids,
             task_file_sha256=hashlib.sha256(open(args.task_file, "rb").read()).hexdigest(), mock=args.mock, mock_fault=args.mock_fault,
@@ -536,7 +621,7 @@ with AppWorld.initializer(update_defaults=True, experiment_name=exp, **agent.app
                 stats["stopped"] = str(e)
                 code = 3
                 break
-        CUR.update(task=tid, task_spend=0.0, called=[], queries=[], mock_step=0, surface=None)
+        CUR.update(task=tid, task_spend=0.0, called=[], queries=[], mock_step=0, surface=None, declared=None, declared_names=[], seeds=[])
         t0, c0, s0 = now(), CUR["calls"], CUR["run_spend"]
         rec = {"index": i, "exception": None}
         try:
@@ -565,6 +650,12 @@ with AppWorld.initializer(update_defaults=True, experiment_name=exp, **agent.app
         rec.update(steps=agent.step_number, seconds=round(now() - t0, 1), calls=CUR["calls"] - c0, spend=round(CUR["run_spend"] - s0, 6),
                    declared=CUR["declared"], tool_calls_total=len(called), needed=len(NEED[tid]), terminated=terminated,
                    called_names=sorted(set(called)), needed_names=sorted(NEED[tid]))
+        if args.arm in ("ks", "ps", "a1m"):
+            dn = set(CUR["declared_names"])
+            rec.update(declared_needed=len(NEED[tid] & dn), declared_non_core=len([n for n in dn if not is_core(n)]), seeds=list(CUR["seeds"]),
+                       seeds_called=len(set(CUR["seeds"]) & set(called)), seeds_needed=len(set(CUR["seeds"]) & NEED[tid]))
+            if args.arm in ("ks", "ps"):
+                rec.update(declared_names=sorted(dn))
         if surf is not None:
             fc = surf.failure_counts()
             rec.update(surface=fc, searches=len(surf.searches), no_matches=surf.no_matches, shown=len(surf.shown),
