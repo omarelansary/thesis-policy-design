@@ -89,8 +89,8 @@ def breakeven(rs):
 res = {}
 for model in ("mm", "glm"):
     P = PRICES[model]
-    arms = {"k0": [f"s[123]-{model}-k0*"], "a1": [f"s[123]-{model}-a1*"], "a1r2": [f"x-{model}-a1r2"], "ps": [f"x-{model}-ps"], "a1m": [f"x-{model}-a1m"], "ca": [f"x-{model}-ca", f"x-{model}-ca-smoke"]}
-    arms.update({f"ks{n}": [f"x-{model}-ks{n}"] for n in SIZES})
+    arms = {"k0": [f"s[123]-{model}-k0*"], "a1": [f"s[123]-{model}-a1*"], "a1r2": [f"x-{model}-a1r2*"], "ps": [f"x-{model}-ps*"], "a1m": [f"x-{model}-a1m*"], "ca": [f"x-{model}-ca*"]}
+    arms.update({f"ks{n}": [f"x-{model}-ks{n}", f"x-{model}-ks{n}-r2"] for n in SIZES})
     data, bl, out = {}, {}, {}
     for name, pats in arms.items():
         rows, per, succ = collect(pats)

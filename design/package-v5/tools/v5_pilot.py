@@ -259,6 +259,9 @@ def provider_check(label):
     spent = c["usage"] - BASE_USAGE
     if spent + args.reserve > args.global_cap:
         raise Stop(f"provider-side usage since the pilot began is ${spent:.4f}; with the reserve it would pass the cap ({label})")
+    rem = c.get("limit_remaining")
+    if isinstance(rem, (int, float)) and rem < 0.45:      # the key's own limit (set outside this repository) would refuse the next task mid-way: stop cleanly instead
+        raise Stop(f"key limit headroom ${rem:.2f} is below $0.45 ({label}); the key limit is the human's to raise")
     return c, spent
 
 
