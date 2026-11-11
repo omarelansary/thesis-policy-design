@@ -15,7 +15,7 @@ import json
 import math
 import re
 
-SEARCH_NAME, CALL_NAME = "search_tools", "call_tool"
+SEARCH_NAME, CALL_NAME = "search_tools", "call_tool"   # defaults; an adapter may rename them (AppWorld needs one "__" in a tool name)
 
 
 def _words(s):
@@ -63,18 +63,26 @@ def _tool(name, description, props, required):
             "parameters": {"type": "object", "properties": props, "required": required}}}
 
 
-SEARCH_DEF = _tool(SEARCH_NAME, "Search the catalogue of further tools by keywords. Returns the full definitions of the best matches; call them "
-                   "through call_tool.", {"query": {"type": "string", "description": "keywords describing the tool you need"}}, ["query"])
-CALL_DEF = _tool(CALL_NAME, "Run a tool from the catalogue (or a core tool) by its exact name.",
+def surface_defs(search_name=SEARCH_NAME, call_name=CALL_NAME):
+    """The two surface tools; their descriptions name each other so the model knows how to use a result."""
+    search = _tool(search_name, "Search the catalogue of further tools by keywords. Returns the full definitions of the best matches; "
+                   f"call them through {call_name}.", {"query": {"type": "string", "description": "keywords describing the tool you need"}},
+                   ["query"])
+    call = _tool(call_name, "Run a tool from the catalogue (or a core tool) by its exact name.",
                  {"name": {"type": "string", "description": "exact tool name"},
                   "arguments": {"type": "object", "description": "arguments of that tool, as in its definition"}}, ["name", "arguments"])
+    return search, call
+
+
+SEARCH_DEF, CALL_DEF = surface_defs()
 
 
 class FixedSurface:
     """See the module docstring. Definitions are copied on construction (a later mutation of the caller's dicts changes nothing); what the model
     sees is built only from those frozen copies. The harness should verify the array it actually sends with `assert_request_tools(tools)`."""
 
-    def __init__(self, definitions, core_names, executor, k=3, ranker=None, no_match_text="no_match"):
+    def __init__(self, definitions, core_names, executor=None, k=3, ranker=None, no_match_text="no_match",
+                 search_name=SEARCH_NAME, call_name=CALL_NAME):
         if not isinstance(k, int) or k < 1:
             raise ValueError("k must be an integer >= 1")
         frozen = {}
@@ -82,7 +90,7 @@ class FixedSurface:
             n = d["function"]["name"]
             if n in frozen:
                 raise ValueError(f"duplicate definition {n}")
-            if n in (SEARCH_NAME, CALL_NAME):
+            if n in (search_name, call_name):
                 raise ValueError(f"a catalogue definition may not be called {n}")
             frozen[n] = json.dumps(d, sort_keys=True)          # immutable text; every output is re-parsed from it
         core_names = list(dict.fromkeys(core_names))
@@ -94,7 +102,9 @@ class FixedSurface:
         searchable = [json.loads(frozen[n]) for n in frozen if n not in set(core_names)]
         self.ranker = ranker or BM25(searchable)
         self.executor, self.k, self.no_match_text = executor, k, no_match_text
-        self.tools_json = json.dumps([json.loads(frozen[n]) for n in self.core] + [SEARCH_DEF, CALL_DEF], sort_keys=True, separators=(",", ":"))
+        self.search_name, self.call_name = search_name, call_name
+        search_def, call_def = surface_defs(search_name, call_name)
+        self.tools_json = json.dumps([json.loads(frozen[n]) for n in self.core] + [search_def, call_def], sort_keys=True, separators=(",", ":"))
         self.tools_hash = hashlib.sha256(self.tools_json.encode()).hexdigest()
         # bookkeeping for the diagnostics promised in 18, section 10
         self.shown, self.called, self.undiscovered_calls, self.searches = set(), [], [], []
@@ -132,16 +142,12 @@ class FixedSurface:
         self.shown.update(names)
         return json.dumps([json.loads(self._frozen[n]) for n in names], sort_keys=True)
 
-    def _execute(self, route, name, arguments):
+    def _run(self, route, name, arguments):
         self.called.append(name)
         self.routes.append((route, name))
-        try:
-            return self.executor(name, arguments)
-        except Exception as e:  # noqa: BLE001 - a tool failing is the tool's result, not the harness's crash
-            self.executor_errors += 1
-            return f"error: {name} raised {type(e).__name__}: {str(e)[:200]}"
+        return dict(kind="run", inner=name, args=arguments, text=None)
 
-    def _call(self, arguments):
+    def _call_plan(self, arguments):
         name, args = arguments.get("name", ""), arguments.get("arguments", {})
         if isinstance(args, str):
             try:
@@ -152,31 +158,44 @@ class FixedSurface:
             args = {}
         if not isinstance(name, str) or not isinstance(args, dict):
             self.bad_args += 1
-            return "error: call_tool needs a string name and an object of arguments"
+            return dict(kind="text", text=f"error: {self.call_name} needs a string name and an object of arguments")
         if name not in self.names:
             self.unknown_calls += 1
-            return f"error: unknown tool {name!r}; use {SEARCH_NAME} to find tools"
+            return dict(kind="text", text=f"error: unknown tool {name!r}; use {self.search_name} to find tools")
         if name not in self.core and name not in self.shown:
             self.undiscovered_calls.append(name)
-        return self._execute("call_tool", name, args)
+        return self._run("call_tool", name, args)
 
-    def handle(self, name, arguments):
-        """Handle one tool call of the model and return the result text; never raises on model-driven input."""
+    def plan(self, name, arguments):
+        """Decide what one tool call of the model means and do all bookkeeping, without executing anything. Returns a dict:
+        kind 'search' or 'text' (a result text to show the model), or kind 'run' (execute `inner` with `args` in the benchmark's
+        environment and show its output). Never raises on model-driven input."""
         self.assert_unchanged()
         if not isinstance(arguments, dict):
             self.bad_args += 1
-            return "error: arguments must be a JSON object"
-        if name == SEARCH_NAME:
-            return self._search(arguments)
-        if name == CALL_NAME:
-            return self._call(arguments)
+            return dict(kind="text", text="error: arguments must be a JSON object")
+        if name == self.search_name:
+            return dict(kind="search", text=self._search(arguments))
+        if name == self.call_name:
+            return self._call_plan(arguments)
         if name in self.core:
-            return self._execute("direct", name, arguments)
+            return self._run("direct", name, arguments)
         if name in self.names:   # a discovered tool called by its own name: the likeliest wrapper failure
             self.direct_attempts += 1
-            return f"error: {name!r} is not a direct tool; call it as {CALL_NAME}(name={name!r}, arguments={{...}})"
+            return dict(kind="text", text=f"error: {name!r} is not a direct tool; call it as {self.call_name}(name={name!r}, arguments={{...}})")
         self.unknown_calls += 1
-        return f"error: {name!r} is not an offered tool"
+        return dict(kind="text", text=f"error: {name!r} is not an offered tool")
+
+    def handle(self, name, arguments):
+        """plan() plus execution through `executor(name, arguments) -> str` (for adapters whose environment is a Python callable)."""
+        p = self.plan(name, arguments)
+        if p["kind"] != "run":
+            return p["text"]
+        try:
+            return self.executor(p["inner"], p["args"])
+        except Exception as e:  # noqa: BLE001 - a tool failing is the tool's result, not the harness's crash
+            self.executor_errors += 1
+            return f"error: {p['inner']} raised {type(e).__name__}: {str(e)[:200]}"
 
     def failure_counts(self):
         """Counts for the pilot's wrapper-failure share: calls that did not reach an executor because of the wrapper, and executor errors."""

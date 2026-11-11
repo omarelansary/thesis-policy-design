@@ -212,6 +212,31 @@ class Hardening(unittest.TestCase):
         self.assertAlmostEqual(iv.point, ratio)
 
 
+class Planning(unittest.TestCase):
+    def test_plan_separates_decision_from_execution(self):
+        s = F.FixedSurface(DEFS, CORE, None, k=2, search_name="tools__search", call_name="tools__call")
+        self.assertEqual([t["function"]["name"] for t in s.tools()], ["shop__login", "tools__search", "tools__call"])
+        self.assertIn("tools__call", s.tools()[1]["function"]["description"])
+        p = s.plan("tools__search", {"query": "send money"})
+        self.assertEqual(p["kind"], "search")
+        self.assertIn("pay__send_money", p["text"])
+        r = s.plan("tools__call", {"name": "pay__send_money", "arguments": {"to": "a", "amount": "5"}})
+        self.assertEqual((r["kind"], r["inner"], r["args"]), ("run", "pay__send_money", {"to": "a", "amount": "5"}))
+        self.assertEqual(s.failure_counts()["undiscovered_calls"], 0)
+        e = s.plan("pay__send_money", {"to": "a"})          # direct call of a discovered tool: intercepted, named in the error
+        self.assertEqual(e["kind"], "text")
+        self.assertIn("tools__call", e["text"])
+        self.assertEqual(s.plan("shop__login", {"user": "u"})["kind"], "run")   # core tool: allowed directly
+        self.assertEqual(s.plan("tools__call", {"name": "nope", "arguments": {}})["kind"], "text")
+        self.assertEqual(s.failure_counts()["direct_attempts"], 1)
+
+    def test_default_names_are_not_reserved_when_renamed(self):
+        s = F.FixedSurface(DEFS + [d("search_tools", "an ordinary catalogue tool")], CORE, None, search_name="tools__search", call_name="tools__call")
+        self.assertIn("search_tools", s.names)
+        with self.assertRaises(ValueError):
+            F.FixedSurface(DEFS + [d("tools__search", "clash")], CORE, None, search_name="tools__search", call_name="tools__call")
+
+
 class UsageAdapter(unittest.TestCase):
     def test_row_from_usage_feeds_the_bill_function(self):
         usage = {"prompt_tokens": 1000, "completion_tokens": 100, "prompt_tokens_details": {"cached_tokens": 800},

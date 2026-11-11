@@ -87,3 +87,17 @@ about ±0.2 points of simulation noise. An independent checker reproduced the ta
 - Dataset card `https://huggingface.co/datasets/meta-agents-research-environments/gaia2`: "The Data is released CC-by 4.0 and is intended for benchmarking purposes only."; "Gaia2 contains a single validation splits of 800 scenarios."; "The truth data is available for the `validation` split"; leaderboard runs: "Submit for automated evaluation against hidden oracle events."; "Please help us keep this benchmark strong by not training on this evaluation data."
 - Paper `https://arxiv.org/html/2602.11964` (first 100,000 of 145,000 characters read): "Gaia2 consists of 1,120 human-annotated scenarios"; "10 distinct universes in the Mobile environment, with 101 tools each"; "The environment provides tools and notifications via system prompts"; "ARE is a research platform for creating simulated environments"; cost estimates from Artificial Analysis pricing data; prompt caching not on the part read.
 Reading [I]: HR5 (licence for local benchmarking use) is met; tools arrive through system prompts, so a fixed surface means modifying ARE's agent loop; offline operation with a local model is not stated; the verifier uses LLM rubrics for free text.
+
+## 9. test_normal downloaded (INT-T-062; separate root `~/r3-work/aw-root-tn`, data 0.2.0, 198 MB; counts only; never used for pilot development)
+Splits present: train 90, dev 57, test_normal 168, test_challenge 417 tasks. test_normal: 56 scenarios of 3 tasks; no `required_apis.json` (ground truth hidden: `answer.json`, `evaluation.py`, `metadata.json`, `private_data.json`, `public_data.json`, `test_data.json`).
+Task-structure counts from `metadata.json` (num_apps, num_apis, num_api_calls, difficulty) against train and dev:
+| Split | n | Apps per task (mean; 1/2/3 apps) | APIs per task (median) | Solution API calls (median; mean) | Difficulty 1/2/3 |
+|---|---|---|---|---|---|
+| train | 90 | 1.40 (60/24/6) | 8 | 38; 51.8 | 36/36/18 |
+| dev | 57 | 1.37 (36/21/0) | 8 | 34; 56.0 | 30/24/3 |
+| test_normal | 168 | 1.62 (78/75/15) | 8 | 30; 33.7 | 57/48/63 |
+**Reading [I]:** test_normal uses more apps per task and a harder difficulty mix but shorter solutions; the median API count per task matches. Whether it uses amazon, gmail, splitwise or todoist cannot be told without reading task content (not done). Its floor is unmeasured. #229 applies to any amazon task in it.
+
+## 10. Memory-informed offering: ceiling and natural recurrence (see `MEMORY-EVALUATION-ANALYSIS.md`)
+Search-only requests are 22.9% of requests and 14.9% of the bill in P1's 79 no-memory sessions (median session 11.1%, p90 28.9%). Per-user history recall of needed non-core APIs: 0.20 across scenarios (49 of 242; 36 of 64 returning sessions without overlap), 0.96 among earlier sibling tasks of a scenario (362 of 374; 98 sessions in 49 scenarios, 37 users).
+
