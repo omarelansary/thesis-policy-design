@@ -63,6 +63,7 @@ ap.add_argument("--global-cap", type=float, default=9.50)
 ap.add_argument("--task-cap", type=float, default=0.75)
 ap.add_argument("--reserve", type=float, default=0.10)
 ap.add_argument("--max-calls", type=int, default=800)
+ap.add_argument("--key-headroom", type=float, default=0.45, help="stop cleanly before a task when the key's own limit has less than this left (at least 0.10)")
 ap.add_argument("--init-ledger", action="store_true", help="create the live ledger and the provider-usage baseline, then exit")
 ap.add_argument("--credit", action="store_true", help="print the ledger total, the provider-side usage since the pilot began and the key limit, then exit")
 ap.add_argument("--dry-run", action="store_true")
@@ -84,6 +85,8 @@ if args.arm == "ks" and args.size < 20:
 if args.arm == "a1m" and not args.memory_file:
     sys.exit("--memory-file is required for a1m; nothing was run")
 if live:
+    if args.key_headroom < 0.10:
+        sys.exit("--key-headroom must be at least 0.10; nothing was run")
     if args.reserve < 0.10 or args.task_cap > 0.75 or args.max_calls > 800 or args.max_tokens > 16384:
         sys.exit("live runs need reserve >= 0.10, task-cap <= 0.75, max-calls <= 800, max-tokens <= 16384; nothing was run")
     if pathlib.Path(args.ledger).resolve() != DEFAULT_LEDGER.resolve():
@@ -260,8 +263,8 @@ def provider_check(label):
     if spent + args.reserve > args.global_cap:
         raise Stop(f"provider-side usage since the pilot began is ${spent:.4f}; with the reserve it would pass the cap ({label})")
     rem = c.get("limit_remaining")
-    if isinstance(rem, (int, float)) and rem < 0.45:      # the key's own limit (set outside this repository) would refuse the next task mid-way: stop cleanly instead
-        raise Stop(f"key limit headroom ${rem:.2f} is below $0.45 ({label}); the key limit is the human's to raise")
+    if isinstance(rem, (int, float)) and rem < args.key_headroom:      # the key's own limit (set outside this repository) would refuse the next task mid-way: stop cleanly instead
+        raise Stop(f"key limit headroom ${rem:.2f} is below ${args.key_headroom:.2f} ({label}); the key limit is the human's to raise")
     return c, spent
 
 
@@ -390,6 +393,16 @@ class PilotReactAgent(SimplifiedReActCodeAgent):  # type: ignore[misc]
         super().initialize(world)
         CUR["prefix_sha"] = hashlib.sha256(json.dumps(self.messages[:1], sort_keys=True).encode()).hexdigest()[:16]
         CUR.update(declared=0)
+        lm = self.language_model
+        if not getattr(lm, "_v5_none_reasoning_fix", False):      # compatibility fix, see EXTENSION-PROTOCOL.md "CA amendment": the shipped agent calls
+            gen = lm.generate                                       # output.get("reasoning_content", "").strip(), which crashes when the provider sends None
+            def generate(*a, **k):
+                out = gen(*a, **k)
+                if isinstance(out, dict) and "reasoning_content" in out and out["reasoning_content"] is None:
+                    out.pop("reasoning_content")                    # None means absent; nothing the model sees changes
+                return out
+            lm.generate = generate
+            lm._v5_none_reasoning_fix = True
 
     def next_execution_inputs_usage_and_status(self, last_execution_outputs):
         step = self.step_number

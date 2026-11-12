@@ -29,7 +29,7 @@ def collect(patterns):
             if not (os.path.exists(f"{d}/stats.json") and os.path.exists(f"{d}/evaluation.json")) or os.path.basename(d) == "s1-mm-a1":
                 continue
             st = json.load(open(f"{d}/stats.json"))["tasks"]
-            ab = {t for t, r in st.items() if r.get("exception") == "Stop"}
+            ab = {t for t, r in st.items() if r.get("exception") not in (None, "TaskCap")}     # harness stops and agent crashes are rerun and dropped here
             rows += [dict(r, run=os.path.basename(d)) for r in map(json.loads, open(f"{d}/trace/calls.jsonl")) if r.get("task") not in ab]
             ev = json.load(open(f"{d}/evaluation.json"))["individual"]
             for t, rec in st.items():
@@ -90,7 +90,7 @@ res = {}
 for model in ("mm", "glm"):
     P = PRICES[model]
     arms = {"k0": [f"s[123]-{model}-k0*"], "a1": [f"s[123]-{model}-a1*"], "a1r2": [f"x-{model}-a1r2*"], "ps": [f"x-{model}-ps*"], "a1m": [f"x-{model}-a1m*"], "ca": [f"x-{model}-ca*"]}
-    arms.update({f"ks{n}": [f"x-{model}-ks{n}", f"x-{model}-ks{n}-r2"] for n in SIZES})
+    arms.update({f"ks{n}": [f"x-{model}-ks{n}*"] for n in SIZES})
     data, bl, out = {}, {}, {}
     for name, pats in arms.items():
         rows, per, succ = collect(pats)
@@ -107,6 +107,10 @@ for model in ("mm", "glm"):
                 both = sorted(set(succ) & set(data[base][2]))
                 out[name][f"ratio_vs_{base}"] = ratio(bl[name], bl[base], both)
                 out[name][f"paired_vs_{base}"] = pairs(succ, data[base][2], both)
+                capped = {t for t, p in per.items() if p.get("terminated") == "task_cap"} | {t for t, p in data[base][1].items() if p.get("terminated") == "task_cap"}
+                if capped & set(both):
+                    out[name][f"ratio_vs_{base}_excluding_capped"] = ratio(bl[name], bl[base], [t for t in both if t not in capped])
+                    out[name][f"capped_tasks_vs_{base}"] = sorted(capped & set(both))
                 out[name][f"{base}_spend_same_tasks"] = round(sum(bl[base][t] for t in both), 4)
                 out[name]["spend_same_tasks"] = round(sum(bl[name][t] for t in both), 4)
         ok = [r for r in rows if r.get("status") == "ok"]
