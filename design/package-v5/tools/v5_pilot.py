@@ -161,9 +161,14 @@ if args.credit:
     for l in open(DEFAULT_LEDGER):
         r = json.loads(l)
         tot += r.get("spend", 0.0) if r["kind"] == "done" else 0.0
-    pend = sum(json.loads(l).get("est", 0) for l in open(DEFAULT_LEDGER) if json.loads(l)["kind"] == "pending") - sum(
-        json.loads(l).get("est", 0) for l in open(DEFAULT_LEDGER) if json.loads(l)["kind"] == "pending" and any(
-            json.loads(m).get("id") == json.loads(l)["id"] and json.loads(m)["kind"] == "done" for m in open(DEFAULT_LEDGER)))
+    pend_est, done_ids = {}, set()
+    for l in open(DEFAULT_LEDGER):                     # one linear pass (the earlier nested scan was quadratic in the ledger length)
+        r = json.loads(l)
+        if r["kind"] == "pending":
+            pend_est[r["id"]] = r.get("est", 0)
+        elif r["kind"] == "done":
+            done_ids.add(r.get("id"))
+    pend = sum(v for k, v in pend_est.items() if k not in done_ids)
     print(f"ledger (done lines) ${tot:.4f}; unmatched pending estimates ${pend:.4f}; provider-side usage since the pilot began "
           f"${c['usage'] - base:.4f}; key limit {c['limit']}, remaining {c['limit_remaining']}")
     sys.exit(0)

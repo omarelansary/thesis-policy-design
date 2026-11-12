@@ -108,7 +108,7 @@ for model in ("mm", "glm"):
                 both = sorted(set(succ) & set(data[base][2]))
                 out[name][f"ratio_vs_{base}"] = ratio(bl[name], bl[base], both)
                 out[name][f"paired_vs_{base}"] = pairs(succ, data[base][2], both)
-                capped = {t for t, p in per.items() if p.get("terminated") == "task_cap"} | {t for t, p in data[base][1].items() if p.get("terminated") == "task_cap"}
+                capped = {t for t, p in per.items() if p.get("terminated") in ("task_cap", "step_cap")} | {t for t, p in data[base][1].items() if p.get("terminated") in ("task_cap", "step_cap")}
                 if capped & set(both):
                     out[name][f"ratio_vs_{base}_excluding_capped"] = ratio(bl[name], bl[base], [t for t in both if t not in capped])
                     out[name][f"capped_tasks_vs_{base}"] = sorted(capped & set(both))
