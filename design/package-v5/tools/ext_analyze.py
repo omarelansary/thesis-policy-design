@@ -89,7 +89,7 @@ def breakeven(rs):
 res = {}
 for model in ("mm", "glm"):
     P = PRICES[model]
-    arms = {"k0": [f"s[123]-{model}-k0*"], "a1": [f"s[123]-{model}-a1*"], "a1r2": [f"x-{model}-a1r2*"], "ps": [f"x-{model}-ps*"], "a1m": [f"x-{model}-a1m*"], "ca": [f"x-{model}-ca*"]}
+    arms = {"k0": [f"s[123]-{model}-k0*"], "a1": [f"s[123]-{model}-a1*"], "a1r2": [f"x-{model}-a1r2*"], "ps": [f"x-{model}-ps*"], "a1m": [f"x-{model}-a1m*"], "ca": [f"x-{model}-ca", f"x-{model}-ca-smoke", f"x-{model}-ca-r2"], "car2": [f"x-{model}-car2*"]}
     arms.update({f"ks{n}": [f"x-{model}-ks{n}*"] for n in SIZES})
     data, bl, out = {}, {}, {}
     for name, pats in arms.items():
@@ -132,11 +132,13 @@ for model in ("mm", "glm"):
         if name == "ca":
             out[name]["code"] = dict(needed=sum(p["needed"] for p in per.values()), needed_named_in_code=sum(p.get("needed_called", 0) for p in per.values()),
                                      tool_calls_per_task=round(sum(p["tool_calls_total"] for p in per.values()) / len(per), 1))
-    if "a1r2" in data and "a1" in data:
-        both = sorted(set(data["a1r2"][2]) & set(data["a1"][2]))
-        out["a1r2"]["repeat"] = dict(paired_with_first_run=pairs(data["a1"][2], data["a1r2"][2], both), flips=sum(data["a1"][2][t] != data["a1r2"][2][t] for t in both),
-                                     ratio_second_over_first=ratio(bl["a1r2"], bl["a1"], both),
-                                     per_task_ratio_min_max=[round(min(bl["a1r2"][t] / bl["a1"][t] for t in both), 2), round(max(bl["a1r2"][t] / bl["a1"][t] for t in both), 2)] if both else None)
+    for rname, bname in (("a1r2", "a1"), ("car2", "ca")):
+        if rname in data and bname in data:
+            both = sorted(set(data[rname][2]) & set(data[bname][2]))
+            out[rname]["repeat"] = dict(first_run=bname, paired_with_first_run=pairs(data[bname][2], data[rname][2], both),
+                                        flips=sum(data[bname][2][t] != data[rname][2][t] for t in both),
+                                        ratio_second_over_first=ratio(bl[rname], bl[bname], both),
+                                        per_task_ratio_min_max=[round(min(bl[rname][t] / bl[bname][t] for t in both), 2), round(max(bl[rname][t] / bl[bname][t] for t in both), 2)] if both else None)
     if "a1" in data:
         rs = {}
         for n in SIZES:
