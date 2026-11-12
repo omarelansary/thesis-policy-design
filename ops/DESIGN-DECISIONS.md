@@ -761,3 +761,6 @@ Applied: guard hardening (wildcard/parent/`..`/outside-workspace paths, no sanct
 - **Process notes:** an analysis pattern matched the CA repeat inside the CA arm (found and fixed before use); the plan 2 driver was stopped by process id between runs (a first `pkill` by name killed my own shell and started nothing); logs over 5 MB were compressed losslessly with hash checks.
 - **Not done and not mine:** the main study (recommendation, alternatives and cost in `EXTENSION-RESULTS.md` section 4); any push; any supervisor contact; any change to the approved policy.
 
+## WD-096 CA repeat on GLM (2026-11-12, AUTH-039)
+- After the human wrote that the key limit was raised (it read $80 with $15.83 headroom, as before; the account held $5.83), the one cheap outstanding cell ran under AUTH-039, recorded in the protocol first: **CA on GLM, repeated** ($0.405 against $0.349; 13 of 15 again; 2 tasks flipped; 0.55 of A1 and 0.18 of K0). The code agent's success lead is now consistent in direction on both models and both runs (MiniMax 12 and 12, GLM 13 and 13, against A1's 8, 9 and 11, 10), large enough to stand out of the noise on MiniMax only: suggestive, not shown. New spend under AUTH-039 about $10.18 of $12.00; KS-250 on GLM stays dropped. Nothing is queued.
+
