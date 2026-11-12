@@ -801,3 +801,8 @@ Lead's record (not the human's words): the message is the whole text. The scope,
 
 Lead's record (not the human's words): read as continuing AUTH-039 within its limits; no amount or arm was added, so the $12.00 new-spend limit stands.
 
+**AUTH-039 amendment (INT-T-065, `requirements/intake/2026-11-12-user-yes-both.md`, body sha256 `fb1515bf1f43...`):**
+> yes both
+
+Lead's record (not the human's words): answers the lead's question about running the MiniMax set under AUTH-039 and also the GLM versions. Read as: run cross-scenario memory, the PS repeat and the A1M repeat on both models; **AUTH-039's new-spend limit is raised from $12.00 to $14.00 by the ledger** (new spend was about $10.18; the three studies on both models are estimated at about $3.3; cumulative ledger cap 18.12, the harness cap is raised to match). Oracle A1 and matches-per-search are not included. Other limits of the AUTH-039 row stand.
+

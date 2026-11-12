@@ -89,7 +89,8 @@ def breakeven(rs):
 res = {}
 for model in ("mm", "glm"):
     P = PRICES[model]
-    arms = {"k0": [f"s[123]-{model}-k0*"], "a1": [f"s[123]-{model}-a1*"], "a1r2": [f"x-{model}-a1r2*"], "ps": [f"x-{model}-ps*"], "a1m": [f"x-{model}-a1m*"], "ca": [f"x-{model}-ca", f"x-{model}-ca-smoke", f"x-{model}-ca-r2"], "car2": [f"x-{model}-car2*"]}
+    arms = {"k0": [f"s[123]-{model}-k0*"], "a1": [f"s[123]-{model}-a1*"], "a1r2": [f"x-{model}-a1r2*"], "ps": [f"x-{model}-ps", f"x-{model}-ps-r2"], "psr2": [f"x-{model}-psr2", f"x-{model}-psr2-r2"],
+            "a1m": [f"x-{model}-a1m", f"x-{model}-a1m-r2"], "a1mr2": [f"x-{model}-a1mr2", f"x-{model}-a1mr2-r2"], "a1x": [f"x-{model}-a1x", f"x-{model}-a1x-r2"], "ca": [f"x-{model}-ca", f"x-{model}-ca-smoke", f"x-{model}-ca-r2"], "car2": [f"x-{model}-car2*"]}
     arms.update({f"ks{n}": [f"x-{model}-ks{n}*"] for n in SIZES})
     data, bl, out = {}, {}, {}
     for name, pats in arms.items():
@@ -114,13 +115,13 @@ for model in ("mm", "glm"):
                 out[name][f"{base}_spend_same_tasks"] = round(sum(bl[base][t] for t in both), 4)
                 out[name]["spend_same_tasks"] = round(sum(bl[name][t] for t in both), 4)
         ok = [r for r in rows if r.get("status") == "ok"]
-        if name == "ps":
+        if name in ("ps", "psr2"):
             out[name]["predictor_spend"] = round(sum(r["computed_cost"] for r in ok if r.get("n_tools") == 0), 4)
             nd = sum(p.get("declared_needed", 0) for p in per.values())
             nn = sum(p["needed"] for p in per.values())
             out[name]["selector"] = dict(needed=nn, needed_declared=nd, recall=round(nd / nn, 3) if nn else None, declared_mean=round(sum(p["declared"] for p in per.values()) / len(per), 1),
                                          tasks_missing_a_needed_api=sum(1 for p in per.values() if p.get("declared_needed", 0) < p["needed"]))
-        if name == "a1m":
+        if name in ("a1m", "a1mr2", "a1x"):
             a1per = data["a1"][1] if "a1" in data else {}
             same = [t for t in per if t in a1per]
             seeds = sum(len(p.get("seeds", [])) for p in per.values())
@@ -132,7 +133,7 @@ for model in ("mm", "glm"):
         if name == "ca":
             out[name]["code"] = dict(needed=sum(p["needed"] for p in per.values()), needed_named_in_code=sum(p.get("needed_called", 0) for p in per.values()),
                                      tool_calls_per_task=round(sum(p["tool_calls_total"] for p in per.values()) / len(per), 1))
-    for rname, bname in (("a1r2", "a1"), ("car2", "ca")):
+    for rname, bname in (("a1r2", "a1"), ("car2", "ca"), ("psr2", "ps"), ("a1mr2", "a1m")):
         if rname in data and bname in data:
             both = sorted(set(data[rname][2]) & set(data[bname][2]))
             out[rname]["repeat"] = dict(first_run=bname, paired_with_first_run=pairs(data[bname][2], data[rname][2], both),
