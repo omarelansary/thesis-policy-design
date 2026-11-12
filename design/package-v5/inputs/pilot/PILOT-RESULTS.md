@@ -32,6 +32,7 @@
 - **A1 was not tuned on test_normal;** no test_normal outcome was read or used.
 
 ## 4. Next scientifically justified step (for the human; the decision boundary)
+**Update 2026-11-12:** the extension (AUTH-039) has since run most of items 1 to 5 below; the current evidence and the decision are in `EXTENSION-RESULTS.md` section 4, which supersedes this section.
 The pilot answers "can this be run and is it cheap on a large toolset". It does not answer the thesis's combined question. Evidence, in order of value per dollar (estimates from `COMPETING-ARCHITECTURES.md` and `MEMORY-EVALUATION-ANALYSIS.md`, not new quotes):
 1. **Complete the pilot (about $0.3 to 0.6, credit needed):** the three GLM K0 tasks, so both models have 15 pairs. Low value on its own; do it only if credit is added anyway.
 2. **Regime-size sweep (tool-set size 15, 50, 150, 469 with the same tasks; about $3 to 6):** the thing the thesis needs most, because the saving above is the best case. It tests where deferral stops paying (P5 found break-even between 10 and 30 tools on ScaDS).

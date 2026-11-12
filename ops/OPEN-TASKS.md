@@ -8,6 +8,7 @@ Kept on `v5-p5-break-even`, with the records (WD-082 moved them here from the Li
 Windows/Linux switch). `ops/STATE.md` section A points here.
 
 ## 1. Waiting on a condition (the lead does these when the condition is met)
+- [ ] **Raise the API key's own limit** (the human's; $60, $0.11 left; the account holds about $10.11) so that `ext_plan2.sh` can run (A1 and CA repeats, CA on GLM, GLM sweep; ledger cap 16.00, AUTH-039). A waiter polls and starts it at $2.00 of headroom for 24 hours; otherwise run it by hand. Then re-run `tools/ext_analyze.py`, update `EXTENSION-RESULTS.md`, and bring the main-study decision (`EXTENSION-RESULTS.md` section 4) to the human.
 - [ ] **End-to-end study, from P3 and the preparation** (`05` section 3; V5-R17 open items a-c; `inputs/e2e/E2E-TASKS-DESIGN.md`):
       instruction-only arm; the stop's treatment of the tools array (V5-R02); model differences as an input to model choice; the
       run without "The task is doable" on the unchanged tasks. Waits for the end-to-end authorization.
