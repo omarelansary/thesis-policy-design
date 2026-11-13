@@ -8,6 +8,7 @@ Kept on `v5-p5-break-even`, with the records (WD-082 moved them here from the Li
 Windows/Linux switch). `ops/STATE.md` section A points here.
 
 ## 1. Waiting on a condition (the lead does these when the condition is met)
+- [ ] **Main study driver paused at the human's request (2026-11-13; 3 of 36 cells done):** the human is asking ScaDS for a rate range (`design/package-v5/inputs/main/SCADS-RATE-NOTES.md`). Restart: `design/package-v5/tools/run_scripts/main_plan.sh <progress file>` (done markers resume it).
 - [ ] **Fund the main study** (the human's; AUTH-040, `design/package-v5/inputs/main/MAIN-STUDY-PROTOCOL.md`): about $27 of credit and the API key's limit raised to about $100; `main_plan.sh` (running, polling) then continues by itself, or restart it by hand (done markers make it resume). When all 36 cells are done: `tools/main_analyze.py`, write `inputs/main/MAIN-RESULTS.md`, and bring the result and the thesis-framing question to the human.
 - [ ] **End-to-end study, from P3 and the preparation** (`05` section 3; V5-R17 open items a-c; `inputs/e2e/E2E-TASKS-DESIGN.md`):
       instruction-only arm; the stop's treatment of the tools array (V5-R02); model differences as an input to model choice; the
