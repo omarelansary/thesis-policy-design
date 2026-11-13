@@ -66,6 +66,7 @@ ap.add_argument("--max-calls", type=int, default=800)
 ap.add_argument("--key-headroom", type=float, default=0.45, help="stop cleanly before a task when the key's own limit has less than this left (at least 0.10)")
 ap.add_argument("--init-ledger", action="store_true", help="create the live ledger and the provider-usage baseline, then exit")
 ap.add_argument("--credit", action="store_true", help="print the ledger total, the provider-side usage since the pilot began and the key limit, then exit")
+ap.add_argument("--funds", action="store_true", help="print the account balance and the key's limit headroom (GET /credits and /key; no model request), then exit")
 ap.add_argument("--dry-run", action="store_true")
 ap.add_argument("--mock", action="store_true")
 ap.add_argument("--mock-fault", default="none", choices=["none", "cost_missing", "cost_zero", "cost_negative", "cost_string", "usage_missing",
@@ -73,10 +74,10 @@ ap.add_argument("--mock-fault", default="none", choices=["none", "cost_missing",
 args = ap.parse_args()
 
 # ---- validation before anything is created
-live = not (args.dry_run or args.mock or args.init_ledger or args.credit)
-if args.global_cap > 18.12:
-    sys.exit("the global cap may not exceed 18.12 (AUTH-039 as amended by INT-T-065: new spend at most $14.00 counted from the ledger value 4.1183 at its start; AUTH-038 had 9.50); nothing was run")
-if not (args.init_ledger or args.credit) and not (args.tag and args.arm and args.model):
+live = not (args.dry_run or args.mock or args.init_ledger or args.credit or args.funds)
+if args.global_cap > 47.40:
+    sys.exit("the global cap may not exceed 47.40 (AUTH-040: new spend at most $30.00 counted from the ledger value 17.4034 at its start; earlier limits: AUTH-039 amended 18.12, AUTH-038 9.50); nothing was run")
+if not (args.init_ledger or args.credit or args.funds) and not (args.tag and args.arm and args.model):
     sys.exit("--tag, --arm and --model are required; nothing was run")
 if args.surface_note and args.arm != "a1":
     sys.exit("--surface-note applies to a1 only; nothing was run")
@@ -152,6 +153,20 @@ if args.init_ledger:
     DEFAULT_LEDGER.write_text(json.dumps({"kind": "init", "ts": utc(), "note": "live pilot ledger (AUTH-038)"}) + "\n")
     BASELINE.write_text(json.dumps({"ts": utc(), **c}, indent=1))
     print(f"ledger and baseline created; provider-side usage at start ${c['usage']:.4f}, limit {c['limit']}, remaining {c['limit_remaining']}")
+    sys.exit(0)
+
+if args.funds:
+    import urllib.request
+    def _get(path):
+        req = urllib.request.Request(args.base.rstrip("/") + path, headers={"Authorization": "Bearer " + _KEY})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return json.load(r)["data"]
+    try:
+        cr, ky = _get("/credits"), _get("/key")
+        lim = ky.get("limit_remaining")
+        print(f"balance {cr['total_credits'] - cr['total_usage']:.4f} headroom {lim if lim is not None else 999999:.4f}")
+    except Exception as e:  # noqa: BLE001
+        print(f"balance unknown headroom unknown ({type(e).__name__})")
     sys.exit(0)
 
 if args.credit:
