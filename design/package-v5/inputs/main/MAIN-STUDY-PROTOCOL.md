@@ -31,3 +31,9 @@ New spend at most **$30.00** by the ledger from the ledger's $17.4034 (cumulativ
 
 ## Limitations stated in advance
 One benchmark (AppWorld dev, 57 tasks), two open-weight models on one route and one provider; K0 only on the pilot's 15 tasks; PS and CA are the benchmark's shipped methods and PS's 20-API cap and the predictor's demos are as shipped; GLM's cache behaviour on this route is not diagnosed; a code agent removes tool exposure altogether, so a result for CA is a result about a different cost mechanism, not about deferral; no test_normal, no real users, no per-user memory (memory was found not to move the bill at pilot scale and is not in this study).
+
+## Amendment (2026-11-13, after the first three cells, no analysis choice changed): revised cost estimate and funds status
+- **First three cells ran** (MiniMax, pass 1, chunk 0, 21 tasks each): A1 $0.476, PS $0.419, CA $0.553, all 20 of 21 passed (these fresh tasks are easier than the pilot's 15). CA cost about twice my per-task estimate ($0.026 against $0.0135); A1 and PS were close to theirs. The per-task estimates in the funds gate stay as written (they only decide when a run may start); the expected total is revised to about **$26 to 27** [S] (MiniMax about $7.8, GLM about $19, the GLM CA per-task cost being the main unknown), of which about $1.45 is spent.
+- **Funds:** the account holds $0.90 and the key's headroom is $10.91. The plan is waiting for funds (the gate for the next run, GLM A1 on chunk 0, is $2.37). **To finish the study: add about $27 of credit and raise the API key's limit to about $100** (key usage about $69). The plan starts runs as soon as both cover the next run's estimate plus $1.00 and polls for up to 72 hours from 2026-11-13 02:16 UTC.
+- No decision rule, arm, task, schedule or analysis step was changed by looking at these cells. The pilot's CA result (cheapest) did not repeat on chunk 0: that is a result to report, not a reason to change the plan.
+
