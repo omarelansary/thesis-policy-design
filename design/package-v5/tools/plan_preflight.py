@@ -72,7 +72,7 @@ def check_pass1():
     tasks = json.load(open(f"{MAIN}/MAIN-TASKS.json"))["tasks"]
     problems, notes = [], []
     for model in ("mm", "glm"):
-        for arm in ("a1", "ps", "ca"):
+        for arm in ("a1", "ps", "ca", "k0"):
             ok, bad_rows = set(), 0
             for d in sorted(glob.glob(f"{RUNS}/m1-{model}-{arm}-c*")):
                 if not os.path.exists(f"{d}/stats.json"):
@@ -85,7 +85,7 @@ def check_pass1():
                     if r.get("status") != "ok":
                         continue
                     n = r.get("n_tools")
-                    rule = {"a1": n == 17, "ps": n is not None and 0 <= n <= 20, "ca": n == 0}[arm]
+                    rule = {"a1": n == 17, "ps": n is not None and 0 <= n <= 20, "ca": n == 0, "k0": n == 469}[arm]
                     prov = r.get("provider") == "GMICloud"
                     cost, comp = r.get("cost"), r.get("computed_cost")
                     bill = cost is None or comp is None or abs(cost - comp) <= 1e-3 * max(abs(comp), 1e-9) + 1e-8

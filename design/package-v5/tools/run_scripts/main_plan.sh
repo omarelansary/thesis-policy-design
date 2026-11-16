@@ -1,6 +1,6 @@
 #!/bin/bash
 # Main study driver (AUTH-040; design/package-v5/inputs/main/MAIN-STUDY-PROTOCOL.md and CANONICAL-PLAN.md). Usage: main_plan.sh PROGRESS_FILE [print]
-# 2 passes x 3 chunks x 2 models x 3 arms (Latin-square arm order), one process per cell. Rules of this driver:
+# Pass 1: 3 chunks x 2 models x 4 arms (A1, PS, CA and K0; rotated order, K0 in every block); pass 2: 3 chunks x 2 models x 3 arms (K0 only once). One process per cell. Rules of this driver:
 #  - it refuses to start unless the human's go-ahead (gate G0) is recorded and the pinned files are unchanged (plan_preflight.py);
 #  - only one copy can run (a lock); the whole script is read before it runs, so editing the file later cannot corrupt a running copy;
 #  - a run starts only when the account balance and the key's limit headroom each cover its estimate plus $1.00 (otherwise it waits, polling, up to 72 hours)
@@ -19,12 +19,12 @@ TASKFILE=design/package-v5/inputs/main/MAIN-TASKS.json
 RUNS=${MAIN_RUNS:-design/package-v5/inputs/pilot/local/runs}
 DONE=${MAIN_DONE:-design/package-v5/inputs/pilot/local/main-done}
 LOCK=${MAIN_LOCK:-/tmp/main_plan.lock}
-CAP=${MAIN_CAP:-47.00}
+CAP=${MAIN_CAP:-62.00}
 POLLS=${MAIN_FUNDS_WAIT_POLLS:-432}
 mkdir -p "$DONE"
 declare -A FL=( [mm]="--model minimax/minimax-m3 --reasoning-enabled --price 0.24,0.048,0.96" [glm]="--model z-ai/glm-5.3 --reasoning-effort medium --price 0.70,0.13,2.2" )
-declare -A PT=( [mm_a1]=0.027 [mm_ps]=0.022 [mm_ca]=0.0135 [glm_a1]=0.05 [glm_ps]=0.07 [glm_ca]=0.023 )
-declare -A ORD=( [1_0]="a1 ps ca" [1_1]="ps ca a1" [1_2]="ca a1 ps" [2_0]="ca ps a1" [2_1]="a1 ca ps" [2_2]="ps a1 ca" )
+declare -A PT=( [mm_a1]=0.027 [mm_ps]=0.022 [mm_ca]=0.0135 [mm_k0]=0.071 [glm_a1]=0.05 [glm_ps]=0.07 [glm_ca]=0.023 [glm_k0]=0.147 )
+declare -A ORD=( [1_0]="a1 ps ca k0" [1_1]="ps ca k0 a1" [1_2]="ca k0 a1 ps" [2_0]="ca ps a1" [2_1]="a1 ca ps" [2_2]="ps a1 ca" )
 chunk_ids(){ python3 -I -c "import json,sys;print(' '.join(json.load(open('$TASKFILE'))['chunks'][int(sys.argv[1])]))" $1; }
 note(){ echo "$(date -u +%FT%TZ) $*" >> $PROG; }
 estimate(){ python3 -I -c "import sys;print(round(int(sys.argv[1])*float(sys.argv[2])*1.3,2))" $1 $2; }

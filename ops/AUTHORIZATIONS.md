@@ -837,3 +837,10 @@ Lead's record (not the human's words): the whole message is in the intake record
 > you can use multi agents ... you can even spaun biigeer models to test and audit when needed like opus or fabel but only when needed and with correct context so it doensot eat up the tokens for no reason
 
 Lead's record (not the human's words): the message also asks for one canonical plan with ticks and a progress percentage; that plan is `design/package-v5/inputs/main/CANONICAL-PLAN.md`.
+
+## AUTH-040 amendment and the start signal (typed message of 2026-11-16)
+**INT-T-070** (`requirements/intake/2026-11-16-user-add-k0-cap-increased.md`, body sha256 `9520d26525c0...`):
+> yes add K0, I increased the cap
+
+Lead's record (not the human's words): (1) **D1 is yes: K0 joins the main study** (arm K0, all definitions declared; one pass on the 57 dev tasks, both models, interleaved into the pass-1 blocks). **AUTH-040's new-spend limit is raised from $30.00 to $45.00 by the ledger** counted from the ledger's $17.4034 (cumulative hard cap 62.40; the driver's own cap 62.00); the estimate is $37 to 39 for the whole remaining study; all other AUTH-040 limits stand (funds gate, per-task stop, stop rules, no test_normal, no push). (2) **Gate G0 is met:** the human reports the cap increased; `design/package-v5/inputs/main/G0.json` names this intake file. (3) The same message is the "cap is increased" signal that AUTH-042 (the DeepSeek pilot) waits for; that pilot still needs its harness mode, its protocol and its audit before any request (plan items P4.02 to P4.05).
+

@@ -75,8 +75,8 @@ args = ap.parse_args()
 
 # ---- validation before anything is created
 live = not (args.dry_run or args.mock or args.init_ledger or args.credit or args.funds)
-if args.global_cap > 47.40:
-    sys.exit("the global cap may not exceed 47.40 (AUTH-040: new spend at most $30.00 counted from the ledger value 17.4034 at its start; earlier limits: AUTH-039 amended 18.12, AUTH-038 9.50); nothing was run")
+if args.global_cap > 62.40:
+    sys.exit("the global cap may not exceed 62.40 (AUTH-040 as amended by INT-T-070: new spend at most $45.00 counted from the ledger value 17.4034 at its start; earlier limits: AUTH-040 first 47.40, AUTH-039 amended 18.12, AUTH-038 9.50); nothing was run")
 if not (args.init_ledger or args.credit or args.funds) and not (args.tag and args.arm and args.model):
     sys.exit("--tag, --arm and --model are required; nothing was run")
 if args.surface_note and args.arm != "a1":

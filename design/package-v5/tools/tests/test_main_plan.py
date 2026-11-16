@@ -22,7 +22,7 @@ ids = []; i = a.index("--ids") + 1
 while i < len(a) and not a[i].startswith("--"): ids.append(a[i]); i += 1
 R = os.path.join(os.environ["MAIN_RUNS"], tag); os.makedirs(R + "/trace")
 open(os.environ["STUB_LOG"], "a").write(tag + " " + " ".join(ids) + "\n")
-n_tools = {"a1": 17, "ps": 3, "ca": 0}[arm]
+n_tools = {"a1": 17, "ps": 3, "ca": 0, "k0": 469}[arm]
 tasks, rows, stopped, code = {}, [], None, 0
 crash_tag = os.environ.get("STUB_CRASH_TAG", ""); infra_tag = os.environ.get("STUB_INFRA_TAG", ""); r2_fail = os.environ.get("STUB_R2_FAIL") == "1"
 many = os.environ.get("STUB_MANY_CRASH_TAG", "")
@@ -59,7 +59,7 @@ def setup(name, g0=True):
     if g0:
         json.dump({"intake": T + "/intake.md"}, open(T + "/main/G0.json", "w"))
     env = dict(os.environ, MAIN_DIR=T + "/main", MAIN_RUNS=T + "/runs", MAIN_DONE=T + "/done", MAIN_LEDGER=T + "/ledger.jsonl", MAIN_AUTHZ=T + "/authz.md",
-               MAIN_RUNNER=T + "/stub.sh", MAIN_LOCK=T + "/lock", MAIN_CAP="47", STUB_LOG=T + "/calls.log", MAIN_POLL_SECONDS="0", MAIN_FUNDS_WAIT_POLLS="1")
+               MAIN_RUNNER=T + "/stub.sh", MAIN_LOCK=T + "/lock", MAIN_CAP="62", STUB_LOG=T + "/calls.log", MAIN_POLL_SECONDS="0", MAIN_FUNDS_WAIT_POLLS="1")
     subprocess.run(["python3", "-I", "design/package-v5/tools/plan_preflight.py", "pins-update"], env=env, check=True, capture_output=True)
     return T, env
 
@@ -116,16 +116,16 @@ rc, log, prog = drive(T, env, 1)
 check("a changed pinned file stops the driver before any run", rc == 5 and not log and "changed" in prog, f"rc={rc}")
 
 T, env = setup("t8")
-open(T + "/ledger.jsonl", "w").write(json.dumps({"kind": "done", "spend": 46.9}) + "\n")
+open(T + "/ledger.jsonl", "w").write(json.dumps({"kind": "done", "spend": 61.9}) + "\n")
 rc, log, prog = drive(T, env, 1)
 check("ledger near the cap: the cell is not started", rc == 5 and not log and "preflight failed" in prog, f"rc={rc}")
 
 T, env = setup("t9")
-rc, log, prog = drive(T, env, 19)
-check("pass-2 start requires a passing pass-1 check (all 18 stub cells fine)", rc == 0 and "pass 1 sanity check passed" in prog and len(log) == 19, f"rc={rc} n={len(log)} prog={prog[-200:]}")
+rc, log, prog = drive(T, env, 25)
+check("pass-2 start requires a passing pass-1 check (all 24 stub cells fine)", rc == 0 and "pass 1 sanity check passed" in prog and len(log) == 25, f"rc={rc} n={len(log)} prog={prog[-200:]}")
 
 T, env = setup("t10")
-rc, log, prog = drive(T, env, 19, STUB_MANY_CRASH_TAG="m1-glm-ca-c0")
+rc, log, prog = drive(T, env, 25, STUB_MANY_CRASH_TAG="m1-glm-ca-c0")
 check("pass 1 with more than 3 tasks missing in an arm: pass 2 is not started", rc == 7 and "pass 1 sanity check failed" in prog, f"rc={rc} prog={prog[-250:]}")
 
 print("ALL PASSED" if ok else "SOME FAILED")
