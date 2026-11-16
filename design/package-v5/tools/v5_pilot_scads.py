@@ -61,11 +61,12 @@ ap.add_argument("--task-file", default=str(PILOT / "PILOT-TASKS.json"))
 ap.add_argument("--ids", nargs="*")
 ap.add_argument("--limit", type=int)
 ap.add_argument("--ledger", default=str(DEFAULT_LEDGER))
-ap.add_argument("--global-cap", type=float, default=9.50)
+ap.add_argument("--global-cap", type=float, default=40.0, help="reference units, not money (ScaDS is free)")
 ap.add_argument("--task-cap", type=float, default=0.75)
 ap.add_argument("--reserve", type=float, default=0.10)
 ap.add_argument("--max-calls", type=int, default=800)
 ap.add_argument("--min-interval", type=float, default=8.0, help="seconds between two requests (AUTH-042: at most 10 requests per minute; the harness is sequential, one in flight)")
+ap.add_argument("--out-tokens-per-min", type=int, default=7000, help="sliding-window pacing on output tokens (the key allows 10,000 per minute)")
 ap.add_argument("--max-requests-total", type=int, default=900, help="requests in the ScaDS ledger in all (AUTH-042: at most about 900)")
 ap.add_argument("--key-headroom", type=float, default=0.45, help="stop cleanly before a task when the key's own limit has less than this left (at least 0.10)")
 ap.add_argument("--init-ledger", action="store_true", help="create the live ledger and the provider-usage baseline, then exit")
@@ -74,7 +75,7 @@ ap.add_argument("--funds", action="store_true", help="print the account balance 
 ap.add_argument("--dry-run", action="store_true")
 ap.add_argument("--mock", action="store_true")
 ap.add_argument("--mock-fault", default="none", choices=["none", "cost_missing", "cost_zero", "cost_negative", "cost_string", "usage_missing",
-                                                          "http_402", "timeout_always", "other_provider", "no_provider", "ntools"])
+                                                          "http_402", "http_400", "timeout_always", "other_provider", "no_provider", "ntools"])
 args = ap.parse_args()
 
 # ---- validation before anything is created
@@ -92,6 +93,8 @@ if args.arm == "a1m" and not args.memory_file:
 if live:
     if args.key_headroom < 0.10:
         sys.exit("--key-headroom must be at least 0.10; nothing was run")
+    if args.min_interval < 6.0 or args.max_requests_total > 900 or args.out_tokens_per_min > 8000:
+        sys.exit("live ScaDS runs need --min-interval >= 6 (at most 10 requests per minute), --max-requests-total <= 900 and --out-tokens-per-min <= 8000 (AUTH-042 and the key limit of 10,000); nothing was run")
     if args.reserve < 0.10 or args.task_cap > 0.75 or args.max_calls > 800 or args.max_tokens > 16384:
         sys.exit("live runs need reserve >= 0.10, task-cap <= 0.75, max-calls <= 800, max-tokens <= 16384; nothing was run")
     if pathlib.Path(args.ledger).resolve() != DEFAULT_LEDGER.resolve():
@@ -284,6 +287,7 @@ def ledger_requests():
 
 
 _LAST_SENT = [0.0]
+_OUT_WIN = []                                              # (time, completion tokens) of the last minute
 CUR = {"task": None, "task_spend": 0.0, "run_spend": 0.0, "calls": 0, "fail_streak": 0, "surface": None, "called": [], "queries": [],
        "declared": None, "mock_step": 0, "last_prompt": 80000, "events": 0, "gaps": []}
 BASE_USAGE = json.load(open(BASELINE))["usage"] if live else None
@@ -467,6 +471,10 @@ def _mock_response(ckw):
     CUR["mock_step"] += 1
     st, surf = CUR["mock_step"], CUR["surface"]
     f = args.mock_fault
+    if f == "http_400":
+        e = RuntimeError("bad request")
+        e.status_code = 400
+        raise e
     if f == "http_402" and CUR["calls"] >= 1:
         e = RuntimeError("payment required")
         e.status_code = 402
@@ -520,6 +528,11 @@ def _get(*a, **kw):
             wait = args.min_interval - (time.time() - _LAST_SENT[0])
             if wait > 0:
                 time.sleep(wait)
+            while True:                                     # sliding window on output tokens: stay under the per-minute token limit
+                _OUT_WIN[:] = [(t_, c_) for t_, c_ in _OUT_WIN if time.time() - t_ < 60]
+                if sum(c_ for _, c_ in _OUT_WIN) < args.out_tokens_per_min or not _OUT_WIN:
+                    break
+                time.sleep(max(1.0, 61 - (time.time() - _OUT_WIN[0][0])))
             _LAST_SENT[0] = time.time()
         if CUR["task_spend"] + args.reserve / 2 > args.task_cap:
             raise TaskCap(f"task spend ${CUR['task_spend']:.4f} reached the per-task safety stop ${args.task_cap}")
@@ -565,7 +578,7 @@ def _get(*a, **kw):
             rec.update(status="error", error=type(e).__name__, http=code, latency_s=round(now() - t0, 2), prompt=0, cached=0, completion=0)
             with open(RUN / "trace" / "calls.jsonl", "a") as f:
                 f.write(json.dumps(rec) + "\n")
-            if code in (401, 402, 403):
+            if code in (400, 401, 402, 403):
                 raise Stop(f"endpoint refused with HTTP {code}") from None
             CUR["fail_streak"] += 1
             if CUR["fail_streak"] >= 2:
@@ -576,11 +589,15 @@ def _get(*a, **kw):
         u = d.get("usage")
         prov = d.get("provider")
         anomaly = None
+        cached_field = "absent"
         if not isinstance(u, dict):
             anomaly, prompt, cached, write, completion, computed, billed = "usage missing", 0, 0, 0, 0, est, None
         else:
             det, cdet = u.get("prompt_tokens_details") or {}, u.get("completion_tokens_details") or {}
-            prompt, cached, completion = u.get("prompt_tokens") or 0, det.get("cached_tokens") or 0, u.get("completion_tokens") or 0
+            prompt, cached, completion = u.get("prompt_tokens") or 0, det.get("cached_tokens") if det.get("cached_tokens") is not None else (u.get("prompt_cache_hit_tokens") or 0), u.get("completion_tokens") or 0
+            cached_field = "cached_tokens" if det.get("cached_tokens") is not None else ("prompt_cache_hit_tokens" if u.get("prompt_cache_hit_tokens") is not None else "absent")
+            if (prompt + completion) == 0:
+                anomaly = "usage empty (zero tokens)"
             write = det.get("cache_write_tokens") or 0
             computed = (prompt - cached - write) * PRICE[0] + cached * PRICE[1] + write * PRICE[0] + completion * PRICE[2]
             billed = u.get("cost")
@@ -598,7 +615,8 @@ def _get(*a, **kw):
         ch = (d.get("choices") or [{}])[0]
         msg = ch.get("message") or {}
         names = [((tc.get("function") or {}).get("name") or "") for tc in (msg.get("tool_calls") or [])]
-        rec.update(status="ok", model=d.get("model"), provider=prov, gen=d.get("id"), prompt=prompt, cached=cached, cache_write=write,
+        _OUT_WIN.append((time.time(), completion))
+        rec.update(status="ok", cached_field=cached_field, model=d.get("model"), provider=prov, gen=d.get("id"), prompt=prompt, cached=cached, cache_write=write,
                    completion=completion, reasoning_tokens=(u or {}).get("completion_tokens_details", {}).get("reasoning_tokens") if isinstance(u, dict) else None,
                    reasoning_chars=len(str(msg.get("reasoning") or msg.get("reasoning_content") or "")),
                    cost=billed if isinstance(billed, (int, float)) else None, computed_cost=round(computed, 8), tool_calls=names,
@@ -637,7 +655,7 @@ if args.arm == "ca":       # the shipped ReAct code agent config (experiments/co
                     "ignore_multiple_calls": True, "max_prompt_length": None, "max_output_length": None, "max_steps": 50, "log_lm_calls": True,
                     "skip_if_finished": False}
 credit0 = provider_check("start") if live else None
-meta = dict(tag=args.tag, arm=args.arm, model=args.model, base=args.base, provider=args.provider, seed=args.seed, temperature=args.temperature,
+meta = dict(tag=args.tag, arm=args.arm, model=args.model, base="(from the environment)", provider=args.provider, seed=args.seed, temperature=args.temperature,
             timeout=args.timeout, max_retries=args.max_retries, sdk_max_retries=0, max_tokens=args.max_tokens, k=args.k,
             surface_note=bool(args.surface_note), size=args.size, dist_seed=args.dist_seed,
             memory_file_sha256=hashlib.sha256(open(args.memory_file, "rb").read()).hexdigest() if args.memory_file else None, price=args.price, global_cap=args.global_cap, task_cap=args.task_cap, reserve=args.reserve,

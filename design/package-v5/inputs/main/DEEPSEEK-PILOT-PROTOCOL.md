@@ -30,3 +30,12 @@ Per arm: tasks run and passed (evaluator), requests, steps, prompt, cached and o
 
 ## Limits stated in advance
 15 tasks, one pass, one run per cell: no interval, no ranking; a smaller served model may loop or fail more for reasons unrelated to the designs; the route differs from OpenRouter's; the reference-unit ledger is not money; the results say nothing about GLM-5.3 or MiniMax-M3.
+
+## Amendment after the independent audit AU2 (2026-11-16, before any ScaDS request; the audit's ten findings were checked against the code and applied)
+- **Exact command per cell:** `design/package-v5/tools/run_scripts/pilot_run_scads.sh --tag dsp-<arm> --arm <a1|ps|ca|k0> --model deepseek-ai/DeepSeek-V4.1-Flash --price 0.2,0.02,0.6 --global-cap 40 --min-interval 8 --out-tokens-per-min 7000 --max-requests-total 900` (default task file = the 15 pilot tasks). One cell at a time (the run script holds a lock). The ledger is created once with `--init-ledger`.
+- **Reference units:** the price is 0.2, 0.02 and 0.6 per million tokens (fresh input, cached input, output), chosen only so that the per-task stop of 0.75 does not cut a K0 task of about ten 80,000-token requests for price reasons. Tasks stopped at the cost cap are reported **split by whether their cached share was low or normal**.
+- **R2 is tested from `trace/calls.jsonl`:** every ok row carries `cached_field` (`cached_tokens`, the DeepSeek-native `prompt_cache_hit_tokens`, or `absent`); R2 passes only if no ok row says `absent`. Also checked after the run: every response's `model` field names DeepSeek-V4.1-Flash.
+- **R1:** an HTTP 400 now stops the run at once (the smoke rule); a task that ends as `ended_without_complete` after a request error is **not** counted as finished. A usage object with zero tokens is a spend anomaly and stops the run.
+- **Pacing:** besides the 8-second gap, a sliding window keeps output tokens below 7,000 per minute (the key allows 10,000; the earlier probe measured only tiny outputs). The harness refuses live settings above AUTH-042 (gap under 6 seconds, more than 900 requests, more than 8,000 output tokens per minute).
+- **Privacy:** the run records no longer store the base URL. `console.log` and `lm_calls.jsonl` of ScaDS runs may contain text from error messages (a 429 message carried a key-derived identifier): they stay local and are **not read into reports or notes**.
+- **PS:** the benchmark's predictor always adds `supervisor.complete_task`, so at least one tool is declared; R3's PS measure counts tasks with at least two declared tools.
