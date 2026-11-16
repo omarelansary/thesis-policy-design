@@ -525,15 +525,16 @@ def _get(*a, **kw):
         if ledger_requests() >= args.max_requests_total:
             raise Stop(f"the ScaDS ledger holds {ledger_requests()} requests; the cap is {args.max_requests_total} (AUTH-042)")
         if not args.mock:                                   # pacing: at most one request every --min-interval seconds
-            wait = args.min_interval - (time.time() - _LAST_SENT[0])
-            if wait > 0:
-                time.sleep(wait)
-            while True:                                     # sliding window on output tokens: stay under the per-minute token limit
-                _OUT_WIN[:] = [(t_, c_) for t_, c_ in _OUT_WIN if time.time() - t_ < 60]
+            # AppWorld freezes the wall clock inside a task, so all pacing uses the harness clock now() (os.times based, not frozen); a frozen clock stalled the first attempt
+            wait = args.min_interval - (now() - _LAST_SENT[0])
+            if wait > 0 and _LAST_SENT[0] > 0:
+                time.sleep(min(wait, args.min_interval))
+            for _ in range(3):                              # sliding window on output tokens; at most 3 waits of about a minute, never an unbounded loop
+                _OUT_WIN[:] = [(t_, c_) for t_, c_ in _OUT_WIN if now() - t_ < 60]
                 if sum(c_ for _, c_ in _OUT_WIN) < args.out_tokens_per_min or not _OUT_WIN:
                     break
-                time.sleep(max(1.0, 61 - (time.time() - _OUT_WIN[0][0])))
-            _LAST_SENT[0] = time.time()
+                time.sleep(min(65.0, max(1.0, 61 - (now() - _OUT_WIN[0][0]))))
+            _LAST_SENT[0] = now()
         if CUR["task_spend"] + args.reserve / 2 > args.task_cap:
             raise TaskCap(f"task spend ${CUR['task_spend']:.4f} reached the per-task safety stop ${args.task_cap}")
         if CUR["calls"] >= args.max_calls:
@@ -615,7 +616,7 @@ def _get(*a, **kw):
         ch = (d.get("choices") or [{}])[0]
         msg = ch.get("message") or {}
         names = [((tc.get("function") or {}).get("name") or "") for tc in (msg.get("tool_calls") or [])]
-        _OUT_WIN.append((time.time(), completion))
+        _OUT_WIN.append((now(), completion))
         rec.update(status="ok", cached_field=cached_field, model=d.get("model"), provider=prov, gen=d.get("id"), prompt=prompt, cached=cached, cache_write=write,
                    completion=completion, reasoning_tokens=(u or {}).get("completion_tokens_details", {}).get("reasoning_tokens") if isinstance(u, dict) else None,
                    reasoning_chars=len(str(msg.get("reasoning") or msg.get("reasoning_content") or "")),
