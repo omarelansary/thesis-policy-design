@@ -16,8 +16,9 @@ except Exception:  # noqa: BLE001
 stopped = st.get("stopped") or ""
 done = {t for t, r in st["tasks"].items() if r.get("exception") in (None, "TaskCap")}
 last = rows[-1] if rows else {}
-# infra = a provider-side failure of ONE request: an answer flagged finish_reason "error" with cost 0 or no usage, or an empty answer (no usage, no finish reason) after a long wait
+# infra = a provider-side failure of ONE request: an answer flagged finish_reason "error" with cost 0 or no usage, an empty answer (no usage, no finish reason) after a long wait, or two server errors (HTTP 500, 502, 503, 504) in a row
 infra = (("provider cost unusable (0)" in stopped and last.get("finish_reason") == "error")
-         or ("usage missing" in stopped and last.get("finish_reason") in ("error", None) and last.get("anomaly") == "usage missing"))
+         or ("usage missing" in stopped and last.get("finish_reason") in ("error", None) and last.get("anomaly") == "usage missing")
+         or ("two failed model calls in a row" in stopped and len(rows) >= 2 and all(r.get("status") == "error" and r.get("http") in (500, 502, 503, 504) for r in rows[-2:])))
 kind = "none" if not stopped else "key" if "key limit headroom" in stopped else "infra" if infra else "other"
 print(kind, *[i for i in ids if i not in done])

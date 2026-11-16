@@ -35,6 +35,10 @@ for k, t in enumerate(ids):
     if tag == infra_tag and k == 1:
         rows.append({"task": t, "status": "ok", "n_tools": n_tools, "provider": "GMICloud", "finish_reason": "error", "cost": 0, "computed_cost": 0.01})
         stopped = "spend anomaly: provider cost unusable (0); ledgered at $0.01"; code = 3; tasks[t] = {"exception": "Stop"}; break
+    if tag == os.environ.get("STUB_5XX_TAG", "") and k == 1:
+        for _ in range(2):
+            rows.append({"task": t, "status": "error", "http": 502, "n_tools": n_tools})
+        stopped = "two failed model calls in a row (InternalServerError, HTTP 502)"; code = 3; tasks[t] = {"exception": "Stop"}; break
     if tag == os.environ.get("STUB_EMPTY_TAG", "") and k == 1:
         rows.append({"task": t, "status": "ok", "n_tools": n_tools, "provider": "GMICloud", "finish_reason": None, "cost": None, "computed_cost": 0.05, "anomaly": "usage missing"})
         stopped = "spend anomaly: usage missing; ledgered at $0.05"; code = 3; tasks[t] = {"exception": "Stop"}; break
@@ -106,6 +110,10 @@ check("provider error: rerun of the unfinished tasks once, then done", rc == 0 a
 T, env = setup("t4b")
 rc, log, prog = drive(T, env, 1, STUB_EMPTY_TAG="m1-mm-a1-c0")
 check("empty provider answer (no usage, no finish reason): rerun of the unfinished tasks once, then done", rc == 0 and len(log) == 2 and log[1].startswith("m1-mm-a1-c0-r2 ") and os.path.exists(T + "/done/m1-mm-a1-c0"), f"rc={rc} log={[l[:40] for l in log]}")
+
+T, env = setup("t4c")
+rc, log, prog = drive(T, env, 1, STUB_5XX_TAG="m1-mm-a1-c0")
+check("two server errors (HTTP 502) in a row: rerun of the unfinished tasks once, then done", rc == 0 and len(log) == 2 and log[1].startswith("m1-mm-a1-c0-r2 ") and os.path.exists(T + "/done/m1-mm-a1-c0"), f"rc={rc} log={[l[:40] for l in log]}")
 
 T, env = setup("t5")
 rc, log, prog = drive(T, env, 1, STUB_CRASH_TAG="m1-mm-a1-c0", STUB_R2_FAIL="1")
