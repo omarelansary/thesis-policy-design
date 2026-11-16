@@ -3,7 +3,7 @@
 Written 2026-11-16 by the lead (AUTH-043 allows audit agents; this plan is gate AU1). **This is the only plan.** If anything else (a chat message, an older note) disagrees with it, this file wins until it is changed here, with an entry in the change log (section 9). It is a plan, not an authorization: what may run is decided by `ops/AUTHORIZATIONS.md` and the human's words.
 
 <!--PROGRESS-->
-**Progress (core scope): 20.8%** (41 of 197 effort points; 22 of 75 items). **With the conditional items: 11.7%** (41 of 351 points; 22 of 86 items).
+**Progress (core scope): 26.4%** (52 of 197 effort points; 27 of 75 items). **With the conditional items: 14.8%** (52 of 351 points; 27 of 86 items).
 
 | Phase (all items, core and conditional) | Done / items | Points done / total |
 |---|---|---|
@@ -11,7 +11,7 @@ Written 2026-11-16 by the lead (AUTH-043 allows audit agents; this plan is gate 
 | P1 | 5 / 5 | 10 / 10 (100%) |
 | P2 | 4 / 40 | 10 / 115 (9%) |
 | P3 | 1 / 3 | 2 / 21 (10%) |
-| P4 | 5 / 11 | 12 / 24 (50%) |
+| P4 | 10 / 11 | 23 / 24 (96%) |
 | P5 | 0 / 7 | 0 / 17 (0%) |
 | P6 | 0 / 8 | 0 / 84 (0%) |
 | P7 | 0 / 3 | 0 / 70 (0%) |
@@ -141,11 +141,11 @@ Order: P0 and P1 now; P2 and P4 run side by side after G0 (P4 needs its harness 
 - [x] P4.03 | Mock tests of the ScaDS mode on all four arms plus faults (429, 401, missing usage) | w=2 | scope=core | who=L | done-when: all exit as designed, 0 real requests
 - [x] P4.04 | The DeepSeek pilot protocol, `design/package-v5/inputs/main/DEEPSEEK-PILOT-PROTOCOL.md` (to create), written and committed before the first request: arms K0, A1, PS, CA; the 15 pilot tasks; one pass; pacing; the pass rules R1 (at least 90% of the 60 task-runs finish after one rerun), R2 (usage and cached tokens on every request), R3 (A1 wrong-call share under 20%, PS list readable in 90% of tasks, CA code runs in 90%), R4 (no arm at the cap on more than 20% of tasks); the price rule of P4.01; the stop rules and the request cap of P4.02; at most 10 requests per minute and one in flight | w=2 | scope=core | who=L | done-when: written (committed together with the audit fixes before the first request), sha recorded
 - [x] P4.05 | AU2: audit of the harness diff and the protocol of P4.04 (see section 5) | w=2 | scope=core | who=A | done-when: report read, findings applied
-- [ ] P4.06 | DeepSeek pilot cell K0 (15 tasks); **preconditions: P0.05 (G0), P4.04 committed and P4.05 findings applied** | w=2 | scope=core | who=L | done-when: run finished, evaluation present
-- [ ] P4.07 | DeepSeek pilot cell A1 | w=2 | scope=core | who=L | done-when: same
-- [ ] P4.08 | DeepSeek pilot cell PS | w=2 | scope=core | who=L | done-when: same
-- [ ] P4.09 | DeepSeek pilot cell CA | w=2 | scope=core | who=L | done-when: same
-- [ ] P4.10 | Pilot analysed against R1 to R4; the pilot results note (to create) with counts only; the full-study decision D3 prepared | w=3 | scope=core | who=L | done-when: each rule has a number and a verdict
+- [x] P4.06 | DeepSeek pilot cell K0 (15 tasks); **preconditions: P0.05 (G0), P4.04 committed and P4.05 findings applied** | w=2 | scope=core | who=L | done-when: run finished, evaluation present
+- [x] P4.07 | DeepSeek pilot cell A1 | w=2 | scope=core | who=L | done-when: same
+- [x] P4.08 | DeepSeek pilot cell PS | w=2 | scope=core | who=L | done-when: same
+- [x] P4.09 | DeepSeek pilot cell CA | w=2 | scope=core | who=L | done-when: same
+- [x] P4.10 | Pilot analysed against R1 to R4; the pilot results note `design/package-v5/inputs/main/DEEPSEEK-PILOT-RESULTS.md` with counts only; the full-study decision D3 prepared | w=3 | scope=core | who=L | done-when: each rule has a number and a verdict
 - [ ] P4.11 | D3 decided by the human | w=1 | scope=core | who=H | done-when: words recorded
 
 ### Phase 5. Analysis and write-up of the core study
@@ -197,4 +197,4 @@ Core runs left: **$22 to 25** (MiniMax about $6, GLM about $16 to 19; the GLM co
 - 2026-11-16 (later): the first K0 cell stopped after 20 of 21 tasks on an empty provider answer (no usage, no finish reason, 125 s): the resume helper only knew `finish_reason: error`, so the driver stopped instead of rerunning once. Widened (pinned file `ext_resume.py` changed, pins updated, offline test added, protocol amendment written); the key limit was raised to 120 by the human in the meantime (headroom $49).
 - 2026-11-16 (later): the GLM code-agent cell stopped on two HTTP 502 errors in a row (provider). Helper widened for 5xx pairs (pins updated, offline test added, protocol amendment). Third provider-side variant seen in this study (error flag, empty answer, 5xx pair): the pattern is stable, so the driver restarts are routine and recorded each time.
 - 2026-11-16 (later): a false alarm in the driver: after a rerun of two or more tasks it reported them "MISSING" (the task list was passed to the helper as one quoted string). The rerun itself had completed both tasks (checked in the run's records: no exception, 26 ok requests); the cell is complete (21 tasks) and was correctly marked done. Fixed in `main_plan.sh` (unquoted list), new offline test (two crashed tasks; 13 tests pass), the false `.missing` marker removed. The copy of the driver now running still has the cosmetic bug until its next restart; no data is affected. I had told the human the cell was complete before checking the rerun's records; it was, but the check should come first.
-
+- 2026-11-16 (later): the DeepSeek pilot is finished: four cells, 60 of 60 task-runs finished, rules R1 to R4 all pass (results note written; counts only). Decision D3 (a full DeepSeek study) is the human's and is not started.

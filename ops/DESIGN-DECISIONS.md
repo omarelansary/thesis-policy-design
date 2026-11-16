@@ -788,3 +788,9 @@ Applied: guard hardening (wildcard/parent/`..`/outside-workspace paths, no sanct
 - **Not applied as proposed:** a manual pass-1 checkpoint file that stops pass 2 (an automatic sanity gate plus an advisory audit instead). **Open for the human:** D1 (K0), H1 (credit, key limit, go-ahead).
 - No run, no spend, no change to any arm, task, model or prompt. No push.
 
+## WD-101 Main study started, K0 added, DeepSeek pilot run (2026-11-16, INT-T-070, AUTH-040 amended, AUTH-042)
+- **Authority:** the human wrote "yes add K0, I increased the cap" (INT-T-070): D1 yes (K0 in the core, one pass, AUTH-040's new-spend limit $45.00, hard cap 62.40) and gate G0 (also AUTH-042's start signal). The canonical plan (`inputs/main/CANONICAL-PLAN.md`, 26% core progress) governs.
+- **Main study (OpenRouter):** driver `main_plan.sh` running; 8 cells of 42 done (chunk 0 of pass 1: A1, PS, CA, K0 on both models, 21 tasks each). Three provider-side variants were met and handled by "rerun the unfinished tasks once" (an error-flagged answer earlier; an empty answer; two HTTP 502 in a row); the helper was widened each time with a pinned-file update, an offline test and a protocol amendment; a false MISSING alarm (quoting bug) fixed. Offline driver tests: 13 pass.
+- **DeepSeek-V4.1-Flash pilot (ScaDS, free):** separate harness `v5_pilot_scads.py` (the pinned OpenRouter harness untouched), protocol written first, audit AU2 (ten findings applied), a stalled first attempt (frozen clock in AppWorld: pacing fixed) recorded; four cells, 60 of 60 task-runs finished, **rules R1 to R4 all pass** (`inputs/main/DEEPSEEK-PILOT-RESULTS.md`). The order of designs depends on the cached/fresh price ratio on this route; no ranking. **D3 (a full DeepSeek study) is the human's.**
+- **Not done and not mine:** the full DeepSeek study; the rest of the main study (running); any push; any supervisor contact.
+
