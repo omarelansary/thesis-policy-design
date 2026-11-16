@@ -15,6 +15,9 @@ except Exception:  # noqa: BLE001
     sys.exit(0)
 stopped = st.get("stopped") or ""
 done = {t for t, r in st["tasks"].items() if r.get("exception") in (None, "TaskCap")}
-kind = "none" if not stopped else "key" if "key limit headroom" in stopped else \
-    "infra" if (("provider cost unusable (0)" in stopped or "usage missing" in stopped) and rows and rows[-1].get("finish_reason") == "error") else "other"
+last = rows[-1] if rows else {}
+# infra = a provider-side failure of ONE request: an answer flagged finish_reason "error" with cost 0 or no usage, or an empty answer (no usage, no finish reason) after a long wait
+infra = (("provider cost unusable (0)" in stopped and last.get("finish_reason") == "error")
+         or ("usage missing" in stopped and last.get("finish_reason") in ("error", None) and last.get("anomaly") == "usage missing"))
+kind = "none" if not stopped else "key" if "key limit headroom" in stopped else "infra" if infra else "other"
 print(kind, *[i for i in ids if i not in done])

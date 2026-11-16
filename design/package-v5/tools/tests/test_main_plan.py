@@ -35,6 +35,9 @@ for k, t in enumerate(ids):
     if tag == infra_tag and k == 1:
         rows.append({"task": t, "status": "ok", "n_tools": n_tools, "provider": "GMICloud", "finish_reason": "error", "cost": 0, "computed_cost": 0.01})
         stopped = "spend anomaly: provider cost unusable (0); ledgered at $0.01"; code = 3; tasks[t] = {"exception": "Stop"}; break
+    if tag == os.environ.get("STUB_EMPTY_TAG", "") and k == 1:
+        rows.append({"task": t, "status": "ok", "n_tools": n_tools, "provider": "GMICloud", "finish_reason": None, "cost": None, "computed_cost": 0.05, "anomaly": "usage missing"})
+        stopped = "spend anomaly: usage missing; ledgered at $0.05"; code = 3; tasks[t] = {"exception": "Stop"}; break
     tasks[t] = {"exception": exc, "terminated": "completed_called"}
     rows.append({"task": t, "status": "ok", "n_tools": n_tools, "provider": "GMICloud", "finish_reason": "tool_calls", "cost": 0.01, "computed_cost": 0.01})
 st = {"tasks": tasks}
@@ -99,6 +102,10 @@ check("crashed task: rerun once as -r2 with only that task, then done", rc == 0 
 T, env = setup("t4")
 rc, log, prog = drive(T, env, 1, STUB_INFRA_TAG="m1-mm-a1-c0")
 check("provider error: rerun of the unfinished tasks once, then done", rc == 0 and len(log) == 2 and log[1].startswith("m1-mm-a1-c0-r2 ") and len(log[1].split()) == 1 + len(ids0) - 1 and os.path.exists(T + "/done/m1-mm-a1-c0"), f"rc={rc} log={[l[:40] for l in log]}")
+
+T, env = setup("t4b")
+rc, log, prog = drive(T, env, 1, STUB_EMPTY_TAG="m1-mm-a1-c0")
+check("empty provider answer (no usage, no finish reason): rerun of the unfinished tasks once, then done", rc == 0 and len(log) == 2 and log[1].startswith("m1-mm-a1-c0-r2 ") and os.path.exists(T + "/done/m1-mm-a1-c0"), f"rc={rc} log={[l[:40] for l in log]}")
 
 T, env = setup("t5")
 rc, log, prog = drive(T, env, 1, STUB_CRASH_TAG="m1-mm-a1-c0", STUB_R2_FAIL="1")
