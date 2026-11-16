@@ -53,7 +53,7 @@ go(){ local tag=$1 ids=$2 est=$3 rc_first kind rem kind2 rem2; shift 3
     note "$tag: $kind: rerunning the $(echo $rem | wc -w) unfinished tasks once as $tag-r2 ($rem)"
     ready $est
     once $tag-r2 "$rem" "$@" || { note "STOP PLAN after $tag-r2 (the rerun stopped)"; exit 3; }
-    read kind2 rem2 < <(python3 -I $HELP $tag-r2 "$rem")
+    read kind2 rem2 < <(python3 -I $HELP $tag-r2 $rem)       # unquoted on purpose: one argument per task id
     if [ -n "$rem2" ]; then note "MISSING after the rerun, listed and not hidden: $tag: $rem2"; echo "$rem2" > $DONE/$tag.missing; fi
     touch $DONE/$tag; return 0
   fi

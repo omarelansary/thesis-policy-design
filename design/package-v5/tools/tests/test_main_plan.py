@@ -30,6 +30,7 @@ for k, t in enumerate(ids):
     exc = None
     if tag == crash_tag and k == 0: exc = "AttributeError"
     if tag == crash_tag + "-r2" and r2_fail and k == 0: exc = "AttributeError"
+    if tag == os.environ.get("STUB_CRASH2_TAG", "") and k < 2: exc = "AttributeError"
     if tag == many and k < 5: exc = "AttributeError"
     if tag == many + "-r2" and k < 5: exc = "AttributeError"
     if tag == infra_tag and k == 1:
@@ -102,6 +103,10 @@ T, env = setup("t3")
 rc, log, prog = drive(T, env, 1, STUB_CRASH_TAG="m1-mm-a1-c0")
 ids0 = TASKS["chunks"][0]
 check("crashed task: rerun once as -r2 with only that task, then done", rc == 0 and len(log) == 2 and log[1] == f"m1-mm-a1-c0-r2 {ids0[0]}" and os.path.exists(T + "/done/m1-mm-a1-c0") and not os.path.exists(T + "/done/m1-mm-a1-c0.missing"), f"rc={rc} log={log}")
+
+T, env = setup("t3b")
+rc, log, prog = drive(T, env, 1, STUB_CRASH2_TAG="m1-mm-a1-c0")
+check("two crashed tasks: rerun together, nothing falsely reported missing", rc == 0 and len(log) == 2 and log[1].split()[1:] == ids0[:2] and not os.path.exists(T + "/done/m1-mm-a1-c0.missing") and "MISSING" not in prog, f"rc={rc} log={[l[:60] for l in log]} prog={prog[-150:]}")
 
 T, env = setup("t4")
 rc, log, prog = drive(T, env, 1, STUB_INFRA_TAG="m1-mm-a1-c0")
