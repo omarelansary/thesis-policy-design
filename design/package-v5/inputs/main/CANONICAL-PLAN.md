@@ -57,6 +57,20 @@ Rule: one agent per gate at most (AUTH-043: 8 launches in all); each gets only t
 | AU6 | before the results are reported (P5.05) | the results file and the numbers file | Is every sentence supported by a number, and is any claim made that the protocol forbids (equivalence, pooling models)? |
 
 ## 6. The plan
+**Phase map (what each phase is for).**
+| Phase | Purpose | Needs first | Produces | Who |
+|---|---|---|---|---|
+| P0 Authority | Every instruction of the human is recorded and every start is permitted | the human's words | intake files, AUTH rows, the start rule G0 | lead, human |
+| P1 This plan | One checked plan with a progress figure | P0 | this file, the audit report, the commit | lead, audit agent |
+| P2 Core runs | Cost and success of A1, PS and CA on 57 dev tasks, two models, two passes (the main study) | G0, funds | 36 finished cells, the raw run records | lead |
+| P3 K0 reference | The all-tools baseline on the same 57 tasks (only if D1 is yes) | D1, P2 pass 1 | 6 finished cells | lead |
+| P4 DeepSeek pilot | Can a third model, on the free university API, run the four designs at all? | G0, ScaDS mode, its audit | 4 cells on 15 tasks, a pass or fail against rules R1 to R4 | lead |
+| P5 Analysis and write-up | Turn the runs into estimates with honest error bars, audited | P2 (and P3 if chosen) | the numbers file, the results note, updated records | lead, audit agents |
+| P6 Group B | When does each design work, and does a staged memory-aware policy beat them? | D2, P5 | hybrid, size sweep at scale, memory seeds on siblings | lead (cond) |
+| P7 Group C | Is the pattern special to these models, this route, these tasks? | D3 to D5 | full DeepSeek study, GLM on ScaDS, held-out tasks | lead (cond) |
+| P8 Close | Everything checked, committed, reported | all core items | the final report | lead |
+Order: P0 and P1 now; P2 and P4 run side by side after G0 (P4 needs its harness mode and audit first); P3 after pass 1 of P2; P5 starts when pass 1 is complete and finishes after pass 2; P6 and P7 only on the human's decisions.
+
 ### Phase 0. Authority and records
 - [x] P0.01 | AUTH-040 recorded (INT-T-066, the main study) | w=1 | scope=core | who=L | done-when: row and verbatim text in `ops/AUTHORIZATIONS.md`
 - [x] P0.02 | AUTH-041 recorded and the ScaDS probe run (INT-T-067); limits note written | w=1 | scope=core | who=L | done-when: `design/package-v5/inputs/main/SCADS-LIMITS.md` exists
