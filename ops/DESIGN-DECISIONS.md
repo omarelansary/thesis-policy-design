@@ -776,3 +776,8 @@ Applied: guard hardening (wildcard/parent/`..`/outside-workspace paths, no sanct
 - **Waiting for the human:** the plan is polling for funds (account $0.90, key headroom $10.91). **Needed: about $27 of credit and the key limit raised to about $100.** Estimate [S] about $26 to 27 in all.
 - **Not done and not mine:** adding funds, raising the key limit, K0 in the main study, any push, any supervisor contact, any change to the approved policy.
 
+## WD-099 ScaDS limits measured (2026-11-16, AUTH-041, INT-T-067)
+- **Why:** the ScaDS administrator said custom limits are not possible (other users share the service) and that limits are per model; the human asked the lead to find out and then choose the study's size and routes. Authority: AUTH-041 (the probe only: at most 60 tiny requests; 25 sent; no spend; credentials from the environment only).
+- **Result** (`design/package-v5/inputs/main/SCADS-LIMITS.md`): per key and per model, readable from LiteLLM headers. GLM-5.3 2 requests/min (3,000 tokens/min, 4 parallel, context 524k); DeepSeek-V4.1-Flash 60/min (10,000, 6, 1,049k); MiniMax-M3.1-Flash 30/min; GLM-5.3-Flash 60/min; others 20 to 250/min. **The token limit does not count input tokens**, so only requests per minute and parallelism bind. MiniMax-M3 is no longer served. GLM-5.3 on ScaDS needs at least 21 to 24 hours for the minimum checkpoint's GLM share.
+- **Not done and not mine:** the choice of option (the human's); any ScaDS study run; the main study stays paused (3 of 36 cells; AUTH-040); no push.
+
