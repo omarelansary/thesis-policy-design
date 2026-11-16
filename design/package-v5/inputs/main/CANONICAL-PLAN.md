@@ -1,0 +1,176 @@
+# Canonical plan: from the pilot to a defensible result (one plan, tick the boxes)
+
+Written 2026-11-16 by the lead (AUTH-043 allows audit agents; this plan is gate AU1). **This is the only plan.** If anything else (a chat message, an older note) disagrees with it, this file wins until it is changed here, with an entry in the change log (section 9). It is a plan, not an authorization: what may run is decided by `ops/AUTHORIZATIONS.md` and the human's words.
+
+<!--PROGRESS-->
+**Progress (core scope): 11.2%** (19 of 170 effort points; 11 of 69 items). **With the conditional items: 5.5%** (19 of 346 points; 11 of 84 items).
+
+| Phase (all items, core and conditional) | Done / items | Points done / total |
+|---|---|---|
+| P0 | 4 / 7 | 4 / 7 (57%) |
+| P1 | 4 / 4 | 6 / 6 (100%) |
+| P2 | 3 / 39 | 9 / 114 (8%) |
+| P3 | 0 / 3 | 0 / 21 (0%) |
+| P4 | 0 / 11 | 0 / 24 (0%) |
+| P5 | 0 / 7 | 0 / 17 (0%) |
+| P6 | 0 / 8 | 0 / 84 (0%) |
+| P7 | 0 / 3 | 0 / 70 (0%) |
+| P8 | 0 / 2 | 0 / 3 (0%) |
+<!--/PROGRESS-->
+
+How to read: each item is `- [ ] ID | what | w=effort points | scope=core or cond | who=L lead, A audit agent, H human | done-when: the test that must be true`. `[x]` = done and checked. Weights are effort points fixed when written (core cells 3, DeepSeek and sweep cells 2, other work 1 to 4); **no item is removed or re-weighted to raise the percentage**. `cond` items wait for a decision of the human and join `core` only when that decision is recorded (logged in section 9). Check the arithmetic and the file paths any time: `python3 -I design/package-v5/tools/plan_progress.py --write --check`.
+
+## 1. Goal and what "done" means
+**Goal:** a defensible estimate of what each way of giving tools to an agent costs and how often tasks still succeed, on AppWorld dev, for two models, with run-to-run noise measured, plus a third-model pilot, written up with honest limits. **Done** = every `core` item ticked, the results file audited (AU6), the records updated, `tools/verify_workspace.py` showing only the known failures, everything committed locally (no push), and the human holds a short report with the open decisions.
+
+## 2. Authority (what is allowed now) and what is not
+| Work | Covered by | Not covered (needs the human's words and a new AUTH) |
+|---|---|---|
+| Core runs: A1, PS, CA on 57 dev tasks, GLM-5.3 and MiniMax-M3, two passes, OpenRouter | AUTH-040 (new spend at most $30.00 from ledger $17.4034; cap 47.40; funds gate) | K0 on all tasks, the hybrid arm, the size sweep at scale, memory arms |
+| DeepSeek-V4.1-Flash pilot on ScaDS, 15 pilot tasks, one pass, K0/A1/PS/CA | AUTH-042 (starts only after the human says the cap is increased; at most 900 requests, 10 per minute) | A full DeepSeek study; any other ScaDS model |
+| Audit agents | AUTH-043 (at most 8 launches, read-only, context packets) | any agent that runs experiments |
+| ScaDS limit probe | AUTH-041 (done) | more probing |
+
+**Start rule (gate G0), binding on every later session.** **No run that spends money or calls ScaDS starts, and the paused driver is not restarted, until the human's own message that the cap is increased has been recorded as an intake file in `requirements/intake/` and its words appear in `ops/AUTHORIZATIONS.md`.** A funds check (`--funds`) shows that money is there; it is never permission. After G0, runs start only in the order of this plan and only after the preconditions written above the phase.
+
+## 3. Human actions and decisions (the lead cannot do these)
+- **H1** Raise the OpenRouter credit and the API key's limit, then tell the lead (gate G0). Needed for the core runs (A1, PS, CA): about **$27 more credit** (the remaining estimate is $22 to 25 plus a margin) and the key limit raised to at least **$100** (key usage is about $69 of $80; headroom must cover the same $27). If D1 is yes: about **$39 of credit** in all and a key limit of at least **$110**.
+- **D1** K0 in the core study? Recommended **yes** (the required all-tools baseline; the headline comparison rests on 15 tasks without it): about $12 more (one pass, both models, about 6 hours); AUTH-040 must be amended with the human's words.
+- **D2** Group B after the core results: the staged hybrid arm H (about $10), the size sweep at scale (about $10), memory seeds on sibling tasks (about $5).
+- **D3** A full DeepSeek study after the pilot. **D4** GLM-5.3 on ScaDS (free, 1 to 3 days). **D5** Held-out tasks (test_normal, about $75). **D6** Per-user memory over time: needs a source with real users; no manufactured tasks.
+- Also open for the human: whether the local settings file in `.claude/` was put there deliberately (the verifier flags it; the lead may not touch it); every push (the lead never pushes).
+
+## 4. Frozen items (change only by a written amendment BEFORE the affected runs, never after seeing their results)
+Arm definitions (A1, PS, CA; K0 and H when added); tasks and their order (`design/package-v5/inputs/main/MAIN-TASKS.json`, sha256 starts a887fca70932); models, prices, provider pin and settings; shipped AppWorld prompts; the harness's spend controls; the primary analysis (bill ratio of totals per model with a bootstrap over scenarios) and the validity and rerun rules of `design/package-v5/inputs/main/MAIN-STUDY-PROTOCOL.md`. Additions to the analysis are allowed if written before the data they touch is final and marked as additions. Tasks cut by a harness stop or an agent crash are rerun once; looping tasks are reported, never deleted.
+**Analysis additions fixed here, on 2026-11-16, before any pass-2 data exists (so they are not chosen after seeing results):** (a) metric B: mean, median and geometric mean of the per-task bill ratios, next to the ratio of totals; (b) success and bills for the 15 pilot tasks (hard) and the other 42 (easy) separately; (c) the bill ratio by number of tools a task needs (2 to 3, 4 to 6) and by app; (d) cost per passed task; (e) the repricing sweep and the cold-first-request bound, **pooled over the two passes, per model** (models are never pooled). Anything else added later is labelled exploratory.
+**"Known failures" of the verifier** means exactly these four: the flag on the local settings file in `.claude/`, and the three literature summaries SUM-0045, SUM-0046 and SUM-0047.
+
+## 5. Audit gates (when an agent is launched, with what it gets)
+Rule: one agent per gate at most (AUTH-043: 8 launches in all); each gets only the files named below, one question, an output limit of about 500 words, and no keys, no requests, no edits. The default agent is `general-purpose`. A bigger model (Opus or Fable) is used only if the human installs an agent definition that names it (the lead may not edit `.claude/agents/`). The lead treats every report as data, checks each finding against the files, and records what was applied.
+| Gate | When | Files in the packet | The question |
+|---|---|---|---|
+| AU1 | before the plan is committed (P1.02) | this plan, `ops/AUTHORIZATIONS.md` rows AUTH-040 to 043, `design/package-v5/inputs/main/MAIN-STUDY-PROTOCOL.md`, `design/package-v5/tools/run_scripts/main_plan.sh` | Are there errors, gaps, wrong dependencies, authority gaps or unrunnable commands? |
+| AU2 | before the first DeepSeek request (P4.05, after the protocol P4.04 exists) | the harness diff, the DeepSeek protocol (`design/package-v5/inputs/main/DEEPSEEK-PILOT-PROTOCOL.md`, to create), `design/package-v5/inputs/main/SCADS-LIMITS.md` | Can the ScaDS mode exceed the rate or request limits, leak the key, or change the arms? Are the rules R1 to R4 testable? |
+| AU3 | reserved: used only if the harness or the driver is changed before a restart | the diff and the protocol | Does the change break a frozen item or the funds and G0 rules? |
+| AU4 | after pass 1 and at the end (P2.38, P5.03) | `design/package-v5/tools/main_analyze.py`, the raw trace layout, the numbers file | Recompute the headline ratios from the raw traces with an independent script: do they match? |
+| AU5 | before any hybrid-arm run (P6.04), only if D2 is yes | the H protocol and its harness diff | Does H change the tools array mid-task (cache), can it loop, are the rules testable? |
+| AU6 | before the results are reported (P5.05) | the results file and the numbers file | Is every sentence supported by a number, and is any claim made that the protocol forbids (equivalence, pooling models)? |
+
+## 6. The plan
+### Phase 0. Authority and records
+- [x] P0.01 | AUTH-040 recorded (INT-T-066, the main study) | w=1 | scope=core | who=L | done-when: row and verbatim text in `ops/AUTHORIZATIONS.md`
+- [x] P0.02 | AUTH-041 recorded and the ScaDS probe run (INT-T-067); limits note written | w=1 | scope=core | who=L | done-when: `design/package-v5/inputs/main/SCADS-LIMITS.md` exists
+- [x] P0.03 | AUTH-042 recorded (INT-T-068, DeepSeek pilot) | w=1 | scope=core | who=L | done-when: row and intake file exist
+- [x] P0.04 | AUTH-043 recorded (INT-T-069, audit agents) | w=1 | scope=core | who=L | done-when: row and intake file exist
+- [ ] P0.05 | H1: the human raises credit and key limit and says so (gate G0) | w=1 | scope=core | who=H | done-when: the human's message is recorded as an intake file and in `ops/AUTHORIZATIONS.md` **and** `design/package-v5/tools/run_scripts/pilot_run.sh --funds` shows balance and headroom each at least $26 (at least $38 if D1 is yes)
+- [ ] P0.06 | D1 decided by the human (K0 in the core: yes or no), words recorded as an intake | w=1 | scope=core | who=H | done-when: intake file exists
+- [ ] P0.07 | If D1 is yes: AUTH-040 amended with the human's words (K0 cells; new-spend limit $30.00 to $45.00 from ledger $17.4034, so cumulative cap 62.40) and **both** cap constants changed to match: the hard limit in `design/package-v5/tools/v5_pilot.py` (now 47.40, becomes 62.40) and `CAP` in `design/package-v5/tools/run_scripts/main_plan.sh` (now 47.00, a deliberate 0.40 below the hard limit, becomes 62.00) | w=1 | scope=cond | who=L | done-when: amendment text in `ops/AUTHORIZATIONS.md`; both files changed, compiled, and `main_plan.sh <file> print` runs
+
+### Phase 1. This plan
+- [x] P1.01 | Plan and progress script written | w=2 | scope=core | who=L | done-when: this file and `design/package-v5/tools/plan_progress.py` exist, the arithmetic runs
+- [x] P1.02 | AU1: independent audit of this plan | w=2 | scope=core | who=A | done-when: the report is read and every finding is applied or answered in section 9
+- [x] P1.03 | Findings of AU1 applied; plan re-checked with `plan_progress.py --check` | w=1 | scope=core | who=L | done-when: no missing paths, arithmetic matches
+- [x] P1.04 | Plan committed | w=1 | scope=core | who=L | done-when: `git log` shows the commit
+
+### Phase 2. Core runs on OpenRouter (AUTH-040). Schedule fixed in `design/package-v5/tools/run_scripts/main_plan.sh` (restartable, funds-gated, one rerun after a provider error)
+**Preconditions for every cell P2.02 to P2.37: P0.05 (gate G0) and P2.01 are ticked.** The driver is currently paused (stopped by process id at the human's request, 2026-11-13); only the lead restarts it, with `design/package-v5/tools/run_scripts/main_plan.sh <progress file>`, and only after G0. A `STOP PLAN` line in the progress file is not ignored: the lead reads its cause, writes it in the change log, and restarts only if the cause is infrastructure (a provider error) or has been fixed and the fix recorded.
+- [ ] P2.01 | Preflight: G0 intake exists, funds, no stray process, ledger and done markers consistent, `main_plan.sh <file> print` shows 36 cells | w=1 | scope=core | who=L | done-when: all five checks pass
+- [x] P2.02 | `m1-mm-a1-c0`: pass 1, chunk 0 (21 tasks), MiniMax-M3, A1 | w=3 | scope=core | who=L | done-when: `runs/m1-mm-a1-c0` finished, `main-done/m1-mm-a1-c0` marker exists, 0 tasks missing
+- [x] P2.03 | `m1-mm-ps-c0`: pass 1, chunk 0 (21 tasks), MiniMax-M3, PS | w=3 | scope=core | who=L | done-when: `runs/m1-mm-ps-c0` finished, `main-done/m1-mm-ps-c0` marker exists, 0 tasks missing
+- [x] P2.04 | `m1-mm-ca-c0`: pass 1, chunk 0 (21 tasks), MiniMax-M3, CA | w=3 | scope=core | who=L | done-when: `runs/m1-mm-ca-c0` finished, `main-done/m1-mm-ca-c0` marker exists, 0 tasks missing
+- [ ] P2.05 | `m1-glm-a1-c0`: pass 1, chunk 0 (21 tasks), GLM-5.3, A1 | w=3 | scope=core | who=L | done-when: `runs/m1-glm-a1-c0` finished, `main-done/m1-glm-a1-c0` marker exists, 0 tasks missing
+- [ ] P2.06 | `m1-glm-ps-c0`: pass 1, chunk 0 (21 tasks), GLM-5.3, PS | w=3 | scope=core | who=L | done-when: `runs/m1-glm-ps-c0` finished, `main-done/m1-glm-ps-c0` marker exists, 0 tasks missing
+- [ ] P2.07 | `m1-glm-ca-c0`: pass 1, chunk 0 (21 tasks), GLM-5.3, CA | w=3 | scope=core | who=L | done-when: `runs/m1-glm-ca-c0` finished, `main-done/m1-glm-ca-c0` marker exists, 0 tasks missing
+- [ ] P2.08 | `m1-mm-ps-c1`: pass 1, chunk 1 (18 tasks), MiniMax-M3, PS | w=3 | scope=core | who=L | done-when: `runs/m1-mm-ps-c1` finished, `main-done/m1-mm-ps-c1` marker exists, 0 tasks missing
+- [ ] P2.09 | `m1-mm-ca-c1`: pass 1, chunk 1 (18 tasks), MiniMax-M3, CA | w=3 | scope=core | who=L | done-when: `runs/m1-mm-ca-c1` finished, `main-done/m1-mm-ca-c1` marker exists, 0 tasks missing
+- [ ] P2.10 | `m1-mm-a1-c1`: pass 1, chunk 1 (18 tasks), MiniMax-M3, A1 | w=3 | scope=core | who=L | done-when: `runs/m1-mm-a1-c1` finished, `main-done/m1-mm-a1-c1` marker exists, 0 tasks missing
+- [ ] P2.11 | `m1-glm-ps-c1`: pass 1, chunk 1 (18 tasks), GLM-5.3, PS | w=3 | scope=core | who=L | done-when: `runs/m1-glm-ps-c1` finished, `main-done/m1-glm-ps-c1` marker exists, 0 tasks missing
+- [ ] P2.12 | `m1-glm-ca-c1`: pass 1, chunk 1 (18 tasks), GLM-5.3, CA | w=3 | scope=core | who=L | done-when: `runs/m1-glm-ca-c1` finished, `main-done/m1-glm-ca-c1` marker exists, 0 tasks missing
+- [ ] P2.13 | `m1-glm-a1-c1`: pass 1, chunk 1 (18 tasks), GLM-5.3, A1 | w=3 | scope=core | who=L | done-when: `runs/m1-glm-a1-c1` finished, `main-done/m1-glm-a1-c1` marker exists, 0 tasks missing
+- [ ] P2.14 | `m1-mm-ca-c2`: pass 1, chunk 2 (18 tasks), MiniMax-M3, CA | w=3 | scope=core | who=L | done-when: `runs/m1-mm-ca-c2` finished, `main-done/m1-mm-ca-c2` marker exists, 0 tasks missing
+- [ ] P2.15 | `m1-mm-a1-c2`: pass 1, chunk 2 (18 tasks), MiniMax-M3, A1 | w=3 | scope=core | who=L | done-when: `runs/m1-mm-a1-c2` finished, `main-done/m1-mm-a1-c2` marker exists, 0 tasks missing
+- [ ] P2.16 | `m1-mm-ps-c2`: pass 1, chunk 2 (18 tasks), MiniMax-M3, PS | w=3 | scope=core | who=L | done-when: `runs/m1-mm-ps-c2` finished, `main-done/m1-mm-ps-c2` marker exists, 0 tasks missing
+- [ ] P2.17 | `m1-glm-ca-c2`: pass 1, chunk 2 (18 tasks), GLM-5.3, CA | w=3 | scope=core | who=L | done-when: `runs/m1-glm-ca-c2` finished, `main-done/m1-glm-ca-c2` marker exists, 0 tasks missing
+- [ ] P2.18 | `m1-glm-a1-c2`: pass 1, chunk 2 (18 tasks), GLM-5.3, A1 | w=3 | scope=core | who=L | done-when: `runs/m1-glm-a1-c2` finished, `main-done/m1-glm-a1-c2` marker exists, 0 tasks missing
+- [ ] P2.19 | `m1-glm-ps-c2`: pass 1, chunk 2 (18 tasks), GLM-5.3, PS | w=3 | scope=core | who=L | done-when: `runs/m1-glm-ps-c2` finished, `main-done/m1-glm-ps-c2` marker exists, 0 tasks missing
+- [ ] P2.20 | `m2-mm-ca-c0`: pass 2, chunk 0 (21 tasks), MiniMax-M3, CA | w=3 | scope=core | who=L | done-when: `runs/m2-mm-ca-c0` finished, `main-done/m2-mm-ca-c0` marker exists, 0 tasks missing
+- [ ] P2.21 | `m2-mm-ps-c0`: pass 2, chunk 0 (21 tasks), MiniMax-M3, PS | w=3 | scope=core | who=L | done-when: `runs/m2-mm-ps-c0` finished, `main-done/m2-mm-ps-c0` marker exists, 0 tasks missing
+- [ ] P2.22 | `m2-mm-a1-c0`: pass 2, chunk 0 (21 tasks), MiniMax-M3, A1 | w=3 | scope=core | who=L | done-when: `runs/m2-mm-a1-c0` finished, `main-done/m2-mm-a1-c0` marker exists, 0 tasks missing
+- [ ] P2.23 | `m2-glm-ca-c0`: pass 2, chunk 0 (21 tasks), GLM-5.3, CA | w=3 | scope=core | who=L | done-when: `runs/m2-glm-ca-c0` finished, `main-done/m2-glm-ca-c0` marker exists, 0 tasks missing
+- [ ] P2.24 | `m2-glm-ps-c0`: pass 2, chunk 0 (21 tasks), GLM-5.3, PS | w=3 | scope=core | who=L | done-when: `runs/m2-glm-ps-c0` finished, `main-done/m2-glm-ps-c0` marker exists, 0 tasks missing
+- [ ] P2.25 | `m2-glm-a1-c0`: pass 2, chunk 0 (21 tasks), GLM-5.3, A1 | w=3 | scope=core | who=L | done-when: `runs/m2-glm-a1-c0` finished, `main-done/m2-glm-a1-c0` marker exists, 0 tasks missing
+- [ ] P2.26 | `m2-mm-a1-c1`: pass 2, chunk 1 (18 tasks), MiniMax-M3, A1 | w=3 | scope=core | who=L | done-when: `runs/m2-mm-a1-c1` finished, `main-done/m2-mm-a1-c1` marker exists, 0 tasks missing
+- [ ] P2.27 | `m2-mm-ca-c1`: pass 2, chunk 1 (18 tasks), MiniMax-M3, CA | w=3 | scope=core | who=L | done-when: `runs/m2-mm-ca-c1` finished, `main-done/m2-mm-ca-c1` marker exists, 0 tasks missing
+- [ ] P2.28 | `m2-mm-ps-c1`: pass 2, chunk 1 (18 tasks), MiniMax-M3, PS | w=3 | scope=core | who=L | done-when: `runs/m2-mm-ps-c1` finished, `main-done/m2-mm-ps-c1` marker exists, 0 tasks missing
+- [ ] P2.29 | `m2-glm-a1-c1`: pass 2, chunk 1 (18 tasks), GLM-5.3, A1 | w=3 | scope=core | who=L | done-when: `runs/m2-glm-a1-c1` finished, `main-done/m2-glm-a1-c1` marker exists, 0 tasks missing
+- [ ] P2.30 | `m2-glm-ca-c1`: pass 2, chunk 1 (18 tasks), GLM-5.3, CA | w=3 | scope=core | who=L | done-when: `runs/m2-glm-ca-c1` finished, `main-done/m2-glm-ca-c1` marker exists, 0 tasks missing
+- [ ] P2.31 | `m2-glm-ps-c1`: pass 2, chunk 1 (18 tasks), GLM-5.3, PS | w=3 | scope=core | who=L | done-when: `runs/m2-glm-ps-c1` finished, `main-done/m2-glm-ps-c1` marker exists, 0 tasks missing
+- [ ] P2.32 | `m2-mm-ps-c2`: pass 2, chunk 2 (18 tasks), MiniMax-M3, PS | w=3 | scope=core | who=L | done-when: `runs/m2-mm-ps-c2` finished, `main-done/m2-mm-ps-c2` marker exists, 0 tasks missing
+- [ ] P2.33 | `m2-mm-a1-c2`: pass 2, chunk 2 (18 tasks), MiniMax-M3, A1 | w=3 | scope=core | who=L | done-when: `runs/m2-mm-a1-c2` finished, `main-done/m2-mm-a1-c2` marker exists, 0 tasks missing
+- [ ] P2.34 | `m2-mm-ca-c2`: pass 2, chunk 2 (18 tasks), MiniMax-M3, CA | w=3 | scope=core | who=L | done-when: `runs/m2-mm-ca-c2` finished, `main-done/m2-mm-ca-c2` marker exists, 0 tasks missing
+- [ ] P2.35 | `m2-glm-ps-c2`: pass 2, chunk 2 (18 tasks), GLM-5.3, PS | w=3 | scope=core | who=L | done-when: `runs/m2-glm-ps-c2` finished, `main-done/m2-glm-ps-c2` marker exists, 0 tasks missing
+- [ ] P2.36 | `m2-glm-a1-c2`: pass 2, chunk 2 (18 tasks), GLM-5.3, A1 | w=3 | scope=core | who=L | done-when: `runs/m2-glm-a1-c2` finished, `main-done/m2-glm-a1-c2` marker exists, 0 tasks missing
+- [ ] P2.37 | `m2-glm-ca-c2`: pass 2, chunk 2 (18 tasks), GLM-5.3, CA | w=3 | scope=core | who=L | done-when: `runs/m2-glm-ca-c2` finished, `main-done/m2-glm-ca-c2` marker exists, 0 tasks missing
+- [ ] P2.38 | Pass 1 checkpoint: all pass-1 cells done; `main_analyze.py` run on pass 1; per arm and model 57 tasks, no invalid run, caps listed; AU4 recomputation matches | w=3 | scope=core | who=A | done-when: AU4 report says the headline ratios match to 3 decimals, or each difference is explained
+- [ ] P2.39 | Pass 2 complete: same checks; every `-r2` rerun resolved; list of excluded tasks written | w=2 | scope=core | who=L | done-when: per arm, model and pass either 57 tasks are present, or each missing task is listed with its reason (a task that still fails after its one rerun stays in with its spend and is marked, it is not hidden)
+
+### Phase 3. K0 reference (only if D1 is yes)
+- [ ] P3.01 | `main_plan.sh` extended with K0 cells (one pass; funds estimates MiniMax $0.071 and GLM $0.147 per task), mock-tested, schedule printed | w=2 | scope=cond | who=L | done-when: `print` lists 6 K0 cells, mock run exits 0 with 469 tools
+- [ ] P3.02 | K0 cells `m1-mm-k0-c0`, `m1-glm-k0-c0`, `m1-mm-k0-c1`, `m1-glm-k0-c1`, `m1-mm-k0-c2`, `m1-glm-k0-c2` (21, 18, 18 tasks each; run after pass 1 of the core) | w=18 | scope=cond | who=L | done-when: six done markers; 57 tasks per model
+- [ ] P3.03 | K0 data check and join into the analysis (extension of P5.01) | w=1 | scope=cond | who=L | done-when: ratios to K0 appear in the numbers file
+
+### Phase 4. DeepSeek-V4.1-Flash pilot on ScaDS (AUTH-042; free; may run beside Phase 2 after G0)
+- [ ] P4.01 | Price rule decided without a web search and written into the protocol draft (P4.04): the pilot **always** reports tokens and cached share; a dollar bill is reported **only** if the human names a price or accepts the API's own cost headers (`x-litellm-response-cost-*`) as the reference, which is asked in the pilot report; otherwise no dollar figure is given (AUTH-042) | w=2 | scope=core | who=L | done-when: the rule is in the draft protocol
+- [ ] P4.02 | ScaDS mode in `design/package-v5/tools/v5_pilot.py`: base URL and key from the environment, no provider pin or OpenRouter-only fields, `--min-interval` pacing (at most 10 requests per minute; the harness is sequential, so one request is in flight and the limit of 2 holds), its own ledger (reference dollars, not money), a hard request cap of 900 (at the cap the run stops cleanly and unfinished tasks are reported, not looped), the main study's stop rules (401, 402, 403, two failed calls in a row, two task exceptions, per-task cap in reference dollars) | w=4 | scope=core | who=L | done-when: compiles; OpenRouter behaviour byte-identical (same mock outputs as before for K0, A1, PS, CA)
+- [ ] P4.03 | Mock tests of the ScaDS mode on all four arms plus faults (429, 401, missing usage) | w=2 | scope=core | who=L | done-when: all exit as designed, 0 real requests
+- [ ] P4.04 | The DeepSeek pilot protocol, `design/package-v5/inputs/main/DEEPSEEK-PILOT-PROTOCOL.md` (to create), written and committed before the first request: arms K0, A1, PS, CA; the 15 pilot tasks; one pass; pacing; the pass rules R1 (at least 90% of the 60 task-runs finish after one rerun), R2 (usage and cached tokens on every request), R3 (A1 wrong-call share under 20%, PS list readable in 90% of tasks, CA code runs in 90%), R4 (no arm at the cap on more than 20% of tasks); the price rule of P4.01; the stop rules and the request cap of P4.02; at most 10 requests per minute and one in flight | w=2 | scope=core | who=L | done-when: written (committed together with the audit fixes before the first request), sha recorded
+- [ ] P4.05 | AU2: audit of the harness diff and the protocol of P4.04 (see section 5) | w=2 | scope=core | who=A | done-when: report read, findings applied
+- [ ] P4.06 | DeepSeek pilot cell K0 (15 tasks); **preconditions: P0.05 (G0), P4.04 committed and P4.05 findings applied** | w=2 | scope=core | who=L | done-when: run finished, evaluation present
+- [ ] P4.07 | DeepSeek pilot cell A1 | w=2 | scope=core | who=L | done-when: same
+- [ ] P4.08 | DeepSeek pilot cell PS | w=2 | scope=core | who=L | done-when: same
+- [ ] P4.09 | DeepSeek pilot cell CA | w=2 | scope=core | who=L | done-when: same
+- [ ] P4.10 | Pilot analysed against R1 to R4; the pilot results note (to create) with counts only; the full-study decision D3 prepared | w=3 | scope=core | who=L | done-when: each rule has a number and a verdict
+- [ ] P4.11 | D3 decided by the human | w=1 | scope=core | who=H | done-when: words recorded
+
+### Phase 5. Analysis and write-up of the core study
+- [ ] P5.01 | `main_analyze.py` extended with the additions (a) to (e) fixed in section 4 (nothing else): metric B, easy versus hard split, breakdown by tools needed and by app, cost per passed task, repricing sweep pooled over passes per model | w=4 | scope=core | who=L | done-when: runs on pass-1 data without error
+- [ ] P5.02 | Extension tested on pass-1 data; no plan change from looking at results | w=1 | scope=core | who=L | done-when: output checked by eye against the cells
+- [ ] P5.03 | AU4 (final): independent recomputation of the headline numbers | w=3 | scope=core | who=A | done-when: matches or explained
+- [ ] P5.04 | The main results note (to create) with estimates and intervals per model, noise, loops, what is not claimed, and the limits of `design/package-v5/inputs/main/MAIN-STUDY-PROTOCOL.md` | w=4 | scope=core | who=L | done-when: every number traces to the numbers file
+- [ ] P5.05 | AU6: claims audit | w=2 | scope=core | who=A | done-when: findings applied
+- [ ] P5.06 | Records: `design/package-v5/18-e2e-readiness.md` status, `ops/STATE.md` (under 6 KB), `ops/DESIGN-DECISIONS.md`, `ops/OPEN-TASKS.md`; `tools/verify_workspace.py` shows only the known failures; large logs compressed; committed locally | w=2 | scope=core | who=L | done-when: the verifier summary is in the commit message
+- [ ] P5.07 | Report to the human with the open decisions D2, D4, D5, D6 | w=1 | scope=core | who=L | done-when: report sent
+
+### Phase 6. Group B: conditions and the thesis's own policy (only after D2; needs new words and a new AUTH; expand into cells then)
+- [ ] P6.01 | D2 decided by the human; AUTH written | w=1 | scope=cond | who=H | done-when: row exists
+- [ ] P6.02 | Hybrid H designed and its protocol committed (stage 1 predicts up to 20 tools; stage 2 lets the agent search for what is missing; **the tools array must not change during a task**, so found tools are returned as text and run through the call wrapper as in A1; loop and failure rules) | w=3 | scope=cond | who=L | done-when: committed before any run
+- [ ] P6.03 | H implemented as a harness arm; mock-tested | w=4 | scope=cond | who=L | done-when: all faults pass
+- [ ] P6.04 | AU5 audit | w=2 | scope=cond | who=A | done-when: findings applied
+- [ ] P6.05 | H runs: two passes x three chunks x two models (12 cells) | w=36 | scope=cond | who=L | done-when: 12 done markers
+- [ ] P6.06 | Size sweep at scale: tool sets of 60 and 120, one pass, both models (12 cells) | w=24 | scope=cond | who=L | done-when: 12 done markers
+- [ ] P6.07 | Memory seeds on sibling tasks (tasks 2 and 3 of each scenario, 38 tasks per model) for A1 and, once defined, the code agent | w=8 | scope=cond | who=L | done-when: done markers
+- [ ] P6.08 | Group B analysis, write-up and audit | w=6 | scope=cond | who=L | done-when: results note audited
+
+### Phase 7. Group C: generality (each needs the named decision)
+- [ ] P7.01 | Full DeepSeek study on ScaDS (only if D3 is yes; needs a new AUTH) | w=20 | scope=cond | who=L | done-when: protocol, runs, analysis
+- [ ] P7.02 | GLM-5.3 on ScaDS, 2 requests per minute, reported as a separate route (only if D4 is yes) | w=20 | scope=cond | who=L | done-when: protocol, runs, analysis
+- [ ] P7.03 | Held-out tasks (test_normal; only if D5 is yes; new AUTH; nothing from test_normal has been read so far) | w=30 | scope=cond | who=L | done-when: protocol, runs, analysis
+
+### Phase 8. Close
+- [ ] P8.01 | All other core items ticked; final `plan_progress.py --check`; final verifier run (only the four known failures); final commit (no push) | w=2 | scope=core | who=L | done-when: all checks pass
+- [ ] P8.02 | Final report to the human (what was done, what is open, what is not claimed) | w=1 | scope=core | who=L | done-when: sent
+
+## 7. Money, time and funds (estimates [S] from our own per-task bills)
+Core runs left: **$22 to 25** (MiniMax about $6, GLM about $16 to 19; the GLM code-agent cost is the main unknown); credit asked for: $27. The driver runs cells one after another, so the wall time is about **18 hours** (about 9 per model at the observed single-stream rates; two drivers, one per model, could halve it, not planned). K0 (if D1): about $12, 6 hours. Group B: about $25 and some days of design and checking. DeepSeek pilot: free; about 700 requests (15 tasks x about 47 requests per task over the four arms, from the pilot's observed requests per task), against the cap of 900; 2 to 3 hours at 10 requests per minute or less. The driver starts a run only when the balance and the key's headroom each cover that run's estimate plus $1.00, so a run should not stop for lack of funds mid-way except by estimate error.
+
+## 8. Risks and what we do
+- **A provider error mid-run** (seen about once per large run): the unfinished tasks are rerun once, the first attempt is kept and excluded.
+- **A looping task** (PS on GLM, `6c2c621_1`): reported as a failure mode, shown with and without it.
+- **Noise**: two passes; differences smaller than the pass-to-pass spread are reported as not distinguishable.
+- **Easy tasks**: success cannot separate arms where everything passes; the hard 15 are reported alone.
+- **A change of the provider or a model being withdrawn** (MiniMax-M3 is already gone from ScaDS): a run is stopped, recorded, and the human told.
+- **Spend**: ledger before every request, a stop at $0.75 per task, funds gate, hard caps in code; none of them is lifted without the human.
+
+## 9. Change log (every edit of this plan that changes scope, weights or order)
+- 2026-11-16: created. Scope changes and weights are fixed here.
+- 2026-11-16: AU1 (one audit agent, read-only) reported nine findings; all checked against the files and applied before the first commit: AU2 moved after the protocol it audits (P4.04 and P4.05 swapped); start rule G0 added (the human's message recorded as an intake; funds are never permission) and preconditions added to the cells; cap constants of both files named in P0.07; money figures made consistent ($27 credit, key limit $100, $110 with K0); analysis additions fixed in section 4 before pass-2 data exists; the price fallback aligned with AUTH-042; done-when tests for missing tasks and STOP PLAN handling written; P8.01 made non-circular; wording fixed (AU3 reserved, wall time, known failures defined, progress label).
