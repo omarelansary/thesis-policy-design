@@ -1,0 +1,32 @@
+# DeepSeek-V4.1-Flash pilot on ScaDS: protocol (AUTH-042, INT-T-068 and INT-T-070; written 2026-11-16 before any ScaDS model request)
+
+**Status:** a feasibility check, not a study. It asks whether a third model, served free by the university API, can run the four designs (K0, A1, PS, CA) on AppWorld at all, and what the token pattern looks like. It makes **no accuracy-equivalence claim**, is **never pooled** with the OpenRouter models, and decides nothing by itself: a full DeepSeek study (decision D3) is the human's. Nothing from test_normal is read.
+
+## Route and model
+ScaDS (a LiteLLM proxy, version 1.106.9), model `deepseek-ai/DeepSeek-V4.1-Flash` (context 1,048,576 tokens; limits per key 60 requests per minute, 10,000 output tokens per minute, 6 parallel; `design/package-v5/inputs/main/SCADS-LIMITS.md`). A different route from the OpenRouter runs (other serving stack, no provider pin, the model's own default reasoning behaviour, no cost field): its results are reported on their own.
+
+## Harness
+`design/package-v5/tools/v5_pilot_scads.py` (a patched copy of the pinned OpenRouter harness; run script `design/package-v5/tools/run_scripts/pilot_run_scads.sh`); runs in `design/package-v5/inputs/pilot/local/runs-scads/`, ledger `.../local/ledger-scads.jsonl` in **reference units, not money**. Credentials from the environment only. The arms, prompts, tool rules and records are the same code as the main study's.
+
+## Design
+- **Tasks:** the 15 pilot tasks (`design/package-v5/inputs/pilot/PILOT-TASKS.json`), the default task file of the harness. **One pass.** **Arms:** A1, PS, CA, K0 (run in this order, one process per arm).
+- **Settings:** temperature 0, seed 100, step cap 50, `max_tokens` 16384, `tool_choice` auto, parallel calls allowed, shipped AppWorld prompts, the code agent with its compatibility fix, no reasoning parameter sent.
+- **Pacing and limits (AUTH-042):** one request in flight; at least 8 seconds between requests (at most 7.5 per minute, under the 10 allowed); at most **900 requests in all** (the ledger counts them; at the cap the run stops cleanly and unfinished tasks are reported, not looped); a 70-second wait after any HTTP 429; stops on HTTP 401, 402 or 403, two failed calls in a row, two task exceptions, a spend (reference-unit) cap of 0.75 per task and 40 in all; a tool count that breaks the arm's rule (K0 469, A1 17, PS 1 to 20 after one predictor call, CA 0).
+- **Smoke:** the first task of the A1 cell is the smoke test. If the API rejects a request parameter (HTTP 400), the run stops; a parameter may be removed only by a written amendment to this file before the run is repeated.
+- **Reruns:** tasks that crashed or were cut by a provider error are rerun once (`-r2`); the first attempt is kept and excluded; a second failure is reported as missing.
+
+## Price rule (decided without a web search)
+The pilot **always** reports tokens per request and per task, cached tokens and cached share, output tokens, requests and steps. A **dollar bill** is reported **only** if the human names a price (fresh input, cached input and output per million tokens) or accepts a reference taken from the API's own cost headers (`x-litellm-response-cost-*`, not recorded by the harness); otherwise no dollar figure is given. Ratios between arms are shown in **fresh-token equivalents** at cached/fresh price ratios of 0.025, 0.05, 0.1, 0.2, 0.5 and 1.0 (output weighted 4, an assumption stated, not a price), so the shape does not depend on a price. The reference units of the ledger (1, 0.1 and 3 per million tokens) exist only to stop loops and are never reported as money.
+
+## Pass rules (fixed now; each gets a number and a verdict in the results note)
+- **R1** At least **90%** of the 60 task-runs (15 tasks x 4 arms) finish, after one rerun, without a crash or a provider error (a run that ends at a step or cost cap counts as finished).
+- **R2** Every successful request reports token counts **and cached tokens** (`prompt_tokens_details.cached_tokens` present).
+- **R3** The model uses the tool formats: A1 wrong-call share (calls to discovered tools outside the wrapper, unknown names, bad arguments, over all calls) **under 20%**; PS predictor list readable (at least one valid API besides `supervisor.complete_task`) in at least **90%** of tasks; CA runs at least one code block in at least **90%** of tasks.
+- **R4** No arm ends more than **20%** of its tasks at the per-task cost cap or the 50-step cap.
+All four true: **the pilot passed**. If one fails, the results note says which and why, and DeepSeek is **not** recommended for the full study without a fix.
+
+## What is reported (counts only; task text stays local)
+Per arm: tasks run and passed (evaluator), requests, steps, prompt, cached and output tokens, cached share, tasks capped, A1 friction and recall, PS predicted-set size and recall, CA code steps. K0 against the other arms in fresh-token equivalents (pass rules aside). The first requests' latency and the number of 429s. A list of every incident.
+
+## Limits stated in advance
+15 tasks, one pass, one run per cell: no interval, no ranking; a smaller served model may loop or fail more for reasons unrelated to the designs; the route differs from OpenRouter's; the reference-unit ledger is not money; the results say nothing about GLM-5.3 or MiniMax-M3.
