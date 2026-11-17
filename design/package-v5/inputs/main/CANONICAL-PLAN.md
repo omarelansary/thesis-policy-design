@@ -3,14 +3,14 @@
 Written 2026-11-16 by the lead (AUTH-043 allows audit agents; this plan is gate AU1). **This is the only plan.** If anything else (a chat message, an older note) disagrees with it, this file wins until it is changed here, with an entry in the change log (section 9). It is a plan, not an authorization: what may run is decided by `ops/AUTHORIZATIONS.md` and the human's words.
 
 <!--PROGRESS-->
-**Progress (core scope): 27.9%** (55 of 197 effort points; 28 of 75 items). **With the conditional items: 15.7%** (55 of 351 points; 28 of 86 items).
+**Progress (core scope): 88.3%** (174 of 197 effort points; 63 of 75 items). **With the conditional items: 49.6%** (174 of 351 points; 63 of 86 items).
 
 | Phase (all items, core and conditional) | Done / items | Points done / total |
 |---|---|---|
 | P0 | 7 / 7 | 7 / 7 (100%) |
 | P1 | 5 / 5 | 10 / 10 (100%) |
-| P2 | 5 / 40 | 13 / 115 (11%) |
-| P3 | 1 / 3 | 2 / 21 (10%) |
+| P2 | 39 / 40 | 114 / 115 (99%) |
+| P3 | 2 / 3 | 20 / 21 (95%) |
 | P4 | 10 / 11 | 23 / 24 (96%) |
 | P5 | 0 / 7 | 0 / 17 (0%) |
 | P6 | 0 / 8 | 0 / 84 (0%) |
@@ -93,46 +93,46 @@ Order: P0 and P1 now; P2 and P4 run side by side after G0 (P4 needs its harness 
 - [x] P2.02 | `m1-mm-a1-c0`: pass 1, chunk 0 (21 tasks), MiniMax-M3, A1 | w=3 | scope=core | who=L | done-when: `runs/m1-mm-a1-c0` finished, `main-done/m1-mm-a1-c0` marker exists, 0 tasks missing
 - [x] P2.03 | `m1-mm-ps-c0`: pass 1, chunk 0 (21 tasks), MiniMax-M3, PS | w=3 | scope=core | who=L | done-when: `runs/m1-mm-ps-c0` finished, `main-done/m1-mm-ps-c0` marker exists, 0 tasks missing
 - [x] P2.04 | `m1-mm-ca-c0`: pass 1, chunk 0 (21 tasks), MiniMax-M3, CA | w=3 | scope=core | who=L | done-when: `runs/m1-mm-ca-c0` finished, `main-done/m1-mm-ca-c0` marker exists, 0 tasks missing
-- [ ] P2.05 | `m1-glm-a1-c0`: pass 1, chunk 0 (21 tasks), GLM-5.3, A1 | w=3 | scope=core | who=L | done-when: `runs/m1-glm-a1-c0` finished, `main-done/m1-glm-a1-c0` marker exists, 0 tasks missing
-- [ ] P2.06 | `m1-glm-ps-c0`: pass 1, chunk 0 (21 tasks), GLM-5.3, PS | w=3 | scope=core | who=L | done-when: `runs/m1-glm-ps-c0` finished, `main-done/m1-glm-ps-c0` marker exists, 0 tasks missing
-- [ ] P2.07 | `m1-glm-ca-c0`: pass 1, chunk 0 (21 tasks), GLM-5.3, CA | w=3 | scope=core | who=L | done-when: `runs/m1-glm-ca-c0` finished, `main-done/m1-glm-ca-c0` marker exists, 0 tasks missing
-- [ ] P2.08 | `m1-mm-ps-c1`: pass 1, chunk 1 (18 tasks), MiniMax-M3, PS | w=3 | scope=core | who=L | done-when: `runs/m1-mm-ps-c1` finished, `main-done/m1-mm-ps-c1` marker exists, 0 tasks missing
-- [ ] P2.09 | `m1-mm-ca-c1`: pass 1, chunk 1 (18 tasks), MiniMax-M3, CA | w=3 | scope=core | who=L | done-when: `runs/m1-mm-ca-c1` finished, `main-done/m1-mm-ca-c1` marker exists, 0 tasks missing
-- [ ] P2.10 | `m1-mm-a1-c1`: pass 1, chunk 1 (18 tasks), MiniMax-M3, A1 | w=3 | scope=core | who=L | done-when: `runs/m1-mm-a1-c1` finished, `main-done/m1-mm-a1-c1` marker exists, 0 tasks missing
-- [ ] P2.11 | `m1-glm-ps-c1`: pass 1, chunk 1 (18 tasks), GLM-5.3, PS | w=3 | scope=core | who=L | done-when: `runs/m1-glm-ps-c1` finished, `main-done/m1-glm-ps-c1` marker exists, 0 tasks missing
-- [ ] P2.12 | `m1-glm-ca-c1`: pass 1, chunk 1 (18 tasks), GLM-5.3, CA | w=3 | scope=core | who=L | done-when: `runs/m1-glm-ca-c1` finished, `main-done/m1-glm-ca-c1` marker exists, 0 tasks missing
-- [ ] P2.13 | `m1-glm-a1-c1`: pass 1, chunk 1 (18 tasks), GLM-5.3, A1 | w=3 | scope=core | who=L | done-when: `runs/m1-glm-a1-c1` finished, `main-done/m1-glm-a1-c1` marker exists, 0 tasks missing
-- [ ] P2.14 | `m1-mm-ca-c2`: pass 1, chunk 2 (18 tasks), MiniMax-M3, CA | w=3 | scope=core | who=L | done-when: `runs/m1-mm-ca-c2` finished, `main-done/m1-mm-ca-c2` marker exists, 0 tasks missing
-- [ ] P2.15 | `m1-mm-a1-c2`: pass 1, chunk 2 (18 tasks), MiniMax-M3, A1 | w=3 | scope=core | who=L | done-when: `runs/m1-mm-a1-c2` finished, `main-done/m1-mm-a1-c2` marker exists, 0 tasks missing
-- [ ] P2.16 | `m1-mm-ps-c2`: pass 1, chunk 2 (18 tasks), MiniMax-M3, PS | w=3 | scope=core | who=L | done-when: `runs/m1-mm-ps-c2` finished, `main-done/m1-mm-ps-c2` marker exists, 0 tasks missing
-- [ ] P2.17 | `m1-glm-ca-c2`: pass 1, chunk 2 (18 tasks), GLM-5.3, CA | w=3 | scope=core | who=L | done-when: `runs/m1-glm-ca-c2` finished, `main-done/m1-glm-ca-c2` marker exists, 0 tasks missing
-- [ ] P2.18 | `m1-glm-a1-c2`: pass 1, chunk 2 (18 tasks), GLM-5.3, A1 | w=3 | scope=core | who=L | done-when: `runs/m1-glm-a1-c2` finished, `main-done/m1-glm-a1-c2` marker exists, 0 tasks missing
-- [ ] P2.19 | `m1-glm-ps-c2`: pass 1, chunk 2 (18 tasks), GLM-5.3, PS | w=3 | scope=core | who=L | done-when: `runs/m1-glm-ps-c2` finished, `main-done/m1-glm-ps-c2` marker exists, 0 tasks missing
-- [ ] P2.20 | `m2-mm-ca-c0`: pass 2, chunk 0 (21 tasks), MiniMax-M3, CA | w=3 | scope=core | who=L | done-when: `runs/m2-mm-ca-c0` finished, `main-done/m2-mm-ca-c0` marker exists, 0 tasks missing
-- [ ] P2.21 | `m2-mm-ps-c0`: pass 2, chunk 0 (21 tasks), MiniMax-M3, PS | w=3 | scope=core | who=L | done-when: `runs/m2-mm-ps-c0` finished, `main-done/m2-mm-ps-c0` marker exists, 0 tasks missing
-- [ ] P2.22 | `m2-mm-a1-c0`: pass 2, chunk 0 (21 tasks), MiniMax-M3, A1 | w=3 | scope=core | who=L | done-when: `runs/m2-mm-a1-c0` finished, `main-done/m2-mm-a1-c0` marker exists, 0 tasks missing
-- [ ] P2.23 | `m2-glm-ca-c0`: pass 2, chunk 0 (21 tasks), GLM-5.3, CA | w=3 | scope=core | who=L | done-when: `runs/m2-glm-ca-c0` finished, `main-done/m2-glm-ca-c0` marker exists, 0 tasks missing
-- [ ] P2.24 | `m2-glm-ps-c0`: pass 2, chunk 0 (21 tasks), GLM-5.3, PS | w=3 | scope=core | who=L | done-when: `runs/m2-glm-ps-c0` finished, `main-done/m2-glm-ps-c0` marker exists, 0 tasks missing
-- [ ] P2.25 | `m2-glm-a1-c0`: pass 2, chunk 0 (21 tasks), GLM-5.3, A1 | w=3 | scope=core | who=L | done-when: `runs/m2-glm-a1-c0` finished, `main-done/m2-glm-a1-c0` marker exists, 0 tasks missing
-- [ ] P2.26 | `m2-mm-a1-c1`: pass 2, chunk 1 (18 tasks), MiniMax-M3, A1 | w=3 | scope=core | who=L | done-when: `runs/m2-mm-a1-c1` finished, `main-done/m2-mm-a1-c1` marker exists, 0 tasks missing
-- [ ] P2.27 | `m2-mm-ca-c1`: pass 2, chunk 1 (18 tasks), MiniMax-M3, CA | w=3 | scope=core | who=L | done-when: `runs/m2-mm-ca-c1` finished, `main-done/m2-mm-ca-c1` marker exists, 0 tasks missing
-- [ ] P2.28 | `m2-mm-ps-c1`: pass 2, chunk 1 (18 tasks), MiniMax-M3, PS | w=3 | scope=core | who=L | done-when: `runs/m2-mm-ps-c1` finished, `main-done/m2-mm-ps-c1` marker exists, 0 tasks missing
-- [ ] P2.29 | `m2-glm-a1-c1`: pass 2, chunk 1 (18 tasks), GLM-5.3, A1 | w=3 | scope=core | who=L | done-when: `runs/m2-glm-a1-c1` finished, `main-done/m2-glm-a1-c1` marker exists, 0 tasks missing
-- [ ] P2.30 | `m2-glm-ca-c1`: pass 2, chunk 1 (18 tasks), GLM-5.3, CA | w=3 | scope=core | who=L | done-when: `runs/m2-glm-ca-c1` finished, `main-done/m2-glm-ca-c1` marker exists, 0 tasks missing
-- [ ] P2.31 | `m2-glm-ps-c1`: pass 2, chunk 1 (18 tasks), GLM-5.3, PS | w=3 | scope=core | who=L | done-when: `runs/m2-glm-ps-c1` finished, `main-done/m2-glm-ps-c1` marker exists, 0 tasks missing
-- [ ] P2.32 | `m2-mm-ps-c2`: pass 2, chunk 2 (18 tasks), MiniMax-M3, PS | w=3 | scope=core | who=L | done-when: `runs/m2-mm-ps-c2` finished, `main-done/m2-mm-ps-c2` marker exists, 0 tasks missing
-- [ ] P2.33 | `m2-mm-a1-c2`: pass 2, chunk 2 (18 tasks), MiniMax-M3, A1 | w=3 | scope=core | who=L | done-when: `runs/m2-mm-a1-c2` finished, `main-done/m2-mm-a1-c2` marker exists, 0 tasks missing
-- [ ] P2.34 | `m2-mm-ca-c2`: pass 2, chunk 2 (18 tasks), MiniMax-M3, CA | w=3 | scope=core | who=L | done-when: `runs/m2-mm-ca-c2` finished, `main-done/m2-mm-ca-c2` marker exists, 0 tasks missing
-- [ ] P2.35 | `m2-glm-ps-c2`: pass 2, chunk 2 (18 tasks), GLM-5.3, PS | w=3 | scope=core | who=L | done-when: `runs/m2-glm-ps-c2` finished, `main-done/m2-glm-ps-c2` marker exists, 0 tasks missing
-- [ ] P2.36 | `m2-glm-a1-c2`: pass 2, chunk 2 (18 tasks), GLM-5.3, A1 | w=3 | scope=core | who=L | done-when: `runs/m2-glm-a1-c2` finished, `main-done/m2-glm-a1-c2` marker exists, 0 tasks missing
-- [ ] P2.37 | `m2-glm-ca-c2`: pass 2, chunk 2 (18 tasks), GLM-5.3, CA | w=3 | scope=core | who=L | done-when: `runs/m2-glm-ca-c2` finished, `main-done/m2-glm-ca-c2` marker exists, 0 tasks missing
+- [x] P2.05 | `m1-glm-a1-c0`: pass 1, chunk 0 (21 tasks), GLM-5.3, A1 | w=3 | scope=core | who=L | done-when: `runs/m1-glm-a1-c0` finished, `main-done/m1-glm-a1-c0` marker exists, 0 tasks missing
+- [x] P2.06 | `m1-glm-ps-c0`: pass 1, chunk 0 (21 tasks), GLM-5.3, PS | w=3 | scope=core | who=L | done-when: `runs/m1-glm-ps-c0` finished, `main-done/m1-glm-ps-c0` marker exists, 0 tasks missing
+- [x] P2.07 | `m1-glm-ca-c0`: pass 1, chunk 0 (21 tasks), GLM-5.3, CA | w=3 | scope=core | who=L | done-when: `runs/m1-glm-ca-c0` finished, `main-done/m1-glm-ca-c0` marker exists, 0 tasks missing
+- [x] P2.08 | `m1-mm-ps-c1`: pass 1, chunk 1 (18 tasks), MiniMax-M3, PS | w=3 | scope=core | who=L | done-when: `runs/m1-mm-ps-c1` finished, `main-done/m1-mm-ps-c1` marker exists, 0 tasks missing
+- [x] P2.09 | `m1-mm-ca-c1`: pass 1, chunk 1 (18 tasks), MiniMax-M3, CA | w=3 | scope=core | who=L | done-when: `runs/m1-mm-ca-c1` finished, `main-done/m1-mm-ca-c1` marker exists, 0 tasks missing
+- [x] P2.10 | `m1-mm-a1-c1`: pass 1, chunk 1 (18 tasks), MiniMax-M3, A1 | w=3 | scope=core | who=L | done-when: `runs/m1-mm-a1-c1` finished, `main-done/m1-mm-a1-c1` marker exists, 0 tasks missing
+- [x] P2.11 | `m1-glm-ps-c1`: pass 1, chunk 1 (18 tasks), GLM-5.3, PS | w=3 | scope=core | who=L | done-when: `runs/m1-glm-ps-c1` finished, `main-done/m1-glm-ps-c1` marker exists, 0 tasks missing
+- [x] P2.12 | `m1-glm-ca-c1`: pass 1, chunk 1 (18 tasks), GLM-5.3, CA | w=3 | scope=core | who=L | done-when: `runs/m1-glm-ca-c1` finished, `main-done/m1-glm-ca-c1` marker exists, 0 tasks missing
+- [x] P2.13 | `m1-glm-a1-c1`: pass 1, chunk 1 (18 tasks), GLM-5.3, A1 | w=3 | scope=core | who=L | done-when: `runs/m1-glm-a1-c1` finished, `main-done/m1-glm-a1-c1` marker exists, 0 tasks missing
+- [x] P2.14 | `m1-mm-ca-c2`: pass 1, chunk 2 (18 tasks), MiniMax-M3, CA | w=3 | scope=core | who=L | done-when: `runs/m1-mm-ca-c2` finished, `main-done/m1-mm-ca-c2` marker exists, 0 tasks missing
+- [x] P2.15 | `m1-mm-a1-c2`: pass 1, chunk 2 (18 tasks), MiniMax-M3, A1 | w=3 | scope=core | who=L | done-when: `runs/m1-mm-a1-c2` finished, `main-done/m1-mm-a1-c2` marker exists, 0 tasks missing
+- [x] P2.16 | `m1-mm-ps-c2`: pass 1, chunk 2 (18 tasks), MiniMax-M3, PS | w=3 | scope=core | who=L | done-when: `runs/m1-mm-ps-c2` finished, `main-done/m1-mm-ps-c2` marker exists, 0 tasks missing
+- [x] P2.17 | `m1-glm-ca-c2`: pass 1, chunk 2 (18 tasks), GLM-5.3, CA | w=3 | scope=core | who=L | done-when: `runs/m1-glm-ca-c2` finished, `main-done/m1-glm-ca-c2` marker exists, 0 tasks missing
+- [x] P2.18 | `m1-glm-a1-c2`: pass 1, chunk 2 (18 tasks), GLM-5.3, A1 | w=3 | scope=core | who=L | done-when: `runs/m1-glm-a1-c2` finished, `main-done/m1-glm-a1-c2` marker exists, 0 tasks missing
+- [x] P2.19 | `m1-glm-ps-c2`: pass 1, chunk 2 (18 tasks), GLM-5.3, PS | w=3 | scope=core | who=L | done-when: `runs/m1-glm-ps-c2` finished, `main-done/m1-glm-ps-c2` marker exists, 0 tasks missing
+- [x] P2.20 | `m2-mm-ca-c0`: pass 2, chunk 0 (21 tasks), MiniMax-M3, CA | w=3 | scope=core | who=L | done-when: `runs/m2-mm-ca-c0` finished, `main-done/m2-mm-ca-c0` marker exists, 0 tasks missing
+- [x] P2.21 | `m2-mm-ps-c0`: pass 2, chunk 0 (21 tasks), MiniMax-M3, PS | w=3 | scope=core | who=L | done-when: `runs/m2-mm-ps-c0` finished, `main-done/m2-mm-ps-c0` marker exists, 0 tasks missing
+- [x] P2.22 | `m2-mm-a1-c0`: pass 2, chunk 0 (21 tasks), MiniMax-M3, A1 | w=3 | scope=core | who=L | done-when: `runs/m2-mm-a1-c0` finished, `main-done/m2-mm-a1-c0` marker exists, 0 tasks missing
+- [x] P2.23 | `m2-glm-ca-c0`: pass 2, chunk 0 (21 tasks), GLM-5.3, CA | w=3 | scope=core | who=L | done-when: `runs/m2-glm-ca-c0` finished, `main-done/m2-glm-ca-c0` marker exists, 0 tasks missing
+- [x] P2.24 | `m2-glm-ps-c0`: pass 2, chunk 0 (21 tasks), GLM-5.3, PS | w=3 | scope=core | who=L | done-when: `runs/m2-glm-ps-c0` finished, `main-done/m2-glm-ps-c0` marker exists, 0 tasks missing
+- [x] P2.25 | `m2-glm-a1-c0`: pass 2, chunk 0 (21 tasks), GLM-5.3, A1 | w=3 | scope=core | who=L | done-when: `runs/m2-glm-a1-c0` finished, `main-done/m2-glm-a1-c0` marker exists, 0 tasks missing
+- [x] P2.26 | `m2-mm-a1-c1`: pass 2, chunk 1 (18 tasks), MiniMax-M3, A1 | w=3 | scope=core | who=L | done-when: `runs/m2-mm-a1-c1` finished, `main-done/m2-mm-a1-c1` marker exists, 0 tasks missing
+- [x] P2.27 | `m2-mm-ca-c1`: pass 2, chunk 1 (18 tasks), MiniMax-M3, CA | w=3 | scope=core | who=L | done-when: `runs/m2-mm-ca-c1` finished, `main-done/m2-mm-ca-c1` marker exists, 0 tasks missing
+- [x] P2.28 | `m2-mm-ps-c1`: pass 2, chunk 1 (18 tasks), MiniMax-M3, PS | w=3 | scope=core | who=L | done-when: `runs/m2-mm-ps-c1` finished, `main-done/m2-mm-ps-c1` marker exists, 0 tasks missing
+- [x] P2.29 | `m2-glm-a1-c1`: pass 2, chunk 1 (18 tasks), GLM-5.3, A1 | w=3 | scope=core | who=L | done-when: `runs/m2-glm-a1-c1` finished, `main-done/m2-glm-a1-c1` marker exists, 0 tasks missing
+- [x] P2.30 | `m2-glm-ca-c1`: pass 2, chunk 1 (18 tasks), GLM-5.3, CA | w=3 | scope=core | who=L | done-when: `runs/m2-glm-ca-c1` finished, `main-done/m2-glm-ca-c1` marker exists, 0 tasks missing
+- [x] P2.31 | `m2-glm-ps-c1`: pass 2, chunk 1 (18 tasks), GLM-5.3, PS | w=3 | scope=core | who=L | done-when: `runs/m2-glm-ps-c1` finished, `main-done/m2-glm-ps-c1` marker exists, 0 tasks missing
+- [x] P2.32 | `m2-mm-ps-c2`: pass 2, chunk 2 (18 tasks), MiniMax-M3, PS | w=3 | scope=core | who=L | done-when: `runs/m2-mm-ps-c2` finished, `main-done/m2-mm-ps-c2` marker exists, 0 tasks missing
+- [x] P2.33 | `m2-mm-a1-c2`: pass 2, chunk 2 (18 tasks), MiniMax-M3, A1 | w=3 | scope=core | who=L | done-when: `runs/m2-mm-a1-c2` finished, `main-done/m2-mm-a1-c2` marker exists, 0 tasks missing
+- [x] P2.34 | `m2-mm-ca-c2`: pass 2, chunk 2 (18 tasks), MiniMax-M3, CA | w=3 | scope=core | who=L | done-when: `runs/m2-mm-ca-c2` finished, `main-done/m2-mm-ca-c2` marker exists, 0 tasks missing
+- [x] P2.35 | `m2-glm-ps-c2`: pass 2, chunk 2 (18 tasks), GLM-5.3, PS | w=3 | scope=core | who=L | done-when: `runs/m2-glm-ps-c2` finished, `main-done/m2-glm-ps-c2` marker exists, 0 tasks missing
+- [x] P2.36 | `m2-glm-a1-c2`: pass 2, chunk 2 (18 tasks), GLM-5.3, A1 | w=3 | scope=core | who=L | done-when: `runs/m2-glm-a1-c2` finished, `main-done/m2-glm-a1-c2` marker exists, 0 tasks missing
+- [x] P2.37 | `m2-glm-ca-c2`: pass 2, chunk 2 (18 tasks), GLM-5.3, CA | w=3 | scope=core | who=L | done-when: `runs/m2-glm-ca-c2` finished, `main-done/m2-glm-ca-c2` marker exists, 0 tasks missing
 - [x] P2.38 | Pass 1 checkpoint: all pass-1 cells done; `main_analyze.py` run on pass 1; per arm and model 57 tasks, no invalid run, caps listed; AU4 recomputation matches | w=3 | scope=core | who=A | done-when: the driver's automatic pass-1 sanity check passed before the first pass-2 cell (it gates pass 2); AU4 runs beside pass 2 and is advisory for starting it, but a failure it finds stops the driver and is recorded as an amendment; the AU4 report says the headline ratios match to 3 decimals, or each difference is explained
 - [ ] P2.40 | Raw run records archived outside the repository to a folder the human names, with a hash manifest (`design/package-v5/tools/run_scripts/backup_runs.sh <folder>`), after pass 1 and at the end | w=1 | scope=core | who=H | done-when: archive and `.sha256` file exist and `sha256sum -c` passes
-- [ ] P2.39 | Pass 2 complete: same checks; every `-r2` rerun resolved; list of excluded tasks written | w=2 | scope=core | who=L | done-when: per arm, model and pass either 57 tasks are present, or each missing task is listed with its reason (a task that still fails after its one rerun stays in with its spend and is marked, it is not hidden)
+- [x] P2.39 | Pass 2 complete: same checks; every `-r2` rerun resolved; list of excluded tasks written | w=2 | scope=core | who=L | done-when: per arm, model and pass either 57 tasks are present, or each missing task is listed with its reason (a task that still fails after its one rerun stays in with its spend and is marked, it is not hidden)
 
 ### Phase 3. K0 reference (D1 is yes, 2026-11-16: now core; the six K0 cells are in the driver's pass-1 blocks: `m1-<mm|glm>-k0-c<chunk>`)
 - [x] P3.01 | `main_plan.sh` extended with K0 cells (one pass; funds estimates MiniMax $0.071 and GLM $0.147 per task) **interleaved into the pass-1 blocks of every chunk not yet started** (four arms per block, order rotated) so K0 and A1 are not run at different times of day; if D1 comes after the driver has passed a chunk, that chunk's K0 runs later and the time-drift confound is stated; the offline tests extended and passing; pins updated and recorded | w=2 | scope=core | who=L | done-when: `print` lists 6 K0 cells, mock run exits 0 with 469 tools
-- [ ] P3.02 | K0 cells `m1-mm-k0-c0`, `m1-glm-k0-c0`, `m1-mm-k0-c1`, `m1-glm-k0-c1`, `m1-mm-k0-c2`, `m1-glm-k0-c2` (21, 18, 18 tasks each; inside the pass-1 blocks where possible, see P3.01) | w=18 | scope=core | who=L | done-when: six done markers; 57 tasks per model
+- [x] P3.02 | K0 cells `m1-mm-k0-c0`, `m1-glm-k0-c0`, `m1-mm-k0-c1`, `m1-glm-k0-c1`, `m1-mm-k0-c2`, `m1-glm-k0-c2` (21, 18, 18 tasks each; inside the pass-1 blocks where possible, see P3.01) | w=18 | scope=core | who=L | done-when: six done markers; 57 tasks per model
 - [ ] P3.03 | K0 data check and join into the analysis (extension of P5.01) | w=1 | scope=core | who=L | done-when: ratios to K0 appear in the numbers file
 
 ### Phase 4. DeepSeek-V4.1-Flash pilot on ScaDS (AUTH-042; free; may run beside Phase 2 after G0)
@@ -201,4 +201,4 @@ Core runs left: **$22 to 25** (MiniMax about $6, GLM about $16 to 19; the GLM co
 - 2026-11-17: **pass 1 is complete (24 of 24 cells, both models, A1, PS, CA and K0).** The automatic pass-1 gate refused to start pass 2 on one row: the known empty answer of the first K0 cell (a stopped task that was rerun and excluded from the analysis). The gate looked at rows of excluded tasks, which the analysis ignores: a false positive of my own check (`plan_preflight.py`, not a pinned file). Fixed to ignore rows of stopped or crashed tasks, an offline test added (14 tests pass), the real check now passes; the driver is restarted and starts pass 2. The gate otherwise did what it was built for.
 - 2026-11-17 (later): pass-1 checkpoint (P2.38) done. The automatic gate passed; AU4 (an independent recomputation by an audit agent from the raw traces, its own script) matched all six model-arm cells on tasks (57), passed counts, bills, ratios to A1 and capped-task lists; I checked that exactly two tasks were excluded in pass 1 (both provider-side stops, both rerun and replaced). Pass-1 numbers are a checkpoint, not a result: the plan pools both passes. 3 of 8 audit launches used (AU1, AU2, AU4).
 - 2026-11-17 (later): the GLM endpoint degraded during `m2-glm-ps-c0` (an error-flagged answer, then an empty answer inside the rerun) and the rule "rerun once" ended the plan. Rule extended (protocol amendment): a rerun stopped by a provider failure gets one more rerun after a 10-minute wait; a third stop ends the plan. Driver rewritten as an attempt loop, 16 offline tests pass. The driver was restarted and resumes the cell from its records (8 unfinished tasks).
-
+- 2026-11-17: **all 42 cells of the main study are done** (36 core cells and 6 K0 cells). Checked from the run records (not from the driver's word): 14 of 14 arm-model-pass combinations hold 57 unique tasks, none missing or duplicated, no `.missing` marker; six tasks were excluded and rerun (all provider-side stops). New spend under AUTH-040: $26.78 by the ledger (limit $45.00); provider-side usage since the pilot began $43.17. P2.39 and P3.02 ticked. Next: Phase 5 (analysis additions, final audit recomputation, results note, claims audit, records).
