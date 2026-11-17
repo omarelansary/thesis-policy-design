@@ -1,9 +1,12 @@
 {
- "model_note": "per model; never pooled across models",
+ "model_note": "per model; never pooled across models; K0 has one pass (pass 1)",
  "mm": {
   "cells": {
    "a1_pass1": {
     "tasks": 57,
+    "coverage": "57 of 57",
+    "missing_tasks": [],
+    "evaluation_errors": [],
     "passed": 50,
     "spend": 1.332,
     "requests_per_task": 11.61,
@@ -13,10 +16,33 @@
      "completed_called": 57
     },
     "http_errors": 0,
-    "cost_per_passed_task": 0.0266
+    "cost_per_passed_task": 0.0266,
+    "passed_pilot15": 12,
+    "passed_other42": 38
+   },
+   "a1_pass2": {
+    "tasks": 57,
+    "coverage": "57 of 57",
+    "missing_tasks": [],
+    "evaluation_errors": [],
+    "passed": 51,
+    "spend": 1.376,
+    "requests_per_task": 12.26,
+    "cached_share": 0.85,
+    "capped": [],
+    "terminated": {
+     "completed_called": 57
+    },
+    "http_errors": 0,
+    "cost_per_passed_task": 0.027,
+    "passed_pilot15": 12,
+    "passed_other42": 39
    },
    "ca_pass1": {
     "tasks": 57,
+    "coverage": "57 of 57",
+    "missing_tasks": [],
+    "evaluation_errors": [],
     "passed": 53,
     "spend": 1.054,
     "requests_per_task": 13.77,
@@ -26,10 +52,51 @@
      "completed_called": 57
     },
     "http_errors": 0,
-    "cost_per_passed_task": 0.0199
+    "cost_per_passed_task": 0.0199,
+    "passed_pilot15": 12,
+    "passed_other42": 41
+   },
+   "ca_pass2": {
+    "tasks": 57,
+    "coverage": "57 of 57",
+    "missing_tasks": [],
+    "evaluation_errors": [],
+    "passed": 45,
+    "spend": 0.986,
+    "requests_per_task": 13.37,
+    "cached_share": 0.842,
+    "capped": [],
+    "terminated": {
+     "completed_called": 57
+    },
+    "http_errors": 0,
+    "cost_per_passed_task": 0.0219,
+    "passed_pilot15": 11,
+    "passed_other42": 34
+   },
+   "k0_pass1": {
+    "tasks": 57,
+    "coverage": "57 of 57",
+    "missing_tasks": [],
+    "evaluation_errors": [],
+    "passed": 49,
+    "spend": 3.629,
+    "requests_per_task": 11.05,
+    "cached_share": 0.959,
+    "capped": [],
+    "terminated": {
+     "completed_called": 57
+    },
+    "http_errors": 0,
+    "cost_per_passed_task": 0.0741,
+    "passed_pilot15": 11,
+    "passed_other42": 38
    },
    "ps_pass1": {
     "tasks": 57,
+    "coverage": "57 of 57",
+    "missing_tasks": [],
+    "evaluation_errors": [],
     "passed": 47,
     "spend": 1.478,
     "requests_per_task": 13.21,
@@ -45,30 +112,108 @@
      "step_cap": 4
     },
     "http_errors": 0,
-    "cost_per_passed_task": 0.0315
+    "cost_per_passed_task": 0.0315,
+    "passed_pilot15": 9,
+    "passed_other42": 38
+   },
+   "ps_pass2": {
+    "tasks": 57,
+    "coverage": "57 of 57",
+    "missing_tasks": [],
+    "evaluation_errors": [],
+    "passed": 49,
+    "spend": 1.24,
+    "requests_per_task": 11.84,
+    "cached_share": 0.842,
+    "capped": [
+     "4fab96f_3"
+    ],
+    "terminated": {
+     "completed_called": 56,
+     "step_cap": 1
+    },
+    "http_errors": 0,
+    "cost_per_passed_task": 0.0253,
+    "passed_pilot15": 10,
+    "passed_other42": 39
+   }
+  },
+  "spread": {
+   "a1": {
+    "tasks": 57,
+    "S": 0.033,
+    "F": 7,
+    "bill_ratio_pass2_over_pass1": 1.033
+   },
+   "ps": {
+    "tasks": 57,
+    "S": 0.161,
+    "F": 10,
+    "bill_ratio_pass2_over_pass1": 0.839
+   },
+   "ca": {
+    "tasks": 57,
+    "S": 0.064,
+    "F": 16,
+    "bill_ratio_pass2_over_pass1": 0.936
    }
   },
   "comparisons": {
    "ps_vs_a1": {
     "pass1": {
-     "tasks": 57,
-     "ratio_to_a1": {
+     "coverage": "57 of 57",
+     "runs": 1,
+     "ratio_to_a1_all57": {
       "point": 1.11,
       "low": 0.87,
       "high": 1.462,
       "clusters": 19,
+      "tasks": 57,
+      "reliable": false
+     },
+     "ratio_to_a1_other42": {
+      "point": 1.148,
+      "low": 0.853,
+      "high": 1.696,
+      "clusters": 14,
+      "tasks": 42,
+      "reliable": false
+     },
+     "ratio_to_a1_pilot15_exploratory": {
+      "point": 1.017,
+      "low": 0.7,
+      "high": 1.431,
+      "clusters": 5,
+      "tasks": 15,
+      "reliable": false
+     },
+     "metric_B_all57": {
+      "mean": 1.218,
+      "median": 0.929,
+      "geomean": 0.987,
       "tasks": 57
      },
-     "successes_arm": 47,
-     "successes_a1": 50,
-     "runs": 1,
-     "both_always_pass": 45,
-     "arm_better": 2,
-     "a1_better": 5,
+     "metric_B_other42": {
+      "mean": 1.295,
+      "median": 0.957,
+      "geomean": 1.033,
+      "tasks": 42
+     },
+     "successes": {
+      "arm": 47,
+      "a1": 50,
+      "of": 57,
+      "arm_pilot15": 9,
+      "a1_pilot15": 12,
+      "arm_other42": 38,
+      "a1_other42": 38
+     },
      "cost_per_passed_task": {
       "arm": 0.0315,
       "a1": 0.0266
      },
+     "arm_better_tasks": 2,
+     "a1_better_tasks": 5,
      "ratio_excluding_capped": {
       "excluded": [
        "37a8675_1",
@@ -80,14 +225,69 @@
       "low": 0.812,
       "high": 1.047,
       "clusters": 19,
-      "tasks": 53
+      "tasks": 53,
+      "reliable": false
      },
-     "ratio_fresh_tasks_only": {
-      "point": 1.148,
-      "low": 0.853,
-      "high": 1.696,
-      "clusters": 14,
-      "tasks": 42
+     "by_tools_needed": {
+      "2_to_3_tools": {
+       "point": 0.896,
+       "low": 0.775,
+       "high": 1.003,
+       "clusters": 9,
+       "tasks": 27,
+       "reliable": false
+      },
+      "4_to_6_tools": {
+       "point": 1.219,
+       "low": 0.89,
+       "high": 1.85,
+       "clusters": 10,
+       "tasks": 30,
+       "reliable": false
+      }
+     },
+     "by_app": {
+      "file_system": {
+       "point": 0.923,
+       "low": 0.835,
+       "high": 1.076,
+       "clusters": 2,
+       "tasks": 6,
+       "reliable": false
+      },
+      "phone": {
+       "point": 1.214,
+       "low": 0.83,
+       "high": 1.996,
+       "clusters": 9,
+       "tasks": 27,
+       "reliable": false
+      },
+      "simple_note": {
+       "point": 1.076,
+       "low": null,
+       "high": null,
+       "clusters": 1,
+       "tasks": 3,
+       "reliable": false,
+       "note": "fewer than 2 scenarios: no interval"
+      },
+      "spotify": {
+       "point": 0.94,
+       "low": 0.744,
+       "high": 1.127,
+       "clusters": 10,
+       "tasks": 30,
+       "reliable": false
+      },
+      "venmo": {
+       "point": 1.473,
+       "low": 0.871,
+       "high": 2.543,
+       "clusters": 7,
+       "tasks": 21,
+       "reliable": false
+      }
      },
      "repricing_sweep_ratio_to_a1": {
       "0.025": 1.027,
@@ -98,35 +298,417 @@
       "1.0": 1.234
      },
      "cold_first_request_ratio_to_a1": 1.162
+    },
+    "pass2": {
+     "coverage": "57 of 57",
+     "runs": 1,
+     "ratio_to_a1_all57": {
+      "point": 0.902,
+      "low": 0.77,
+      "high": 1.069,
+      "clusters": 19,
+      "tasks": 57,
+      "reliable": false
+     },
+     "ratio_to_a1_other42": {
+      "point": 0.843,
+      "low": 0.737,
+      "high": 0.994,
+      "clusters": 14,
+      "tasks": 42,
+      "reliable": false
+     },
+     "ratio_to_a1_pilot15_exploratory": {
+      "point": 1.052,
+      "low": 0.765,
+      "high": 1.611,
+      "clusters": 5,
+      "tasks": 15,
+      "reliable": false
+     },
+     "metric_B_all57": {
+      "mean": 1.009,
+      "median": 0.84,
+      "geomean": 0.891,
+      "tasks": 57
+     },
+     "metric_B_other42": {
+      "mean": 0.956,
+      "median": 0.846,
+      "geomean": 0.872,
+      "tasks": 42
+     },
+     "successes": {
+      "arm": 49,
+      "a1": 51,
+      "of": 57,
+      "arm_pilot15": 10,
+      "a1_pilot15": 12,
+      "arm_other42": 39,
+      "a1_other42": 39
+     },
+     "cost_per_passed_task": {
+      "arm": 0.0253,
+      "a1": 0.027
+     },
+     "arm_better_tasks": 3,
+     "a1_better_tasks": 5,
+     "ratio_excluding_capped": {
+      "excluded": [
+       "4fab96f_3"
+      ],
+      "point": 0.856,
+      "low": 0.759,
+      "high": 0.964,
+      "clusters": 19,
+      "tasks": 56,
+      "reliable": false
+     },
+     "by_tools_needed": {
+      "2_to_3_tools": {
+       "point": 0.829,
+       "low": 0.711,
+       "high": 0.979,
+       "clusters": 9,
+       "tasks": 27,
+       "reliable": false
+      },
+      "4_to_6_tools": {
+       "point": 0.941,
+       "low": 0.762,
+       "high": 1.238,
+       "clusters": 10,
+       "tasks": 30,
+       "reliable": false
+      }
+     },
+     "by_app": {
+      "file_system": {
+       "point": 0.83,
+       "low": 0.802,
+       "high": 0.873,
+       "clusters": 2,
+       "tasks": 6,
+       "reliable": false
+      },
+      "phone": {
+       "point": 1.017,
+       "low": 0.809,
+       "high": 1.381,
+       "clusters": 9,
+       "tasks": 27,
+       "reliable": false
+      },
+      "simple_note": {
+       "point": 0.873,
+       "low": null,
+       "high": null,
+       "clusters": 1,
+       "tasks": 3,
+       "reliable": false,
+       "note": "fewer than 2 scenarios: no interval"
+      },
+      "spotify": {
+       "point": 0.774,
+       "low": 0.685,
+       "high": 0.898,
+       "clusters": 10,
+       "tasks": 30,
+       "reliable": false
+      },
+      "venmo": {
+       "point": 1.127,
+       "low": 0.803,
+       "high": 1.566,
+       "clusters": 7,
+       "tasks": 21,
+       "reliable": false
+      }
+     },
+     "repricing_sweep_ratio_to_a1": {
+      "0.025": 0.91,
+      "0.05": 0.908,
+      "0.1": 0.906,
+      "0.2": 0.902,
+      "0.5": 0.895,
+      "1.0": 0.89
+     },
+     "cold_first_request_ratio_to_a1": 0.953
+    },
+    "pooled": {
+     "coverage": "57 of 57",
+     "runs": 2,
+     "ratio_to_a1_all57": {
+      "point": 1.004,
+      "low": 0.846,
+      "high": 1.225,
+      "clusters": 19,
+      "tasks": 57,
+      "reliable": false
+     },
+     "ratio_to_a1_other42": {
+      "point": 0.992,
+      "low": 0.826,
+      "high": 1.298,
+      "clusters": 14,
+      "tasks": 42,
+      "reliable": false
+     },
+     "ratio_to_a1_pilot15_exploratory": {
+      "point": 1.034,
+      "low": 0.769,
+      "high": 1.487,
+      "clusters": 5,
+      "tasks": 15,
+      "reliable": false
+     },
+     "metric_B_all57": {
+      "mean": 1.068,
+      "median": 0.89,
+      "geomean": 0.958,
+      "tasks": 57
+     },
+     "metric_B_other42": {
+      "mean": 1.071,
+      "median": 0.927,
+      "geomean": 0.955,
+      "tasks": 42
+     },
+     "successes": {
+      "arm": 96,
+      "a1": 101,
+      "of": 114,
+      "arm_pilot15": 19,
+      "a1_pilot15": 24,
+      "arm_other42": 77,
+      "a1_other42": 77
+     },
+     "cost_per_passed_task": {
+      "arm": 0.0283,
+      "a1": 0.0268
+     },
+     "arm_better_tasks": 4,
+     "a1_better_tasks": 7,
+     "ratio_excluding_capped": {
+      "excluded": [
+       "37a8675_1",
+       "37a8675_2",
+       "4fab96f_2",
+       "4fab96f_3",
+       "df61dc5_3"
+      ],
+      "point": 0.895,
+      "low": 0.827,
+      "high": 0.977,
+      "clusters": 19,
+      "tasks": 52,
+      "reliable": false
+     },
+     "by_tools_needed": {
+      "2_to_3_tools": {
+       "point": 0.861,
+       "low": 0.755,
+       "high": 0.963,
+       "clusters": 9,
+       "tasks": 27,
+       "reliable": false
+      },
+      "4_to_6_tools": {
+       "point": 1.079,
+       "low": 0.863,
+       "high": 1.462,
+       "clusters": 10,
+       "tasks": 30,
+       "reliable": false
+      }
+     },
+     "by_app": {
+      "file_system": {
+       "point": 0.876,
+       "low": 0.819,
+       "high": 0.97,
+       "clusters": 2,
+       "tasks": 6,
+       "reliable": false
+      },
+      "phone": {
+       "point": 1.116,
+       "low": 0.829,
+       "high": 1.608,
+       "clusters": 9,
+       "tasks": 27,
+       "reliable": false
+      },
+      "simple_note": {
+       "point": 0.97,
+       "low": null,
+       "high": null,
+       "clusters": 1,
+       "tasks": 3,
+       "reliable": false,
+       "note": "fewer than 2 scenarios: no interval"
+      },
+      "spotify": {
+       "point": 0.855,
+       "low": 0.792,
+       "high": 0.913,
+       "clusters": 10,
+       "tasks": 30,
+       "reliable": false
+      },
+      "venmo": {
+       "point": 1.297,
+       "low": 0.863,
+       "high": 1.862,
+       "clusters": 7,
+       "tasks": 21,
+       "reliable": false
+      }
+     },
+     "repricing_sweep_ratio_to_a1": {
+      "0.025": 0.968,
+      "0.05": 0.975,
+      "0.1": 0.986,
+      "0.2": 1.004,
+      "0.5": 1.034,
+      "1.0": 1.056
+     },
+     "cold_first_request_ratio_to_a1": 1.056,
+     "rule_of_the_protocol": {
+      "S_arm": 0.161,
+      "S_a1": 0.033,
+      "F_arm": 10,
+      "F_a1": 7,
+      "bill_ratio_distinguishable_57": false,
+      "both_estimates_same_side_of_1": false,
+      "stated_as_different": false,
+      "success_difference_per_pass": [
+       3,
+       2
+      ],
+      "success_difference_distinguishable": [
+       false,
+       false
+      ]
+     }
     }
    },
    "ca_vs_a1": {
     "pass1": {
-     "tasks": 57,
-     "ratio_to_a1": {
+     "coverage": "57 of 57",
+     "runs": 1,
+     "ratio_to_a1_all57": {
       "point": 0.791,
       "low": 0.454,
       "high": 1.449,
       "clusters": 19,
-      "tasks": 57
+      "tasks": 57,
+      "reliable": false
      },
-     "successes_arm": 53,
-     "successes_a1": 50,
-     "runs": 1,
-     "both_always_pass": 48,
-     "arm_better": 5,
-     "a1_better": 2,
-     "cost_per_passed_task": {
-      "arm": 0.0199,
-      "a1": 0.0266
-     },
-     "ratio_excluding_capped": null,
-     "ratio_fresh_tasks_only": {
+     "ratio_to_a1_other42": {
       "point": 0.863,
       "low": 0.398,
       "high": 1.817,
       "clusters": 14,
+      "tasks": 42,
+      "reliable": false
+     },
+     "ratio_to_a1_pilot15_exploratory": {
+      "point": 0.618,
+      "low": 0.421,
+      "high": 0.944,
+      "clusters": 5,
+      "tasks": 15,
+      "reliable": false
+     },
+     "metric_B_all57": {
+      "mean": 1.153,
+      "median": 0.681,
+      "geomean": 0.71,
+      "tasks": 57
+     },
+     "metric_B_other42": {
+      "mean": 1.322,
+      "median": 0.798,
+      "geomean": 0.761,
       "tasks": 42
+     },
+     "successes": {
+      "arm": 53,
+      "a1": 50,
+      "of": 57,
+      "arm_pilot15": 12,
+      "a1_pilot15": 12,
+      "arm_other42": 41,
+      "a1_other42": 38
+     },
+     "cost_per_passed_task": {
+      "arm": 0.0199,
+      "a1": 0.0266
+     },
+     "arm_better_tasks": 5,
+     "a1_better_tasks": 2,
+     "ratio_excluding_capped": null,
+     "by_tools_needed": {
+      "2_to_3_tools": {
+       "point": 1.308,
+       "low": 0.532,
+       "high": 2.799,
+       "clusters": 9,
+       "tasks": 27,
+       "reliable": false
+      },
+      "4_to_6_tools": {
+       "point": 0.528,
+       "low": 0.346,
+       "high": 0.884,
+       "clusters": 10,
+       "tasks": 30,
+       "reliable": false
+      }
+     },
+     "by_app": {
+      "file_system": {
+       "point": 0.271,
+       "low": 0.186,
+       "high": 0.418,
+       "clusters": 2,
+       "tasks": 6,
+       "reliable": false
+      },
+      "phone": {
+       "point": 0.997,
+       "low": 0.393,
+       "high": 2.197,
+       "clusters": 9,
+       "tasks": 27,
+       "reliable": false
+      },
+      "simple_note": {
+       "point": 0.418,
+       "low": null,
+       "high": null,
+       "clusters": 1,
+       "tasks": 3,
+       "reliable": false,
+       "note": "fewer than 2 scenarios: no interval"
+      },
+      "spotify": {
+       "point": 0.559,
+       "low": 0.404,
+       "high": 0.872,
+       "clusters": 10,
+       "tasks": 30,
+       "reliable": false
+      },
+      "venmo": {
+       "point": 1.472,
+       "low": 0.613,
+       "high": 3.085,
+       "clusters": 7,
+       "tasks": 21,
+       "reliable": false
+      }
      },
      "repricing_sweep_ratio_to_a1": {
       "0.025": 0.594,
@@ -137,6 +719,367 @@
       "1.0": 1.086
      },
      "cold_first_request_ratio_to_a1": 0.79
+    },
+    "pass2": {
+     "coverage": "57 of 57",
+     "runs": 1,
+     "ratio_to_a1_all57": {
+      "point": 0.717,
+      "low": 0.458,
+      "high": 1.149,
+      "clusters": 19,
+      "tasks": 57,
+      "reliable": false
+     },
+     "ratio_to_a1_other42": {
+      "point": 0.767,
+      "low": 0.431,
+      "high": 1.372,
+      "clusters": 14,
+      "tasks": 42,
+      "reliable": false
+     },
+     "ratio_to_a1_pilot15_exploratory": {
+      "point": 0.589,
+      "low": 0.36,
+      "high": 1.065,
+      "clusters": 5,
+      "tasks": 15,
+      "reliable": false
+     },
+     "metric_B_all57": {
+      "mean": 1.101,
+      "median": 0.715,
+      "geomean": 0.707,
+      "tasks": 57
+     },
+     "metric_B_other42": {
+      "mean": 1.242,
+      "median": 0.762,
+      "geomean": 0.768,
+      "tasks": 42
+     },
+     "successes": {
+      "arm": 45,
+      "a1": 51,
+      "of": 57,
+      "arm_pilot15": 11,
+      "a1_pilot15": 12,
+      "arm_other42": 34,
+      "a1_other42": 39
+     },
+     "cost_per_passed_task": {
+      "arm": 0.0219,
+      "a1": 0.027
+     },
+     "arm_better_tasks": 4,
+     "a1_better_tasks": 10,
+     "ratio_excluding_capped": null,
+     "by_tools_needed": {
+      "2_to_3_tools": {
+       "point": 0.956,
+       "low": 0.504,
+       "high": 1.871,
+       "clusters": 9,
+       "tasks": 27,
+       "reliable": false
+      },
+      "4_to_6_tools": {
+       "point": 0.588,
+       "low": 0.359,
+       "high": 0.986,
+       "clusters": 10,
+       "tasks": 30,
+       "reliable": false
+      }
+     },
+     "by_app": {
+      "file_system": {
+       "point": 0.252,
+       "low": 0.188,
+       "high": 0.352,
+       "clusters": 2,
+       "tasks": 6,
+       "reliable": false
+      },
+      "phone": {
+       "point": 0.928,
+       "low": 0.462,
+       "high": 1.738,
+       "clusters": 9,
+       "tasks": 27,
+       "reliable": false
+      },
+      "simple_note": {
+       "point": 0.352,
+       "low": null,
+       "high": null,
+       "clusters": 1,
+       "tasks": 3,
+       "reliable": false,
+       "note": "fewer than 2 scenarios: no interval"
+      },
+      "spotify": {
+       "point": 0.532,
+       "low": 0.382,
+       "high": 0.796,
+       "clusters": 10,
+       "tasks": 30,
+       "reliable": false
+      },
+      "venmo": {
+       "point": 1.289,
+       "low": 0.712,
+       "high": 2.192,
+       "clusters": 7,
+       "tasks": 21,
+       "reliable": false
+      }
+     },
+     "repricing_sweep_ratio_to_a1": {
+      "0.025": 0.63,
+      "0.05": 0.647,
+      "0.1": 0.675,
+      "0.2": 0.717,
+      "0.5": 0.787,
+      "1.0": 0.837
+     },
+     "cold_first_request_ratio_to_a1": 0.716
+    },
+    "pooled": {
+     "coverage": "57 of 57",
+     "runs": 2,
+     "ratio_to_a1_all57": {
+      "point": 0.753,
+      "low": 0.459,
+      "high": 1.284,
+      "clusters": 19,
+      "tasks": 57,
+      "reliable": false
+     },
+     "ratio_to_a1_other42": {
+      "point": 0.814,
+      "low": 0.414,
+      "high": 1.594,
+      "clusters": 14,
+      "tasks": 42,
+      "reliable": false
+     },
+     "ratio_to_a1_pilot15_exploratory": {
+      "point": 0.603,
+      "low": 0.39,
+      "high": 1.0,
+      "clusters": 5,
+      "tasks": 15,
+      "reliable": false
+     },
+     "metric_B_all57": {
+      "mean": 1.096,
+      "median": 0.732,
+      "geomean": 0.708,
+      "tasks": 57
+     },
+     "metric_B_other42": {
+      "mean": 1.246,
+      "median": 0.808,
+      "geomean": 0.759,
+      "tasks": 42
+     },
+     "successes": {
+      "arm": 98,
+      "a1": 101,
+      "of": 114,
+      "arm_pilot15": 23,
+      "a1_pilot15": 24,
+      "arm_other42": 75,
+      "a1_other42": 77
+     },
+     "cost_per_passed_task": {
+      "arm": 0.0208,
+      "a1": 0.0268
+     },
+     "arm_better_tasks": 6,
+     "a1_better_tasks": 10,
+     "ratio_excluding_capped": null,
+     "by_tools_needed": {
+      "2_to_3_tools": {
+       "point": 1.126,
+       "low": 0.525,
+       "high": 2.359,
+       "clusters": 9,
+       "tasks": 27,
+       "reliable": false
+      },
+      "4_to_6_tools": {
+       "point": 0.558,
+       "low": 0.353,
+       "high": 0.935,
+       "clusters": 10,
+       "tasks": 30,
+       "reliable": false
+      }
+     },
+     "by_app": {
+      "file_system": {
+       "point": 0.261,
+       "low": 0.187,
+       "high": 0.384,
+       "clusters": 2,
+       "tasks": 6,
+       "reliable": false
+      },
+      "phone": {
+       "point": 0.963,
+       "low": 0.429,
+       "high": 1.969,
+       "clusters": 9,
+       "tasks": 27,
+       "reliable": false
+      },
+      "simple_note": {
+       "point": 0.384,
+       "low": null,
+       "high": null,
+       "clusters": 1,
+       "tasks": 3,
+       "reliable": false,
+       "note": "fewer than 2 scenarios: no interval"
+      },
+      "spotify": {
+       "point": 0.545,
+       "low": 0.394,
+       "high": 0.821,
+       "clusters": 10,
+       "tasks": 30,
+       "reliable": false
+      },
+      "venmo": {
+       "point": 1.379,
+       "low": 0.668,
+       "high": 2.664,
+       "clusters": 7,
+       "tasks": 21,
+       "reliable": false
+      }
+     },
+     "repricing_sweep_ratio_to_a1": {
+      "0.025": 0.612,
+      "0.05": 0.639,
+      "0.1": 0.684,
+      "0.2": 0.753,
+      "0.5": 0.871,
+      "1.0": 0.957
+     },
+     "cold_first_request_ratio_to_a1": 0.752,
+     "rule_of_the_protocol": {
+      "S_arm": 0.064,
+      "S_a1": 0.033,
+      "F_arm": 16,
+      "F_a1": 7,
+      "bill_ratio_distinguishable_57": false,
+      "both_estimates_same_side_of_1": true,
+      "stated_as_different": false,
+      "success_difference_per_pass": [
+       3,
+       6
+      ],
+      "success_difference_distinguishable": [
+       false,
+       false
+      ]
+     }
+    }
+   }
+  },
+  "k0": {
+   "a1_over_k0_pass1": {
+    "coverage": "57 of 57",
+    "all57": {
+     "point": 0.367,
+     "low": 0.268,
+     "high": 0.47,
+     "clusters": 19,
+     "tasks": 57,
+     "reliable": false
+    },
+    "other42": {
+     "point": 0.349,
+     "low": 0.224,
+     "high": 0.475,
+     "clusters": 14,
+     "tasks": 42,
+     "reliable": false
+    },
+    "metric_B_all57": {
+     "mean": 0.409,
+     "median": 0.373,
+     "geomean": 0.34,
+     "tasks": 57
+    },
+    "successes": {
+     "arm": 50,
+     "k0": 49,
+     "of": 57
+    }
+   },
+   "ps_over_k0_pass1": {
+    "coverage": "57 of 57",
+    "all57": {
+     "point": 0.407,
+     "low": 0.278,
+     "high": 0.567,
+     "clusters": 19,
+     "tasks": 57,
+     "reliable": false
+    },
+    "other42": {
+     "point": 0.401,
+     "low": 0.234,
+     "high": 0.611,
+     "clusters": 14,
+     "tasks": 42,
+     "reliable": false
+    },
+    "metric_B_all57": {
+     "mean": 0.447,
+     "median": 0.358,
+     "geomean": 0.335,
+     "tasks": 57
+    },
+    "successes": {
+     "arm": 47,
+     "k0": 49,
+     "of": 57
+    }
+   },
+   "ca_over_k0_pass1": {
+    "coverage": "57 of 57",
+    "all57": {
+     "point": 0.29,
+     "low": 0.188,
+     "high": 0.449,
+     "clusters": 19,
+     "tasks": 57,
+     "reliable": false
+    },
+    "other42": {
+     "point": 0.301,
+     "low": 0.172,
+     "high": 0.505,
+     "clusters": 14,
+     "tasks": 42,
+     "reliable": false
+    },
+    "metric_B_all57": {
+     "mean": 0.363,
+     "median": 0.216,
+     "geomean": 0.241,
+     "tasks": 57
+    },
+    "successes": {
+     "arm": 53,
+     "k0": 49,
+     "of": 57
     }
    }
   }
@@ -145,6 +1088,9 @@
   "cells": {
    "a1_pass1": {
     "tasks": 57,
+    "coverage": "57 of 57",
+    "missing_tasks": [],
+    "evaluation_errors": [],
     "passed": 45,
     "spend": 1.868,
     "requests_per_task": 13.02,
@@ -159,10 +1105,33 @@
      "step_cap": 3
     },
     "http_errors": 0,
-    "cost_per_passed_task": 0.0415
+    "cost_per_passed_task": 0.0415,
+    "passed_pilot15": 10,
+    "passed_other42": 35
+   },
+   "a1_pass2": {
+    "tasks": 57,
+    "coverage": "57 of 57",
+    "missing_tasks": [],
+    "evaluation_errors": [],
+    "passed": 46,
+    "spend": 1.743,
+    "requests_per_task": 11.47,
+    "cached_share": 0.892,
+    "capped": [],
+    "terminated": {
+     "completed_called": 57
+    },
+    "http_errors": 0,
+    "cost_per_passed_task": 0.0379,
+    "passed_pilot15": 9,
+    "passed_other42": 37
    },
    "ca_pass1": {
     "tasks": 57,
+    "coverage": "57 of 57",
+    "missing_tasks": [],
+    "evaluation_errors": [],
     "passed": 53,
     "spend": 0.93,
     "requests_per_task": 11.02,
@@ -172,10 +1141,51 @@
      "completed_called": 57
     },
     "http_errors": 3,
-    "cost_per_passed_task": 0.0176
+    "cost_per_passed_task": 0.0176,
+    "passed_pilot15": 14,
+    "passed_other42": 39
+   },
+   "ca_pass2": {
+    "tasks": 57,
+    "coverage": "57 of 57",
+    "missing_tasks": [],
+    "evaluation_errors": [],
+    "passed": 51,
+    "spend": 0.955,
+    "requests_per_task": 11.51,
+    "cached_share": 0.896,
+    "capped": [],
+    "terminated": {
+     "completed_called": 57
+    },
+    "http_errors": 0,
+    "cost_per_passed_task": 0.0187,
+    "passed_pilot15": 13,
+    "passed_other42": 38
+   },
+   "k0_pass1": {
+    "tasks": 57,
+    "coverage": "57 of 57",
+    "missing_tasks": [],
+    "evaluation_errors": [],
+    "passed": 44,
+    "spend": 5.733,
+    "requests_per_task": 6.84,
+    "cached_share": 0.924,
+    "capped": [],
+    "terminated": {
+     "completed_called": 57
+    },
+    "http_errors": 1,
+    "cost_per_passed_task": 0.1303,
+    "passed_pilot15": 11,
+    "passed_other42": 33
    },
    "ps_pass1": {
     "tasks": 57,
+    "coverage": "57 of 57",
+    "missing_tasks": [],
+    "evaluation_errors": [],
     "passed": 49,
     "spend": 1.486,
     "requests_per_task": 8.26,
@@ -185,30 +1195,110 @@
      "completed_called": 57
     },
     "http_errors": 0,
-    "cost_per_passed_task": 0.0303
+    "cost_per_passed_task": 0.0303,
+    "passed_pilot15": 13,
+    "passed_other42": 36
+   },
+   "ps_pass2": {
+    "tasks": 57,
+    "coverage": "57 of 57",
+    "missing_tasks": [],
+    "evaluation_errors": [],
+    "passed": 45,
+    "spend": 2.183,
+    "requests_per_task": 11.05,
+    "cached_share": 0.895,
+    "capped": [
+     "68ee2c9_3",
+     "6c2c621_1",
+     "6c2c621_3"
+    ],
+    "terminated": {
+     "completed_called": 54,
+     "step_cap": 3
+    },
+    "http_errors": 0,
+    "cost_per_passed_task": 0.0485,
+    "passed_pilot15": 11,
+    "passed_other42": 34
+   }
+  },
+  "spread": {
+   "a1": {
+    "tasks": 57,
+    "S": 0.067,
+    "F": 11,
+    "bill_ratio_pass2_over_pass1": 0.933
+   },
+   "ps": {
+    "tasks": 57,
+    "S": 0.469,
+    "F": 14,
+    "bill_ratio_pass2_over_pass1": 1.469
+   },
+   "ca": {
+    "tasks": 57,
+    "S": 0.026,
+    "F": 4,
+    "bill_ratio_pass2_over_pass1": 1.026
    }
   },
   "comparisons": {
    "ps_vs_a1": {
     "pass1": {
-     "tasks": 57,
-     "ratio_to_a1": {
+     "coverage": "57 of 57",
+     "runs": 1,
+     "ratio_to_a1_all57": {
       "point": 0.796,
       "low": 0.729,
       "high": 0.872,
       "clusters": 19,
+      "tasks": 57,
+      "reliable": false
+     },
+     "ratio_to_a1_other42": {
+      "point": 0.783,
+      "low": 0.726,
+      "high": 0.86,
+      "clusters": 14,
+      "tasks": 42,
+      "reliable": false
+     },
+     "ratio_to_a1_pilot15_exploratory": {
+      "point": 0.827,
+      "low": 0.631,
+      "high": 0.97,
+      "clusters": 5,
+      "tasks": 15,
+      "reliable": false
+     },
+     "metric_B_all57": {
+      "mean": 0.813,
+      "median": 0.816,
+      "geomean": 0.785,
       "tasks": 57
      },
-     "successes_arm": 49,
-     "successes_a1": 45,
-     "runs": 1,
-     "both_always_pass": 42,
-     "arm_better": 7,
-     "a1_better": 3,
+     "metric_B_other42": {
+      "mean": 0.798,
+      "median": 0.77,
+      "geomean": 0.772,
+      "tasks": 42
+     },
+     "successes": {
+      "arm": 49,
+      "a1": 45,
+      "of": 57,
+      "arm_pilot15": 13,
+      "a1_pilot15": 10,
+      "arm_other42": 36,
+      "a1_other42": 35
+     },
      "cost_per_passed_task": {
       "arm": 0.0303,
       "a1": 0.0415
      },
+     "arm_better_tasks": 7,
+     "a1_better_tasks": 3,
      "ratio_excluding_capped": {
       "excluded": [
        "68ee2c9_1",
@@ -219,14 +1309,69 @@
       "low": 0.73,
       "high": 0.89,
       "clusters": 18,
-      "tasks": 54
+      "tasks": 54,
+      "reliable": false
      },
-     "ratio_fresh_tasks_only": {
-      "point": 0.783,
-      "low": 0.726,
-      "high": 0.86,
-      "clusters": 14,
-      "tasks": 42
+     "by_tools_needed": {
+      "2_to_3_tools": {
+       "point": 0.812,
+       "low": 0.705,
+       "high": 0.885,
+       "clusters": 9,
+       "tasks": 27,
+       "reliable": false
+      },
+      "4_to_6_tools": {
+       "point": 0.788,
+       "low": 0.701,
+       "high": 0.908,
+       "clusters": 10,
+       "tasks": 30,
+       "reliable": false
+      }
+     },
+     "by_app": {
+      "file_system": {
+       "point": 0.785,
+       "low": 0.726,
+       "high": 0.92,
+       "clusters": 2,
+       "tasks": 6,
+       "reliable": false
+      },
+      "phone": {
+       "point": 0.777,
+       "low": 0.718,
+       "high": 0.881,
+       "clusters": 9,
+       "tasks": 27,
+       "reliable": false
+      },
+      "simple_note": {
+       "point": 0.92,
+       "low": null,
+       "high": null,
+       "clusters": 1,
+       "tasks": 3,
+       "reliable": false,
+       "note": "fewer than 2 scenarios: no interval"
+      },
+      "spotify": {
+       "point": 0.791,
+       "low": 0.658,
+       "high": 0.903,
+       "clusters": 10,
+       "tasks": 30,
+       "reliable": false
+      },
+      "venmo": {
+       "point": 0.816,
+       "low": 0.705,
+       "high": 0.911,
+       "clusters": 7,
+       "tasks": 21,
+       "reliable": false
+      }
      },
      "repricing_sweep_ratio_to_a1": {
       "0.025": 0.988,
@@ -237,28 +1382,358 @@
       "1.0": 0.598
      },
      "cold_first_request_ratio_to_a1": 0.891
+    },
+    "pass2": {
+     "coverage": "57 of 57",
+     "runs": 1,
+     "ratio_to_a1_all57": {
+      "point": 1.253,
+      "low": 0.874,
+      "high": 1.75,
+      "clusters": 19,
+      "tasks": 57,
+      "reliable": false
+     },
+     "ratio_to_a1_other42": {
+      "point": 0.909,
+      "low": 0.768,
+      "high": 1.013,
+      "clusters": 14,
+      "tasks": 42,
+      "reliable": false
+     },
+     "ratio_to_a1_pilot15_exploratory": {
+      "point": 1.981,
+      "low": 0.945,
+      "high": 3.446,
+      "clusters": 5,
+      "tasks": 15,
+      "reliable": false
+     },
+     "metric_B_all57": {
+      "mean": 1.255,
+      "median": 0.808,
+      "geomean": 0.942,
+      "tasks": 57
+     },
+     "metric_B_other42": {
+      "mean": 0.879,
+      "median": 0.806,
+      "geomean": 0.843,
+      "tasks": 42
+     },
+     "successes": {
+      "arm": 45,
+      "a1": 46,
+      "of": 57,
+      "arm_pilot15": 11,
+      "a1_pilot15": 9,
+      "arm_other42": 34,
+      "a1_other42": 37
+     },
+     "cost_per_passed_task": {
+      "arm": 0.0485,
+      "a1": 0.0379
+     },
+     "arm_better_tasks": 9,
+     "a1_better_tasks": 10,
+     "ratio_excluding_capped": {
+      "excluded": [
+       "68ee2c9_3",
+       "6c2c621_1",
+       "6c2c621_3"
+      ],
+      "point": 1.1,
+      "low": 0.809,
+      "high": 1.657,
+      "clusters": 19,
+      "tasks": 54,
+      "reliable": false
+     },
+     "by_tools_needed": {
+      "2_to_3_tools": {
+       "point": 1.239,
+       "low": 0.768,
+       "high": 1.672,
+       "clusters": 9,
+       "tasks": 27,
+       "reliable": false
+      },
+      "4_to_6_tools": {
+       "point": 1.26,
+       "low": 0.85,
+       "high": 2.105,
+       "clusters": 10,
+       "tasks": 30,
+       "reliable": false
+      }
+     },
+     "by_app": {
+      "file_system": {
+       "point": 1.426,
+       "low": 1.074,
+       "high": 2.009,
+       "clusters": 2,
+       "tasks": 6,
+       "reliable": false
+      },
+      "phone": {
+       "point": 1.331,
+       "low": 0.801,
+       "high": 2.528,
+       "clusters": 9,
+       "tasks": 27,
+       "reliable": false
+      },
+      "simple_note": {
+       "point": 2.009,
+       "low": null,
+       "high": null,
+       "clusters": 1,
+       "tasks": 3,
+       "reliable": false,
+       "note": "fewer than 2 scenarios: no interval"
+      },
+      "spotify": {
+       "point": 0.938,
+       "low": 0.808,
+       "high": 1.105,
+       "clusters": 10,
+       "tasks": 30,
+       "reliable": false
+      },
+      "venmo": {
+       "point": 1.518,
+       "low": 0.695,
+       "high": 3.064,
+       "clusters": 7,
+       "tasks": 21,
+       "reliable": false
+      }
+     },
+     "repricing_sweep_ratio_to_a1": {
+      "0.025": 1.207,
+      "0.05": 1.217,
+      "0.1": 1.233,
+      "0.2": 1.255,
+      "0.5": 1.287,
+      "1.0": 1.307
+     },
+     "cold_first_request_ratio_to_a1": 1.335
+    },
+    "pooled": {
+     "coverage": "57 of 57",
+     "runs": 2,
+     "ratio_to_a1_all57": {
+      "point": 1.016,
+      "low": 0.83,
+      "high": 1.28,
+      "clusters": 19,
+      "tasks": 57,
+      "reliable": false
+     },
+     "ratio_to_a1_other42": {
+      "point": 0.842,
+      "low": 0.765,
+      "high": 0.896,
+      "clusters": 14,
+      "tasks": 42,
+      "reliable": false
+     },
+     "ratio_to_a1_pilot15_exploratory": {
+      "point": 1.412,
+      "low": 0.864,
+      "high": 2.144,
+      "clusters": 5,
+      "tasks": 15,
+      "reliable": false
+     },
+     "metric_B_all57": {
+      "mean": 1.014,
+      "median": 0.834,
+      "geomean": 0.879,
+      "tasks": 57
+     },
+     "metric_B_other42": {
+      "mean": 0.828,
+      "median": 0.805,
+      "geomean": 0.808,
+      "tasks": 42
+     },
+     "successes": {
+      "arm": 94,
+      "a1": 91,
+      "of": 114,
+      "arm_pilot15": 24,
+      "a1_pilot15": 19,
+      "arm_other42": 70,
+      "a1_other42": 72
+     },
+     "cost_per_passed_task": {
+      "arm": 0.039,
+      "a1": 0.0397
+     },
+     "arm_better_tasks": 11,
+     "a1_better_tasks": 9,
+     "ratio_excluding_capped": {
+      "excluded": [
+       "68ee2c9_1",
+       "68ee2c9_2",
+       "68ee2c9_3",
+       "6c2c621_1",
+       "6c2c621_3"
+      ],
+      "point": 0.979,
+      "low": 0.8,
+      "high": 1.296,
+      "clusters": 18,
+      "tasks": 52,
+      "reliable": false
+     },
+     "by_tools_needed": {
+      "2_to_3_tools": {
+       "point": 1.025,
+       "low": 0.736,
+       "high": 1.279,
+       "clusters": 9,
+       "tasks": 27,
+       "reliable": false
+      },
+      "4_to_6_tools": {
+       "point": 1.012,
+       "low": 0.819,
+       "high": 1.459,
+       "clusters": 10,
+       "tasks": 30,
+       "reliable": false
+      }
+     },
+     "by_app": {
+      "file_system": {
+       "point": 1.085,
+       "low": 0.879,
+       "high": 1.487,
+       "clusters": 2,
+       "tasks": 6,
+       "reliable": false
+      },
+      "phone": {
+       "point": 1.034,
+       "low": 0.778,
+       "high": 1.656,
+       "clusters": 9,
+       "tasks": 27,
+       "reliable": false
+      },
+      "simple_note": {
+       "point": 1.487,
+       "low": null,
+       "high": null,
+       "clusters": 1,
+       "tasks": 3,
+       "reliable": false,
+       "note": "fewer than 2 scenarios: no interval"
+      },
+      "spotify": {
+       "point": 0.864,
+       "low": 0.801,
+       "high": 0.927,
+       "clusters": 10,
+       "tasks": 30,
+       "reliable": false
+      },
+      "venmo": {
+       "point": 1.153,
+       "low": 0.707,
+       "high": 1.898,
+       "clusters": 7,
+       "tasks": 21,
+       "reliable": false
+      }
+     },
+     "repricing_sweep_ratio_to_a1": {
+      "0.025": 1.098,
+      "0.05": 1.08,
+      "0.1": 1.051,
+      "0.2": 1.012,
+      "0.5": 0.958,
+      "1.0": 0.926
+     },
+     "cold_first_request_ratio_to_a1": 1.106,
+     "rule_of_the_protocol": {
+      "S_arm": 0.469,
+      "S_a1": 0.067,
+      "F_arm": 14,
+      "F_a1": 11,
+      "bill_ratio_distinguishable_57": false,
+      "both_estimates_same_side_of_1": false,
+      "stated_as_different": false,
+      "success_difference_per_pass": [
+       4,
+       1
+      ],
+      "success_difference_distinguishable": [
+       false,
+       false
+      ]
+     }
     }
    },
    "ca_vs_a1": {
     "pass1": {
-     "tasks": 57,
-     "ratio_to_a1": {
+     "coverage": "57 of 57",
+     "runs": 1,
+     "ratio_to_a1_all57": {
       "point": 0.498,
       "low": 0.34,
       "high": 0.733,
       "clusters": 19,
+      "tasks": 57,
+      "reliable": false
+     },
+     "ratio_to_a1_other42": {
+      "point": 0.485,
+      "low": 0.3,
+      "high": 0.76,
+      "clusters": 14,
+      "tasks": 42,
+      "reliable": false
+     },
+     "ratio_to_a1_pilot15_exploratory": {
+      "point": 0.53,
+      "low": 0.337,
+      "high": 0.901,
+      "clusters": 5,
+      "tasks": 15,
+      "reliable": false
+     },
+     "metric_B_all57": {
+      "mean": 0.697,
+      "median": 0.615,
+      "geomean": 0.601,
       "tasks": 57
      },
-     "successes_arm": 53,
-     "successes_a1": 45,
-     "runs": 1,
-     "both_always_pass": 42,
-     "arm_better": 11,
-     "a1_better": 3,
+     "metric_B_other42": {
+      "mean": 0.71,
+      "median": 0.642,
+      "geomean": 0.615,
+      "tasks": 42
+     },
+     "successes": {
+      "arm": 53,
+      "a1": 45,
+      "of": 57,
+      "arm_pilot15": 14,
+      "a1_pilot15": 10,
+      "arm_other42": 39,
+      "a1_other42": 35
+     },
      "cost_per_passed_task": {
       "arm": 0.0176,
       "a1": 0.0415
      },
+     "arm_better_tasks": 11,
+     "a1_better_tasks": 3,
      "ratio_excluding_capped": {
       "excluded": [
        "68ee2c9_1",
@@ -269,14 +1744,69 @@
       "low": 0.496,
       "high": 0.762,
       "clusters": 18,
-      "tasks": 54
+      "tasks": 54,
+      "reliable": false
      },
-     "ratio_fresh_tasks_only": {
-      "point": 0.485,
-      "low": 0.3,
-      "high": 0.76,
-      "clusters": 14,
-      "tasks": 42
+     "by_tools_needed": {
+      "2_to_3_tools": {
+       "point": 0.573,
+       "low": 0.39,
+       "high": 0.837,
+       "clusters": 9,
+       "tasks": 27,
+       "reliable": false
+      },
+      "4_to_6_tools": {
+       "point": 0.463,
+       "low": 0.277,
+       "high": 0.769,
+       "clusters": 10,
+       "tasks": 30,
+       "reliable": false
+      }
+     },
+     "by_app": {
+      "file_system": {
+       "point": 0.157,
+       "low": 0.121,
+       "high": 0.239,
+       "clusters": 2,
+       "tasks": 6,
+       "reliable": false
+      },
+      "phone": {
+       "point": 0.475,
+       "low": 0.267,
+       "high": 0.815,
+       "clusters": 9,
+       "tasks": 27,
+       "reliable": false
+      },
+      "simple_note": {
+       "point": 0.239,
+       "low": null,
+       "high": null,
+       "clusters": 1,
+       "tasks": 3,
+       "reliable": false,
+       "note": "fewer than 2 scenarios: no interval"
+      },
+      "spotify": {
+       "point": 0.605,
+       "low": 0.484,
+       "high": 0.797,
+       "clusters": 10,
+       "tasks": 30,
+       "reliable": false
+      },
+      "venmo": {
+       "point": 0.772,
+       "low": 0.682,
+       "high": 0.856,
+       "clusters": 7,
+       "tasks": 21,
+       "reliable": false
+      }
      },
      "repricing_sweep_ratio_to_a1": {
       "0.025": 0.461,
@@ -287,6 +1817,379 @@
       "1.0": 0.536
      },
      "cold_first_request_ratio_to_a1": 0.495
+    },
+    "pass2": {
+     "coverage": "57 of 57",
+     "runs": 1,
+     "ratio_to_a1_all57": {
+      "point": 0.548,
+      "low": 0.389,
+      "high": 0.786,
+      "clusters": 19,
+      "tasks": 57,
+      "reliable": false
+     },
+     "ratio_to_a1_other42": {
+      "point": 0.551,
+      "low": 0.352,
+      "high": 0.848,
+      "clusters": 14,
+      "tasks": 42,
+      "reliable": false
+     },
+     "ratio_to_a1_pilot15_exploratory": {
+      "point": 0.541,
+      "low": 0.33,
+      "high": 0.968,
+      "clusters": 5,
+      "tasks": 15,
+      "reliable": false
+     },
+     "metric_B_all57": {
+      "mean": 0.742,
+      "median": 0.678,
+      "geomean": 0.639,
+      "tasks": 57
+     },
+     "metric_B_other42": {
+      "mean": 0.758,
+      "median": 0.718,
+      "geomean": 0.662,
+      "tasks": 42
+     },
+     "successes": {
+      "arm": 51,
+      "a1": 46,
+      "of": 57,
+      "arm_pilot15": 13,
+      "a1_pilot15": 9,
+      "arm_other42": 38,
+      "a1_other42": 37
+     },
+     "cost_per_passed_task": {
+      "arm": 0.0187,
+      "a1": 0.0379
+     },
+     "arm_better_tasks": 8,
+     "a1_better_tasks": 3,
+     "ratio_excluding_capped": null,
+     "by_tools_needed": {
+      "2_to_3_tools": {
+       "point": 0.558,
+       "low": 0.379,
+       "high": 0.866,
+       "clusters": 9,
+       "tasks": 27,
+       "reliable": false
+      },
+      "4_to_6_tools": {
+       "point": 0.542,
+       "low": 0.342,
+       "high": 0.877,
+       "clusters": 10,
+       "tasks": 30,
+       "reliable": false
+      }
+     },
+     "by_app": {
+      "file_system": {
+       "point": 0.188,
+       "low": 0.15,
+       "high": 0.251,
+       "clusters": 2,
+       "tasks": 6,
+       "reliable": false
+      },
+      "phone": {
+       "point": 0.586,
+       "low": 0.333,
+       "high": 0.996,
+       "clusters": 9,
+       "tasks": 27,
+       "reliable": false
+      },
+      "simple_note": {
+       "point": 0.251,
+       "low": null,
+       "high": null,
+       "clusters": 1,
+       "tasks": 3,
+       "reliable": false,
+       "note": "fewer than 2 scenarios: no interval"
+      },
+      "spotify": {
+       "point": 0.588,
+       "low": 0.475,
+       "high": 0.761,
+       "clusters": 10,
+       "tasks": 30,
+       "reliable": false
+      },
+      "venmo": {
+       "point": 0.913,
+       "low": 0.756,
+       "high": 1.073,
+       "clusters": 7,
+       "tasks": 21,
+       "reliable": false
+      }
+     },
+     "repricing_sweep_ratio_to_a1": {
+      "0.025": 0.44,
+      "0.05": 0.464,
+      "0.1": 0.502,
+      "0.2": 0.554,
+      "0.5": 0.63,
+      "1.0": 0.677
+     },
+     "cold_first_request_ratio_to_a1": 0.541
+    },
+    "pooled": {
+     "coverage": "57 of 57",
+     "runs": 2,
+     "ratio_to_a1_all57": {
+      "point": 0.522,
+      "low": 0.365,
+      "high": 0.751,
+      "clusters": 19,
+      "tasks": 57,
+      "reliable": false
+     },
+     "ratio_to_a1_other42": {
+      "point": 0.516,
+      "low": 0.324,
+      "high": 0.8,
+      "clusters": 14,
+      "tasks": 42,
+      "reliable": false
+     },
+     "ratio_to_a1_pilot15_exploratory": {
+      "point": 0.536,
+      "low": 0.333,
+      "high": 0.882,
+      "clusters": 5,
+      "tasks": 15,
+      "reliable": false
+     },
+     "metric_B_all57": {
+      "mean": 0.706,
+      "median": 0.637,
+      "geomean": 0.619,
+      "tasks": 57
+     },
+     "metric_B_other42": {
+      "mean": 0.725,
+      "median": 0.641,
+      "geomean": 0.637,
+      "tasks": 42
+     },
+     "successes": {
+      "arm": 104,
+      "a1": 91,
+      "of": 114,
+      "arm_pilot15": 27,
+      "a1_pilot15": 19,
+      "arm_other42": 77,
+      "a1_other42": 72
+     },
+     "cost_per_passed_task": {
+      "arm": 0.0181,
+      "a1": 0.0397
+     },
+     "arm_better_tasks": 16,
+     "a1_better_tasks": 4,
+     "ratio_excluding_capped": {
+      "excluded": [
+       "68ee2c9_1",
+       "68ee2c9_2",
+       "68ee2c9_3"
+      ],
+      "point": 0.631,
+      "low": 0.502,
+      "high": 0.789,
+      "clusters": 18,
+      "tasks": 54,
+      "reliable": false
+     },
+     "by_tools_needed": {
+      "2_to_3_tools": {
+       "point": 0.565,
+       "low": 0.385,
+       "high": 0.851,
+       "clusters": 9,
+       "tasks": 27,
+       "reliable": false
+      },
+      "4_to_6_tools": {
+       "point": 0.5,
+       "low": 0.308,
+       "high": 0.806,
+       "clusters": 10,
+       "tasks": 30,
+       "reliable": false
+      }
+     },
+     "by_app": {
+      "file_system": {
+       "point": 0.172,
+       "low": 0.134,
+       "high": 0.246,
+       "clusters": 2,
+       "tasks": 6,
+       "reliable": false
+      },
+      "phone": {
+       "point": 0.527,
+       "low": 0.297,
+       "high": 0.899,
+       "clusters": 9,
+       "tasks": 27,
+       "reliable": false
+      },
+      "simple_note": {
+       "point": 0.246,
+       "low": null,
+       "high": null,
+       "clusters": 1,
+       "tasks": 3,
+       "reliable": false,
+       "note": "fewer than 2 scenarios: no interval"
+      },
+      "spotify": {
+       "point": 0.597,
+       "low": 0.493,
+       "high": 0.757,
+       "clusters": 10,
+       "tasks": 30,
+       "reliable": false
+      },
+      "venmo": {
+       "point": 0.84,
+       "low": 0.723,
+       "high": 0.956,
+       "clusters": 7,
+       "tasks": 21,
+       "reliable": false
+      }
+     },
+     "repricing_sweep_ratio_to_a1": {
+      "0.025": 0.45,
+      "0.05": 0.467,
+      "0.1": 0.492,
+      "0.2": 0.526,
+      "0.5": 0.573,
+      "1.0": 0.601
+     },
+     "cold_first_request_ratio_to_a1": 0.517,
+     "rule_of_the_protocol": {
+      "S_arm": 0.026,
+      "S_a1": 0.067,
+      "F_arm": 4,
+      "F_a1": 11,
+      "bill_ratio_distinguishable_57": true,
+      "both_estimates_same_side_of_1": true,
+      "stated_as_different": true,
+      "success_difference_per_pass": [
+       8,
+       5
+      ],
+      "success_difference_distinguishable": [
+       false,
+       false
+      ]
+     }
+    }
+   }
+  },
+  "k0": {
+   "a1_over_k0_pass1": {
+    "coverage": "57 of 57",
+    "all57": {
+     "point": 0.326,
+     "low": 0.242,
+     "high": 0.42,
+     "clusters": 19,
+     "tasks": 57,
+     "reliable": false
+    },
+    "other42": {
+     "point": 0.316,
+     "low": 0.209,
+     "high": 0.445,
+     "clusters": 14,
+     "tasks": 42,
+     "reliable": false
+    },
+    "metric_B_all57": {
+     "mean": 0.312,
+     "median": 0.304,
+     "geomean": 0.277,
+     "tasks": 57
+    },
+    "successes": {
+     "arm": 45,
+     "k0": 44,
+     "of": 57
+    }
+   },
+   "ps_over_k0_pass1": {
+    "coverage": "57 of 57",
+    "all57": {
+     "point": 0.259,
+     "low": 0.192,
+     "high": 0.327,
+     "clusters": 19,
+     "tasks": 57,
+     "reliable": false
+    },
+    "other42": {
+     "point": 0.248,
+     "low": 0.165,
+     "high": 0.34,
+     "clusters": 14,
+     "tasks": 42,
+     "reliable": false
+    },
+    "metric_B_all57": {
+     "mean": 0.246,
+     "median": 0.213,
+     "geomean": 0.218,
+     "tasks": 57
+    },
+    "successes": {
+     "arm": 49,
+     "k0": 44,
+     "of": 57
+    }
+   },
+   "ca_over_k0_pass1": {
+    "coverage": "57 of 57",
+    "all57": {
+     "point": 0.162,
+     "low": 0.136,
+     "high": 0.193,
+     "clusters": 19,
+     "tasks": 57,
+     "reliable": false
+    },
+    "other42": {
+     "point": 0.154,
+     "low": 0.124,
+     "high": 0.187,
+     "clusters": 14,
+     "tasks": 42,
+     "reliable": false
+    },
+    "metric_B_all57": {
+     "mean": 0.184,
+     "median": 0.178,
+     "geomean": 0.167,
+     "tasks": 57
+    },
+    "successes": {
+     "arm": 53,
+     "k0": 44,
+     "of": 57
     }
    }
   }

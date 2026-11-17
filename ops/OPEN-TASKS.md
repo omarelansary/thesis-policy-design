@@ -16,6 +16,7 @@ Windows/Linux switch). `ops/STATE.md` section A points here.
 
 ## 2. Waiting on the human (or Windows)
 - [ ] **After Stage 0 (AUTH-037, WD-091, WD-092; `design/package-v5/18-e2e-readiness.md` sections 0a, 12, 13.2):** (1) send the supervisor questions, draft in `inputs/e2e-readiness/SUPERVISOR-NOTE-DRAFT.md` (S1 to S5, S7; the lead does not contact him); (2) authorize the test_normal data download (a network pull) and, if wanted, an sqlmodel pin below 0.0.45; (3) authorize the pilot only, about $7.3 to 8 with a hard cap (D5); (4) decide D1 (AppWorld only), D4 (the stop and memory as gaps), D6, D7. Nothing runs before. Reading copy: https://claude.ai/artifact/31aPNzwuTrvLtWbbdyUPHb.
+- [ ] **Main study follow-ups for the human (WD-102):** name a backup folder for the raw run records (`design/package-v5/tools/run_scripts/backup_runs.sh <folder>`); decide D2 (staged hybrid, size sweep at scale, memory seeds on siblings), D3 (full DeepSeek study), D4 (GLM on ScaDS), D5 (held-out tasks), D6 (per-user memory source) and the thesis framing.
 - [ ] **Push** (INT-T-047, WD-082): `v5-p5-break-even` (the research records now live here, with the P5, P3 and P2 work), and
       force-push the Linux branch, reset to 5abc9ac (administrative only; origin has d5ae226). Its rebase onto `v5-audit` 77357c1 is
       still to do (WD-072). The human pushes.

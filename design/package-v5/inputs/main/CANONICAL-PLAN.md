@@ -3,16 +3,16 @@
 Written 2026-11-16 by the lead (AUTH-043 allows audit agents; this plan is gate AU1). **This is the only plan.** If anything else (a chat message, an older note) disagrees with it, this file wins until it is changed here, with an entry in the change log (section 9). It is a plan, not an authorization: what may run is decided by `ops/AUTHORIZATIONS.md` and the human's words.
 
 <!--PROGRESS-->
-**Progress (core scope): 88.3%** (174 of 197 effort points; 63 of 75 items). **With the conditional items: 49.6%** (174 of 351 points; 63 of 86 items).
+**Progress (core scope): 97.0%** (191 of 197 effort points; 70 of 75 items). **With the conditional items: 54.4%** (191 of 351 points; 70 of 86 items).
 
 | Phase (all items, core and conditional) | Done / items | Points done / total |
 |---|---|---|
 | P0 | 7 / 7 | 7 / 7 (100%) |
 | P1 | 5 / 5 | 10 / 10 (100%) |
 | P2 | 39 / 40 | 114 / 115 (99%) |
-| P3 | 2 / 3 | 20 / 21 (95%) |
+| P3 | 3 / 3 | 21 / 21 (100%) |
 | P4 | 10 / 11 | 23 / 24 (96%) |
-| P5 | 0 / 7 | 0 / 17 (0%) |
+| P5 | 6 / 7 | 16 / 17 (94%) |
 | P6 | 0 / 8 | 0 / 84 (0%) |
 | P7 | 0 / 3 | 0 / 70 (0%) |
 | P8 | 0 / 2 | 0 / 3 (0%) |
@@ -133,7 +133,7 @@ Order: P0 and P1 now; P2 and P4 run side by side after G0 (P4 needs its harness 
 ### Phase 3. K0 reference (D1 is yes, 2026-11-16: now core; the six K0 cells are in the driver's pass-1 blocks: `m1-<mm|glm>-k0-c<chunk>`)
 - [x] P3.01 | `main_plan.sh` extended with K0 cells (one pass; funds estimates MiniMax $0.071 and GLM $0.147 per task) **interleaved into the pass-1 blocks of every chunk not yet started** (four arms per block, order rotated) so K0 and A1 are not run at different times of day; if D1 comes after the driver has passed a chunk, that chunk's K0 runs later and the time-drift confound is stated; the offline tests extended and passing; pins updated and recorded | w=2 | scope=core | who=L | done-when: `print` lists 6 K0 cells, mock run exits 0 with 469 tools
 - [x] P3.02 | K0 cells `m1-mm-k0-c0`, `m1-glm-k0-c0`, `m1-mm-k0-c1`, `m1-glm-k0-c1`, `m1-mm-k0-c2`, `m1-glm-k0-c2` (21, 18, 18 tasks each; inside the pass-1 blocks where possible, see P3.01) | w=18 | scope=core | who=L | done-when: six done markers; 57 tasks per model
-- [ ] P3.03 | K0 data check and join into the analysis (extension of P5.01) | w=1 | scope=core | who=L | done-when: ratios to K0 appear in the numbers file
+- [x] P3.03 | K0 data check and join into the analysis (extension of P5.01) | w=1 | scope=core | who=L | done-when: ratios to K0 appear in the numbers file
 
 ### Phase 4. DeepSeek-V4.1-Flash pilot on ScaDS (AUTH-042; free; may run beside Phase 2 after G0)
 - [x] P4.01 | Price rule decided without a web search and written into the protocol draft (P4.04): the pilot **always** reports tokens and cached share; a dollar bill is reported **only** if the human names a price or accepts the API's own cost headers (`x-litellm-response-cost-*`) as the reference, which is asked in the pilot report; otherwise no dollar figure is given (AUTH-042) | w=2 | scope=core | who=L | done-when: the rule is in the draft protocol
@@ -149,12 +149,12 @@ Order: P0 and P1 now; P2 and P4 run side by side after G0 (P4 needs its harness 
 - [ ] P4.11 | D3 decided by the human | w=1 | scope=core | who=H | done-when: words recorded
 
 ### Phase 5. Analysis and write-up of the core study
-- [ ] P5.01 | `main_analyze.py` extended with the additions (a) to (g) fixed in section 4 (nothing else): metric B, easy versus hard split, breakdown by tools needed and by app, cost per passed task, repricing sweep pooled over passes per model | w=4 | scope=core | who=L | done-when: runs on pass-1 data without error
-- [ ] P5.02 | Extension tested on pass-1 data; no plan change from looking at results | w=1 | scope=core | who=L | done-when: output checked by eye against the cells
-- [ ] P5.03 | AU4 (final): independent recomputation of the headline numbers | w=3 | scope=core | who=A | done-when: matches or explained
-- [ ] P5.04 | The main results note (to create) with estimates and intervals per model, noise, loops, what is not claimed, and the limits of `design/package-v5/inputs/main/MAIN-STUDY-PROTOCOL.md` | w=4 | scope=core | who=L | done-when: every number traces to the numbers file
-- [ ] P5.05 | AU6: claims audit | w=2 | scope=core | who=A | done-when: findings applied
-- [ ] P5.06 | Records: `design/package-v5/18-e2e-readiness.md` status, `ops/STATE.md` (under 6 KB), `ops/DESIGN-DECISIONS.md`, `ops/OPEN-TASKS.md`; `tools/verify_workspace.py` shows only the known failures; large logs compressed; committed locally | w=2 | scope=core | who=L | done-when: the verifier summary is in the commit message
+- [x] P5.01 | `main_analyze.py` extended with the additions (a) to (g) fixed in section 4 (nothing else): metric B, easy versus hard split, breakdown by tools needed and by app, cost per passed task, repricing sweep pooled over passes per model | w=4 | scope=core | who=L | done-when: runs on pass-1 data without error
+- [x] P5.02 | Extension tested on pass-1 data; no plan change from looking at results | w=1 | scope=core | who=L | done-when: output checked by eye against the cells
+- [x] P5.03 | AU4 (final): independent recomputation of the headline numbers | w=3 | scope=core | who=A | done-when: matches or explained
+- [x] P5.04 | The main results note (to create) with estimates and intervals per model, noise, loops, what is not claimed, and the limits of `design/package-v5/inputs/main/MAIN-STUDY-PROTOCOL.md` | w=4 | scope=core | who=L | done-when: every number traces to the numbers file
+- [x] P5.05 | AU6: claims audit | w=2 | scope=core | who=A | done-when: findings applied
+- [x] P5.06 | Records: `design/package-v5/18-e2e-readiness.md` status, `ops/STATE.md` (under 6 KB), `ops/DESIGN-DECISIONS.md`, `ops/OPEN-TASKS.md`; `tools/verify_workspace.py` shows only the known failures; large logs compressed; committed locally | w=2 | scope=core | who=L | done-when: the verifier summary is in the commit message
 - [ ] P5.07 | Report to the human with the open decisions D2, D4, D5, D6 | w=1 | scope=core | who=L | done-when: report sent
 
 ### Phase 6. Group B: conditions and the thesis's own policy (only after D2; needs new words and a new AUTH; expand into cells then)
@@ -202,3 +202,4 @@ Core runs left: **$22 to 25** (MiniMax about $6, GLM about $16 to 19; the GLM co
 - 2026-11-17 (later): pass-1 checkpoint (P2.38) done. The automatic gate passed; AU4 (an independent recomputation by an audit agent from the raw traces, its own script) matched all six model-arm cells on tasks (57), passed counts, bills, ratios to A1 and capped-task lists; I checked that exactly two tasks were excluded in pass 1 (both provider-side stops, both rerun and replaced). Pass-1 numbers are a checkpoint, not a result: the plan pools both passes. 3 of 8 audit launches used (AU1, AU2, AU4).
 - 2026-11-17 (later): the GLM endpoint degraded during `m2-glm-ps-c0` (an error-flagged answer, then an empty answer inside the rerun) and the rule "rerun once" ended the plan. Rule extended (protocol amendment): a rerun stopped by a provider failure gets one more rerun after a 10-minute wait; a third stop ends the plan. Driver rewritten as an attempt loop, 16 offline tests pass. The driver was restarted and resumes the cell from its records (8 unfinished tasks).
 - 2026-11-17: **all 42 cells of the main study are done** (36 core cells and 6 K0 cells). Checked from the run records (not from the driver's word): 14 of 14 arm-model-pass combinations hold 57 unique tasks, none missing or duplicated, no `.missing` marker; six tasks were excluded and rerun (all provider-side stops). New spend under AUTH-040: $26.78 by the ledger (limit $45.00); provider-side usage since the pilot began $43.17. P2.39 and P3.02 ticked. Next: Phase 5 (analysis additions, final audit recomputation, results note, claims audit, records).
+- 2026-11-17: Phase 5 done except the human-side items: analysis extended (a to g, co-primary 57 and 42, K0 joined), AU4 final recomputation matched on every value, results note written (`MAIN-RESULTS.md`), AU6 claims audit applied (wording of the by-app lines, K0 success, price sensitivity; evaluator errors checked: none on a counted task). **P2.40 (backup folder named by the human) stays open; P5.07 and P8 are the final report.**
