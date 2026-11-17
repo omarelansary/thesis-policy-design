@@ -799,3 +799,8 @@ Applied: guard hardening (wildcard/parent/`..`/outside-workspace paths, no sanct
 - **Results [O, per protocol, estimation only]:** every design costs 0.16 to 0.41 of K0 (pass 1); PS against A1 not resolved on either model; CA about 0.52 of A1 on GLM (resolved by the protocol's rule), 0.75 (0.46 to 1.28) on MiniMax (not resolved); no success difference distinguishable; the CA ratio on MiniMax depends on the cached-input price.
 - **Not done and not mine:** the backup folder (P2.40, the human names it), D2 to D6, any push, any supervisor contact. Nothing here is a thesis claim until the human decides the framing.
 
+## WD-103 Full DeepSeek study authorized and prepared (2026-11-17, INT-T-071, AUTH-044)
+- **Authority:** the human wrote "yes run the full DeepSeek study" (D3). The lead's reading (AUTH-044): 57 dev tasks; A1, PS and CA two passes, K0 one pass (21 cells); ScaDS only; at most 7,500 requests and 150 reference units in the ledger; pacing as in the pilot; no dollar figure unless the human names a price; at most 3 audit launches.
+- **Built before any request:** `inputs/deepseek/DEEPSEEK-STUDY-PROTOCOL.md`; the ScaDS harness's live limits follow AUTH-044 (two constants); `plan_preflight.py` can pin another harness and has `pass1ds`; driver `deepseek_plan.sh` and 18 offline tests (`tests/test_deepseek_plan.py`, all pass; the main-study tests still pass); `deepseek_analyze.py`; pins in `inputs/deepseek/PINS.json`; plan items P7.11 to P7.18. No pre-run audit launch (stated in the protocol).
+- **Not done and not mine:** D2, D4, D5, D6; any push; any supervisor contact.
+

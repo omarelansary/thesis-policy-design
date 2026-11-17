@@ -1,5 +1,5 @@
 """Preflight checks for the main-study driver (design/package-v5/inputs/main/CANONICAL-PLAN.md, P2.01 and the start rule G0).
-Usage: python3 -I design/package-v5/tools/plan_preflight.py g0 | pins | pins-update | ledger EST CAP | all EST CAP | pass1
+Usage: python3 -I design/package-v5/tools/plan_preflight.py g0 | pins | pins-update | ledger EST CAP | all EST CAP | pass1 | pass1ds (DeepSeek study; set MAIN_DIR, MAIN_RUNS, MAIN_LEDGER, MAIN_HARNESS=v5_pilot_scads.py, MAIN_TASKS)
 Exit 0 = ok; 1 = refused (the reason is printed). Read-only except `pins-update`, which only the lead runs after a recorded change.
  g0      the human's go-ahead is recorded: `inputs/main/G0.json` names an intake file that exists, and the intake's id appears in ops/AUTHORIZATIONS.md
  pins    the harness, the task file and the resume helper have the sha256 recorded in `inputs/main/PINS.json` (a change mid-study stops the driver)
@@ -18,7 +18,9 @@ MAIN = os.environ.get("MAIN_DIR", f"{ROOT}/inputs/main")
 RUNS = os.environ.get("MAIN_RUNS", f"{ROOT}/inputs/pilot/local/runs")
 LEDGER = os.environ.get("MAIN_LEDGER", f"{ROOT}/inputs/pilot/local/ledger.jsonl")
 AUTHZ = os.environ.get("MAIN_AUTHZ", "ops/AUTHORIZATIONS.md")
-PIN_FILES = {"v5_pilot.py": f"{ROOT}/tools/v5_pilot.py", "MAIN-TASKS.json": f"{MAIN}/MAIN-TASKS.json", "ext_resume.py": f"{ROOT}/tools/ext_resume.py"}
+HARNESS = os.environ.get("MAIN_HARNESS", "v5_pilot.py")      # the DeepSeek study pins v5_pilot_scads.py instead (AUTH-044)
+TASKS = os.environ.get("MAIN_TASKS", f"{MAIN}/MAIN-TASKS.json")
+PIN_FILES = {HARNESS: f"{ROOT}/tools/{HARNESS}", "MAIN-TASKS.json": TASKS, "ext_resume.py": f"{ROOT}/tools/ext_resume.py"}
 
 
 def sha(p):
@@ -69,7 +71,7 @@ def check_ledger(est, cap):
 
 
 def check_pass1():
-    tasks = json.load(open(f"{MAIN}/MAIN-TASKS.json"))["tasks"]
+    tasks = json.load(open(TASKS))["tasks"]
     problems, notes = [], []
     for model in ("mm", "glm"):
         for arm in ("a1", "ps", "ca", "k0"):
@@ -106,6 +108,41 @@ def check_pass1():
     print("pass 1 sanity check passed")
 
 
+def check_pass1ds():
+    """Sanity check of pass 1 of the DeepSeek study (AUTH-044): counts, tool-count rules, cached-token field, model name. Not an audit."""
+    tasks = json.load(open(TASKS))["tasks"]
+    problems, notes = [], []
+    for arm in ("a1", "ps", "ca", "k0"):
+        ok, bad_rows = set(), 0
+        for d in sorted(glob.glob(f"{RUNS}/d1-ds-{arm}-c*")):
+            if not os.path.exists(f"{d}/stats.json"):
+                problems.append(f"{os.path.basename(d)}: no stats.json")
+                continue
+            st = json.load(open(f"{d}/stats.json"))["tasks"]
+            ok |= {t for t, r in st.items() if r.get("exception") in (None, "TaskCap")}
+            dropped = {t for t, r in st.items() if r.get("exception") not in (None, "TaskCap")}
+            for line in open(f"{d}/trace/calls.jsonl"):
+                r = json.loads(line)
+                if r.get("status") != "ok" or r.get("task") in dropped:
+                    continue
+                n = r.get("n_tools")
+                rule = {"a1": n == 17, "ps": n is not None and 0 <= n <= 20, "ca": n == 0, "k0": n == 469}[arm]
+                if not (rule and r.get("cached_field") not in (None, "absent") and str(r.get("model", "")).startswith("deepseek-ai/DeepSeek-V4.1")):
+                    bad_rows += 1
+        missing = sorted(set(tasks) - ok)
+        if bad_rows:
+            problems.append(f"{arm}: {bad_rows} request rows break a tool-count, cached-field or model-name rule")
+        if len(missing) > 3:
+            problems.append(f"{arm}: {len(missing)} tasks missing in pass 1")
+        elif missing:
+            notes.append(f"{arm}: missing {missing}")
+    for n in notes:
+        print("NOTE: " + n)
+    if problems:
+        fail("DeepSeek pass 1 sanity check failed: " + "; ".join(problems))
+    print("DeepSeek pass 1 sanity check passed")
+
+
 cmd = sys.argv[1] if len(sys.argv) > 1 else ""
 if cmd == "g0":
     check_g0()
@@ -122,6 +159,8 @@ elif cmd == "all":
     check_ledger(float(sys.argv[2]), float(sys.argv[3]))
 elif cmd == "pass1":
     check_pass1()
+elif cmd == "pass1ds":
+    check_pass1ds()
 else:
     sys.exit(__doc__)
 print("ok")

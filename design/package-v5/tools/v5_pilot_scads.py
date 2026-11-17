@@ -80,8 +80,8 @@ args = ap.parse_args()
 
 # ---- validation before anything is created
 live = not (args.dry_run or args.mock or args.init_ledger or args.credit or args.funds)
-if args.global_cap > 62.40:
-    sys.exit("the global cap may not exceed 62.40 (AUTH-040 as amended by INT-T-070: new spend at most $45.00 counted from the ledger value 17.4034 at its start; earlier limits: AUTH-040 first 47.40, AUTH-039 amended 18.12, AUTH-038 9.50); nothing was run")
+if args.global_cap > 150.0:
+    sys.exit("the global cap may not exceed 150 reference units (AUTH-044; the ScaDS ledger is in reference units, not money; the pilot's AUTH-042 allowed 40); nothing was run")
 if not (args.init_ledger or args.credit or args.funds) and not (args.tag and args.arm and args.model):
     sys.exit("--tag, --arm and --model are required; nothing was run")
 if args.surface_note and args.arm != "a1":
@@ -93,8 +93,8 @@ if args.arm == "a1m" and not args.memory_file:
 if live:
     if args.key_headroom < 0.10:
         sys.exit("--key-headroom must be at least 0.10; nothing was run")
-    if args.min_interval < 6.0 or args.max_requests_total > 900 or args.out_tokens_per_min > 8000:
-        sys.exit("live ScaDS runs need --min-interval >= 6 (at most 10 requests per minute), --max-requests-total <= 900 and --out-tokens-per-min <= 8000 (AUTH-042 and the key limit of 10,000); nothing was run")
+    if args.min_interval < 6.0 or args.max_requests_total > 7500 or args.out_tokens_per_min > 8000:
+        sys.exit("live ScaDS runs need --min-interval >= 6 (at most 10 requests per minute), --max-requests-total <= 7500 (AUTH-044; AUTH-042's pilot used 900) and --out-tokens-per-min <= 8000 (the key limit is 10,000); nothing was run")
     if args.reserve < 0.10 or args.task_cap > 0.75 or args.max_calls > 800 or args.max_tokens > 16384:
         sys.exit("live runs need reserve >= 0.10, task-cap <= 0.75, max-calls <= 800, max-tokens <= 16384; nothing was run")
     if pathlib.Path(args.ledger).resolve() != DEFAULT_LEDGER.resolve():
