@@ -3,13 +3,13 @@
 Written 2026-11-16 by the lead (AUTH-043 allows audit agents; this plan is gate AU1). **This is the only plan.** If anything else (a chat message, an older note) disagrees with it, this file wins until it is changed here, with an entry in the change log (section 9). It is a plan, not an authorization: what may run is decided by `ops/AUTHORIZATIONS.md` and the human's words.
 
 <!--PROGRESS-->
-**Progress (core scope): 97.0%** (191 of 197 effort points; 70 of 75 items). **With the conditional items: 54.4%** (191 of 351 points; 70 of 86 items).
+**Progress (core scope): 97.5%** (192 of 197 effort points; 71 of 75 items). **With the conditional items: 54.7%** (192 of 351 points; 71 of 86 items).
 
 | Phase (all items, core and conditional) | Done / items | Points done / total |
 |---|---|---|
 | P0 | 7 / 7 | 7 / 7 (100%) |
 | P1 | 5 / 5 | 10 / 10 (100%) |
-| P2 | 39 / 40 | 114 / 115 (99%) |
+| P2 | 40 / 40 | 115 / 115 (100%) |
 | P3 | 3 / 3 | 21 / 21 (100%) |
 | P4 | 10 / 11 | 23 / 24 (96%) |
 | P5 | 6 / 7 | 16 / 17 (94%) |
@@ -127,7 +127,7 @@ Order: P0 and P1 now; P2 and P4 run side by side after G0 (P4 needs its harness 
 - [x] P2.36 | `m2-glm-a1-c2`: pass 2, chunk 2 (18 tasks), GLM-5.3, A1 | w=3 | scope=core | who=L | done-when: `runs/m2-glm-a1-c2` finished, `main-done/m2-glm-a1-c2` marker exists, 0 tasks missing
 - [x] P2.37 | `m2-glm-ca-c2`: pass 2, chunk 2 (18 tasks), GLM-5.3, CA | w=3 | scope=core | who=L | done-when: `runs/m2-glm-ca-c2` finished, `main-done/m2-glm-ca-c2` marker exists, 0 tasks missing
 - [x] P2.38 | Pass 1 checkpoint: all pass-1 cells done; `main_analyze.py` run on pass 1; per arm and model 57 tasks, no invalid run, caps listed; AU4 recomputation matches | w=3 | scope=core | who=A | done-when: the driver's automatic pass-1 sanity check passed before the first pass-2 cell (it gates pass 2); AU4 runs beside pass 2 and is advisory for starting it, but a failure it finds stops the driver and is recorded as an amendment; the AU4 report says the headline ratios match to 3 decimals, or each difference is explained
-- [ ] P2.40 | Raw run records archived outside the repository to a folder the human names, with a hash manifest (`design/package-v5/tools/run_scripts/backup_runs.sh <folder>`), after pass 1 and at the end | w=1 | scope=core | who=H | done-when: archive and `.sha256` file exist and `sha256sum -c` passes
+- [x] P2.40 | Raw run records archived outside the repository to a folder the human names, with a hash manifest (`design/package-v5/tools/run_scripts/backup_runs.sh <folder>`), after pass 1 and at the end | w=1 | scope=core | who=H | done-when: archive and `.sha256` file exist and `sha256sum -c` passes
 - [x] P2.39 | Pass 2 complete: same checks; every `-r2` rerun resolved; list of excluded tasks written | w=2 | scope=core | who=L | done-when: per arm, model and pass either 57 tasks are present, or each missing task is listed with its reason (a task that still fails after its one rerun stays in with its spend and is marked, it is not hidden)
 
 ### Phase 3. K0 reference (D1 is yes, 2026-11-16: now core; the six K0 cells are in the driver's pass-1 blocks: `m1-<mm|glm>-k0-c<chunk>`)
@@ -203,3 +203,4 @@ Core runs left: **$22 to 25** (MiniMax about $6, GLM about $16 to 19; the GLM co
 - 2026-11-17 (later): the GLM endpoint degraded during `m2-glm-ps-c0` (an error-flagged answer, then an empty answer inside the rerun) and the rule "rerun once" ended the plan. Rule extended (protocol amendment): a rerun stopped by a provider failure gets one more rerun after a 10-minute wait; a third stop ends the plan. Driver rewritten as an attempt loop, 16 offline tests pass. The driver was restarted and resumes the cell from its records (8 unfinished tasks).
 - 2026-11-17: **all 42 cells of the main study are done** (36 core cells and 6 K0 cells). Checked from the run records (not from the driver's word): 14 of 14 arm-model-pass combinations hold 57 unique tasks, none missing or duplicated, no `.missing` marker; six tasks were excluded and rerun (all provider-side stops). New spend under AUTH-040: $26.78 by the ledger (limit $45.00); provider-side usage since the pilot began $43.17. P2.39 and P3.02 ticked. Next: Phase 5 (analysis additions, final audit recomputation, results note, claims audit, records).
 - 2026-11-17: Phase 5 done except the human-side items: analysis extended (a to g, co-primary 57 and 42, K0 joined), AU4 final recomputation matched on every value, results note written (`MAIN-RESULTS.md`), AU6 claims audit applied (wording of the by-app lines, K0 success, price sensitivity; evaluator errors checked: none on a counted task). **P2.40 (backup folder named by the human) stays open; P5.07 and P8 are the final report.**
+- 2026-11-17: P2.40 done at the human's word ("back it up to ~/Documents/thesis-run-backups"): `runs-20261117T164500Z.tar.gz` (236 MB, 42,372 files, sha256 58c45320a3d6...) with its manifest, checksum verified.
