@@ -3,13 +3,13 @@
 Written 2026-11-16 by the lead (AUTH-043 allows audit agents; this plan is gate AU1). **This is the only plan.** If anything else (a chat message, an older note) disagrees with it, this file wins until it is changed here, with an entry in the change log (section 9). It is a plan, not an authorization: what may run is decided by `ops/AUTHORIZATIONS.md` and the human's words.
 
 <!--PROGRESS-->
-**Progress (core scope): 26.4%** (52 of 197 effort points; 27 of 75 items). **With the conditional items: 14.8%** (52 of 351 points; 27 of 86 items).
+**Progress (core scope): 27.9%** (55 of 197 effort points; 28 of 75 items). **With the conditional items: 15.7%** (55 of 351 points; 28 of 86 items).
 
 | Phase (all items, core and conditional) | Done / items | Points done / total |
 |---|---|---|
 | P0 | 7 / 7 | 7 / 7 (100%) |
 | P1 | 5 / 5 | 10 / 10 (100%) |
-| P2 | 4 / 40 | 10 / 115 (9%) |
+| P2 | 5 / 40 | 13 / 115 (11%) |
 | P3 | 1 / 3 | 2 / 21 (10%) |
 | P4 | 10 / 11 | 23 / 24 (96%) |
 | P5 | 0 / 7 | 0 / 17 (0%) |
@@ -126,7 +126,7 @@ Order: P0 and P1 now; P2 and P4 run side by side after G0 (P4 needs its harness 
 - [ ] P2.35 | `m2-glm-ps-c2`: pass 2, chunk 2 (18 tasks), GLM-5.3, PS | w=3 | scope=core | who=L | done-when: `runs/m2-glm-ps-c2` finished, `main-done/m2-glm-ps-c2` marker exists, 0 tasks missing
 - [ ] P2.36 | `m2-glm-a1-c2`: pass 2, chunk 2 (18 tasks), GLM-5.3, A1 | w=3 | scope=core | who=L | done-when: `runs/m2-glm-a1-c2` finished, `main-done/m2-glm-a1-c2` marker exists, 0 tasks missing
 - [ ] P2.37 | `m2-glm-ca-c2`: pass 2, chunk 2 (18 tasks), GLM-5.3, CA | w=3 | scope=core | who=L | done-when: `runs/m2-glm-ca-c2` finished, `main-done/m2-glm-ca-c2` marker exists, 0 tasks missing
-- [ ] P2.38 | Pass 1 checkpoint: all pass-1 cells done; `main_analyze.py` run on pass 1; per arm and model 57 tasks, no invalid run, caps listed; AU4 recomputation matches | w=3 | scope=core | who=A | done-when: the driver's automatic pass-1 sanity check passed before the first pass-2 cell (it gates pass 2); AU4 runs beside pass 2 and is advisory for starting it, but a failure it finds stops the driver and is recorded as an amendment; the AU4 report says the headline ratios match to 3 decimals, or each difference is explained
+- [x] P2.38 | Pass 1 checkpoint: all pass-1 cells done; `main_analyze.py` run on pass 1; per arm and model 57 tasks, no invalid run, caps listed; AU4 recomputation matches | w=3 | scope=core | who=A | done-when: the driver's automatic pass-1 sanity check passed before the first pass-2 cell (it gates pass 2); AU4 runs beside pass 2 and is advisory for starting it, but a failure it finds stops the driver and is recorded as an amendment; the AU4 report says the headline ratios match to 3 decimals, or each difference is explained
 - [ ] P2.40 | Raw run records archived outside the repository to a folder the human names, with a hash manifest (`design/package-v5/tools/run_scripts/backup_runs.sh <folder>`), after pass 1 and at the end | w=1 | scope=core | who=H | done-when: archive and `.sha256` file exist and `sha256sum -c` passes
 - [ ] P2.39 | Pass 2 complete: same checks; every `-r2` rerun resolved; list of excluded tasks written | w=2 | scope=core | who=L | done-when: per arm, model and pass either 57 tasks are present, or each missing task is listed with its reason (a task that still fails after its one rerun stays in with its spend and is marked, it is not hidden)
 
@@ -199,4 +199,4 @@ Core runs left: **$22 to 25** (MiniMax about $6, GLM about $16 to 19; the GLM co
 - 2026-11-16 (later): a false alarm in the driver: after a rerun of two or more tasks it reported them "MISSING" (the task list was passed to the helper as one quoted string). The rerun itself had completed both tasks (checked in the run's records: no exception, 26 ok requests); the cell is complete (21 tasks) and was correctly marked done. Fixed in `main_plan.sh` (unquoted list), new offline test (two crashed tasks; 13 tests pass), the false `.missing` marker removed. The copy of the driver now running still has the cosmetic bug until its next restart; no data is affected. I had told the human the cell was complete before checking the rerun's records; it was, but the check should come first.
 - 2026-11-16 (later): the DeepSeek pilot is finished: four cells, 60 of 60 task-runs finished, rules R1 to R4 all pass (results note written; counts only). Decision D3 (a full DeepSeek study) is the human's and is not started.
 - 2026-11-17: **pass 1 is complete (24 of 24 cells, both models, A1, PS, CA and K0).** The automatic pass-1 gate refused to start pass 2 on one row: the known empty answer of the first K0 cell (a stopped task that was rerun and excluded from the analysis). The gate looked at rows of excluded tasks, which the analysis ignores: a false positive of my own check (`plan_preflight.py`, not a pinned file). Fixed to ignore rows of stopped or crashed tasks, an offline test added (14 tests pass), the real check now passes; the driver is restarted and starts pass 2. The gate otherwise did what it was built for.
-
+- 2026-11-17 (later): pass-1 checkpoint (P2.38) done. The automatic gate passed; AU4 (an independent recomputation by an audit agent from the raw traces, its own script) matched all six model-arm cells on tasks (57), passed counts, bills, ratios to A1 and capped-task lists; I checked that exactly two tasks were excluded in pass 1 (both provider-side stops, both rerun and replaced). Pass-1 numbers are a checkpoint, not a result: the plan pools both passes. 3 of 8 audit launches used (AU1, AU2, AU4).
