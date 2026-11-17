@@ -33,7 +33,7 @@ for k, t in enumerate(ids):
     if tag == os.environ.get("STUB_CRASH2_TAG", "") and k < 2: exc = "AttributeError"
     if tag == many and k < 5: exc = "AttributeError"
     if tag == many + "-r2" and k < 5: exc = "AttributeError"
-    if tag == infra_tag and k == 1:
+    if (tag == infra_tag or tag in os.environ.get("STUB_INFRA_TAGS", "-").split(",")) and k == 1:
         rows.append({"task": t, "status": "ok", "n_tools": n_tools, "provider": "GMICloud", "finish_reason": "error", "cost": 0, "computed_cost": 0.01})
         stopped = "spend anomaly: provider cost unusable (0); ledgered at $0.01"; code = 3; tasks[t] = {"exception": "Stop"}; break
     if tag == os.environ.get("STUB_5XX_TAG", "") and k == 1:
@@ -67,7 +67,7 @@ def setup(name, g0=True):
     if g0:
         json.dump({"intake": T + "/intake.md"}, open(T + "/main/G0.json", "w"))
     env = dict(os.environ, MAIN_DIR=T + "/main", MAIN_RUNS=T + "/runs", MAIN_DONE=T + "/done", MAIN_LEDGER=T + "/ledger.jsonl", MAIN_AUTHZ=T + "/authz.md",
-               MAIN_RUNNER=T + "/stub.sh", MAIN_LOCK=T + "/lock", MAIN_CAP="62", STUB_LOG=T + "/calls.log", MAIN_POLL_SECONDS="0", MAIN_FUNDS_WAIT_POLLS="1")
+               MAIN_RUNNER=T + "/stub.sh", MAIN_LOCK=T + "/lock", MAIN_CAP="62", STUB_LOG=T + "/calls.log", MAIN_POLL_SECONDS="0", MAIN_RETRY_WAIT="0", MAIN_FUNDS_WAIT_POLLS="1")
     subprocess.run(["python3", "-I", "design/package-v5/tools/plan_preflight.py", "pins-update"], env=env, check=True, capture_output=True)
     return T, env
 
@@ -119,6 +119,14 @@ check("empty provider answer (no usage, no finish reason): rerun of the unfinish
 T, env = setup("t4c")
 rc, log, prog = drive(T, env, 1, STUB_5XX_TAG="m1-mm-a1-c0")
 check("two server errors (HTTP 502) in a row: rerun of the unfinished tasks once, then done", rc == 0 and len(log) == 2 and log[1].startswith("m1-mm-a1-c0-r2 ") and os.path.exists(T + "/done/m1-mm-a1-c0"), f"rc={rc} log={[l[:40] for l in log]}")
+
+T, env = setup("t4d")
+rc, log, prog = drive(T, env, 1, STUB_INFRA_TAGS="m1-mm-a1-c0,m1-mm-a1-c0-r2")
+check("provider fails again during the rerun: a third attempt after a wait finishes the cell", rc == 0 and len(log) == 3 and log[2].startswith("m1-mm-a1-c0-r3 ") and os.path.exists(T + "/done/m1-mm-a1-c0") and "waiting" in prog, f"rc={rc} log={[l[:40] for l in log]}")
+
+T, env = setup("t4e")
+rc, log, prog = drive(T, env, 1, STUB_INFRA_TAGS="m1-mm-a1-c0,m1-mm-a1-c0-r2,m1-mm-a1-c0-r3")
+check("provider fails in all three attempts: the plan stops", rc == 3 and len(log) == 3 and not os.path.exists(T + "/done/m1-mm-a1-c0") and "STOP PLAN" in prog, f"rc={rc} log={[l[:40] for l in log]}")
 
 T, env = setup("t5")
 rc, log, prog = drive(T, env, 1, STUB_CRASH_TAG="m1-mm-a1-c0", STUB_R2_FAIL="1")

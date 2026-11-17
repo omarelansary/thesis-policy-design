@@ -38,26 +38,31 @@ once(){ local t=$1 i=$2; shift 2; $RUNNER --tag $t --task-file $TASKFILE "$@" --
   note "$t exit $rc: $(grep -E 'finished|STOP' /tmp/$t.out | tail -1 | cut -c1-190)"; $RUNNER --credit >> $PROG 2>&1; return $rc; }
 ready(){ local est=$1 out; wait_funds $est || { note "STOP PLAN: funds not available within the waiting time (needed $est + 1.00)"; exit 4; }
   out=$(python3 -I $PRE all $est $CAP 2>&1) || { note "STOP PLAN: preflight failed: $out"; exit 5; }; }
-go(){ local tag=$1 ids=$2 est=$3 rc_first kind rem kind2 rem2; shift 3
+go(){ local tag=$1 ids=$2 est=$3 cur t suffix rc kind rem kind2 rem2 first=1; shift 3
   [ -e $DONE/$tag ] && return 0
-  if [ -e $RUNS/$tag ]; then                                   # a run folder exists: resume from what it holds
-    rc_first=0; read kind rem < <(python3 -I $HELP $tag $ids)
-    if [ "$kind" = none ] && [ -z "$rem" ]; then touch $DONE/$tag; return 0; fi
-  else
-    ready $est
-    once $tag "$ids" "$@"; rc_first=$?
-    read kind rem < <(python3 -I $HELP $tag $ids)
-    if [ $rc_first -eq 0 ] && [ "$kind" = none ] && [ -z "$rem" ]; then touch $DONE/$tag; return 0; fi
-  fi
-  if { [ "$kind" = infra ] || { [ $rc_first -eq 0 ] && [ "$kind" = none ] && [ -n "$rem" ]; }; } && [ ! -e $RUNS/$tag-r2 ]; then
-    note "$tag: $kind: rerunning the $(echo $rem | wc -w) unfinished tasks once as $tag-r2 ($rem)"
-    ready $est
-    once $tag-r2 "$rem" "$@" || { note "STOP PLAN after $tag-r2 (the rerun stopped)"; exit 3; }
-    read kind2 rem2 < <(python3 -I $HELP $tag-r2 $rem)       # unquoted on purpose: one argument per task id
-    if [ -n "$rem2" ]; then note "MISSING after the rerun, listed and not hidden: $tag: $rem2"; echo "$rem2" > $DONE/$tag.missing; fi
-    touch $DONE/$tag; return 0
-  fi
-  note "STOP PLAN after $tag ($kind)"; exit 3; }
+  cur=$ids
+  for suffix in "" -r2 -r3; do                                   # attempt 1, a rerun, and (only after a provider failure of the rerun) one more rerun
+    t=$tag$suffix
+    if [ -e $RUNS/$t ]; then                                     # a run folder exists (an earlier driver session): resume from what it holds
+      rc=0; read kind rem < <(python3 -I $HELP $t $cur)
+    else
+      if [ -n "$suffix" ]; then
+        note "$tag: ${kind:-?}: rerunning the $(echo $cur | wc -w) unfinished tasks as $t ($cur)"
+        [ "$suffix" = -r3 ] && { note "$tag: the provider failed again during the rerun: waiting ${MAIN_RETRY_WAIT:-600} s before the last rerun"; sleep ${MAIN_RETRY_WAIT:-600}; }
+      fi
+      ready $est
+      once $t "$cur" "$@"; rc=$?
+      read kind rem < <(python3 -I $HELP $t $cur)
+    fi
+    if [ $rc -eq 0 ] && [ "$kind" = none ] && [ -z "$rem" ]; then touch $DONE/$tag; return 0; fi
+    if [ "$kind" = infra ] && [ "$suffix" != -r3 ]; then cur=$rem; continue; fi                    # a provider-side failure: try the next rerun
+    if [ $rc -eq 0 ] && [ "$kind" = none ] && [ -n "$rem" ] && [ -z "$suffix" ]; then cur=$rem; continue; fi   # tasks that crashed: rerun once
+    if [ $rc -eq 0 ] && [ "$kind" = none ] && [ -n "$rem" ]; then                                  # still missing after the rerun: listed, never hidden
+      note "MISSING after the rerun, listed and not hidden: $tag: $rem"; echo "$rem" > $DONE/$tag.missing; touch $DONE/$tag; return 0
+    fi
+    note "STOP PLAN after $t ($kind)"; exit 3
+  done
+  note "STOP PLAN after $tag-r3 (the last rerun stopped)"; exit 3; }
 if [ "$MODE" != print ]; then
   exec 9>"$LOCK"; flock -n 9 || { echo "another main_plan.sh holds the lock; nothing was done"; exit 6; }
   out=$(python3 -I $PRE g0 2>&1) || { note "$out"; echo "$out"; exit 5; }
