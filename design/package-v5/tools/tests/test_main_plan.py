@@ -144,6 +144,10 @@ T, env = setup("t9")
 rc, log, prog = drive(T, env, 25)
 check("pass-2 start requires a passing pass-1 check (all 24 stub cells fine)", rc == 0 and "pass 1 sanity check passed" in prog and len(log) == 25, f"rc={rc} n={len(log)} prog={prog[-200:]}")
 
+T, env = setup("t9b")
+rc, log, prog = drive(T, env, 25, STUB_INFRA_TAG="m1-mm-a1-c0")
+check("pass-1 check ignores rows of a stopped task that was rerun and excluded", rc == 0 and "pass 1 sanity check passed" in prog, f"rc={rc} prog={prog[-250:]}")
+
 T, env = setup("t10")
 rc, log, prog = drive(T, env, 25, STUB_MANY_CRASH_TAG="m1-glm-ca-c0")
 check("pass 1 with more than 3 tasks missing in an arm: pass 2 is not started", rc == 7 and "pass 1 sanity check failed" in prog, f"rc={rc} prog={prog[-250:]}")

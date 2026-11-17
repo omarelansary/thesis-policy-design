@@ -80,9 +80,10 @@ def check_pass1():
                     continue
                 st = json.load(open(f"{d}/stats.json"))["tasks"]
                 ok |= {t for t, r in st.items() if r.get("exception") in (None, "TaskCap")}
+                dropped = {t for t, r in st.items() if r.get("exception") not in (None, "TaskCap")}   # tasks cut by a stop or a crash are rerun and excluded from the analysis: their rows are ignored here too
                 for line in open(f"{d}/trace/calls.jsonl"):
                     r = json.loads(line)
-                    if r.get("status") != "ok":
+                    if r.get("status") != "ok" or r.get("task") in dropped:
                         continue
                     n = r.get("n_tools")
                     rule = {"a1": n == 17, "ps": n is not None and 0 <= n <= 20, "ca": n == 0, "k0": n == 469}[arm]
