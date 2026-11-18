@@ -3,7 +3,7 @@
 Written 2026-11-16 by the lead (AUTH-043 allows audit agents; this plan is gate AU1). **This is the only plan.** If anything else (a chat message, an older note) disagrees with it, this file wins until it is changed here, with an entry in the change log (section 9). It is a plan, not an authorization: what may run is decided by `ops/AUTHORIZATIONS.md` and the human's words.
 
 <!--PROGRESS-->
-**Progress (core scope): 97.5%** (192 of 197 effort points; 71 of 75 items). **With the conditional items: 57.2%** (206 of 360 points; 75 of 94 items).
+**Progress (core scope): 97.5%** (192 of 197 effort points; 71 of 75 items). **With the conditional items: 61.4%** (221 of 360 points; 80 of 94 items).
 
 | Phase (all items, core and conditional) | Done / items | Points done / total |
 |---|---|---|
@@ -14,7 +14,7 @@ Written 2026-11-16 by the lead (AUTH-043 allows audit agents; this plan is gate 
 | P4 | 10 / 11 | 23 / 24 (96%) |
 | P5 | 6 / 7 | 16 / 17 (94%) |
 | P6 | 0 / 8 | 0 / 84 (0%) |
-| P7 | 4 / 11 | 14 / 79 (18%) |
+| P7 | 9 / 11 | 29 / 79 (37%) |
 | P8 | 0 / 2 | 0 / 3 (0%) |
 <!--/PROGRESS-->
 
@@ -172,11 +172,11 @@ Order: P0 and P1 now; P2 and P4 run side by side after G0 (P4 needs its harness 
 - [x] P7.11 | DeepSeek study: protocol (`design/package-v5/inputs/deepseek/DEEPSEEK-STUDY-PROTOCOL.md`), harness limits, driver `deepseek_plan.sh`, 18 offline tests, pins, `deepseek_analyze.py`, committed before the first request | w=4 | scope=cond | who=L | done-when: committed, tests pass
 - [x] P7.12 | DeepSeek pass 1: 12 cells (3 chunks x A1, PS, CA, K0) | w=8 | scope=cond | who=L | done-when: 12 done markers, 57 unique tasks per arm
 - [x] P7.13 | Pass-1 sanity gate (automatic, `plan_preflight.py pass1ds`) passes | w=1 | scope=cond | who=L | done-when: progress file says it passed
-- [ ] P7.14 | DeepSeek pass 2: 9 cells (3 chunks x A1, PS, CA) | w=6 | scope=cond | who=L | done-when: 21 done markers
-- [ ] P7.15 | DeepSeek analysis run and results note (`inputs/deepseek/DEEPSEEK-RESULTS.md`) | w=3 | scope=cond | who=L | done-when: note generated from the numbers file
-- [ ] P7.16 | Independent recomputation of the headline numbers (audit launch 1 of 3 under AUTH-044) | w=2 | scope=cond | who=A | done-when: matches or explained
-- [ ] P7.17 | Claims audit of the results note (launch 2 of 3) | w=2 | scope=cond | who=A | done-when: findings applied
-- [ ] P7.18 | Records (STATE under 6 KB, WD, 18-e2e-readiness, OPEN-TASKS), verifier, local commit, report to the human | w=2 | scope=cond | who=L | done-when: committed
+- [x] P7.14 | DeepSeek pass 2: 9 cells (3 chunks x A1, PS, CA) | w=6 | scope=cond | who=L | done-when: 21 done markers
+- [x] P7.15 | DeepSeek analysis run and results note (`design/package-v5/inputs/deepseek/DEEPSEEK-RESULTS.md`) | w=3 | scope=cond | who=L | done-when: note generated from the numbers file
+- [x] P7.16 | Independent recomputation of the headline numbers (audit launch 1 of 3 under AUTH-044) | w=2 | scope=cond | who=A | done-when: matches or explained
+- [x] P7.17 | Claims audit of the results note (launch 2 of 3) | w=2 | scope=cond | who=A | done-when: findings applied
+- [x] P7.18 | Records (STATE under 6 KB, WD, 18-e2e-readiness, OPEN-TASKS), verifier, local commit, report to the human | w=2 | scope=cond | who=L | done-when: committed
 - [ ] P7.02 | GLM-5.3 on ScaDS, 2 requests per minute, reported as a separate route (only if D4 is yes) | w=20 | scope=cond | who=L | done-when: protocol, runs, analysis
 - [ ] P7.03 | Held-out tasks (test_normal; only if D5 is yes; new AUTH; nothing from test_normal has been read so far) | w=30 | scope=cond | who=L | done-when: protocol, runs, analysis
 
@@ -214,3 +214,4 @@ Core runs left: **$22 to 25** (MiniMax about $6, GLM about $16 to 19; the GLM co
 - 2026-11-17: P2.40 done at the human's word ("back it up to ~/Documents/thesis-run-backups"): `runs-20261117T164500Z.tar.gz` (236 MB, 42,372 files, sha256 58c45320a3d6...) with its manifest, checksum verified.
 - 2026-11-17: **P7.01 split into P7.01 and P7.11 to P7.18** after the human's "yes run the full DeepSeek study" (INT-T-071, AUTH-044). Weights add to 29 (the old P7.01 had 20); all stay `cond` (group C), so the core percentage is unchanged and the percentage with conditional items moves.
 - 2026-11-18: DeepSeek pass 1 complete (12 cells; checked from the run records: 57 unique tasks in each of A1, PS, CA and K0, none missing or duplicated; one cell needed three attempts after two proxy 503 pairs); the automatic pass-1 sanity check passed. P7.12 and P7.13 ticked. Pass 2 (9 cells) is running.
+- 2026-11-18: **DeepSeek study complete and analysed** (21 of 21 cells; 57 unique tasks in each of 7 arm-pass combinations, checked from the run records; 4,653 requests; 7.87 of 150 reference units). Results note `design/package-v5/inputs/deepseek/DEEPSEEK-RESULTS.md`; audit launch 1 (independent recomputation) matched every value; launch 2 (claims audit) found no number mismatch, and its wording findings were applied (K0 paragraph, PS sensitivity, interval reliability, caps wording, request counts reconciled to the ledger). Launch 3 of 3 not used. P7.14 to P7.18 ticked.

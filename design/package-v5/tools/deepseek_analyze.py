@@ -114,7 +114,9 @@ for model in ("ds",):
         out["cells"][f"{arm}_pass{pas}"] = dict(
             tasks=len(per), coverage=f"{len(per)} of {len(ALL)}", missing_tasks=sorted(set(ALL) - set(per)), evaluation_errors=ee, passed=sum(succ.values()), spend=round(sum(b.values()), 3),
             requests_per_task=round(sum(reqs.values()) / max(len(reqs), 1), 2), cached_share=round(ca / pr, 3) if pr else None,
-            capped=sorted(t for t, p in per.items() if p.get("terminated") in ("task_cap", "step_cap")), terminated=dict(collections.Counter(p.get("terminated") for p in per.values())),
+            capped=sorted(t for t, p in per.items() if p.get("terminated") in ("task_cap", "step_cap")),
+            capped_bill_share=round(sum(b[t] for t, p in per.items() if p.get("terminated") in ("task_cap", "step_cap") and t in b) / max(sum(b.values()), 1e-12), 3),
+            capped_long_reply_tasks=sorted(t for t, p in per.items() if p.get("terminated") in ("task_cap", "step_cap") and sum(1 for r in rows if r.get("task") == t and r.get("completion") == 16384) >= 3), terminated=dict(collections.Counter(p.get("terminated") for p in per.values())),
             http_errors=sum(1 for r in rows if r.get("status") == "error"), cost_per_passed_task=per_success(b, succ, list(per)),
             passed_pilot15=sum(succ[t] for t in per if t in PILOT15), passed_other42=sum(succ[t] for t in per if t not in PILOT15))
     for arm in ARMS:                                              # spread S and flips F
@@ -178,8 +180,27 @@ for model in ("ds",):
             num = {t: D[(arm, 1)][3].get(t, 0.0) for t in tasks}
             den = {t: D[("k0", 1)][3].get(t, 0.0) for t in tasks}
             t42 = [t for t in tasks if t not in PILOT15]
-            out["k0"][f"{arm}_over_k0_pass1"] = dict(coverage=f"{len(tasks)} of {len(ALL)}", all57=ratio(num, den, tasks), other42=ratio(num, den, t42), metric_B_all57=metric_b(num, den, tasks),
+            rows_x = [x for x in D[(arm, 1)][0] if x["task"] in set(tasks)]
+            rows_k = [x for x in D[("k0", 1)][0] if x["task"] in set(tasks)]
+            swk = A.reprice_sweep({"arm": rows_x, "k0": rows_k}, P)
+            sweep_k0 = {str(r_): round(swk["arm"][r_] / swk["k0"][r_], 3) for r_ in swk["arm"]}
+            cold_k0 = round(sum(cold_bills(rows_x, P).values()) / sum(cold_bills(rows_k, P).values()), 3)
+            out["k0"][f"{arm}_over_k0_pass1"] = dict(repricing_sweep_ratio_to_k0=sweep_k0, cold_first_request_ratio_to_k0=cold_k0, coverage=f"{len(tasks)} of {len(ALL)}", all57=ratio(num, den, tasks), other42=ratio(num, den, t42), metric_B_all57=metric_b(num, den, tasks),
                                                      successes=dict(arm=sum(D[(arm, 1)][2][t] for t in tasks), k0=sum(D[("k0", 1)][2][t] for t in tasks), of=len(tasks)))
     res[model] = out
+_rows = [json.loads(l) for d in glob.glob(f"{RUNS}/d[12]-ds-*") for l in open(f"{d}/trace/calls.jsonl")]       # every request row of the study, incl. rerun attempts
+_pilot = sum(1 for d in glob.glob(f"{RUNS}/dsp-*") for _ in open(f"{d}/trace/calls.jsonl"))
+_led = sum(1 for l in open(f"{PILOT}/local/ledger-scads.jsonl") if json.loads(l).get("kind") == "done")
+res["ds"]["totals"] = dict(study_request_rows=len(_rows), study_ok=sum(r["status"] == "ok" for r in _rows), study_failed_calls=sum(r["status"] == "error" for r in _rows), pilot_rows=_pilot, ledger_done_lines=_led, ledger_equals_study_plus_pilot=(_led == len(_rows) + _pilot))
+n_int = n_rel = 0
+def _walk(o):
+    global n_int, n_rel
+    if isinstance(o, dict):
+        if "reliable" in o:
+            n_int += 1; n_rel += bool(o["reliable"])
+        for v in o.values():
+            _walk(v)
+_walk(res["ds"])
+res["ds"]["totals"].update(intervals=n_int, intervals_flagged_reliable=n_rel)
 json.dump(res, open(f"{OUT}/deepseek-results.json", "w"), indent=1)
 print("written", f"{OUT}/deepseek-results.json")
