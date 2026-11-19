@@ -1,6 +1,7 @@
 """DeepSeek study analysis (AUTH-044; design/package-v5/inputs/deepseek/DEEPSEEK-STUDY-PROTOCOL.md, "Analysis"): a copy of main_analyze.py for the ScaDS route. Bills are in REFERENCE UNITS at 0.2/0.02/0.6 per million tokens (an assumption, not a price); no dollar figure.
 Main study text follows (design/package-v5/inputs/main/MAIN-STUDY-PROTOCOL.md, "Analysis plan" and the amendments of 2026-11-16).
 Counts and ratios only (task text stays local). Run: python3 -I design/package-v5/tools/deepseek_analyze.py  ->  design/package-v5/inputs/deepseek/deepseek-results.json
+(a second view: DS_LIST_PRICE=0.18,0.0036,0.72 python3 -I ... -> deepseek-results-listprice.json, AUTH-045)
 Per model (never pooled across models): arms A1, PS, CA (two passes) and K0 (pass 1 only). Tasks cut by a harness stop or crash (exception not None/TaskCap) are dropped with their rows (their reruns replace them).
 Primary: bill ratio of totals PS/A1 and CA/A1, bootstrap over scenarios (19 clusters), for the two CO-PRIMARY estimates: all 57 tasks and the 42 tasks outside the pilot.
 Additions fixed in the plan before pass-2 data existed (CANONICAL-PLAN.md section 4): (a) metric B, (b) pilot 15 versus other 42, (c) by number of tools needed and by app, (d) cost per passed task,
@@ -25,7 +26,12 @@ PILOT = "design/package-v5/inputs/pilot"
 MAIN = "design/package-v5/inputs/main"
 RUNS = f"{PILOT}/local/runs-scads"
 OUT = "design/package-v5/inputs/deepseek"
-PRICES = {"ds": A.PriceTable("DeepSeek-V4.1-Flash (reference units, not a price)", 0.2, 0.02, 0.6)}
+_LP = os.environ.get("DS_LIST_PRICE")        # AUTH-045: "fresh,cached,output" per million tokens, a market list price of the same model (OpenRouter, GMICloud), NOT what ScaDS charges; the output file then gets the suffix -listprice
+if _LP:
+    _f, _c, _o = (float(x) for x in _LP.split(","))
+    PRICES = {"ds": A.PriceTable("DeepSeek-V4.1-Flash at a list price (dollars; a market reference, not ScaDS's charge)", _f, _c, _o)}
+else:
+    PRICES = {"ds": A.PriceTable("DeepSeek-V4.1-Flash (reference units, not a price)", 0.2, 0.02, 0.6)}
 ALL = json.load(open(f"{MAIN}/MAIN-TASKS.json"))["tasks"]
 PILOT15 = set(json.load(open(f"{PILOT}/PILOT-TASKS.json"))["tasks"])
 OTHER42 = [t for t in ALL if t not in PILOT15]
@@ -74,16 +80,16 @@ def ratio(num, den, tasks):
         r = E.ratio_of_totals(num, den, tasks)
         n_clusters = len({t.split("_")[0] for t in tasks})
         if n_clusters < 2:                                       # an interval needs at least 2 scenarios: point estimate only, said so
-            return dict(point=round(r, 3), low=None, high=None, clusters=n_clusters, tasks=len(tasks), reliable=False, note="fewer than 2 scenarios: no interval")
+            return dict(point=round(r, 4), low=None, high=None, clusters=n_clusters, tasks=len(tasks), reliable=False, note="fewer than 2 scenarios: no interval")
         ci = E.bill_ratio_ci(num, den, tasks=tasks, B=2000, seed=0, min_B=1000)
-    return dict(point=round(r, 3), low=round(ci.low, 3), high=round(ci.high, 3), clusters=ci.n_clusters, tasks=len(tasks), reliable=bool(ci.reliable))
+    return dict(point=round(r, 4), low=round(ci.low, 4), high=round(ci.high, 4), clusters=ci.n_clusters, tasks=len(tasks), reliable=bool(ci.reliable))
 
 
 def metric_b(num, den, tasks):
     rs = [num[t] / den[t] for t in tasks if den.get(t, 0) > 0 and num.get(t, 0) > 0]
     if not rs:
         return None
-    return dict(mean=round(statistics.mean(rs), 3), median=round(statistics.median(rs), 3), geomean=round(math.exp(statistics.mean(math.log(x) for x in rs)), 3), tasks=len(rs))
+    return dict(mean=round(statistics.mean(rs), 4), median=round(statistics.median(rs), 4), geomean=round(math.exp(statistics.mean(math.log(x) for x in rs)), 4), tasks=len(rs))
 
 
 def per_success(bill, succ, tasks):
@@ -113,7 +119,8 @@ for model in ("ds",):
         reqs = collections.Counter(r["task"] for r in rows)
         out["cells"][f"{arm}_pass{pas}"] = dict(
             tasks=len(per), coverage=f"{len(per)} of {len(ALL)}", missing_tasks=sorted(set(ALL) - set(per)), evaluation_errors=ee, passed=sum(succ.values()), spend=round(sum(b.values()), 3),
-            requests_per_task=round(sum(reqs.values()) / max(len(reqs), 1), 2), cached_share=round(ca / pr, 3) if pr else None,
+            requests_per_task=round(sum(reqs.values()) / max(len(reqs), 1), 2),
+            output_tokens=sum(r["completion"] for r in ok), output_share_of_bill=round(sum(r["completion"] for r in ok) * P.output / 1e6 / max(sum(b.values()), 1e-12), 4), cached_share=round(ca / pr, 3) if pr else None,
             capped=sorted(t for t, p in per.items() if p.get("terminated") in ("task_cap", "step_cap")),
             capped_bill_share=round(sum(b[t] for t, p in per.items() if p.get("terminated") in ("task_cap", "step_cap") and t in b) / max(sum(b.values()), 1e-12), 3),
             capped_long_reply_tasks=sorted(t for t, p in per.items() if p.get("terminated") in ("task_cap", "step_cap") and sum(1 for r in rows if r.get("task") == t and r.get("completion") == 16384) >= 3), terminated=dict(collections.Counter(p.get("terminated") for p in per.values())),
@@ -124,7 +131,7 @@ for model in ("ds",):
             both = sorted(set(D[(arm, 1)][2]) & set(D[(arm, 2)][2]))
             S = abs(sum(D[(arm, 2)][3][t] for t in both) / sum(D[(arm, 1)][3][t] for t in both) - 1)
             F = sum(D[(arm, 1)][2][t] != D[(arm, 2)][2][t] for t in both)
-            out["spread"][arm] = dict(tasks=len(both), S=round(S, 3), F=F, bill_ratio_pass2_over_pass1=round(S + 1 if sum(D[(arm, 2)][3][t] for t in both) >= sum(D[(arm, 1)][3][t] for t in both) else 1 - S, 3))
+            out["spread"][arm] = dict(tasks=len(both), S=round(S, 4), F=F, bill_ratio_pass2_over_pass1=round(S + 1 if sum(D[(arm, 2)][3][t] for t in both) >= sum(D[(arm, 1)][3][t] for t in both) else 1 - S, 3))
     for arm in ("ps", "ca"):
         blk = {}
         for label, passes in (("pass1", (1,)), ("pass2", (2,)), ("pooled", (1, 2))):
@@ -160,8 +167,8 @@ for model in ("ds",):
             rows_a = [x for p in passes for x in D[(arm, p)][0] if x["task"] in set(tasks)]
             rows_b = [x for p in passes for x in D[("a1", p)][0] if x["task"] in set(tasks)]
             sw = A.reprice_sweep({"arm": rows_a, "a1": rows_b}, P)
-            cell["repricing_sweep_ratio_to_a1"] = {str(r_): round(sw["arm"][r_] / sw["a1"][r_], 3) for r_ in sw["arm"]}
-            cell["cold_first_request_ratio_to_a1"] = round(sum(cold_bills(rows_a, P).values()) / sum(cold_bills(rows_b, P).values()), 3)
+            cell["repricing_sweep_ratio_to_a1"] = {str(r_): round(sw["arm"][r_] / sw["a1"][r_], 4) for r_ in sw["arm"]}
+            cell["cold_first_request_ratio_to_a1"] = round(sum(cold_bills(rows_a, P).values()) / sum(cold_bills(rows_b, P).values()), 4)
             if label == "pooled" and out["spread"].get(arm) and out["spread"].get("a1"):
                 Sx, Sa, Fx, Fa = out["spread"][arm]["S"], out["spread"]["a1"]["S"], out["spread"][arm]["F"], out["spread"]["a1"]["F"]
                 excl1 = lambda r_: r_ is not None and not (r_["low"] <= 1 <= r_["high"])
@@ -183,8 +190,8 @@ for model in ("ds",):
             rows_x = [x for x in D[(arm, 1)][0] if x["task"] in set(tasks)]
             rows_k = [x for x in D[("k0", 1)][0] if x["task"] in set(tasks)]
             swk = A.reprice_sweep({"arm": rows_x, "k0": rows_k}, P)
-            sweep_k0 = {str(r_): round(swk["arm"][r_] / swk["k0"][r_], 3) for r_ in swk["arm"]}
-            cold_k0 = round(sum(cold_bills(rows_x, P).values()) / sum(cold_bills(rows_k, P).values()), 3)
+            sweep_k0 = {str(r_): round(swk["arm"][r_] / swk["k0"][r_], 4) for r_ in swk["arm"]}
+            cold_k0 = round(sum(cold_bills(rows_x, P).values()) / sum(cold_bills(rows_k, P).values()), 4)
             out["k0"][f"{arm}_over_k0_pass1"] = dict(repricing_sweep_ratio_to_k0=sweep_k0, cold_first_request_ratio_to_k0=cold_k0, coverage=f"{len(tasks)} of {len(ALL)}", all57=ratio(num, den, tasks), other42=ratio(num, den, t42), metric_B_all57=metric_b(num, den, tasks),
                                                      successes=dict(arm=sum(D[(arm, 1)][2][t] for t in tasks), k0=sum(D[("k0", 1)][2][t] for t in tasks), of=len(tasks)))
     res[model] = out
@@ -202,5 +209,6 @@ def _walk(o):
             _walk(v)
 _walk(res["ds"])
 res["ds"]["totals"].update(intervals=n_int, intervals_flagged_reliable=n_rel)
-json.dump(res, open(f"{OUT}/deepseek-results.json", "w"), indent=1)
-print("written", f"{OUT}/deepseek-results.json")
+_name = "deepseek-results-listprice.json" if _LP else "deepseek-results.json"
+json.dump(res, open(f"{OUT}/{_name}", "w"), indent=1)
+print("written", f"{OUT}/{_name}")
