@@ -1,5 +1,5 @@
 """Preflight checks for the main-study driver (design/package-v5/inputs/main/CANONICAL-PLAN.md, P2.01 and the start rule G0).
-Usage: python3 -I design/package-v5/tools/plan_preflight.py g0 | pins | pins-update | ledger EST CAP | all EST CAP | pass1 | pass1ds (DeepSeek study; set MAIN_DIR, MAIN_RUNS, MAIN_LEDGER, MAIN_HARNESS=v5_pilot_scads.py, MAIN_TASKS)
+Usage: python3 -I design/package-v5/tools/plan_preflight.py g0 | pins | pins-update | ledger EST CAP | all EST CAP | pass1 | pass1gb (group B, H pass 1; MAIN_HARNESS=v5_pilot_gb.py) | pass1ds (DeepSeek study; set MAIN_DIR, MAIN_RUNS, MAIN_LEDGER, MAIN_HARNESS=v5_pilot_scads.py, MAIN_TASKS)
 Exit 0 = ok; 1 = refused (the reason is printed). Read-only except `pins-update`, which only the lead runs after a recorded change.
  g0      the human's go-ahead is recorded: `inputs/main/G0.json` names an intake file that exists, and the intake's id appears in ops/AUTHORIZATIONS.md
  pins    the harness, the task file and the resume helper have the sha256 recorded in `inputs/main/PINS.json` (a change mid-study stops the driver)
@@ -143,6 +143,47 @@ def check_pass1ds():
     print("DeepSeek pass 1 sanity check passed")
 
 
+def check_pass1gb():
+    """Sanity check of H pass 1 (group B, AUTH-047): counts per model, the hybrid's tool-count rule per task (no tools on the predictor call, then one constant array of 17 to 37 tools), provider, billing. Not an audit."""
+    tasks = json.load(open(TASKS))["tasks"]
+    problems, notes = [], []
+    for model in ("mm", "glm"):
+        ok, bad_rows = set(), 0
+        for d in sorted(glob.glob(f"{RUNS}/g1-{model}-h-c*")):
+            if not os.path.exists(f"{d}/stats.json"):
+                problems.append(f"{os.path.basename(d)}: no stats.json")
+                continue
+            st = json.load(open(f"{d}/stats.json"))["tasks"]
+            ok |= {t for t, r in st.items() if r.get("exception") in (None, "TaskCap")}
+            dropped = {t for t, r in st.items() if r.get("exception") not in (None, "TaskCap")}
+            per = {}
+            for line in open(f"{d}/trace/calls.jsonl"):
+                r = json.loads(line)
+                if r.get("status") != "ok" or r.get("task") in dropped:
+                    continue
+                per.setdefault(r["task"], []).append(r)
+                cost, comp = r.get("cost"), r.get("computed_cost")
+                bill = cost is None or comp is None or abs(cost - comp) <= 1e-3 * max(abs(comp), 1e-9) + 1e-8
+                if r.get("provider") != "GMICloud" or not bill:
+                    bad_rows += 1
+            for t, rows in per.items():
+                n = [x.get("n_tools") for x in rows]
+                if n[0] != 0 or (len(n) > 1 and (len(set(n[1:])) != 1 or not 17 <= n[1] <= 37)):
+                    bad_rows += 1
+        missing = sorted(set(tasks) - ok)
+        if bad_rows:
+            problems.append(f"{model} h: {bad_rows} request rows or tasks break a tool-count, provider or billing rule")
+        if len(missing) > 3:
+            problems.append(f"{model} h: {len(missing)} tasks missing in pass 1")
+        elif missing:
+            notes.append(f"{model} h: missing {missing}")
+    for n in notes:
+        print("NOTE: " + n)
+    if problems:
+        fail("H pass 1 sanity check failed: " + "; ".join(problems))
+    print("H pass 1 sanity check passed")
+
+
 cmd = sys.argv[1] if len(sys.argv) > 1 else ""
 if cmd == "g0":
     check_g0()
@@ -161,6 +202,8 @@ elif cmd == "pass1":
     check_pass1()
 elif cmd == "pass1ds":
     check_pass1ds()
+elif cmd == "pass1gb":
+    check_pass1gb()
 else:
     sys.exit(__doc__)
 print("ok")
