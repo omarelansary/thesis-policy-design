@@ -21,6 +21,9 @@ AUTHZ = os.environ.get("MAIN_AUTHZ", "ops/AUTHORIZATIONS.md")
 HARNESS = os.environ.get("MAIN_HARNESS", "v5_pilot.py")      # the DeepSeek study pins v5_pilot_scads.py instead (AUTH-044)
 TASKS = os.environ.get("MAIN_TASKS", f"{MAIN}/MAIN-TASKS.json")
 PIN_FILES = {HARNESS: f"{ROOT}/tools/{HARNESS}", "MAIN-TASKS.json": TASKS, "ext_resume.py": f"{ROOT}/tools/ext_resume.py"}
+for _x in filter(None, os.environ.get("MAIN_PIN_EXTRA", "").split(",")):      # AUTH-047 (AU5): more pinned files for group B, as name=path
+    _n, _p = _x.split("=", 1)
+    PIN_FILES[_n] = _p
 
 
 def sha(p):
@@ -144,7 +147,7 @@ def check_pass1ds():
 
 
 def check_pass1gb():
-    """Sanity check of H pass 1 (group B, AUTH-047): counts per model, the hybrid's tool-count rule per task (no tools on the predictor call, then one constant array of 17 to 37 tools), provider, billing. Not an audit."""
+    """Sanity check of H pass 1 (group B, AUTH-047): counts per model, the hybrid's tool-count rule per task (no tools on the predictor call, then one constant array of 17 to 36 tools, the same tools_sha on every later request), provider, billing. Not an audit."""
     tasks = json.load(open(TASKS))["tasks"]
     problems, notes = [], []
     for model in ("mm", "glm"):
@@ -168,7 +171,8 @@ def check_pass1gb():
                     bad_rows += 1
             for t, rows in per.items():
                 n = [x.get("n_tools") for x in rows]
-                if n[0] != 0 or (len(n) > 1 and (len(set(n[1:])) != 1 or not 17 <= n[1] <= 37)):
+                sh = [x.get("tools_sha") for x in rows[1:]]
+                if n[0] != 0 or (len(n) > 1 and (len(set(n[1:])) != 1 or not 17 <= n[1] <= 36 or len(set(sh)) != 1)):
                     bad_rows += 1
         missing = sorted(set(tasks) - ok)
         if bad_rows:

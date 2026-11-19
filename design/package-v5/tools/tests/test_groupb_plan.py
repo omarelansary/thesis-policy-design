@@ -69,7 +69,7 @@ def setup(name, g0=True):
     if g0:
         json.dump({"intake": T + "/intake.md"}, open(T + "/main/G0.json", "w"))
     env = dict(os.environ, MAIN_DIR=T + "/main", MAIN_RUNS=T + "/runs", MAIN_DONE=T + "/done", MAIN_LEDGER=T + "/ledger.jsonl", MAIN_AUTHZ=T + "/authz.md",
-               MAIN_RUNNER=T + "/stub.sh", MAIN_LOCK=T + "/lock", MAIN_CAP="74", MAIN_HARNESS="v5_pilot_gb.py", MAIN_TASKS=T + "/main/MAIN-TASKS.json", STUB_LOG=T + "/calls.log", MAIN_POLL_SECONDS="0", MAIN_RETRY_WAIT="0", MAIN_FUNDS_WAIT_POLLS="1")
+               MAIN_RUNNER=T + "/stub.sh", MAIN_LOCK=T + "/lock", MAIN_CAP="74", MAIN_HARNESS="v5_pilot_gb.py", MAIN_PIN_EXTRA="", MAIN_TASKS=T + "/main/MAIN-TASKS.json", STUB_LOG=T + "/calls.log", MAIN_POLL_SECONDS="0", MAIN_RETRY_WAIT="0", MAIN_FUNDS_WAIT_POLLS="1")
     subprocess.run(["python3", "-I", "design/package-v5/tools/plan_preflight.py", "pins-update"], env=env, check=True, capture_output=True)
     return T, env
 

@@ -168,7 +168,7 @@ def cells(D, P):
             requests_per_task=round(sum(reqs.values()) / max(len(reqs), 1), 2), cached_share=round(ca / pr, 4) if pr else None, http_errors=sum(1 for r in rows if r.get("status") == "error"),
             capped=sorted(t for t, p in per.items() if p.get("terminated") in ("task_cap", "step_cap")), cost_per_passed_task=per_success(b, succ, list(per)),
             mean_searches_per_task=round(sum(srch) / len(srch), 3) if srch else None,
-            mean_declared_non_core=round(statistics.mean(p["declared_non_core"] for p in per.values() if "declared_non_core" in p), 3) if any("declared_non_core" in p for p in per.values()) else None,
+            mean_declared_non_core=round(statistics.mean(p["declared_non_core"] - (2 if arm in ("h", "m") else 0) for p in per.values() if "declared_non_core" in p), 3) if any("declared_non_core" in p for p in per.values()) else None,      # AU5: the record counts tools__search and tools__call as non-core; they are not tools of the catalogue
             needed_tools_in_array_share=round(sum(p["declared_needed"] for p in per.values() if "declared_needed" in p) / need, 4) if need else None,
             seeds_declared=sum(len(p.get("seeds", [])) for p in per.values()), seeds_called=sum(p.get("seeds_called", 0) for p in per.values()), seeds_needed=sum(p.get("seeds_needed", 0) for p in per.values()))
     return out

@@ -353,8 +353,8 @@ class PilotAgent(SimplifiedFunctionCallingAgent):  # type: ignore[misc]
             return [], usage, status
         elif args.arm == "h":
             _, usage, status = super().first_execution_inputs_usage_and_status()     # stage 1: the benchmark's own predictor (one billed call), as in ps
-            if status.failed:
-                return [], usage, status
+            if status.failed:        # AU5: a failed stage 1 must not end the task quietly (it would count as finished at a low cost): stop the run so that the lead classifies it
+                raise Stop("the predictor call failed (stage 1 of h); a failed stage 1 must not count as a finished task")
             predicted = [d["function"]["name"] for d in self.functions if not d["function"]["name"].startswith("api_docs__")]
             if not 1 <= len(predicted) <= 20:
                 raise Stop(f"the predictor left {len(predicted)} tools (expected 1 to 20)")
@@ -675,7 +675,7 @@ with AppWorld.initializer(update_defaults=True, experiment_name=exp, **agent.app
                 stats["stopped"] = str(e)
                 code = 3
                 break
-        CUR.update(task=tid, task_spend=0.0, called=[], queries=[], mock_step=0, surface=None, declared=None, declared_names=[], seeds=[], expected=None)
+        CUR.update(task=tid, task_spend=0.0, called=[], queries=[], mock_step=0, surface=None, declared=None, declared_names=[], seeds=[], expected=None, predicted_n=None)
         t0, c0, s0 = now(), CUR["calls"], CUR["run_spend"]
         rec = {"index": i, "exception": None}
         try:
@@ -710,6 +710,8 @@ with AppWorld.initializer(update_defaults=True, experiment_name=exp, **agent.app
                        seeds_called=len(set(CUR["seeds"]) & set(called)), seeds_needed=len(set(CUR["seeds"]) & NEED[tid]))
             if args.arm in ("ks", "ps", "h"):
                 rec.update(declared_names=sorted(dn))
+            if args.arm == "h":
+                rec.update(predicted_n=CUR.get("predicted_n"))      # AU5: the predictor's list size including core tools; `seeds` of an h record are the predicted NON-CORE tools declared next to the core tools
         if surf is not None:
             fc = surf.failure_counts()
             rec.update(surface=fc, searches=len(surf.searches), no_matches=surf.no_matches, shown=len(surf.shown),

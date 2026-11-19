@@ -3,7 +3,7 @@
 Written 2026-11-16 by the lead (AUTH-043 allows audit agents; this plan is gate AU1). **This is the only plan.** If anything else (a chat message, an older note) disagrees with it, this file wins until it is changed here, with an entry in the change log (section 9). It is a plan, not an authorization: what may run is decided by `ops/AUTHORIZATIONS.md` and the human's words.
 
 <!--PROGRESS-->
-**Progress (core scope): 100.0%** (197 of 197 effort points; 75 of 75 items). **With the conditional items: 65.0%** (234 of 360 points; 87 of 94 items).
+**Progress (core scope): 100.0%** (197 of 197 effort points; 75 of 75 items). **With the conditional items: 65.6%** (236 of 360 points; 88 of 94 items).
 
 | Phase (all items, core and conditional) | Done / items | Points done / total |
 |---|---|---|
@@ -13,7 +13,7 @@ Written 2026-11-16 by the lead (AUTH-043 allows audit agents; this plan is gate 
 | P3 | 3 / 3 | 21 / 21 (100%) |
 | P4 | 11 / 11 | 24 / 24 (100%) |
 | P5 | 7 / 7 | 17 / 17 (100%) |
-| P6 | 3 / 8 | 8 / 84 (10%) |
+| P6 | 4 / 8 | 10 / 84 (12%) |
 | P7 | 9 / 11 | 29 / 79 (37%) |
 | P8 | 2 / 2 | 3 / 3 (100%) |
 <!--/PROGRESS-->
@@ -161,7 +161,7 @@ Order: P0 and P1 now; P2 and P4 run side by side after G0 (P4 needs its harness 
 - [x] P6.01 | D2 decided by the human; AUTH written | w=1 | scope=cond | who=H | done-when: row exists
 - [x] P6.02 | Hybrid H designed and its protocol committed (stage 1 predicts up to 20 tools; stage 2 lets the agent search for what is missing; **the tools array must not change during a task**, so found tools are returned as text and run through the call wrapper as in A1; loop and failure rules) | w=3 | scope=cond | who=L | done-when: committed before any run
 - [x] P6.03 | H implemented as a harness arm; mock-tested | w=4 | scope=cond | who=L | done-when: all faults pass
-- [ ] P6.04 | AU5 audit | w=2 | scope=cond | who=A | done-when: findings applied
+- [x] P6.04 | AU5 audit | w=2 | scope=cond | who=A | done-when: findings applied
 - [ ] P6.05 | H runs: two passes x three chunks x two models (12 cells) | w=36 | scope=cond | who=L | done-when: 12 done markers
 - [ ] P6.06 | Size sweep at scale: tool sets of 60 and 120, one pass, both models (12 cells) | w=24 | scope=cond | who=L | done-when: 12 done markers
 - [ ] P6.07 | Memory seeds on sibling tasks (tasks 2 and 3 of each scenario, 38 tasks per model) for A1 (6 cells; the code agent is not included: no defined seeding) | w=8 | scope=cond | who=L | done-when: 6 done markers
@@ -218,3 +218,4 @@ Core runs left: **$22 to 25** (MiniMax about $6, GLM about $16 to 19; the GLM co
 - 2026-11-19: DeepSeek list-price view added (AUTH-045, INT-T-072; WD-105): OpenRouter GMICloud list price of the same model, dollars, section 7 of `design/package-v5/inputs/deepseek/DEEPSEEK-RESULTS.md`; backup refreshed. No plan item changed.
 - 2026-11-19: P4.11 (D3 decided: INT-T-071), P5.07 (report with the open decisions: delivered, with the explanations of D2, D4, D5, D6 and the framing) and P8.01 and P8.02 (final check and report) ticked. Core items are all ticked; the remaining items are the conditional ones (D2, D4, D5, D6) and wait for the human's words.
 - 2026-11-20: **D2 decided by the human** (INT-T-074: "yes do D2"; AUTH-047). Group B protocol `design/package-v5/inputs/groupb/GROUPB-PROTOCOL.md` committed before any request; harness copy `design/package-v5/tools/v5_pilot_gb.py` (arm `h` added), 16 offline checks, driver `design/package-v5/tools/run_scripts/groupb_plan.sh` (30 cells) with 18 offline tests, pins, seed builder (38 tasks per model). P6.01 to P6.03 ticked. Next: AU5 audit (P6.04), then the runs when funds allow (account about $11 against about $19 expected; the funds gate waits).
+- 2026-11-20: AU5 audit (launch 1 of 3 under AUTH-047) found no defect that blocks a paid run; its findings were applied before any request as a dated amendment of `design/package-v5/inputs/groupb/GROUPB-PROTOCOL.md`: a failed predictor call now stops the run (it would have counted as a finished task), the largest array is 36, record fields clarified, pins extended to the preflight, the driver, the surface code and the seed files, stated limits added. Tests re-run and pass (16 harness checks, 18 driver checks, analysis self-test). P6.04 ticked; P6.05 (H runs) next.
