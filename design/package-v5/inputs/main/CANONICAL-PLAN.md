@@ -3,7 +3,7 @@
 Written 2026-11-16 by the lead (AUTH-043 allows audit agents; this plan is gate AU1). **This is the only plan.** If anything else (a chat message, an older note) disagrees with it, this file wins until it is changed here, with an entry in the change log (section 9). It is a plan, not an authorization: what may run is decided by `ops/AUTHORIZATIONS.md` and the human's words.
 
 <!--PROGRESS-->
-**Progress (core scope): 97.5%** (192 of 197 effort points; 71 of 75 items). **With the conditional items: 61.4%** (221 of 360 points; 80 of 94 items).
+**Progress (core scope): 100.0%** (197 of 197 effort points; 75 of 75 items). **With the conditional items: 62.8%** (226 of 360 points; 84 of 94 items).
 
 | Phase (all items, core and conditional) | Done / items | Points done / total |
 |---|---|---|
@@ -11,11 +11,11 @@ Written 2026-11-16 by the lead (AUTH-043 allows audit agents; this plan is gate 
 | P1 | 5 / 5 | 10 / 10 (100%) |
 | P2 | 40 / 40 | 115 / 115 (100%) |
 | P3 | 3 / 3 | 21 / 21 (100%) |
-| P4 | 10 / 11 | 23 / 24 (96%) |
-| P5 | 6 / 7 | 16 / 17 (94%) |
+| P4 | 11 / 11 | 24 / 24 (100%) |
+| P5 | 7 / 7 | 17 / 17 (100%) |
 | P6 | 0 / 8 | 0 / 84 (0%) |
 | P7 | 9 / 11 | 29 / 79 (37%) |
-| P8 | 0 / 2 | 0 / 3 (0%) |
+| P8 | 2 / 2 | 3 / 3 (100%) |
 <!--/PROGRESS-->
 
 How to read: each item is `- [ ] ID | what | w=effort points | scope=core or cond | who=L lead, A audit agent, H human | done-when: the test that must be true`. `[x]` = done and checked. Weights are effort points fixed when written (core cells 3, DeepSeek and sweep cells 2, other work 1 to 4); **no item is removed or re-weighted to raise the percentage**. `cond` items wait for a decision of the human and join `core` only when that decision is recorded (logged in section 9). Check the arithmetic and the file paths any time: `python3 -I design/package-v5/tools/plan_progress.py --write --check`.
@@ -146,7 +146,7 @@ Order: P0 and P1 now; P2 and P4 run side by side after G0 (P4 needs its harness 
 - [x] P4.08 | DeepSeek pilot cell PS | w=2 | scope=core | who=L | done-when: same
 - [x] P4.09 | DeepSeek pilot cell CA | w=2 | scope=core | who=L | done-when: same
 - [x] P4.10 | Pilot analysed against R1 to R4; the pilot results note `design/package-v5/inputs/main/DEEPSEEK-PILOT-RESULTS.md` with counts only; the full-study decision D3 prepared | w=3 | scope=core | who=L | done-when: each rule has a number and a verdict
-- [ ] P4.11 | D3 decided by the human | w=1 | scope=core | who=H | done-when: words recorded
+- [x] P4.11 | D3 decided by the human | w=1 | scope=core | who=H | done-when: words recorded
 
 ### Phase 5. Analysis and write-up of the core study
 - [x] P5.01 | `main_analyze.py` extended with the additions (a) to (g) fixed in section 4 (nothing else): metric B, easy versus hard split, breakdown by tools needed and by app, cost per passed task, repricing sweep pooled over passes per model | w=4 | scope=core | who=L | done-when: runs on pass-1 data without error
@@ -155,7 +155,7 @@ Order: P0 and P1 now; P2 and P4 run side by side after G0 (P4 needs its harness 
 - [x] P5.04 | The main results note (to create) with estimates and intervals per model, noise, loops, what is not claimed, and the limits of `design/package-v5/inputs/main/MAIN-STUDY-PROTOCOL.md` | w=4 | scope=core | who=L | done-when: every number traces to the numbers file
 - [x] P5.05 | AU6: claims audit | w=2 | scope=core | who=A | done-when: findings applied
 - [x] P5.06 | Records: `design/package-v5/18-e2e-readiness.md` status, `ops/STATE.md` (under 6 KB), `ops/DESIGN-DECISIONS.md`, `ops/OPEN-TASKS.md`; `tools/verify_workspace.py` shows only the known failures; large logs compressed; committed locally | w=2 | scope=core | who=L | done-when: the verifier summary is in the commit message
-- [ ] P5.07 | Report to the human with the open decisions D2, D4, D5, D6 | w=1 | scope=core | who=L | done-when: report sent
+- [x] P5.07 | Report to the human with the open decisions D2, D4, D5, D6 | w=1 | scope=core | who=L | done-when: report sent
 
 ### Phase 6. Group B: conditions and the thesis's own policy (only after D2; needs new words and a new AUTH; expand into cells then)
 - [ ] P6.01 | D2 decided by the human; AUTH written | w=1 | scope=cond | who=H | done-when: row exists
@@ -181,8 +181,8 @@ Order: P0 and P1 now; P2 and P4 run side by side after G0 (P4 needs its harness 
 - [ ] P7.03 | Held-out tasks (test_normal; only if D5 is yes; new AUTH; nothing from test_normal has been read so far) | w=30 | scope=cond | who=L | done-when: protocol, runs, analysis
 
 ### Phase 8. Close
-- [ ] P8.01 | All other core items ticked; final `plan_progress.py --check`; final verifier run (only the four known failures); final commit (no push) | w=2 | scope=core | who=L | done-when: all checks pass
-- [ ] P8.02 | Final report to the human (what was done, what is open, what is not claimed) | w=1 | scope=core | who=L | done-when: sent
+- [x] P8.01 | All other core items ticked; final `plan_progress.py --check`; final verifier run (only the four known failures); final commit (no push) | w=2 | scope=core | who=L | done-when: all checks pass
+- [x] P8.02 | Final report to the human (what was done, what is open, what is not claimed) | w=1 | scope=core | who=L | done-when: sent
 
 ## 7. Money, time and funds (estimates [S] from our own per-task bills)
 Core runs left: **$22 to 25** (MiniMax about $6, GLM about $16 to 19; the GLM code-agent cost is the main unknown); credit asked for: $27. The driver runs cells one after another, so the wall time is about **18 hours** (about 9 per model at the observed single-stream rates; two drivers, one per model, could halve it, not planned). K0 (if D1): about $12, 6 hours. Group B: about $25 and some days of design and checking. DeepSeek pilot: free; about 700 requests (15 tasks x about 47 requests per task over the four arms, from the pilot's observed requests per task), against the cap of 900; 2 to 3 hours at 10 requests per minute or less. The driver starts a run only when the balance and the key's headroom each cover that run's estimate plus $1.00, so a run should not stop for lack of funds mid-way except by estimate error.
@@ -216,3 +216,4 @@ Core runs left: **$22 to 25** (MiniMax about $6, GLM about $16 to 19; the GLM co
 - 2026-11-18: DeepSeek pass 1 complete (12 cells; checked from the run records: 57 unique tasks in each of A1, PS, CA and K0, none missing or duplicated; one cell needed three attempts after two proxy 503 pairs); the automatic pass-1 sanity check passed. P7.12 and P7.13 ticked. Pass 2 (9 cells) is running.
 - 2026-11-18: **DeepSeek study complete and analysed** (21 of 21 cells; 57 unique tasks in each of 7 arm-pass combinations, checked from the run records; 4,653 requests; 7.87 of 150 reference units). Results note `design/package-v5/inputs/deepseek/DEEPSEEK-RESULTS.md`; audit launch 1 (independent recomputation) matched every value; launch 2 (claims audit) found no number mismatch, and its wording findings were applied (K0 paragraph, PS sensitivity, interval reliability, caps wording, request counts reconciled to the ledger). Launch 3 of 3 not used. P7.14 to P7.18 ticked.
 - 2026-11-19: DeepSeek list-price view added (AUTH-045, INT-T-072; WD-105): OpenRouter GMICloud list price of the same model, dollars, section 7 of `design/package-v5/inputs/deepseek/DEEPSEEK-RESULTS.md`; backup refreshed. No plan item changed.
+- 2026-11-19: P4.11 (D3 decided: INT-T-071), P5.07 (report with the open decisions: delivered, with the explanations of D2, D4, D5, D6 and the framing) and P8.01 and P8.02 (final check and report) ticked. Core items are all ticked; the remaining items are the conditional ones (D2, D4, D5, D6) and wait for the human's words.
