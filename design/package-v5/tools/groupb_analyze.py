@@ -117,6 +117,11 @@ def compare(D, P, X, Y, px=None, py=None):
                successes_per_pass=dict(x=round(sum(sx.values()), 2), y=round(sum(sy.values()), 2), of=len(tasks)),
                cost_per_passed_task=dict(x=per_success(num, sx, tasks), y=per_success(den, sy, tasks)),
                ratio_excluding_capped=dict(excluded=sorted(capped & set(tasks)), **(ratio(num, den, [t for t in tasks if t not in capped]) or {})) if capped & set(tasks) else None)
+    def _mean(arm, ps, key, tt):
+        vals = [D[(arm, p)][1][t][key] for p in ps for t in tt if t in D[(arm, p)][1] and key in D[(arm, p)][1][t]]
+        return round(sum(vals) / len(vals), 3) if vals else None
+    out["searches_per_task_on_these_tasks"] = dict(x=_mean(X, px, "searches", tasks), y=_mean(Y, py, "searches", tasks))      # amendment of 2026-11-20: the protocol's measure, over the compared tasks (the cell-level mean covers all of the cell's tasks)
+    out["requests_per_task_on_these_tasks"] = dict(x=round(sum(1 for p in px for r in D[(X, p)][0] if r["task"] in set(tasks)) / (len(px) * len(tasks)), 2), y=round(sum(1 for p in py for r in D[(Y, p)][0] if r["task"] in set(tasks)) / (len(py) * len(tasks)), 2))
     rec_x = D[(X, px[0])][1]
     need_n = {t: rec_x[t].get("needed", 0) for t in tasks}
     out["by_tools_needed"] = {lab: ratio(num, den, [t for t in tasks if lo <= need_n[t] <= hi]) for lab, lo, hi in (("2_to_3_tools", 2, 3), ("4_to_6_tools", 4, 6))}
