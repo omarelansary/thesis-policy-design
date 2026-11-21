@@ -95,13 +95,13 @@ def load(model):
     return P, D
 
 
-def compare(D, P, X, Y, px=None, py=None):
+def compare(D, P, X, Y, px=None, py=None, only=None):
     """Design X against design Y over the passes each has (or the given ones); None if either has no data."""
     px = tuple(p for p in (px or PASSES[X]) if (X, p) in D)
     py = tuple(p for p in (py or PASSES[Y]) if (Y, p) in D)
     if not px or not py:
         return None
-    tasks = sorted(set.intersection(*[set(D[(X, p)][1]) for p in px], *[set(D[(Y, p)][1]) for p in py]))
+    tasks = sorted(set.intersection(*[set(D[(X, p)][1]) for p in px], *[set(D[(Y, p)][1]) for p in py], *([set(only)] if only else [])))
     if not tasks:
         return None
     mean = lambda arm, ps, idx, t: sum(D[(arm, p)][idx].get(t, 0.0) for p in ps) / len(ps)
@@ -180,20 +180,30 @@ def cells(D, P):
 
 
 def size_table(D, P):
-    """The bill as a function of the number of declared tools (KS is the oracle-complete best case): ratio to A1 pass 1 and to the mean of A1's two passes, with the interpolated crossing of 1."""
+    """The bill as a function of the number of declared tools (KS is the oracle-complete best case): ratio to A1 pass 1 and to the mean of A1's two passes, with the interpolated crossing of 1.
+    Each point is also given on the tasks COMMON to all points (a design may cover fewer tasks than another, e.g. when a provider stopped serving a model: protocol amendment of 2026-11-21)."""
+    arms = (("ks60", 60), ("ks120", 120), ("k0", 469))
+    common = None
+    for arm, _ in arms:
+        if (arm, 1) in D:
+            common = set(D[(arm, 1)][1]) if common is None else common & set(D[(arm, 1)][1])
     pts = []
-    for arm, size in (("ks60", 60), ("ks120", 120), ("k0", 469)):
+    for arm, size in arms:
         c1, c2 = compare(D, P, arm, "a1", None, (1,)), compare(D, P, arm, "a1")
+        cc = compare(D, P, arm, "a1", None, (1,), only=common) if common else None
         if c1:
-            pts.append(dict(design=LABEL[arm], declared=size, ratio_to_a1_pass1=c1["ratio_all"]["point"], ratio_to_a1_mean_of_passes=c2["ratio_all"]["point"] if c2 else None))
-    cross = None
-    for a, b in zip(pts, pts[1:]):
-        ra, rb = a["ratio_to_a1_pass1"], b["ratio_to_a1_pass1"]
-        if (ra - 1) * (rb - 1) < 0:
-            cross = round(a["declared"] + (1 - ra) * (b["declared"] - a["declared"]) / (rb - ra), 1)
-            break
+            pts.append(dict(design=LABEL[arm], declared=size, tasks=int(c1["coverage"].split()[0]), ratio_to_a1_pass1=c1["ratio_all"]["point"], ratio_to_a1_mean_of_passes=c2["ratio_all"]["point"] if c2 else None,
+                            ratio_to_a1_pass1_on_common_tasks=cc["ratio_all"]["point"] if cc else None))
+    def crossing(key):
+        for a, b_ in zip(pts, pts[1:]):
+            ra, rb = a[key], b_[key]
+            if ra is not None and rb is not None and (ra - 1) * (rb - 1) < 0:
+                return round(a["declared"] + (1 - ra) * (b_["declared"] - a["declared"]) / (rb - ra), 1)
+        return None
+    cross, cross_c = crossing("ratio_to_a1_pass1"), crossing("ratio_to_a1_pass1_on_common_tasks")
     note = "below the smallest measured size" if pts and cross is None and pts[0]["ratio_to_a1_pass1"] > 1 else ("above the largest measured size" if pts and cross is None else None)
-    return dict(points=pts, crossing_declared_tools=cross, note=note, label="linear interpolation between measured sizes; KS is the oracle-complete best case for declaring")
+    return dict(points=pts, common_tasks=len(common) if common else None, crossing_declared_tools=cross, crossing_declared_tools_common_tasks=cross_c, note=note,
+                label="linear interpolation between measured sizes; KS is the oracle-complete best case for declaring; KS declares its tools directly, A1 calls through the wrapper")
 
 
 def main():

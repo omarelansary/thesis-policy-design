@@ -45,7 +45,7 @@ for k, t in enumerate(ids):
         continue
     if tag == os.environ.get("STUB_5XX_TAG", "") and k == 1:
         for _ in range(2):
-            rows.append({"task": t, "status": "error", "http": 502, "n_tools": n_tools})
+            rows.append({"task": t, "status": "error", "http": int(os.environ.get("STUB_5XX_CODE", "502")), "n_tools": n_tools})
         stopped = "two failed model calls in a row (InternalServerError, HTTP 502)"; code = 3; tasks[t] = {"exception": "Stop"}; break
     if tag == os.environ.get("STUB_EMPTY_TAG", "") and k == 1:
         rows.append({"task": t, "status": "ok", "n_tools": n_tools, "provider": "GMICloud", "finish_reason": None, "cost": None, "computed_cost": 0.05, "anomaly": "usage missing"})
@@ -132,6 +132,10 @@ check("two server errors (HTTP 502) in a row: rerun of the unfinished tasks once
 T, env = setup("t4f")
 rc, log, prog = drive(T, env, 1, STUB_404_TAG="g1-mm-h-c0")
 check("two tasks ended by an HTTP 404 (no endpoint for the pinned provider): the unfinished tasks are rerun, then the cell is done", rc == 0 and len(log) == 2 and log[1].startswith("g1-mm-h-c0-r2 ") and len(log[1].split()) == 1 + len(ids0) - 1 and os.path.exists(T + "/done/g1-mm-h-c0"), f"rc={rc} log={[l[:50] for l in log]} prog={prog[-160:]}")
+
+T, env = setup("t4g")
+rc, log, prog = drive(T, env, 1, STUB_5XX_TAG="g1-mm-h-c0", STUB_5XX_CODE="404")
+check("two failed calls in a row with HTTP 404 (no endpoint for the pinned provider): the unfinished tasks are rerun, then the cell is done", rc == 0 and len(log) == 2 and log[1].startswith("g1-mm-h-c0-r2 ") and os.path.exists(T + "/done/g1-mm-h-c0"), f"rc={rc} log={[l[:50] for l in log]}")
 
 T, env = setup("t4d")
 rc, log, prog = drive(T, env, 1, STUB_INFRA_TAGS="g1-mm-h-c0,g1-mm-h-c0-r2")
