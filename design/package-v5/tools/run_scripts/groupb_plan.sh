@@ -13,7 +13,7 @@ main() {
 PROG=${1:-/tmp/groupb_plan.progress}; MODE=$2
 cd /home/omar/Documents/thesis-policy-design || exit 2
 RUNNER=${MAIN_RUNNER:-design/package-v5/tools/run_scripts/pilot_run_gb.sh}
-HELP=design/package-v5/tools/ext_resume.py
+HELP=design/package-v5/tools/ext_resume_gb.py
 PRE=design/package-v5/tools/plan_preflight.py
 TASKFILE=design/package-v5/inputs/main/MAIN-TASKS.json
 RUNS=${MAIN_RUNS:-design/package-v5/inputs/pilot/local/runs}
@@ -22,7 +22,7 @@ LOCK=${MAIN_LOCK:-/tmp/groupb_plan.lock}
 CAP=${MAIN_CAP:-74.00}
 POLLS=${MAIN_FUNDS_WAIT_POLLS:-432}
 export MAIN_DIR=${MAIN_DIR:-design/package-v5/inputs/groupb} MAIN_HARNESS=v5_pilot_gb.py MAIN_TASKS=${MAIN_TASKS:-$TASKFILE}
-export MAIN_PIN_EXTRA=${MAIN_PIN_EXTRA-plan_preflight.py=design/package-v5/tools/plan_preflight.py,groupb_plan.sh=design/package-v5/tools/run_scripts/groupb_plan.sh,fixed_surface.py=design/package-v5/tools/fixed_surface/fixed_surface.py,memory-seeds-gb-mm.json=design/package-v5/inputs/pilot/local/memory-seeds-gb-mm.json,memory-seeds-gb-glm.json=design/package-v5/inputs/pilot/local/memory-seeds-gb-glm.json}   # unset: production default; empty: none (offline tests)
+export MAIN_PIN_EXTRA=${MAIN_PIN_EXTRA-plan_preflight.py=design/package-v5/tools/plan_preflight.py,groupb_plan.sh=design/package-v5/tools/run_scripts/groupb_plan.sh,fixed_surface.py=design/package-v5/tools/fixed_surface/fixed_surface.py,ext_resume_gb.py=design/package-v5/tools/ext_resume_gb.py,memory-seeds-gb-mm.json=design/package-v5/inputs/pilot/local/memory-seeds-gb-mm.json,memory-seeds-gb-glm.json=design/package-v5/inputs/pilot/local/memory-seeds-gb-glm.json}   # unset: production default; empty: none (offline tests)
 mkdir -p "$DONE"
 declare -A FL=( [mm]="--model minimax/minimax-m3 --reasoning-enabled --price 0.24,0.048,0.96" [glm]="--model z-ai/glm-5.3 --reasoning-effort medium --price 0.70,0.13,2.2" )
 declare -A PT=( [mm_h]=0.03 [glm_h]=0.05 [mm_m]=0.03 [glm_m]=0.05 [mm_ks60]=0.04 [glm_ks60]=0.065 [mm_ks120]=0.055 [glm_ks120]=0.09 )   # dollars per task (A1 cost 0.024 and 0.033 in the main study); a coarse preflight estimate
