@@ -26,7 +26,9 @@ MAIN = "design/package-v5/inputs/main"
 OUT = "design/package-v5/inputs/groupb"
 RUNS = f"{PILOT}/local/runs"
 PRICES = {"mm": A.PriceTable("MiniMax-M3", 0.24, 0.048, 0.96), "glm": A.PriceTable("GLM-5.3", 0.70, 0.13, 2.20)}
-ALL = json.load(open(f"{MAIN}/MAIN-TASKS.json"))["tasks"]
+_MT = json.load(open(f"{MAIN}/MAIN-TASKS.json"))
+ALL = _MT["tasks"]
+CHUNKS = _MT["chunks"]
 PILOT15 = set(json.load(open(f"{PILOT}/PILOT-TASKS.json"))["tasks"])
 PAT = {"a1": "m{p}-{m}-a1-c*", "ps": "m{p}-{m}-ps-c*", "ca": "m{p}-{m}-ca-c*", "k0": "m{p}-{m}-k0-c*", "h": "g{p}-{m}-h-c*", "m": "g{p}-{m}-m-c*", "ks60": "g{p}-{m}-ks60-c*", "ks120": "g{p}-{m}-ks120-c*"}
 PASSES = {"a1": (1, 2), "ps": (1, 2), "ca": (1, 2), "k0": (1,), "h": (1, 2), "m": (1,), "ks60": (1,), "ks120": (1,)}
@@ -206,12 +208,46 @@ def size_table(D, P):
                 label="linear interpolation between measured sizes; KS is the oracle-complete best case for declaring; KS declares its tools directly, A1 calls through the wrapper")
 
 
+def size_extras(D):
+    """Pre-registered items (3), (4) and (8) of the amendment of 2026-11-24: bounds on the missing KS-120 tasks (sensitivity, never a result), successes on the common tasks, and a per-chunk table."""
+    if ("ks120", 1) not in D:
+        return None
+    b = lambda arm, p: D[(arm, p)][3]
+    have = set(D[("ks120", 1)][1])
+    a1, k6, k12, k0 = b("a1", 1), b("ks60", 1), b("ks120", 1), b("k0", 1)
+    missing = [t for t in ALL if t not in have]
+    a_all = sum(a1[t] for t in ALL)
+    avail = sum(k12[t] for t in have)
+    k6_missing = sum(k6[t] for t in missing)
+    covered = [c for c in range(len(CHUNKS)) if set(CHUNKS[c]) <= have]
+    q = [sum(k12[t] for t in CHUNKS[c]) / sum(k6[t] for t in CHUNKS[c]) for c in covered]
+    out = dict(tasks_covered=len(have), tasks_missing=len(missing), fully_covered_chunks=covered,
+               ks120_over_a1_available_tasks_only=round(avail / sum(a1[t] for t in have), 4),
+               bounds_on_all_57_tasks=dict(lower_missing_cost_nothing=round(avail / a_all, 4), floor_missing_at_ks60_bill=round((avail + k6_missing) / a_all, 4),
+                                           bridge_min=round((avail + k6_missing * min(q)) / a_all, 4) if q else None, bridge_max=round((avail + k6_missing * max(q)) / a_all, 4) if q else None,
+                                           ks120_over_ks60_on_covered_chunks=[round(x, 3) for x in q]))
+    common = have & set(D[("ks60", 1)][1]) & set(D[("k0", 1)][1]) & set(D[("a1", 1)][1])
+    succ = lambda arm, p: sum(D[(arm, p)][2][t] for t in common if t in D[(arm, p)][2])
+    out["successes_on_common_tasks"] = dict(tasks=len(common), a1_pass1=succ("a1", 1), a1_pass2=succ("a1", 2), ks60=succ("ks60", 1), ks120=succ("ks120", 1), k0=succ("k0", 1),
+                                           a1_flip_count=spreads(D).get("a1", {}).get("F"))
+    pc = []
+    for c in range(len(CHUNKS)):
+        tt = CHUNKS[c]
+        cov = [t for t in tt if t in have]
+        ac = sum(a1[t] for t in tt)
+        pc.append(dict(chunk=c, tasks=len(tt), ks120_tasks_covered=len(cov), ks60_over_a1=round(sum(k6[t] for t in tt) / ac, 4), k0_over_a1=round(sum(k0[t] for t in tt) / ac, 4),
+                       ks120_over_a1=round(sum(k12[t] for t in tt) / ac, 4) if len(cov) == len(tt) else None))
+    out["per_chunk_ratios_to_a1_pass1"] = pc
+    return out
+
+
 def main():
     res = {"note": "per model; never pooled across models"}
     for model in ("mm", "glm"):
         P, D = load(model)
         sp = spreads(D)
         out = dict(cells=cells(D, P), spread=sp, comparisons={}, size_sweep=size_table(D, P))
+        out["size_sweep"]["extras"] = size_extras(D)
         for X, Y in (("h", "a1"), ("h", "ps"), ("h", "ca"), ("m", "a1"), ("ks60", "a1"), ("ks120", "a1"), ("ks60", "k0"), ("ks120", "k0")):
             blk = {"pooled": compare(D, P, X, Y)}
             if X == "h":
