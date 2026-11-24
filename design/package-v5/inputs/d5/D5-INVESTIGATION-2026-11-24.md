@@ -1,0 +1,37 @@
+# D5 (held-out tasks): what is needed, what blocks it, and the cheapest sound way (investigation of 2026-11-24; AUTH-060, INT-T-089)
+
+**Status:** read-only (repository records, file names on this machine, two public pages, raw copies in this folder). **No test task content was opened, nothing was downloaded, no request was made.** Labels: **[F]** fact from a source, **[I]** inference, **[U]** unknown. Web requests used under AUTH-060: 4 of 20 (README and issue 229, each read through a summarising tool and then as a raw copy).
+
+## 1. Facts
+- **[F] Splits:** train, dev, test_normal (168 tasks, per the repository's records), test_challenge (417 tasks, per the records). Our studies used only the 57 dev tasks (the pilot's 15 informed design choices: dev is allowed for tuning).
+- **[F] The test data is already on this machine:** `~/r3-work/aw-root-tn/data/` holds `datasets/test_normal.txt`, `datasets/test_challenge.txt` and a `tasks` folder (names only were listed; nothing opened). **No download is needed.** [U] who put it there and when.
+- **[F] The benchmark's own usage rule** (README of AppWorld, lines 941 to 945, verbatim): "**Test Normal & Challenge: Use it only for testing your agent and getting the aggregate score. Do not (i) look into these tasks or their task-wise evaluation reports and (ii) do any error analysis or hyperparameter tuning on it, either via parameter grid search or manually by tweaking prompts, giving hints and seeing what works.**" Train: teaching and manual error analysis; dev: hyperparameter tuning and manual error analysis.
+- **[F] What the test splits contain:** "We release everything for `train` and `dev` sets, but only evaluation programs for `test_normal` and `test_challenge` sets. This means you can evaluate your agent on test sets conveniently 'at home', but cannot see how the task's initial state was set up, or our written solutions." So **no ground-truth required APIs** for test tasks.
+- **[F] Issue #229** (open, opened 2026-09-27): with **sqlmodel 0.0.45 or newer every `place_order` of the amazon app fails** ("Datetime values must have timezone information"); the report found 40 episodes over **8 test_challenge tasks** that need an order; train and dev tasks are unaffected (none places an order); `appworld verify tasks` passes on both versions, so it does not catch it; the proposed fix is the pin `sqlmodel>=0.0.19,<0.0.45`. **Our environment has sqlmodel 0.0.48 (affected) and appworld 0.2.0.dev0.** [U] how many test_normal tasks place an order (the issue names test_challenge only).
+- **[F] Cost basis (our main study, pass 1, dollars per task at the study's prices):** MiniMax A1 0.023, PS 0.026, CA 0.019, K0 0.064; GLM A1 0.033, PS 0.026, CA 0.016, K0 0.101. For 168 tasks, one pass: **A1 + PS + CA about $11.4 (MiniMax) and $12.6 (GLM)**; with K0 about $22 and $30.
+
+## 2. What the rule means for our way of working [I]
+- **Settings frozen from dev:** compliant by construction (the arms, prompts and settings were fixed on dev before any test run); a held-out run must change nothing after seeing a result.
+- **Aggregate only:** no reading of test instructions, no per-task success lists, no per-task evaluation reports, no breakdowns by app or by tools needed, no list of "tasks at a cap". Our harness writes per-task `include_details` evaluation and AppWorld's `save_reports` writes a task-wise `report.md`: **a held-out harness must switch both off** and the analysis must report counts and totals only. The scenario bootstrap uses per-task **bills** (our own logs, not evaluation reports); whether that is within the rule is a judgement for the human (and possibly the supervisor): the safe reading is yes, since no task text and no evaluation report is read.
+- **No ground truth:** our harness records and arms use `NEED` (required APIs from ground truth) for bookkeeping (recall, "needed in array") and for the KS arm. For test tasks it does not exist: **A1, PS, CA and K0 can run** if `NEED` becomes optional; **KS cannot**, and recall statistics are unavailable. This is a small harness change in a **copy**, to be tested offline on dev.
+- **Only one pass per design is natural:** repeating runs is allowed but gives no ground to "pick" anything; the spread S would still be measurable from a second pass.
+
+## 3. Routes, ranked [I]
+| Route | What it gives | Blocks | Cost and time |
+|---|---|---|---|
+| **A. DeepSeek-V4.1-Flash on the university API** | the held-out question on a route that is intact, already studied on dev (complete: A1, PS, CA, K0) and comparable with its dev results | none beyond the harness copy and the authorization; the sqlmodel issue (below) | **free**; about 6,000 requests for A1, PS, CA on 168 tasks at 8 s per request: **roughly 1 to 2 days**; K0 adds about 1,400 requests |
+| **B. MiniMax-M3 and GLM-5.3 on OpenRouter** | the held-out question for the two models of the main study | GMICloud is gone: needs a **new pinned provider and a bridge** to the GMICloud data first (about $5 to 7); the main-study conditions cannot be re-run | one pass of A1, PS, CA: about **$24 to 38** (GLM at a first-party price is about twice GMICloud's), plus the bridge; K0 adds about $27 to 40 |
+| **C. GLM-5.3 on the university API** | held-out check on the D4 route | slow (2 requests per minute) | free; about 3 to 5 days for 168 tasks and three designs [S: D4's measured pace of one request per 35 s, about 270 requests per 21-task cell] |
+**Recommendation [I]: A first.** It answers "do the dev conclusions hold on unseen tasks" at no cost, on an intact route, without waiting for a provider decision; B is worth doing only if the thesis needs the OpenRouter models held out, and then after the bridge. Test_challenge (417 tasks, harder, may involve unseen material) is a different question and is not recommended as the first held-out set.
+
+## 4. Open decisions and gates
+1. **sqlmodel #229 [U for test_normal]:** (a) **accept the caveat** (affected tasks fail for every design alike, which biases success rates down but not the comparison between designs; we cannot identify them without reading tasks), or (b) **install `sqlmodel<0.0.45`** (a network install and an environment change: needs the human's explicit authorization; it may also change dev behaviour, so dev would have to be re-verified). My view: (a) for route A, stated as a limit; (b) only if the supervisor wants clean absolute success rates.
+2. **Aggregate-only analysis** must be pre-registered; the human decides whether per-task bills for the bootstrap are acceptable (§2).
+3. **Authorization** for the run (free on route A; paid on route B) and a protocol committed before the first request.
+4. **Provider and bridge** only for route B.
+
+## 5. What I can prepare without any authorization to run
+A harness copy with optional `NEED`, no detailed reports and no per-task evaluation details; its offline tests on dev; a pre-registered protocol and an aggregate-only analysis script. **None of it touches test content; none of it runs a test task.** Say so and I start; it is about a day of work before the run itself.
+
+## 6. Limits of this investigation
+Public pages were read through a summarising tool and as raw copies (`appworld-README-20261124.md`, `appworld-issue-229-20261124.html`); the sizes of the test splits come from the repository's own records; whether test_normal tasks place orders, who downloaded `aw-root-tn`, and the leaderboard's own terms were not established.
