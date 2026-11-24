@@ -229,7 +229,8 @@ def size_extras(D):
     common = have & set(D[("ks60", 1)][1]) & set(D[("k0", 1)][1]) & set(D[("a1", 1)][1])
     succ = lambda arm, p: sum(D[(arm, p)][2][t] for t in common if t in D[(arm, p)][2])
     out["successes_on_common_tasks"] = dict(tasks=len(common), a1_pass1=succ("a1", 1), a1_pass2=succ("a1", 2), ks60=succ("ks60", 1), ks120=succ("ks120", 1), k0=succ("k0", 1),
-                                           a1_flip_count=spreads(D).get("a1", {}).get("F"))
+                                           a1_flip_count_on_these_tasks=sum(D[("a1", 1)][2][t] != D[("a1", 2)][2][t] for t in common if t in D[("a1", 2)][2]),
+                                           a1_flip_count_all_57_tasks=spreads(D).get("a1", {}).get("F"))
     pc = []
     for c in range(len(CHUNKS)):
         tt = CHUNKS[c]
