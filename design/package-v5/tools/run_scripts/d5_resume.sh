@@ -5,6 +5,7 @@ cd /home/omar/Documents/thesis-policy-design || exit 2
 L=design/package-v5/inputs/pilot/local
 if pgrep -f "run_scripts/d5_plan.sh" > /dev/null || pgrep -f "v5_pilot_scads_d5.py" > /dev/null; then echo "D5 is already running (see d5_status.sh); nothing started."; exit 0; fi
 rm -f $L/D5-STOP
+export D5_DATA_ROOT="$HOME/r3-work/aw-root-tn/data"     # the test_normal data root (AUTH-062); the harness symlinks it into each run's AppWorld root
 # the go-ahead check reads the COMMITTED authorization register (works even if the working copy of ops/AUTHORIZATIONS.md is damaged)
 git show HEAD:ops/AUTHORIZATIONS.md > /tmp/d5-authz-register.md 2>/dev/null && export MAIN_AUTHZ=/tmp/d5-authz-register.md
 nohup design/package-v5/tools/run_scripts/d5_plan.sh $L/d5.progress >> $L/d5.stdout 2>&1 &
