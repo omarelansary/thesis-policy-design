@@ -18,5 +18,8 @@ The pass-1 analysis stays. Added once pass 2 exists: **S** (the absolute change 
 ## Limits stated in advance
 As D4 (one benchmark, one model, one free route; 4-bit weights and maximum reasoning effort fixed by the server; the OpenRouter reference came from a provider that no longer exists on OpenRouter; bills at assumed prices); two passes measure the spread only roughly; the second pass runs while D5 uses the same university API with another model: if the API's limits are per key, either run could be slowed (watched).
 
+## Verified before the first request (2026-11-25)
+(a) The driver copy passes the 18 offline checks of pass 1's driver (first cell of chunk 0 is now CA). (b) Gate and pins: the shared pinned files (harness, task file, state helper, runner, preflight, fixed surface) have the same hashes as pass 1's. (c) **The extended analysis was tested on the earlier DeepSeek study's two passes** (`D4_PREFIX=d1-ds D4_PREFIX2=d2-ds`): the flip counts F equal the stored ones (A1 4, PS 1, CA 0); S differs by less than 0.01 because the test used GLM prices and the stored values DeepSeek's.
+
 ## Amendments
 (none yet)

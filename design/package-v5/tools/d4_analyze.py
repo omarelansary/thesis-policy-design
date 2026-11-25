@@ -14,13 +14,14 @@ sys.path.insert(0, os.path.join(HERE, "bill_analysis"))
 import groupb_analyze as G  # noqa: E402
 
 SC = "design/package-v5/inputs/pilot/local/runs-scads"
-OUT = "design/package-v5/inputs/d4"
+OUT = os.environ.get("D4_OUT", "design/package-v5/inputs/d4")
 PREFIX = os.environ.get("D4_PREFIX", "d4-glm")
+PREFIX2 = os.environ.get("D4_PREFIX2", "d4p2-glm")      # AUTH-063: the second pass
 P = G.PRICES["glm"]
 
-def collect_scads(arm):
+def collect_scads(arm, prefix=None):
     rows, per, succ, evalerr = [], {}, {}, []
-    for d in sorted(glob.glob(f"{SC}/{PREFIX}-{arm}-c*")):
+    for d in sorted(glob.glob(f"{SC}/{prefix or PREFIX}-{arm}-c*")):
         try:
             st = json.load(open(f"{d}/stats.json"))["tasks"]
             evj = json.load(open(f"{d}/evaluation.json"))
@@ -48,12 +49,15 @@ def tokens(rows, tasks):
 def main():
     _, D = G.load("glm")
     for a in ("a1", "ps", "ca"):                  # after the OpenRouter data is loaded (G.load iterates the registered designs)
-        G.PASSES["s_" + a] = (1,)
+        G.PASSES["s_" + a] = (1, 2)
         G.LABEL["s_" + a] = f"{G.LABEL[a]} (ScaDS)"
     for a in ("a1", "ps", "ca"):
         rows, per, succ, ee = collect_scads(a)
         if per:
             D[("s_" + a, 1)] = (rows, per, succ, G.bills(rows, P), ee)
+        rows2, per2, succ2, ee2 = collect_scads(a, PREFIX2)
+        if per2:
+            D[("s_" + a, 2)] = (rows2, per2, succ2, G.bills(rows2, P), ee2)
     res = {"note": "GLM-5.3 on the university API (separate route; never pooled with OpenRouter); bills at the main study's GLM prices as an assumption"}
     res["coverage"] = {a: dict(tasks=len(D[("s_" + a, 1)][1]) if ("s_" + a, 1) in D else 0, of=57) for a in ("a1", "ps", "ca")}
     cells = G.cells({k: v for k, v in D.items() if k[0] in ("s_a1", "s_ps", "s_ca", "a1", "ps", "ca") and k[1] == 1}, P)
@@ -72,6 +76,24 @@ def main():
             c["tokens_per_task_scads"] = tokens(D[("s_" + a, 1)][0], tasks)
             c["tokens_per_task_openrouter_pass1"] = tokens(D[(a, 1)][0], tasks)
             res["route_comparison"][a] = c
+    # AUTH-063: the second pass, if it exists: S and F per design (over the tasks both passes completed) and the main study's rule over the two passes
+    have2 = {a: (("s_" + a, 2) in D) for a in ("a1", "ps", "ca")}
+    if any(have2.values()):
+        res["pass2_coverage"] = {a: dict(tasks=len(D[("s_" + a, 2)][1]) if have2[a] else 0, of=57) for a in ("a1", "ps", "ca")}
+        spread = {}
+        for a in ("a1", "ps", "ca"):
+            if ("s_" + a, 1) in D and have2[a]:
+                both = sorted(set(D[("s_" + a, 1)][1]) & set(D[("s_" + a, 2)][1]))
+                b1, b2 = sum(D[("s_" + a, 1)][3][t] for t in both), sum(D[("s_" + a, 2)][3][t] for t in both)
+                spread["s_" + a] = dict(tasks=len(both), S=round(abs(b2 / b1 - 1), 4), F=sum(D[("s_" + a, 1)][2][t] != D[("s_" + a, 2)][2][t] for t in both),
+                                        passed_pass1=sum(D[("s_" + a, 1)][2][t] for t in both), passed_pass2=sum(D[("s_" + a, 2)][2][t] for t in both))
+        res["spread_S_and_flips_F"] = spread
+        res["on_scads_two_passes"] = {}
+        for X in ("ps", "ca"):
+            c = G.compare(D, P, "s_" + X, "s_a1", (1, 2), (1, 2))
+            if c:
+                c["rule"] = G.rule(c, spread, "s_" + X, "s_a1")
+                res["on_scads_two_passes"][f"{X}_vs_a1"] = c
     json.dump(res, open(f"{OUT}/d4-results.json", "w"), indent=1)
     print("written", f"{OUT}/d4-results.json")
 

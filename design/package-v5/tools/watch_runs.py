@@ -12,8 +12,6 @@ import time
 
 L = "design/package-v5/inputs/pilot/local"
 RUNS = {
-    "D4": dict(runs=f"{L}/runs-scads", prefix="d4-glm", prog=f"{L}/d4.progress", driver="run_scripts/d4_plan.sh", harness="v5_pilot_scads_glm.py", done=f"{L}/d4-done", cells=9, total=171,
-               stop=f"{L}/D4-STOP", resume="d4_resume.sh", stall=45 * 60, step=25),
     "D4P2": dict(runs=f"{L}/runs-scads", prefix="d4p2-glm", prog=f"{L}/d4p2.progress", driver="run_scripts/d4p2_plan.sh", harness="v5_pilot_scads_glm.py", done=f"{L}/d4p2-done", cells=9, total=171,
                  stop=f"{L}/D4P2-STOP", resume="d4p2_resume.sh", stall=45 * 60, step=25),
     "D5": dict(runs=f"{L}/runs-d5", prefix="d5-ds", prog=f"{L}/d5.progress", driver="run_scripts/d5_plan.sh", harness="v5_pilot_scads_d5.py", done=f"{L}/d5-done", cells=9, total=504,
@@ -100,7 +98,7 @@ def main(once):
             if down and not s["down"]:
                 say(f"ALERT {k} DRIVER DOWN (not finished, no stop file): run design/package-v5/tools/run_scripts/{c['resume']}")
             s["down"] = down
-            if har and last_row_age(c) > c["stall"]:
+            if har and drv and last_row_age(c) > c["stall"]:      # a live driver is required: a finished run's files are old by definition
                 if not s["flags"].get("stall"):
                     say(f"ALERT {k} STALL: a harness is running but no request row for {int(last_row_age(c) / 60)} min")
                 s["flags"]["stall"] = True
