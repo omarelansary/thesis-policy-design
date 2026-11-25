@@ -60,5 +60,5 @@ else:
              or ("two failed model calls in a row" in stopped and len(rows) >= 2 and all(err_like(r) for r in rows[-2:]))
              or (("two exceptions" in stopped or "two tasks in a row" in stopped) and len(failed) >= 2
                  and all(any(c in str(r.get("exception")) for c in conn + ("NotFoundError", "InternalServerError", "RateLimitError")) for _, r in failed[-2:]) and err_like(lastrow)))
-    kind = ("none" if not stopped else "stopfile" if "stop file" in stopped else "key" if "key limit headroom" in stopped else "infra" if infra else "other")
+    kind = ("none" if not stopped else "stopfile" if ("stop file" in stopped or "calls reached --max-calls" in stopped) else "key" if "key limit headroom" in stopped else "infra" if infra else "other")
 print(kind, len(att), *rem)

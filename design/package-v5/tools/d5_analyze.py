@@ -27,7 +27,7 @@ P = A.PriceTable("DeepSeek-V4.1-Flash", 0.2, 0.02, 0.6)
 
 
 def collect(arm):
-    rows, per, passed, scored_n = [], {}, 0, 0
+    rows, per, passed, scored_n, errors = [], {}, 0, 0, 0
     for d in sorted(glob.glob(f"{RUNS}/{PREFIX}-{arm}-c*")):
         try:
             st = json.load(open(f"{d}/stats.json"))["tasks"]
@@ -38,15 +38,17 @@ def collect(arm):
         mine = {t for t, r in st.items() if r.get("exception") in (None, "TaskCap") and t in scored and t not in per}
         for t in mine:
             per[t] = st[t]
-        # the running aggregate of a folder counts every task scored in it; tasks scored here but already done in an earlier folder cannot occur (a done task is never rerun)
-        if scored <= set(per) | mine:
-            passed += int(ev.get("n_pass", 0))
-            scored_n += len(scored)
+        # the running aggregate of a folder counts every task that was scored in it and passed; a passed task is always recorded and scored in that folder (a done task is never rerun)
+        # amendment 1: before the fix of the end-of-run block, tasks that never ran were "scored" and counted as scoring errors: those entries are scored ids that are not recorded
+        phantom = len(scored - set(st))
+        passed += int(ev.get("n_pass", 0))
+        scored_n += len(scored) - phantom
+        errors += max(0, int(ev.get("n_score_errors", 0)) - phantom)
         try:
             rows += [r for r in map(json.loads, open(f"{d}/trace/calls.jsonl")) if r.get("task") in mine]
         except Exception:  # noqa: BLE001
             pass
-    return rows, per, passed, scored_n
+    return rows, per, passed, scored_n, errors
 
 
 def totals(rows, per):
@@ -66,10 +68,10 @@ def main():
     res = {"note": "D5 held-out run on AppWorld test_normal (DRAFT); aggregate only; bills at an assumed price table (route is free); one pass; never pooled with other routes or studies"}
     cov = {}
     for a in ARMS:
-        rows, per, passed, scored_n = collect(a)
+        rows, per, passed, scored_n, errors = collect(a)
         if per:
             D[a] = (rows, per, G.bills(rows, P))
-            cov[a] = dict(tasks_done=len(per), passed=passed, of_scored=scored_n)
+            cov[a] = dict(tasks_done=len(per), passed=passed, of_scored=scored_n, scoring_errors=errors)
     res["coverage_and_aggregate_success"] = cov
     res["totals"] = {a: totals(D[a][0], D[a][1]) for a in D}
     res["vs_a1"] = {}

@@ -99,6 +99,13 @@ r, d, st, ev = run("mock-d5-stop", "a1", "--split", "dev", env_extra={"D5_STOP_F
 os.remove(stop)
 check("the stop file stops the run before any task (exit 9, no task recorded)", r.returncode == 9 and (st or {}).get("stopped") == "stop file" and not (st or {}).get("tasks"), r.stdout[-200:] + str(st))
 
+# 5b. amendment 1: a run that stops early (here: the per-run call cap) scores no task that never ran, and the state helper treats that stop as resumable
+r, d, st, ev = run("mock-d5-ds-cap-c0", "a1", "--split", "dev", "--max-calls", "2")
+check("a run stopped by --max-calls scores nothing that never ran (no phantom scoring errors)", ev is not None and ev["scored"] == [] and ev["n_score_errors"] == 0 and (st or {}).get("stopped", "").startswith("calls reached"), str(ev) + str((st or {}).get("stopped")))
+k = subprocess.run(["python3", "-I", "design/package-v5/tools/d5_state.py", "mock-d5-ds-cap-c0", ID], capture_output=True, text=True, env={**os.environ, "MAIN_RUNS": RUNS}).stdout.split()
+check("d5_state: a stop at --max-calls is resumable (kind stopfile, the task is still to do)", k[:3] == ["stopfile", "1", ID], str(k))
+shutil.rmtree(f"{RUNS}/mock-d5-ds-cap-c0", ignore_errors=True)
+
 # 6. the helpers: the state helper reads only the scored ids; the analysis prints no task id and no per-task value
 shutil.rmtree(f"{RUNS}/mock-d5-ds-a1-c0", ignore_errors=True)
 shutil.copytree(f"{RUNS}/mock-d5-a1", f"{RUNS}/mock-d5-ds-a1-c0")

@@ -771,7 +771,7 @@ with AppWorld.initializer(update_defaults=True, experiment_name=exp, **agent.app
             stats["stopped"] = "two exceptions"
             code = 4
             break
-done = [t for t in ids if stats["tasks"].get(t, {}).get("exception") in (None, "TaskCap")]
+done = [t for t in ids if t in stats["tasks"] and stats["tasks"][t].get("exception") in (None, "TaskCap")]      # D5 amendment 1: tasks that never ran are not scored
 for t_ in done:
     if t_ not in EV["scored"]:
         score_task(t_)
