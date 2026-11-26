@@ -3,7 +3,7 @@
 Written 2026-11-16 by the lead (AUTH-043 allows audit agents; this plan is gate AU1). **This is the only plan.** If anything else (a chat message, an older note) disagrees with it, this file wins until it is changed here, with an entry in the change log (section 9). It is a plan, not an authorization: what may run is decided by `ops/AUTHORIZATIONS.md` and the human's words.
 
 <!--PROGRESS-->
-**Progress (core scope): 100.0%** (197 of 197 effort points; 75 of 75 items). **With the conditional items: 93.8%** (365 of 389 points; 96 of 99 items).
+**Progress (core scope): 100.0%** (197 of 197 effort points; 75 of 75 items). **With the conditional items: 95.4%** (371 of 389 points; 97 of 99 items).
 
 | Phase (all items, core and conditional) | Done / items | Points done / total |
 |---|---|---|
@@ -14,7 +14,7 @@ Written 2026-11-16 by the lead (AUTH-043 allows audit agents; this plan is gate 
 | P4 | 11 / 11 | 24 / 24 (100%) |
 | P5 | 7 / 7 | 17 / 17 (100%) |
 | P6 | 8 / 8 | 84 / 84 (100%) |
-| P7 | 13 / 16 | 84 / 108 (78%) |
+| P7 | 14 / 16 | 90 / 108 (83%) |
 | P8 | 2 / 2 | 3 / 3 (100%) |
 <!--/PROGRESS-->
 
@@ -181,7 +181,7 @@ Order: P0 and P1 now; P2 and P4 run side by side after G0 (P4 needs its harness 
 - [x] P7.03 | Held-out tasks (test_normal; only if D5 is yes; new AUTH; nothing from test_normal has been read so far) | w=30 | scope=cond | who=L | done-when: protocol, runs, analysis (done 2026-11-26: `design/package-v5/inputs/d5/D5-RESULTS.md`, DeepSeek on ScaDS, A1, PS, CA, aggregate only; AUTH-061, AUTH-062)
 - [ ] P7.04 | D4 pass 2 (AUTH-063): the second pass on the university API, same conditions, arm order reversed; analysis with S, F and the main study's rule | w=10 | scope=cond | who=L | done-when: 9 done markers in `local/d4p2-done`, results note
 - [ ] P7.05 | K0 held out (AUTH-064): the all-tools baseline on the 168 test_normal tasks, resumable; analysis against K0 | w=8 | scope=cond | who=L | done-when: 3 done markers `d5-ds-k0-c*`, `d5-results.json` has `vs_k0`, note amendment
-- [ ] P7.06 | Independent audits (AUTH-064): D4 note, D5 note, pass 2 design and code; findings applied or answered | w=6 | scope=cond | who=A | done-when: three reports received and handled in WD
+- [x] P7.06 | Independent audits (AUTH-064): D4 note, D5 note, pass 2 design and code; findings applied or answered | w=6 | scope=cond | who=A | done-when: three reports received and handled in WD (done 2026-11-26: WD-116)
 - [x] P7.07 | D6 benchmark search by an agent (AUTH-064): the register first, then the web; candidates checked by the lead | w=4 | scope=cond | who=A | done-when: report received, checked, recorded in `design/package-v5/inputs/d6/` (done 2026-11-26: `design/package-v5/inputs/d6/D6-BENCHMARK-SEARCH-2026-11-26.md`)
 - [x] P7.08 | Backup of the run records (`~/Documents/thesis-run-backups/runs-20261126T152609Z.tar.gz`, sha256 verified) and plan updates (AUTH-064) | w=1 | scope=cond | who=L | done-when: archive and manifest exist
 
@@ -228,3 +228,4 @@ Core runs left: **$22 to 25** (MiniMax about $6, GLM about $16 to 19; the GLM co
 - 2026-11-24: **Group B (D2) closed as a complete-case result** (INT-T-087, AUTH-058; `design/package-v5/inputs/groupb/GROUPB-RESULTS.md`). P6.05 (H, 12 cells) and P6.07 (memory seeds, 6 cells) complete. **P6.06 (size sweep) ticked with a stated exception: its done-when says 12 done markers; 10 cells are complete and the two KS-120 chunk-2 cells are incomplete (MiniMax 3 of 18 tasks, GLM 0 of 18: 33 tasks) because the pinned provider left OpenRouter; closed by the pre-registered amendment of 2026-11-24, the tasks stay resumable as an addendum.** P6.08 (analysis, write-up, audit): the recomputation and the claims audit were done and their findings applied; the final text was not audited again. Recovery assessment: `design/package-v5/inputs/groupb/RECOVERY-ASSESSMENT-2026-11-23.md`.
 - 2026-11-24: **D4 prepared** (AUTH-060, INT-T-089; P7.02): protocol `design/package-v5/inputs/d4/D4-PROTOCOL.md` committed before any request; harness copy `design/package-v5/tools/v5_pilot_scads_glm.py`, driver `design/package-v5/tools/run_scripts/d4_plan.sh`, commands `d4_resume.sh`, `d4_stop.sh`, `d4_status.sh`, helper `design/package-v5/tools/d4_state.py`, analysis `design/package-v5/tools/d4_analyze.py`, 18 offline tests. **Resumable by design (kill-safe at task granularity).** Scope: GLM-5.3 on ScaDS, 57 dev tasks, A1, PS, CA, one pass, a separate route; expected 2 to 4 days of wall time. P7.02 stays unticked until the nine cells are done and analysed.
 - 2026-11-26: **P7.02 and P7.03 ticked** (D4 pass 1 done 2026-11-25; D5 done 2026-11-26; both with results notes and records WD-113, WD-115). **New conditional items P7.04 to P7.08** after the human's messages (INT-T-092, AUTH-063: D4 pass 2; INT-T-093, AUTH-064: K0 held out, independent audits, a D6 search, backup): the weights are fixed now and the percentage falls accordingly; P7.08 is done. D4 pass 2 was paused at 4 of 171 runs on 2026-11-25 because running it next to D5 slowed D5 about 40-fold, resumed after D5, and paused again for K0 (resumed by a waiter afterwards).
+- 2026-11-26: **P7.06 and P7.07 ticked** (three independent audits and the D6 search; WD-116). **Corrections:** the claims that PS against A1 is route-dependent (D4) and that D4 pass 2 slowed D5 (WD-114) were withdrawn after the audits; D4 pass 2 was resumed alongside K0; the waiters were deleted. P7.04 (pass 2) and P7.05 (K0) are running.
