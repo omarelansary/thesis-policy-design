@@ -22,7 +22,7 @@ import accounting as A  # noqa: E402
 RUNS = os.environ.get("D5_RUNS", "design/package-v5/inputs/pilot/local/runs-d5")
 OUT = os.environ.get("D5_OUT", "design/package-v5/inputs/d5")
 PREFIX = os.environ.get("D5_PREFIX", "d5-ds")
-ARMS = os.environ.get("D5_ARMS", "a1 ps ca").split()
+ARMS = os.environ.get("D5_ARMS", "a1 ps ca k0").split()      # amendment 2: K0 (the all-tools baseline) was added on the human's word
 P = A.PriceTable("DeepSeek-V4.1-Flash", 0.2, 0.02, 0.6)
 
 
@@ -90,6 +90,21 @@ def main():
                                repricing_sweep_ratio={str(r_): round(sw["x"][r_] / sw["y"][r_], 4) for r_ in sw["x"]},
                                cold_first_request_ratio=round(sum(G.bills(rx, P, True).values()) / sum(G.bills(ry, P, True).values()), 4),
                                reading="descriptive: same side of 1 or not; intervals are flagged unreliable; one pass, so no spread S and no flip count; a success difference is not classified")
+    res["vs_k0"] = {}
+    for x in [a for a in D if a != "k0"]:      # amendment 2: each design against the all-tools baseline over the tasks both completed
+        if "k0" not in D:
+            break
+        tasks = sorted(set(D[x][1]) & set(D["k0"][1]))
+        if not tasks:
+            continue
+        num = {t: D[x][2].get(t, 0.0) for t in tasks}
+        den = {t: D["k0"][2].get(t, 0.0) for t in tasks}
+        rx = [r for r in D[x][0] if r["task"] in set(tasks)]
+        ry = [r for r in D["k0"][0] if r["task"] in set(tasks)]
+        sw = A.reprice_sweep({"x": rx, "y": ry}, P)
+        res["vs_k0"][x] = dict(tasks_in_both=len(tasks), ratio_of_totals=G.ratio(num, den, tasks),
+                               repricing_sweep_ratio={str(r_): round(sw["x"][r_] / sw["y"][r_], 4) for r_ in sw["x"]},
+                               cold_first_request_ratio=round(sum(G.bills(rx, P, True).values()) / sum(G.bills(ry, P, True).values()), 4))
     os.makedirs(OUT, exist_ok=True)
     json.dump(res, open(f"{OUT}/d5-results.json", "w"), indent=1)
     print("written", f"{OUT}/d5-results.json")

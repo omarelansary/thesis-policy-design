@@ -14,8 +14,8 @@ L = "design/package-v5/inputs/pilot/local"
 RUNS = {
     "D4P2": dict(runs=f"{L}/runs-scads", prefix="d4p2-glm", prog=f"{L}/d4p2.progress", driver="run_scripts/d4p2_plan.sh", harness="v5_pilot_scads_glm.py", done=f"{L}/d4p2-done", cells=9, total=171,
                  stop=f"{L}/D4P2-STOP", resume="d4p2_resume.sh", stall=45 * 60, step=25),
-    "D5": dict(runs=f"{L}/runs-d5", prefix="d5-ds", prog=f"{L}/d5.progress", driver="run_scripts/d5_plan.sh", harness="v5_pilot_scads_d5.py", done=f"{L}/d5-done", cells=9, total=504,
-               stop=f"{L}/D5-STOP", resume="d5_resume.sh", stall=20 * 60, step=50),
+    "D5K0": dict(runs=f"{L}/runs-d5", prefix="d5-ds-k0", prog=f"{L}/d5.progress", driver="run_scripts/d5_plan.sh", harness="v5_pilot_scads_d5.py", done=f"{L}/d5-done", cells=3, total=168,
+                 stop=f"{L}/D5-STOP", resume="d5_resume.sh (with D5_ARMS=k0 in the environment)", stall=20 * 60, step=25),
 }
 STATE = f"{L}/watch.state.json"
 HEART = f"{L}/watch.heartbeat"
@@ -72,7 +72,7 @@ def main(once):
         for k, c in RUNS.items():
             s = S.setdefault(k, dict(cells=0, milestone=0, prog_lines=0, flags={}, down=False))
             nd = done_tasks(c)
-            nc = len([f for f in os.listdir(c["done"]) if not f.endswith(".missing")]) if os.path.isdir(c["done"]) else 0
+            nc = len([f for f in os.listdir(c["done"]) if f.startswith(c["prefix"]) and not f.endswith(".missing")]) if os.path.isdir(c["done"]) else 0
             drv, har = alive(c["driver"]), alive(c["harness"])
             if first:
                 say(f"WATCH up {k}: {nd}/{c['total']} task runs done, {nc}/{c['cells']} cells, driver {'running' if drv else 'NOT running'}, harness {'running' if har else 'idle'}")
@@ -86,6 +86,8 @@ def main(once):
                 lines = open(c["prog"]).read().splitlines()
             except Exception:  # noqa: BLE001
                 lines = []
+            if first and k == "D5K0" and s["prog_lines"] == 0:
+                s["prog_lines"] = len(lines)      # D5's own history is not replayed as K0 events
             for ln in lines[s["prog_lines"]:]:
                 if any(w in ln for w in (" exit ", "STOP", "MISSING", "failed; waiting", "terminated", " DONE", "STOPPED")):
                     say(f"{k} driver: {ln[21:200]}")
