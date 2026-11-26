@@ -88,11 +88,21 @@ def main():
                 spread["s_" + a] = dict(tasks=len(both), S=round(abs(b2 / b1 - 1), 4), F=sum(D[("s_" + a, 1)][2][t] != D[("s_" + a, 2)][2][t] for t in both),
                                         passed_pass1=sum(D[("s_" + a, 1)][2][t] for t in both), passed_pass2=sum(D[("s_" + a, 2)][2][t] for t in both))
         res["spread_S_and_flips_F"] = spread
+        # amendment 2 of the pass-2 protocol: pass-2 descriptives, the signed pass2/pass1 bill ratio and the main study's success rule
+        res["cells_pass2"] = G.cells({k: v for k, v in D.items() if k[0] in ("s_a1", "s_ps", "s_ca") and k[1] == 2}, P)
+        for k_, v_ in spread.items():
+            both_ = sorted(set(D[(k_, 1)][1]) & set(D[(k_, 2)][1]))
+            b1_, b2_ = sum(D[(k_, 1)][3][t] for t in both_), sum(D[(k_, 2)][3][t] for t in both_)
+            v_["bill_ratio_pass2_over_pass1"] = round(b2_ / b1_, 3)
+        res["pass2_note"] = "complete passes only: the analysis is run once, after all 9 cells of pass 2 are closed; if a cell has missing tasks every two-pass figure uses the tasks both passes completed and says so (coverage above)"
         res["on_scads_two_passes"] = {}
         for X in ("ps", "ca"):
             c = G.compare(D, P, "s_" + X, "s_a1", (1, 2), (1, 2))
             if c:
                 c["rule"] = G.rule(c, spread, "s_" + X, "s_a1")
+                sx, sy = c["successes_per_pass"]["x"], c["successes_per_pass"]["y"]
+                fmax = max(spread.get("s_" + X, {}).get("F", 0), spread.get("s_a1", {}).get("F", 0))
+                c["success_rule"] = dict(mean_successes_x=sx, mean_successes_a1=sy, gap=round(sx - sy, 2), larger_F=fmax, success_gap_distinguishable=bool(abs(sx - sy) > fmax))
                 res["on_scads_two_passes"][f"{X}_vs_a1"] = c
     json.dump(res, open(f"{OUT}/d4-results.json", "w"), indent=1)
     print("written", f"{OUT}/d4-results.json")

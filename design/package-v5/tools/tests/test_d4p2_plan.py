@@ -150,7 +150,7 @@ check("after the stop file is removed the driver goes on from the beginning of t
 T, env = setup("t8")
 rc, log, prog = drive(T, env, STUB_SCENARIO=f"{CELL}:stopfile:4")
 c = counted(T, CELL)
-check("a clean stop between tasks (the harness ended by the stop file after 4 tasks, the file still exists): the driver exits without error", True)
+check("a clean stop between tasks (the harness ended by the stop file after 4 tasks, the file still exists): the driver exits without error", rc == 0)
 open(T + "/STOP", "w").close()
 rc, log, prog = drive(T, env, STUB_SCENARIO=f"{CELL}:stopfile:4")
 check("with the stop file set the driver does not start another attempt", rc == 0 and "stop file" in prog)
@@ -200,6 +200,7 @@ check("a new driver resumes after that: every task counted exactly once, cell do
 T, env = setup("t13")
 r = subprocess.run(["design/package-v5/tools/run_scripts/d4p2_plan.sh", T + "/progress", "print"], env=env, capture_output=True, text=True)
 L = r.stdout.splitlines()
+check("the arm order is reversed relative to pass 1 in every chunk (ca ps a1 / a1 ca ps / ps a1 ca)", [l.split()[1] for l in L] == ["arm=ca", "arm=ps", "arm=a1", "arm=a1", "arm=ca", "arm=ps", "arm=ps", "arm=a1", "arm=ca"], str(L))
 check("the cell list has 9 cells (3 chunks x A1, PS, CA) with 21, 18 and 18 tasks per cell", len(L) == 9 and sum(int(l.split("tasks=")[1]) for l in L) == 3 * 57 and all(l.startswith("d4p2-glm-") for l in L), r.stdout[:300])
 
 print("ALL PASSED" if ok else "SOME FAILED")
