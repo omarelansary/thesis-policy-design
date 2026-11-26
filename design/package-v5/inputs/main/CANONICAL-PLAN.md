@@ -3,7 +3,7 @@
 Written 2026-11-16 by the lead (AUTH-043 allows audit agents; this plan is gate AU1). **This is the only plan.** If anything else (a chat message, an older note) disagrees with it, this file wins until it is changed here, with an entry in the change log (section 9). It is a plan, not an authorization: what may run is decided by `ops/AUTHORIZATIONS.md` and the human's words.
 
 <!--PROGRESS-->
-**Progress (core scope): 100.0%** (197 of 197 effort points; 75 of 75 items). **With the conditional items: 92.8%** (361 of 389 points; 95 of 99 items).
+**Progress (core scope): 100.0%** (197 of 197 effort points; 75 of 75 items). **With the conditional items: 93.8%** (365 of 389 points; 96 of 99 items).
 
 | Phase (all items, core and conditional) | Done / items | Points done / total |
 |---|---|---|
@@ -14,7 +14,7 @@ Written 2026-11-16 by the lead (AUTH-043 allows audit agents; this plan is gate 
 | P4 | 11 / 11 | 24 / 24 (100%) |
 | P5 | 7 / 7 | 17 / 17 (100%) |
 | P6 | 8 / 8 | 84 / 84 (100%) |
-| P7 | 12 / 16 | 80 / 108 (74%) |
+| P7 | 13 / 16 | 84 / 108 (78%) |
 | P8 | 2 / 2 | 3 / 3 (100%) |
 <!--/PROGRESS-->
 
@@ -182,7 +182,7 @@ Order: P0 and P1 now; P2 and P4 run side by side after G0 (P4 needs its harness 
 - [ ] P7.04 | D4 pass 2 (AUTH-063): the second pass on the university API, same conditions, arm order reversed; analysis with S, F and the main study's rule | w=10 | scope=cond | who=L | done-when: 9 done markers in `local/d4p2-done`, results note
 - [ ] P7.05 | K0 held out (AUTH-064): the all-tools baseline on the 168 test_normal tasks, resumable; analysis against K0 | w=8 | scope=cond | who=L | done-when: 3 done markers `d5-ds-k0-c*`, `d5-results.json` has `vs_k0`, note amendment
 - [ ] P7.06 | Independent audits (AUTH-064): D4 note, D5 note, pass 2 design and code; findings applied or answered | w=6 | scope=cond | who=A | done-when: three reports received and handled in WD
-- [ ] P7.07 | D6 benchmark search by an agent (AUTH-064): the register first, then the web; candidates checked by the lead | w=4 | scope=cond | who=A | done-when: report received, checked, recorded in `design/package-v5/inputs/d6/`
+- [x] P7.07 | D6 benchmark search by an agent (AUTH-064): the register first, then the web; candidates checked by the lead | w=4 | scope=cond | who=A | done-when: report received, checked, recorded in `design/package-v5/inputs/d6/` (done 2026-11-26: `design/package-v5/inputs/d6/D6-BENCHMARK-SEARCH-2026-11-26.md`)
 - [x] P7.08 | Backup of the run records (`~/Documents/thesis-run-backups/runs-20261126T152609Z.tar.gz`, sha256 verified) and plan updates (AUTH-064) | w=1 | scope=cond | who=L | done-when: archive and manifest exist
 
 ### Phase 8. Close
