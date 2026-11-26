@@ -5,8 +5,8 @@ Rules this script keeps (the benchmark's rule for test splits: "use it only for 
   - the only outcome it reads is the RUNNING AGGREGATE of each run folder (`evaluation.json`: the ids scored and the number passed); it never prints or writes a per-task outcome (none is stored);
   - its output holds totals, ratios of totals and intervals only: no per-task value, no breakdown by app or by tools needed, no list of tasks at a cap;
   - a request row counts only if its task is DONE (recorded without an exception, or the per-task cost stop, AND scored); the first attempt that completed a task counts it.
-Bills are tokens x a fixed price table (DeepSeek-V4.1-Flash 0.2 / 0.02 / 0.6 dollars per million: fresh, cached, output; a stated assumption, the route is free). One pass: no pass-to-pass spread S; every interval is flagged unreliable by the shared code;
-statements are descriptive. NOTHING here is a leaderboard score: the benchmark's task and scenario goal completion are not computed (see the protocol, open decision)."""
+Bills are tokens x a fixed price table (DeepSeek-V4.1-Flash 0.2 / 0.02 / 0.6 dollars per million: fresh, cached, output; a stated assumption, the route is free). One pass: no pass-to-pass spread S; the intervals carry the shared code's reliability flag (true with 56 clusters);
+statements are descriptive; the shared code's reliability flag (a cluster-count rule) is printed with each interval and is true with 56 clusters, but the intervals stay wide and one pass has no spread S. NOTHING here is a leaderboard score: the benchmark's task and scenario goal completion are not computed (see the protocol, open decision)."""
 import collections
 import glob
 import json
@@ -89,7 +89,7 @@ def main():
         res["vs_a1"][x] = dict(tasks_in_both=len(tasks), ratio_of_totals=G.ratio(num, den, tasks),
                                repricing_sweep_ratio={str(r_): round(sw["x"][r_] / sw["y"][r_], 4) for r_ in sw["x"]},
                                cold_first_request_ratio=round(sum(G.bills(rx, P, True).values()) / sum(G.bills(ry, P, True).values()), 4),
-                               reading="descriptive: same side of 1 or not; intervals are flagged unreliable; one pass, so no spread S and no flip count; a success difference is not classified")
+                               reading="descriptive: same side of 1 or not; the reliability flag of the shared code is in each interval (true with 56 clusters; the intervals are still wide); one pass, so no spread S and no flip count; a success difference is not classified")
     res["vs_k0"] = {}
     for x in [a for a in D if a != "k0"]:      # amendment 2: each design against the all-tools baseline over the tasks both completed
         if "k0" not in D:
