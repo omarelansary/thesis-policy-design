@@ -861,3 +861,9 @@ Applied: guard hardening (wildcard/parent/`..`/outside-workspace paths, no sanct
 - **Paused 22:47** because D5's request latency rose from a median of about 3 s to about 127 s while both ran (amendment 1 of that protocol). With pass 2 stopped D5 returned to a median of 2.9 s. D5 has priority; a waiter resumes pass 2 when D5 reports done. Pass 2 has 4 of 171 task runs; they are kept.
 - **Watcher** (`tools/watch_runs.py`): the finished D4 entry was removed (it caused a false stall alert because pass 2 uses the same harness file) and stall alerts now require a live driver.
 - **Not changed:** any D5 setting; no money was spent (both runs are on the free route).
+
+## WD-115 D5 done (2026-11-26, AUTH-062): the held-out run on test_normal, DeepSeek on the university API
+- **Complete:** 168 tasks per arm, A1, PS, CA, one pass: 504 task runs, 0 missing, 0 scoring errors; the per-run call cap was reached 5 times and resumed by the driver; 4 PS tasks had an `AttributeError` and passed on rerun (cause not examined). Results: `inputs/d5/D5-RESULTS.md` (`d5-results.json`, `tools/d5_analyze.py`; aggregate only). No independent audit was run.
+- **Findings (estimation only, one pass, no spread S; sqlmodel issue 229 caveat accepted):** passed A1 143, PS 138, CA 153 of 168; bill ratios at the assumed DeepSeek prices PS / A1 1.17 (0.67 to 1.91), CA / A1 1.21 (0.78 to 1.80), both unresolved; CA / A1 depends on the cached price (1.48 to 0.61). **On dev (pass 1) both ratios were below 1 (0.83, 0.78): the dev point estimates did not carry over; dev intervals contained 1 and the dev spread was large.**
+- **Open for the human and the supervisor:** whether per-task token bills may feed the bootstrap under the benchmark's rule; whether the benchmark's own aggregate scores are wanted. A second D5 pass (about 1.5 days, free) would measure the spread, only on the human's word.
+- **D4 pass 2** was resumed automatically at 10:58 UTC after D5 reported done (the waiter).
