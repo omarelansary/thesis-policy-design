@@ -28,7 +28,7 @@ Earlier versions: `ops/STATE-ARCHIVE.md`. Nothing here is an authorization; read
 - Research outputs go on a branch cut from `v5-audit` and reach it by merge, only when the human says so (WD-061).
 
 ## D. Machines and branches (operations only; not research)
-- **Branch `linux-from-v5-audit--portable-guard-and-short-state` carries only the Windows/Linux switch** (AUTH-021, AUTH-022: cross-platform guard and tests, verifier fix). **Rebased onto `v5-audit` on 2026-11-19** (AUTH-046, WD-106; backups `backup/linux-before-rebase-20261119`, `backup/linux-records-before-split-20261108`). The human force-pushes it (origin's copy differs).
+- **Branch `linux-from-v5-audit--portable-guard-and-short-state` carries only the Windows/Linux switch** (AUTH-021, AUTH-022: cross-platform guard and tests, verifier fix). **Rebased onto `v5-audit` (d25e36c) on 2026-11-27** (AUTH-066, WD-120; backups `backup/linux-before-rebase-20261127`, `-20261119`). Not pushed. The human force-pushes it (origin's copy differs).
 - **The switch is not yet tested on Windows.** Before merging the Linux branch into `v5-audit`, run on Windows: `python tools/verify_workspace.py`, `python ops/tests/guard_cases.py`, `python ops/tests/finding_citation_cases.py` (WD-059).
 - **Linux notes:** `python` must exist (symlink to `python3`); 224 WARN lines are expected: origin extracts cannot be re-verified there; AppWorld and the run scripts live in `~/r3-work` (outside the repository); the API keys are in `~/r3-work/.env`, which the human empties when done.
 - **Open for the human:** whether Bash `git commit` should ask first again.
