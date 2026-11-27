@@ -111,6 +111,23 @@ def main(once):
                 if time.time() - s["flags"].get("err_at", 0) > 1800:
                     say(f"ALERT {k} ERRORS: {e} failed requests among the last {t} rows ({int(100 * e / max(t, 1))}%)")
                     s["flags"]["err_at"] = time.time()
+        # ---- the D6 pilot (AUTH-067): one results file, one loop; events: milestones, done, loop down, stall
+        try:
+            rf = f"{L}/d6/pilot-atr/results.jsonl"; prog6 = f"{L}/d6.progress"
+            n6 = sum(1 for _ in open(rf)) if os.path.exists(rf) else 0; s6 = S.setdefault("D6", dict(milestone=0, down=False, stall=False, done=False)); drv6 = alive("run_scripts/d6_pilot_loop.sh")
+            if first: say(f"WATCH up D6 pilot: {n6}/1136 requests done, loop {'running' if drv6 else 'NOT running'}")
+            if n6 // 200 > s6["milestone"]: say(f"D6 pilot milestone: {n6}/1136 requests done")
+            s6["milestone"] = n6 // 200
+            fin6 = os.path.exists(prog6) and "D6 PILOT DONE" in open(prog6).read()
+            if fin6 and not s6["done"]: say("D6 pilot DONE: all 1136 requests are in the results file; run the analysis"); s6["done"] = True
+            dn = (not drv6) and (not fin6) and (not os.path.exists(f"{L}/D6-STOP"))
+            if dn and not s6["down"]: say("ALERT D6 pilot LOOP DOWN (not finished, no stop file): run design/package-v5/tools/run_scripts/d6_pilot_loop.sh")
+            s6["down"] = dn
+            age6 = time.time() - os.path.getmtime(rf) if os.path.exists(rf) else 0
+            if drv6 and age6 > 40 * 60 and not s6["stall"]: say(f"ALERT D6 pilot STALL: no new result for {int(age6 / 60)} min"); s6["stall"] = True
+            elif age6 <= 40 * 60: s6["stall"] = False
+        except Exception as ex:  # noqa: BLE001
+            say(f"WATCH note: the D6 check failed: {type(ex).__name__}")
         first = False
         json.dump(S, open(STATE, "w"))
         open(HEART, "w").write(time.strftime("%FT%TZ", time.gmtime()) + "\n")
