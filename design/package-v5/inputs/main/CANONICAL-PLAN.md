@@ -3,7 +3,7 @@
 Written 2026-11-16 by the lead (AUTH-043 allows audit agents; this plan is gate AU1). **This is the only plan.** If anything else (a chat message, an older note) disagrees with it, this file wins until it is changed here, with an entry in the change log (section 9). It is a plan, not an authorization: what may run is decided by `ops/AUTHORIZATIONS.md` and the human's words.
 
 <!--PROGRESS-->
-**Progress (core scope): 100.0%** (197 of 197 effort points; 75 of 75 items). **With the conditional items: 97.4%** (379 of 389 points; 98 of 99 items).
+**Progress (core scope): 100.0%** (197 of 197 effort points; 75 of 75 items). **With the conditional items: 100.0%** (389 of 389 points; 99 of 99 items).
 
 | Phase (all items, core and conditional) | Done / items | Points done / total |
 |---|---|---|
@@ -14,7 +14,7 @@ Written 2026-11-16 by the lead (AUTH-043 allows audit agents; this plan is gate 
 | P4 | 11 / 11 | 24 / 24 (100%) |
 | P5 | 7 / 7 | 17 / 17 (100%) |
 | P6 | 8 / 8 | 84 / 84 (100%) |
-| P7 | 15 / 16 | 98 / 108 (91%) |
+| P7 | 16 / 16 | 108 / 108 (100%) |
 | P8 | 2 / 2 | 3 / 3 (100%) |
 <!--/PROGRESS-->
 
@@ -179,7 +179,7 @@ Order: P0 and P1 now; P2 and P4 run side by side after G0 (P4 needs its harness 
 - [x] P7.18 | Records (STATE under 6 KB, WD, 18-e2e-readiness, OPEN-TASKS), verifier, local commit, report to the human | w=2 | scope=cond | who=L | done-when: committed
 - [x] P7.02 | GLM-5.3 on ScaDS, 2 requests per minute, reported as a separate route (only if D4 is yes) | w=20 | scope=cond | who=L | done-when: protocol, runs, analysis (done 2026-11-25: `design/package-v5/inputs/d4/D4-RESULTS.md`, pass 1; AUTH-060)
 - [x] P7.03 | Held-out tasks (test_normal; only if D5 is yes; new AUTH; nothing from test_normal has been read so far) | w=30 | scope=cond | who=L | done-when: protocol, runs, analysis (done 2026-11-26: `design/package-v5/inputs/d5/D5-RESULTS.md`, DeepSeek on ScaDS, A1, PS, CA, aggregate only; AUTH-061, AUTH-062)
-- [ ] P7.04 | D4 pass 2 (AUTH-063): the second pass on the university API, same conditions, arm order reversed; analysis with S, F and the main study's rule | w=10 | scope=cond | who=L | done-when: 9 done markers in `local/d4p2-done`, results note
+- [x] P7.04 | D4 pass 2 (AUTH-063): the second pass on the university API, same conditions, arm order reversed; analysis with S, F and the main study's rule | w=10 | scope=cond | who=L | done-when: 9 done markers in `local/d4p2-done`, results note (done 2026-11-27: `design/package-v5/inputs/d4/D4-PASS2-RESULTS.md`; audited; WD-119)
 - [x] P7.05 | K0 held out (AUTH-064): the all-tools baseline on the 168 test_normal tasks, resumable; analysis against K0 | w=8 | scope=cond | who=L | done-when: 3 done markers `d5-ds-k0-c*`, `d5-results.json` has `vs_k0`, note amendment (done 2026-11-26: section in `design/package-v5/inputs/d5/D5-RESULTS.md`; WD-117)
 - [x] P7.06 | Independent audits (AUTH-064): D4 note, D5 note, pass 2 design and code; findings applied or answered | w=6 | scope=cond | who=A | done-when: three reports received and handled in WD (done 2026-11-26: WD-116)
 - [x] P7.07 | D6 benchmark search by an agent (AUTH-064): the register first, then the web; candidates checked by the lead | w=4 | scope=cond | who=A | done-when: report received, checked, recorded in `design/package-v5/inputs/d6/` (done 2026-11-26: `design/package-v5/inputs/d6/D6-BENCHMARK-SEARCH-2026-11-26.md`)
@@ -231,3 +231,4 @@ Core runs left: **$22 to 25** (MiniMax about $6, GLM about $16 to 19; the GLM co
 - 2026-11-26: **P7.06 and P7.07 ticked** (three independent audits and the D6 search; WD-116). **Corrections:** the claims that PS against A1 is route-dependent (D4) and that D4 pass 2 slowed D5 (WD-114) were withdrawn after the audits; D4 pass 2 was resumed alongside K0; the waiters were deleted. P7.04 (pass 2) and P7.05 (K0) are running.
 - 2026-11-26: **P7.05 ticked** (K0 held out: 168 tasks, 154 passed; designs 0.88 to 1.07 of K0 at the assumed prices, unresolved; WD-117). Only P7.04 (D4 pass 2) is open.
 - 2026-11-27: **K0 section audited** (WD-118): the comparison with K0 depends on the price vector (assumed prices unresolved, list price K0 cheaper, cold bound designs cheaper); text corrected. Waiting for the last cell of D4 pass 2 (P7.04).
+- 2026-11-27: **P7.04 ticked** (D4 pass 2: 171 task runs, analysis once, results note, independent audit applied; WD-119). **All plan items are done.**
