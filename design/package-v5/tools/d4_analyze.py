@@ -17,6 +17,7 @@ SC = "design/package-v5/inputs/pilot/local/runs-scads"
 OUT = os.environ.get("D4_OUT", "design/package-v5/inputs/d4")
 PREFIX = os.environ.get("D4_PREFIX", "d4-glm")
 PREFIX2 = os.environ.get("D4_PREFIX2", "d4p2-glm")      # AUTH-063: the second pass
+PREFIXK = os.environ.get("D4_PREFIXK", "d4k0-glm")      # AUTH-067: K0, the all-tools baseline (one pass; tags <prefix>-k0-c<chunk>)
 P = G.PRICES["glm"]
 
 def collect_scads(arm, prefix=None):
@@ -104,6 +105,21 @@ def main():
                 fmax = max(spread.get("s_" + X, {}).get("F", 0), spread.get("s_a1", {}).get("F", 0))
                 c["success_rule"] = dict(mean_successes_x=sx, mean_successes_a1=sy, gap=round(sx - sy, 2), larger_F=fmax, success_gap_distinguishable=bool(abs(sx - sy) > fmax))
                 res["on_scads_two_passes"][f"{X}_vs_a1"] = c
+    # AUTH-067: K0 on this route (D4-K0-PROTOCOL.md): each design against K0 over the same tasks; K0 has one pass: no spread and no verdict, descriptive only
+    rowsk, perk, succk, eek = collect_scads("k0", PREFIXK)
+    if perk:
+        G.PASSES["s_k0"] = (1,)
+        G.LABEL["s_k0"] = "K0 (ScaDS)"
+        D[("s_k0", 1)] = (rowsk, perk, succk, G.bills(rowsk, P), eek)
+        res["k0_coverage"] = dict(tasks=len(perk), of=57)
+        res["cells_k0"] = G.cells({("s_k0", 1): D[("s_k0", 1)]}, P)
+        res["k0_on_scads"] = {}
+        for X in ("a1", "ps", "ca"):
+            px = tuple(p_ for p_ in (1, 2) if ("s_" + X, p_) in D)
+            c = G.compare(D, P, "s_" + X, "s_k0", px, (1,))
+            if c:
+                c["reading"] = "descriptive: K0 has one pass (no spread S, no flip count), every interval is flagged unreliable; the design's own passes are averaged per task"
+                res["k0_on_scads"][f"{X}_vs_k0"] = c
     json.dump(res, open(f"{OUT}/d4-results.json", "w"), indent=1)
     print("written", f"{OUT}/d4-results.json")
 
