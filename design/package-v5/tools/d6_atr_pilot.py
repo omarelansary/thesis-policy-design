@@ -8,6 +8,7 @@ ap.add_argument("--model", default="deepseek-ai/DeepSeek-V4.1-Flash")
 ap.add_argument("--min-interval", type=float, default=12.0)
 ap.add_argument("--max-requests", type=int, default=1500)
 ap.add_argument("--limit", type=int, default=0, help="only the first N sessions (tests)")
+ap.add_argument("--max-tokens", type=int, default=4000)
 ap.add_argument("--mock", action="store_true")
 args = ap.parse_args()
 if not args.mock and (args.min_interval < 12 or args.max_requests > 1500):
@@ -76,7 +77,7 @@ for u, c in todo:
         if wait > 0: time.sleep(wait)
         last = time.time()
         try:
-            r = client.chat.completions.create(model=args.model, messages=[{"role": "user", "content": p}], temperature=0, seed=100, max_tokens=1500)
+            r = client.chat.completions.create(model=args.model, messages=[{"role": "user", "content": p}], temperature=0, seed=100, max_tokens=args.max_tokens)
             txt = r.choices[0].message.content or ""; pt, ct, fin = r.usage.prompt_tokens, r.usage.completion_tokens, r.choices[0].finish_reason; fails = 0
         except Exception as ex:
             code = getattr(ex, "status_code", None); fails += 1; sent += 1

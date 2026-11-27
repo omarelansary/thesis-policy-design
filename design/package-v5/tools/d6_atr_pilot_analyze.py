@@ -21,7 +21,7 @@ def boot(sel, f, c1, c2, B=2000):
     ds.sort(); return round(est, 3), round(ds[int(.025 * B)], 3), round(ds[int(.975 * B)], 3)
 res = {"note": "ATRBench pilot on the university API (synthetic personas; one model, one pass); estimation only; intervals are persona-clustered with 20 clusters", "sessions_complete": len(S), "requests": len(rows),
        "mean_prompt_tokens": {c: round(st.mean(r["prompt_tokens"] for r in rows if r["cond"] == c)) for c in "ABCD" if any(r["cond"] == c for r in rows)},
-       "outputs_cut_at_the_limit": sum(1 for r in rows if r["finish"] == "length")}
+       "outputs_cut_at_the_limit": {k: sum(1 for r in rows if r["finish"] == "length" and r["cond"] == k) for k in "ABCD"}, "answers_with_no_tool_named": {k: sum(1 for r in rows if not r["named"] and r["cond"] == k) for k in "ABCD"}}
 for name, sel in (("all", S), ("signal", {k: v for k, v in S.items() if v["A"]["signal"]}), ("zero_signal", {k: v for k, v in S.items() if not v["A"]["signal"]})):
     if not sel: continue
     res[name] = {"sessions": len(sel), "rates": {c: {"hit@1": round(agg(sel, h1, c), 3), "hit@3": round(agg(sel, h3, c), 3)} for c in "ABCD"},
