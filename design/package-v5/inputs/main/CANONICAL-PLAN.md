@@ -187,7 +187,7 @@ Order: P0 and P1 now; P2 and P4 run side by side after G0 (P4 needs its harness 
 - [ ] P7.09 | D5 pass 2 (AUTH-067): the second held-out pass, reversed arm order, aggregate-only; analysis with S | w=10 | scope=cond | who=L | done-when: 9 done markers in `local/d5p2-done`, results note, audit
 - [ ] P7.10 | D4 K0 on GLM (AUTH-067): the all-tools baseline on the university API, 57 dev tasks; analysis against K0 | w=8 | scope=cond | who=L | done-when: 3 done markers in `local/d4k0-done`, results note, audit
 - [ ] P7.19 | D6 pilot on ATRBench (AUTH-067): offline recurrence for 20 personas (done) and a tool-selection pilot on the university API (1,136 requests) | w=6 | scope=cond | who=L | done-when: results note, audit
-- [x] P7.20 | Offline check of the two AppWorld scoring functions on 57 finished dev tasks (AUTH-067): all agree with each other and with the stored flags | w=1 | scope=cond | who=L | done-when: counts printed (done 2026-11-27, `tools/check_scoring_functions.py`)
+- [x] P7.20 | Offline check of the two AppWorld scoring functions on 57 finished dev tasks (AUTH-067): all agree with each other and with the stored flags | w=1 | scope=cond | who=L | done-when: counts printed (done 2026-11-27, `design/package-v5/tools/check_scoring_functions.py`)
 - [ ] P7.21 | Independent audits of the notes of P7.09, P7.10 and P7.19 (up to three launches, AUTH-067) | w=6 | scope=cond | who=A | done-when: reports received and handled in WD
 
 ### Phase 8. Close
@@ -237,4 +237,4 @@ Core runs left: **$22 to 25** (MiniMax about $6, GLM about $16 to 19; the GLM co
 - 2026-11-26: **P7.05 ticked** (K0 held out: 168 tasks, 154 passed; designs 0.88 to 1.07 of K0 at the assumed prices, unresolved; WD-117). Only P7.04 (D4 pass 2) is open.
 - 2026-11-27: **K0 section audited** (WD-118): the comparison with K0 depends on the price vector (assumed prices unresolved, list price K0 cheaper, cold bound designs cheaper); text corrected. Waiting for the last cell of D4 pass 2 (P7.04).
 - 2026-11-27: **P7.04 ticked** (D4 pass 2: 171 task runs, analysis once, results note, independent audit applied; WD-119). **All plan items are done.**
-- 2026-11-27: **P7.09, P7.10 and P7.19 to P7.21 added** after the human's delegation of the free items and D6 (INT-T-096, AUTH-067); P7.20 is done. The second D6 search found nothing beyond ATRBench (`inputs/d6/D6-BENCHMARK-SEARCH-2-2026-11-27.md`).
+- 2026-11-27: **P7.09, P7.10 and P7.19 to P7.21 added** after the human's delegation of the free items and D6 (INT-T-096, AUTH-067); P7.20 is done. The second D6 search found nothing beyond ATRBench (`design/package-v5/inputs/d6/D6-BENCHMARK-SEARCH-2-2026-11-27.md`).
