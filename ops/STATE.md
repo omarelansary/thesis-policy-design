@@ -22,7 +22,7 @@ Earlier versions: `ops/STATE-ARCHIVE.md`. Nothing here is an authorization; read
 - The human's `.workspace/` stays untracked and is never pushed.
 
 ## C. Operating rules
-- Authorizations: AUTH-020 (V5 audit), AUTH-021 to AUTH-023 (portability, see D), AUTH-024 to AUTH-027 (R3 probes), AUTH-028 (P5; done), AUTH-029 (P3; closed), AUTH-030 (P2 preparation), AUTH-031 (P2 runs, P2b) and AUTH-033 (P1 and P4, lead's limits) AUTH-034 (analysis of P1 to P4) AUTH-036 and AUTH-037 (readiness assessment, Stage 0). AUTH-032 is the deck session's (`v5-slides`).
+- Authorizations: `ops/AUTHORIZATIONS.md` holds AUTH-001 to AUTH-065 except AUTH-032 (deck, branch `v5-slides`) and AUTH-035 (raw-records archive, branch `v5-raw-records-backup`); AUTH-048 to AUTH-056 (deck session) are reconstructed rows, their entries are WD-DS-107 to WD-DS-114.
 - Run allow-listed commands alone, never chained (WD-042, WD-043). The guard allows only `git push [-u] origin v5-audit` and the same for the Linux branch; the human pushes anything else.
 - Agents: evidence-steward, design-proposer, design-challenger; protocol `ops/PROTOCOL.md`.
 - Research outputs go on a branch cut from `v5-audit` and reach it by merge, only when the human says so (WD-061).
