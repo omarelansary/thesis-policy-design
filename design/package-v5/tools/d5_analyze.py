@@ -22,13 +22,14 @@ import accounting as A  # noqa: E402
 RUNS = os.environ.get("D5_RUNS", "design/package-v5/inputs/pilot/local/runs-d5")
 OUT = os.environ.get("D5_OUT", "design/package-v5/inputs/d5")
 PREFIX = os.environ.get("D5_PREFIX", "d5-ds")
+PREFIX2 = os.environ.get("D5_PREFIX2", "d5p2-ds")      # AUTH-067: the second pass (aggregate only: no per-task success is stored, so no flip count)
 ARMS = os.environ.get("D5_ARMS", "a1 ps ca k0").split()      # amendment 2: K0 (the all-tools baseline) was added on the human's word
 P = A.PriceTable("DeepSeek-V4.1-Flash", 0.2, 0.02, 0.6)
 
 
-def collect(arm):
+def collect(arm, prefix=None):
     rows, per, passed, scored_n, errors = [], {}, 0, 0, 0
-    for d in sorted(glob.glob(f"{RUNS}/{PREFIX}-{arm}-c*")):
+    for d in sorted(glob.glob(f"{RUNS}/{prefix or PREFIX}-{arm}-c*")):
         try:
             st = json.load(open(f"{d}/stats.json"))["tasks"]
             ev = json.load(open(f"{d}/evaluation.json"))
@@ -105,6 +106,37 @@ def main():
         res["vs_k0"][x] = dict(tasks_in_both=len(tasks), ratio_of_totals=G.ratio(num, den, tasks),
                                repricing_sweep_ratio={str(r_): round(sw["x"][r_] / sw["y"][r_], 4) for r_ in sw["x"]},
                                cold_first_request_ratio=round(sum(G.bills(rx, P, True).values()) / sum(G.bills(ry, P, True).values()), 4))
+    # ---- the second pass, if it exists (D5-PASS2-PROTOCOL.md): S per design and the two-pass ratios against A1; no success flips (aggregate-only rule)
+    D2 = {}
+    for a in [x for x in ARMS if x != "k0"]:
+        rows2, per2, passed2, sc2, err2 = collect(a, PREFIX2)
+        if per2:
+            D2[a] = (rows2, per2, G.bills(rows2, P), passed2, err2)
+    if D2:
+        res["pass2_coverage"] = {a: dict(tasks_done=len(D2[a][1]), passed_pass2=D2[a][3], scoring_errors=D2[a][4]) for a in D2}
+        spread = {}
+        for a in D2:
+            if a in D:
+                both = sorted(set(D[a][1]) & set(D2[a][1]))
+                b1, b2 = sum(D[a][2][t] for t in both), sum(D2[a][2][t] for t in both)
+                spread[a] = dict(tasks=len(both), S=round(abs(b2 / b1 - 1), 4), bill_ratio_pass2_over_pass1=round(b2 / b1, 3), passed_pass1=cov[a]["passed"], passed_pass2=D2[a][3])
+        res["spread_S"] = spread
+        res["totals_pass2"] = {a: totals(D2[a][0], D2[a][1]) for a in D2}
+        res["two_pass_vs_a1"] = {}
+        if "a1" in D2 and "a1" in D:
+            for x in [a for a in D2 if a != "a1" and a in D]:
+                tasks = sorted(set(D[x][1]) & set(D2[x][1]) & set(D["a1"][1]) & set(D2["a1"][1]))
+                mean = lambda arm, t: (D[arm][2][t] + D2[arm][2][t]) / 2
+                num = {t: mean(x, t) for t in tasks}; den = {t: mean("a1", t) for t in tasks}
+                r = G.ratio(num, den, tasks)
+                rows_x = [r_ for r_ in D[x][0] + D2[x][0] if r_["task"] in set(tasks)]; rows_y = [r_ for r_ in D["a1"][0] + D2["a1"][0] if r_["task"] in set(tasks)]
+                sw = A.reprice_sweep({"x": rows_x, "y": rows_y}, P)
+                Smax = max(spread[x]["S"], spread["a1"]["S"])
+                excl = r is not None and not (r["low"] <= 1 <= r["high"])
+                res["two_pass_vs_a1"][x] = dict(tasks=len(tasks), ratio_of_totals=r, repricing_sweep_ratio={str(k): round(sw["x"][k] / sw["y"][k], 4) for k in sw["x"]},
+                                                  cold_first_request_ratio=round(sum(G.bills(rows_x, P, True).values()) / sum(G.bills(rows_y, P, True).values()), 4),
+                                                  rule=dict(distance_from_1=round(abs(r["point"] - 1), 4), larger_S=Smax, interval_excludes_1=bool(excl), stated_as_different=bool(excl and abs(r["point"] - 1) > Smax),
+                                                            note="the third condition of the main study's rule (estimates on 57 and 42 tasks agree) does not apply to test tasks; no success flips are stored"))
     os.makedirs(OUT, exist_ok=True)
     json.dump(res, open(f"{OUT}/d5-results.json", "w"), indent=1)
     print("written", f"{OUT}/d5-results.json")

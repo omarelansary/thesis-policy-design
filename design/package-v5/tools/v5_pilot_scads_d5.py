@@ -101,8 +101,8 @@ if args.arm == "a1m" and not args.memory_file:
 if live:
     if args.key_headroom < 0.10:
         sys.exit("--key-headroom must be at least 0.10; nothing was run")
-    if args.min_interval < 6.0 or args.max_requests_total > 10500 or args.out_tokens_per_min > 8000:
-        sys.exit("live D5 runs need --min-interval >= 6 (at most 10 requests per minute), --max-requests-total <= 10500 (D5 amendment 3: 7,500 for A1, PS and CA, 3,000 more for K0) and --out-tokens-per-min <= 8000 (the key limit is 10,000) as in the earlier DeepSeek study; nothing was run")
+    if args.min_interval < 6.0 or args.max_requests_total > 17500 or args.out_tokens_per_min > 8000:
+        sys.exit("live D5 runs need --min-interval >= 6 (at most 10 requests per minute), --max-requests-total <= 17500 (D5 amendments 3 and 6: 7,500 for A1, PS and CA, 3,000 more for K0, 7,000 more for the second pass) and --out-tokens-per-min <= 8000 (the key limit is 10,000) as in the earlier DeepSeek study; nothing was run")
     if args.reserve < 0.10 or args.task_cap > 0.75 or args.max_calls > 800 or args.max_tokens > 16384:
         sys.exit("live runs need reserve >= 0.10, task-cap <= 0.75, max-calls <= 800, max-tokens <= 16384; nothing was run")
     if pathlib.Path(args.ledger).resolve() != DEFAULT_LEDGER.resolve():

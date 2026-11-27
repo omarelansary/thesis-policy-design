@@ -1,0 +1,22 @@
+# D5 pass 2: the second pass of the held-out run (protocol written 2026-11-27 before any request of pass 2; AUTH-067, INT-T-096)
+
+**Status:** an addition to D5 (`D5-PROTOCOL-DRAFT.md` with amendments 1 to 6, `D5-RESULTS.md`), run by the lead under the human's delegation of the free items. **Estimation only; the same route, model and tasks as pass 1; never pooled with other routes or with dev results; aggregate outcomes only (the benchmark's rule for test splits, as in D5).**
+
+## Question
+D5 had **one pass per design**, so it had no pass-to-pass spread S and its "not resolved" verdicts for PS and CA against A1 could not use the main study's rule in full (`D5-RESULTS.md`). **A second identical pass measures S** (the spread of each design's total bill between the passes) and gives a second aggregate pass count per design.
+
+## Design (nothing changes except the tag and the order of the arms)
+- **Same 168 test_normal tasks** (`D5-TASKS.json`, chunks of 57, 57 and 54 tasks), **arms A1, PS and CA** (K0 is not repeated), the same model (`deepseek-ai/DeepSeek-V4.1-Flash` on the university API), harness copy, prompts, settings, prices (0.2 / 0.02 / 0.6 assumed), pacing and caps as pass 1; the harness differs from pass 1's last version only in the request-cap constant (amendment 6 below). Tags `d5p2-ds-<arm>-c<chunk>`; further attempts `-r2`, `-r3`. **Order:** within each chunk the arms run in the reverse of pass 1's order (chunk 0: CA, PS, A1; chunk 1: A1, CA, PS; chunk 2: PS, A1, CA).
+- **Resumable as pass 1:** own driver copy `run_scripts/d5p2_plan.sh`, commands `d5p2_resume.sh`, `d5p2_stop.sh`, `d5p2_status.sh`, progress `local/d5p2.progress`, stop file `local/D5P2-STOP`, done markers `local/d5p2-done`; gate and pins in `inputs/d5p2/`; offline tests `tools/tests/test_d5p2_plan.py`. The per-process cap of 800 requests resumes by itself (D5 amendment 1).
+- **The benchmark's rule, as in D5:** no task text, per-task report or per-task outcome is stored by us; the run folders are not opened; the analysis reads only our own counters. **Consequence: per-task success is not stored, so the number of tasks whose success flips between the passes (F) cannot be computed, and no success statement beyond the two aggregate pass counts per design is made.** The open question of D5 (whether per-task bills and termination classes may feed the bootstrap under the rule) stands unanswered by the human; pass 2 uses them exactly as pass 1 did.
+- **Amendment 6 (operational):** the D5 ledger is cumulative (9,044 requests after pass 1 and K0); a second pass of A1, PS and CA needs about 7,000 more, so the harness's cap constant is raised from 10,500 to 17,500 requests in all (the reference-unit cap of 150 is unchanged; the ledger holds about 16). Re-pinned; the 22 harness checks pass.
+- **Expected duration:** pass 1 took about 37 hours for A1, PS and CA: **about 1.5 to 2 days**.
+
+## Analysis (fixed now, to be run once, after all 9 cells are closed; `tools/d5_analyze.py`, extended)
+The pass-1 analysis stays and its figures do not change. Added: per design **S** (absolute change of the total bill over the tasks both passes completed), the signed bill ratio pass 2 over pass 1, the aggregate number passed in each pass; PS and CA against A1 over both passes (per-task means), with the scenario bootstrap, the price sweep and the cold bound. **Reading rule:** a bill ratio is called different from 1 only if its interval excludes 1 **and** its distance from 1 exceeds the larger S of the two designs; the main study's third condition (the estimates on 57 and on 42 tasks agree) does not apply (no pilot subset exists for test tasks). Otherwise "not resolved". No success flip count. **No interim analysis, no third pass, complete passes only** (a cell with missing tasks makes every two-pass figure use the tasks both passes completed, and says so).
+
+## Limits stated in advance
+One pair of passes (S is a single draw and depends on the assumed price and on cache state); the server does not reproduce trajectories at temperature 0 (dev and D4 evidence); concurrency with other university-API jobs differs between the passes; the intervals have 56 clusters; the sqlmodel caveat and the benchmark-rule questions of D5 stand; bills use assumed prices; the second pass uses the same test tasks a second time (a measurement of variability, not a tuning step: no setting is changed after any result).
+
+## Amendments
+(none yet)
