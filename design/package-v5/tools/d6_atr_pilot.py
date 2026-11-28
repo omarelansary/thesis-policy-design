@@ -87,4 +87,11 @@ for u, c in todo:
     sent += 1
     row = dict(sid=u["sid"], pid=u["pid"], cond=c, signal=u["signal"], gold=u["gold"], named=parse(txt), prompt_tokens=pt, completion_tokens=ct, finish=fin, ts=datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None).isoformat() + "Z")
     with open(RES, "a") as f: f.write(json.dumps(row) + "\n"); f.flush(); os.fsync(f.fileno())
+have = set()
+for l in open(RES):
+    try: r = json.loads(l); have.add((r["sid"], r["cond"]))
+    except Exception: pass
+left = [(u["sid"], c) for u in units for c in "ABCD" if (u["sid"], c) not in have]
+if left:   # a failed request is not retried inside a pass: the missing ones are done by the next pass
+    print(f"not finished: {len(left)} conditions are still missing (failed requests); exit 5", file=sys.stderr); sys.exit(5)
 print("finished: every condition of every unit is in the results file", file=sys.stderr)

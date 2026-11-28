@@ -14,8 +14,6 @@ L = "design/package-v5/inputs/pilot/local"
 RUNS = {
     "D5P2": dict(runs=f"{L}/runs-d5", prefix="d5p2-ds", prog=f"{L}/d5p2.progress", driver="run_scripts/d5p2_plan.sh", harness="v5_pilot_scads_d5.py", done=f"{L}/d5p2-done", cells=9, total=504,
                  stop=f"{L}/D5P2-STOP", resume="d5p2_resume.sh", stall=20 * 60, step=50),
-    "D4K0": dict(runs=f"{L}/runs-scads", prefix="d4k0-glm", prog=f"{L}/d4k0.progress", driver="run_scripts/d4k0_plan.sh", harness="v5_pilot_scads_glm.py", done=f"{L}/d4k0-done", cells=3, total=57,
-                 stop=f"{L}/D4K0-STOP", resume="d4k0_resume.sh", stall=45 * 60, step=10),
 }
 STATE = f"{L}/watch.state.json"
 HEART = f"{L}/watch.heartbeat"
@@ -118,7 +116,7 @@ def main(once):
             if first: say(f"WATCH up D6 pilot: {n6}/1136 requests done, loop {'running' if drv6 else 'NOT running'}")
             if n6 // 200 > s6["milestone"]: say(f"D6 pilot milestone: {n6}/1136 requests done")
             s6["milestone"] = n6 // 200
-            fin6 = os.path.exists(prog6) and "D6 PILOT DONE" in open(prog6).read()
+            fin6 = n6 >= 1136
             if fin6 and not s6["done"]: say("D6 pilot DONE: all 1136 requests are in the results file; run the analysis"); s6["done"] = True
             dn = (not drv6) and (not fin6) and (not os.path.exists(f"{L}/D6-STOP"))
             if dn and not s6["down"]: say("ALERT D6 pilot LOOP DOWN (not finished, no stop file): run design/package-v5/tools/run_scripts/d6_pilot_loop.sh")
