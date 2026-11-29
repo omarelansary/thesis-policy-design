@@ -19,5 +19,11 @@ Label **[P]** = what a page says, as reported by a page-reading sub-agent (web-f
 | S13 | https://platform.claude.com/docs/en/build-with-claude/context-editing | sub-agent | **yes**: verbatim to 39,918 of 102,146 chars |
 | S14 | web search snippets only (not pages): MemTool 2507.21428, "Rethinking the Role of Tool Graph Memory in Multi-Turn Tool Use" 2610.21571, Copilot third-party write-ups, Letta forum | WebSearch | snippets |
 
-Searches run so far (generic text only): MemToolAgent; AutoTool; Momento; Copilot memory; Letta memory.
+| S15 | https://arxiv.org/html/2610.21571 (tool graph memory, v1 2026-10-15) | sub-agent | verbatim to ~80k of 101k chars; appendices C.2+ summary |
+| S16 | https://arxiv.org/html/2610.27524 (MemDev-Bench, v1 2026-10-20) | sub-agent | verbatim 0-79.9k and 140k-end; appendices C-G summary |
+| S17 | https://arxiv.org/html/2602.08316 (SWE-ContextBench, v3) | sub-agent | full verbatim |
+| S18 | https://arxiv.org/html/2602.23367 (HumanMCP) | sub-agent | partial verbatim |
+| S19 | HF API metadata and README files (UserToolBench, Momento, Fable-5 traces, MCP traces v2, SWE-chat and agentic-vibecoding-traces metadata only) | curl, myself | full README of 4; metadata of 6 |
+
+Searches run so far (generic text only): MemToolAgent; AutoTool; Momento; Copilot memory; Letta memory; personalized tool selection benchmarks; coding agent session log datasets; UserToolBench; tool graph memory; MCP usage logs.
 Still to read first-hand in Phase A/C: Anthropic memory tool page (the lead's audit read it; not re-read here), A-MEM, LangMem, Zep, PASTE, SWE-Bench-CL, MemDev-Bench, SWE-ContextBench, DreamBench-SWE, and the new leads from search 14 (2610.21571, 2507.21428).
