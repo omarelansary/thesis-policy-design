@@ -56,10 +56,10 @@ def dyn_cut(scores, cap=10):
 
 
 class Sess:
-    __slots__ = ("gold", "dom", "vec", "idx")
+    __slots__ = ("gold", "dom", "vec", "idx", "txt")
 
-    def __init__(self, gold, dom, vec, idx):
-        self.gold, self.dom, self.vec, self.idx = gold, dom, vec, idx
+    def __init__(self, gold, dom, vec, idx, txt=""):
+        self.gold, self.dom, self.vec, self.idx, self.txt = gold, dom, vec, idx, txt
 
 
 def text_scores(cur_vec, sessions, k, core):
@@ -72,7 +72,7 @@ def text_scores(cur_vec, sessions, k, core):
     return c
 
 
-def offer(policy, own, cur_dom, cur_vec, pool, core, m, rnd):
+def offer(policy, own, cur_dom, cur_vec, pool, core, m, rnd, cur_txt=None):
     """own: earlier own sessions (list of Sess, time order); pool: other personas' sessions available (list of Sess). Returns a ranked list of at most m tools."""
     n = len(own)
     dom_own = [s for s in own if s.dom == cur_dom]
@@ -111,13 +111,19 @@ def offer(policy, own, cur_dom, cur_vec, pool, core, m, rnd):
         return ranked(text_scores(cur_vec, own, 3, core), core, m) if own else []
     if policy == "pool_text":
         return ranked(text_scores(cur_vec, pool, 3, core), core, m) if pool else []
-    if policy == "dyn_text":
-        allp = own + pool
+    if policy == "pool_text_nodup":
+        pp = [x for x in pool if x.txt != cur_txt]
+        return ranked(text_scores(cur_vec, pp, 3, core), core, m) if pp else []
+    if policy in ("mix_text", "mix_text_nodup"):
+        allp = own + [x for x in pool if policy == "mix_text" or x.txt != cur_txt]
+        return ranked(text_scores(cur_vec, allp, 10, core), core, m) if allp else []
+    if policy in ("dyn_text", "dyn_text_nodup"):
+        allp = own + [x for x in pool if policy == "dyn_text" or x.txt != cur_txt]
         return dyn_cut(text_scores(cur_vec, allp, 10, core), cap=m) if allp else []
     raise ValueError(policy)
 
 
-POL = ("own_freq", "own_dom_append", "own_dom_over", "own_dom_dec3", "own_dom_dec10", "own_dom_exp10", "own_dom_gate2", "pool_dom", "pool_dom_eq", "cold1", "cold3", "own_text", "pool_text")
+POL = ("mix_text", "mix_text_nodup", "pool_text_nodup", "own_freq", "own_dom_append", "own_dom_over", "own_dom_dec3", "own_dom_dec10", "own_dom_exp10", "own_dom_gate2", "pool_dom", "pool_dom_eq", "cold1", "cold3", "own_text", "pool_text")
 RANDOM_POL = ("pool_dom_eq",)
 
 
@@ -147,8 +153,8 @@ def run(core_excluded=True):
     for e in eps:
         pid = e["persona_id"]
         S = e["learning_sessions"]
-        own_all = [Sess(base.gold_set(s), s["domain"], tf.vec(base.text_of(s)), i) for i, s in enumerate(S)]
-        others = [[Sess(base.gold_set(s), s["domain"], tf.vec(base.text_of(s)), i) for i, s in enumerate(f["learning_sessions"])] for f in eps if f["persona_id"] != pid]
+        own_all = [Sess(base.gold_set(s), s["domain"], tf.vec(base.text_of(s)), i, s["reason_for_call"]) for i, s in enumerate(S)]
+        others = [[Sess(base.gold_set(s), s["domain"], tf.vec(base.text_of(s)), i, s["reason_for_call"]) for i, s in enumerate(f["learning_sessions"])] for f in eps if f["persona_id"] != pid]
         # (T): test sessions, store = all own learning sessions, pool = all others' learning sessions
         pool_all = [x for o in others for x in o]
         for ti, t in enumerate(e["test_sessions"]):
@@ -163,13 +169,14 @@ def run(core_excluded=True):
                     rnd_runs = KSEEDS if p in RANDOM_POL else 1
                     vals = []
                     for k in range(rnd_runs):
-                        o = offer(p, own_all, t["domain"], vec, pool_all, core, m, random.Random(1000 * k + ti + sum(map(ord, pid)) % 997))
+                        o = offer(p, own_all, t["domain"], vec, pool_all, core, m, random.Random(1000 * k + ti + sum(map(ord, pid)) % 997), t.get("reason_for_call", t.get("instruction", "")))
                         vals.append(score(o, g, m))
                     out["T"][(m, p)].append((pid,) + tuple(sum(v[j] for v in vals) / len(vals) for j in range(5)))
                 if m == 10:
                     pass
-            o = offer("dyn_text", own_all, t["domain"], vec, pool_all, core, 10, None)
-            out["T"][("dyn", "dyn_text")].append((pid,) + score(o, g, max(1, len(o))))
+            for dp in ("dyn_text", "dyn_text_nodup"):
+                o = offer(dp, own_all, t["domain"], vec, pool_all, core, 10, None, t.get("reason_for_call", t.get("instruction", "")))
+                out["T"][("dyn", dp)].append((pid,) + score(o, g, max(1, len(o))))
         # (L): prequential
         for i in range(1, len(S)):
             g = own_all[i].gold - core
@@ -189,14 +196,15 @@ def run(core_excluded=True):
                     rnd_runs = KSEEDS if p in RANDOM_POL else 1
                     vals = []
                     for k in range(rnd_runs):
-                        o = offer(p, own, cur.dom, cur.vec, pool, core, m, random.Random(1000 * k + i + sum(map(ord, pid)) % 997))
+                        o = offer(p, own, cur.dom, cur.vec, pool, core, m, random.Random(1000 * k + i + sum(map(ord, pid)) % 997), cur.txt)
                         vals.append(score(o, g, m))
                     row = (pid,) + tuple(sum(v[j] for v in vals) / len(vals) for j in range(5))
                     out["L"][(m, p)].append(row)
                     if m == 3 and p in ("own_dom_append", "pool_dom", "cold3", "cold1"):
                         out["curve"][(bucket, p)].append(row)
-            o = offer("dyn_text", own, cur.dom, cur.vec, pool, core, 10, None)
-            out["L"][("dyn", "dyn_text")].append((pid,) + score(o, g, max(1, len(o))))
+            for dp in ("dyn_text", "dyn_text_nodup"):
+                o = offer(dp, own, cur.dom, cur.vec, pool, core, 10, None, cur.txt)
+                out["L"][("dyn", dp)].append((pid,) + score(o, g, max(1, len(o))))
     return out
 
 
@@ -235,10 +243,11 @@ def report(out, label):
                     continue
                 print(f"{p:19s} " + "".join("%28s" % fmt(boot(out[key][(m, p)], idx)) for m in MS))
         print(f"\n{tname_}: paired differences in coverage (a minus b)")
-        for a, b in (("own_dom_append", "chance_dom"), ("own_dom_append", "pool_dom_eq"), ("own_dom_append", "own_freq"), ("pool_dom", "own_dom_append"), ("cold3", "own_dom_append"), ("cold3", "pool_dom"), ("own_dom_over", "own_dom_append"), ("own_dom_dec3", "own_dom_append"), ("own_dom_dec10", "own_dom_append"), ("own_dom_exp10", "own_dom_append"), ("own_dom_gate2", "own_dom_append"), ("own_text", "own_dom_append"), ("pool_text", "own_text")):
+        for a, b in (("own_dom_append", "chance_dom"), ("own_dom_append", "pool_dom_eq"), ("own_dom_append", "own_freq"), ("pool_dom", "own_dom_append"), ("cold3", "own_dom_append"), ("cold3", "pool_dom"), ("own_dom_over", "own_dom_append"), ("own_dom_dec3", "own_dom_append"), ("own_dom_dec10", "own_dom_append"), ("own_dom_exp10", "own_dom_append"), ("own_dom_gate2", "own_dom_append"), ("own_text", "own_dom_append"), ("pool_text", "own_text"), ("pool_text_nodup", "pool_text"), ("mix_text_nodup", "mix_text"), ("mix_text", "own_dom_append"), ("mix_text_nodup", "own_dom_append")):
             print(f"  {a} - {b:16s} " + "".join("%34s" % ("m=%d %+.3f (%+.3f to %+.3f)" % ((m,) + pdiff(out[key][(m, a)], out[key][(m, b)], 1))) for m in MS))
-        d = out[key][("dyn", "dyn_text")]
-        print(f"\n{tname_}: dynamic m (largest score gap, cap 10): coverage {fmt(boot(d, 1))}, precision per offered {fmt(boot(d, 3))}, mean number offered {boot(d, 4)[0]:.2f}")
+        for dp in ("dyn_text", "dyn_text_nodup"):
+            d = out[key][("dyn", dp)]
+            print(f"\n{tname_}: dynamic m {dp} (largest score gap, cap 10): coverage {fmt(boot(d, 1))}, precision per offered {fmt(boot(d, 3))}, mean number offered {boot(d, 4)[0]:.2f}")
     print("\n(L) cold-start curve at m = 3 (coverage by number of the persona's own earlier sessions in the same domain; n = rows)")
     for b in ("0", "1", "2", "3-5", "6+"):
         print(f"  own same-domain history {b:4s} " + "  ".join(f"{p}: {boot(out['curve'][(b, p)], 1)[0]:.3f}" for p in ("own_dom_append", "pool_dom", "cold1", "cold3")) + f"   (n={len(out['curve'][(b, 'pool_dom')])})")
