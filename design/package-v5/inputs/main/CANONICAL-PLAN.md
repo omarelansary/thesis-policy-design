@@ -3,7 +3,7 @@
 Written 2026-11-16 by the lead (AUTH-043 allows audit agents; this plan is gate AU1). **This is the only plan.** If anything else (a chat message, an older note) disagrees with it, this file wins until it is changed here, with an entry in the change log (section 9). It is a plan, not an authorization: what may run is decided by `ops/AUTHORIZATIONS.md` and the human's words.
 
 <!--PROGRESS-->
-**Progress (core scope): 100.0%** (197 of 197 effort points; 75 of 75 items). **With the conditional items: 96.2%** (404 of 420 points; 102 of 104 items).
+**Progress (core scope): 100.0%** (197 of 197 effort points; 75 of 75 items). **With the conditional items: 100.0%** (420 of 420 points; 104 of 104 items).
 
 | Phase (all items, core and conditional) | Done / items | Points done / total |
 |---|---|---|
@@ -14,7 +14,7 @@ Written 2026-11-16 by the lead (AUTH-043 allows audit agents; this plan is gate 
 | P4 | 11 / 11 | 24 / 24 (100%) |
 | P5 | 7 / 7 | 17 / 17 (100%) |
 | P6 | 8 / 8 | 84 / 84 (100%) |
-| P7 | 19 / 21 | 123 / 139 (88%) |
+| P7 | 21 / 21 | 139 / 139 (100%) |
 | P8 | 2 / 2 | 3 / 3 (100%) |
 <!--/PROGRESS-->
 
@@ -184,11 +184,11 @@ Order: P0 and P1 now; P2 and P4 run side by side after G0 (P4 needs its harness 
 - [x] P7.06 | Independent audits (AUTH-064): D4 note, D5 note, pass 2 design and code; findings applied or answered | w=6 | scope=cond | who=A | done-when: three reports received and handled in WD (done 2026-11-26: WD-116)
 - [x] P7.07 | D6 benchmark search by an agent (AUTH-064): the register first, then the web; candidates checked by the lead | w=4 | scope=cond | who=A | done-when: report received, checked, recorded in `design/package-v5/inputs/d6/` (done 2026-11-26: `design/package-v5/inputs/d6/D6-BENCHMARK-SEARCH-2026-11-26.md`)
 - [x] P7.08 | Backup of the run records (`~/Documents/thesis-run-backups/runs-20261126T152609Z.tar.gz`, sha256 verified) and plan updates (AUTH-064) | w=1 | scope=cond | who=L | done-when: archive and manifest exist
-- [ ] P7.09 | D5 pass 2 (AUTH-067): the second held-out pass, reversed arm order, aggregate-only; analysis with S | w=10 | scope=cond | who=L | done-when: 9 done markers in `local/d5p2-done`, results note, audit
+- [x] P7.09 | D5 pass 2 (AUTH-067): the second held-out pass, reversed arm order, aggregate-only; analysis with S | w=10 | scope=cond | who=L | done-when: 9 done markers in `local/d5p2-done`, results note, audit
 - [x] P7.10 | D4 K0 on GLM (AUTH-067): the all-tools baseline on the university API, 57 dev tasks; analysis against K0 | w=8 | scope=cond | who=L | done-when: 3 done markers in `local/d4k0-done`, results note, audit
 - [x] P7.19 | D6 pilot on ATRBench (AUTH-067): offline recurrence for 20 personas (done) and a tool-selection pilot on the university API (1,136 requests) | w=6 | scope=cond | who=L | done-when: results note, audit
 - [x] P7.20 | Offline check of the two AppWorld scoring functions on 57 finished dev tasks (AUTH-067): all agree with each other and with the stored flags | w=1 | scope=cond | who=L | done-when: counts printed (done 2026-11-27, `design/package-v5/tools/check_scoring_functions.py`)
-- [ ] P7.21 | Independent audits of the notes of P7.09, P7.10 and P7.19 (up to three launches, AUTH-067) | w=6 | scope=cond | who=A | done-when: reports received and handled in WD
+- [x] P7.21 | Independent audits of the notes of P7.09, P7.10 and P7.19 (up to three launches, AUTH-067) | w=6 | scope=cond | who=A | done-when: reports received and handled in WD
 
 ### Phase 8. Close
 - [x] P8.01 | All other core items ticked; final `plan_progress.py --check`; final verifier run (only the four known failures); final commit (no push) | w=2 | scope=core | who=L | done-when: all checks pass
