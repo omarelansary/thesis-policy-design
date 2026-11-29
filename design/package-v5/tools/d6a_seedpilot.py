@@ -51,7 +51,7 @@ CORE, units = U["core"], U["units"][: args.limit or None]
 TF = base.Tfidf([n.replace("_", " ") + " " + d for n, d in sorted(tools.items())])
 TV = {n: TF.vec(n.replace("_", " ") + " " + d) for n, d in tools.items()}
 FRAME = ("You are an assistant that acts for a user through tools. Tools available now:\n{avail}\n"
-         "A search is also available: it returns up to 3 matching tools from a catalogue of 74 tools, and you can name those tools afterwards.\n"
+         "A search is also available: it returns up to 3 matching tools from a catalogue of 74 tools, and you can name those tools afterwards. Write a SEARCH entry only for a tool that a step of the request needs and that is not in the list above; if the listed tools are enough, do not search.\n"
          "User request: {instr}\nWhich tools would you call to carry out this request? Answer ONLY with a JSON list of at most 3 entries, most important first. "
          "Each entry is either a tool name from the list above or SEARCH: <short description of the tool you need>.")
 AGAIN = "\nSearch results:\n{res}\nNow answer ONLY with a JSON list of at most 3 tool names from the tools available now and the search results, most important first."
