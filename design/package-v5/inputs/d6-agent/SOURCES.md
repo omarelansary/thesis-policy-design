@@ -23,6 +23,7 @@ Label **[P]** = what a page says, as reported by a page-reading sub-agent (web-f
 | S17 | https://arxiv.org/html/2602.08316 (SWE-ContextBench, v3) | sub-agent | full verbatim |
 | S18 | https://arxiv.org/html/2602.23367 (HumanMCP) | sub-agent | partial verbatim |
 | S19 | HF API metadata and README files (UserToolBench, Momento, Fable-5 traces, MCP traces v2, SWE-chat and agentic-vibecoding-traces metadata only) | curl, myself | full README of 4; metadata of 6 |
+| S20 | arXiv HTML of A-Mem 2502.12110, MemTool 2507.21428, PASTE 2603.18897, SWE-Bench-CL 2507.00014, DreamBench-SWE 2608.20664, VibeMemBench 2609.23570, ChainSWE 2607.02606, UserToolBench 2608.10042, Zep 2501.13956; LangMem concepts page | sub-agent | arXiv pages cut at about 40k chars, rest model summary [S]; Zep and LangMem read in full |
 
 Searches run so far (generic text only): MemToolAgent; AutoTool; Momento; Copilot memory; Letta memory; personalized tool selection benchmarks; coding agent session log datasets; UserToolBench; tool graph memory; MCP usage logs.
 Still to read first-hand in Phase A/C: Anthropic memory tool page (the lead's audit read it; not re-read here), A-MEM, LangMem, Zep, PASTE, SWE-Bench-CL, DreamBench-SWE, MemTool 2507.21428 (2610.21571, MemDev-Bench, SWE-ContextBench and HumanMCP were read in round 2).
