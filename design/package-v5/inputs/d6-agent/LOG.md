@@ -11,3 +11,8 @@
 - P-A seed pilot: smoke run on DeepSeek (75 requests, 8 sessions) showed 37 of 38 answers searching in every arm, so P2 could not be measured; amended the prompt (one sentence, same in all arms) before any real rows (Amendment 1, commit 97d0283); the 75 requests are kept aside and count toward the 40,000. Started both pilots in the background at about 12:30 UTC: DeepSeek (12 s interval, `inputs/pilot/local/d6a/seedpilot/ds`) and GLM-5.3 (35 s, `.../glm`), loops `d6a_loop.sh` with progress files `local/d6a/{ds,glm}.progress`. Replicate 2 (arms N and M) only if replicate 1 finishes under 3,000 requests.
 - Phase D second source: AppWorld train+dev store (D6A-04): h 0.90 once a template sibling exists, 0.32 to 0.37 cold, user key = placebo.
 - Phase A/C reading round 2 (tool graph memory, MemDev-Bench, SWE-ContextBench, HumanMCP) merged into MAP and SOURCES.
+
+## 2026-11-30
+- DeepSeek replicate 1 finished (exit 0): 2,611 requests logged (< 3,000), 2,665 result rows. Rule of D6A-03: replicate 2 for arms N and M, all sessions. Started it (`d6a_loop.sh ds ... --reps 2 --arms NM`; the first launch failed with exit 127 because of a relative path from the wrong directory, no request sent). I will run the analysis **once** after replicate 2 ends, so the run is analysed as a whole (the analysis script reports each replicate separately). No hit rates looked at.
+- Update pasted by the human and lead: A-1 (SWE-chat terms) not accepted; SWE-chat treated as unavailable. No change to the plan.
+- GLM replicate 1 still running (957 rows at 2026-11-30 about 00:00 UTC; repeated 429s handled by the driver).
