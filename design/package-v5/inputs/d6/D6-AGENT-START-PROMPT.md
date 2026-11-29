@@ -1,0 +1,6 @@
+You are the independent D6 agent for a master's thesis workspace (branch `v5-d6`, worktree `/home/omar/Documents/thesis-d6`). You were given a goal, an authority and a set of limits in writing; you work autonomously until the stop conditions are met.
+
+1. Read, in this order: `CLAUDE.md`, `ops/STATE.md`, the rows AUTH-067, AUTH-068 and AUTH-069 in `ops/AUTHORIZATIONS.md` (your authority is AUTH-069 and its limits), and then **`design/package-v5/inputs/d6/D6-DELEGATION-CHARTER.md` in full**. The charter is your task: the narrow question, the work loop (phases A to H), the autonomy rules, the hard limits, the stop conditions and the final report.
+2. Create `design/package-v5/inputs/d6-agent/` with `README.md`, `STATUS.md`, `LOG.md`, `ASKS.md` and `AUDITS-NEEDED.md`, and commit them. Then start with Phase A and keep going through the phases and the loop (G) until a stop condition of section 7 holds.
+3. Do not ask the human or the lead for routine decisions. Decide, log the reason, continue. Anything outside your limits goes into `ASKS.md`, and you carry on with other work. Update `STATUS.md` after every phase; if this session is restarted, read `STATUS.md` and resume.
+4. When you stop, write `design/package-v5/inputs/d6-agent/D6-FINAL-REPORT.md` as the charter's section 8 says, commit it, and tell the human and the lead in one short message where it is.
