@@ -1,0 +1,23 @@
+# SOURCES (what was read; no cap on web requests, queries generic)
+
+Label **[P]** = what a page says, as reported by a page-reading sub-agent (web-fetch type) on 2026-11-29; **I have not re-read these pages myself**, so every [P] below is also **[A]** (agent report) until the audit. Sub-agent reports were asked for exact short quotes and "not found" where absent. Cut-off pages are flagged.
+
+| # | URL (as read) | Read how | Cut off? |
+|---|---|---|---|
+| S1 | https://arxiv.org/html/2606.07909v2 (MemToolAgent) | sub-agent, full text, figures unread | no (images unread) |
+| S2 | https://arxiv.org/html/2511.14650v1 (AutoTool) | sub-agent, full text, figures unread | no |
+| S3 | https://arxiv.org/html/2606.00832 (Momento) | sub-agent, full verbatim | no |
+| S4 | https://arxiv.org/html/2604.17886 (MPT / PRefine, v3; the PDF came back binary) | sub-agent, 3 verbatim windows | no |
+| S5 | https://docs.github.com/en/copilot/concepts/agents/copilot-memory | sub-agent, full | no |
+| S6 | https://github.blog/ai-and-ml/github-copilot/building-an-agentic-memory-system-for-github-copilot/ (published 2026-01-15, updated 2026-11-12) | sub-agent, full | no |
+| S7 | https://letta.com/blog/memory-blocks ; https://docs.letta.com/configuration/memory ; https://docs.letta.com/concepts/memfs (the MemGPT architecture page now returns only the landing page) | sub-agent | no |
+| S8 | https://docs.mem0.ai/core-concepts/how-it-works, `.../memory-operations/add`, `.../platform/features/dream`, https://mem0.ai/research, https://mem0.ai/blog/mem0-the-token-efficient-memory-algorithm | sub-agent; research page partly empty (animated counters) | partly |
+| S9 | https://code.claude.com/docs/en/memory | sub-agent | **yes**: verbatim to 39,949 of 55,328 chars (auto-memory details are a model summary) |
+| S10 | https://learn.chatgpt.com/docs/customization/memories (redirect from developers.openai.com/codex/memories) | sub-agent, full | no |
+| S11 | Gemini CLI docs: `docs/cli/gemini-md.md`, `docs/tools/memory.md`, `docs/cli/tutorials/memory-management.md`, `docs/cli/auto-memory.md` (github.com/google-gemini/gemini-cli) | sub-agent, full | no |
+| S12 | https://help.openai.com/en/articles/8590148-memory-faq ("Memory in ChatGPT") | sub-agent, full | no |
+| S13 | https://platform.claude.com/docs/en/build-with-claude/context-editing | sub-agent | **yes**: verbatim to 39,918 of 102,146 chars |
+| S14 | web search snippets only (not pages): MemTool 2507.21428, "Rethinking the Role of Tool Graph Memory in Multi-Turn Tool Use" 2610.21571, Copilot third-party write-ups, Letta forum | WebSearch | snippets |
+
+Searches run so far (generic text only): MemToolAgent; AutoTool; Momento; Copilot memory; Letta memory.
+Still to read first-hand in Phase A/C: Anthropic memory tool page (the lead's audit read it; not re-read here), A-MEM, LangMem, Zep, PASTE, SWE-Bench-CL, MemDev-Bench, SWE-ContextBench, DreamBench-SWE, and the new leads from search 14 (2610.21571, 2507.21428).
