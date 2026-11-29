@@ -16,6 +16,7 @@ Policies (all offer m tools; ties broken by tool name; no policy sees the gold o
   pooled_domain_eq, pooled_retrieve_eq   the same two controls with a RANDOM subset of the other personas' sessions as large as this persona's own history (equal amount of history; seeded)
   pooled_retrieve CONTROL: like retrieve, but the nearest sessions come from OTHER personas (no personal history; task conditioning only)
   union       all tools this persona ever used (V5-R13 append-only record; size is NOT m: reported as its mean size)
+Revision 2 (after the independent audit): chance_dom = random choice WITHIN the session's domain toolset (the six domains partition the 74 tools); the equal-size controls average 20 random draws and a paired own-minus-others difference is printed; precision is shown both per m and per tool offered; diagnostics on templated sessions and domain rotation.
 Run: python3 -I design/package-v5/tools/d6_atr_memory_policies.py [--selftest]"""
 import glob, json, math, os, random, statistics as st, sys, collections
 
@@ -94,7 +95,22 @@ def offers(policy, hist, cur, m, others_counts, pool, catalogue):
     raise ValueError(policy)
 
 
-def hash_seed(cur, n): return (n * 1000003 + sum(ord(c) for c in cur[0])) % (2 ** 31)   # deterministic per (domain, history size)
+SEED = 0
+KSEEDS = 20
+
+
+def hash_seed(cur, n): return (SEED * 7919 + n * 1000003 + sum(ord(c) for c in cur[0])) % (2 ** 31)   # deterministic per (SEED, domain, history size)
+
+
+def offers_multi(policy, hist, cur, m, oc, pool, cat):
+    """the control policies (_eq) are a random draw: return KSEEDS offer lists (SEED 0..KSEEDS-1); every other policy returns one"""
+    global SEED
+    if not policy.endswith('_eq'): return [list(offers(policy, hist, cur, m, oc, pool, cat))]
+    out = []
+    for k in range(KSEEDS):
+        SEED = k; out.append(list(offers(policy, hist, cur, m, oc, pool, cat)))
+    SEED = 0
+    return out
 
 
 POLICIES = ("pooled", "freq", "recent", "decay", "domain", "pooled_domain", "pooled_domain_eq", "retrieve", "pooled_retrieve", "pooled_retrieve_eq")
@@ -115,7 +131,13 @@ def run():
     eps, allt = load()
     tf = Tfidf([text_of(s) for e in eps for s in e["learning_sessions"] + e["test_sessions"]])
     used = {e["persona_id"]: collections.Counter(t for s in e["learning_sessions"] for t in gold_set(s)) for e in eps}
-    out = {"catalogue": len(allt), "personas": len(eps)}
+    dom = collections.defaultdict(set)                    # domain -> tools of its sessions' offered sets (the benchmark's six domain toolsets)
+    for e in eps:
+        for s in e["learning_sessions"] + e["test_sessions"]:
+            dom[s["domain"]] |= {tname(x) for x in (s.get("local_env") or {}).get("tools") or []} - {None}
+    ds = list(dom.values()); assert all(not (ds[i] & ds[j]) for i in range(len(ds)) for j in range(i)), "domain toolsets overlap"
+    out = {"catalogue": len(allt), "personas": len(eps), "domain_sizes": {d: len(v) for d, v in sorted(dom.items())}}
+    seedhits = collections.defaultdict(lambda: [0.0] * KSEEDS)          # (m, policy) -> hits per seed (test sessions)
     # (T) test sessions
     resT = collections.defaultdict(lambda: collections.defaultdict(list)); sizes = []
     for e in eps:
@@ -123,11 +145,16 @@ def run():
         oc = collections.Counter(); [oc.update(c) for p, c in used.items() if p != e["persona_id"]]
         pool = [(gold_set(s), s["domain"], tf.vec(text_of(s))) for f in eps if f["persona_id"] != e["persona_id"] for s in f["learning_sessions"]]
         for t in e["test_sessions"]:
-            g = t["labels"]["task_success"]["required_actions"][0]["tool"]; cur = (t["domain"], tf.vec(text_of(t)))
+            g = t["labels"]["task_success"]["required_actions"][0]["tool"]; cur = (t["domain"], tf.vec(text_of(t))); D = dom[t["domain"]]
             sizes.append(len({x for gg, _, _ in hist for x in gg}))
             for m in MS:
                 resT[m]["chance"].append((e["persona_id"], m / len(allt)))
-                for p in POLICIES: resT[m][p].append((e["persona_id"], float(g in offers(p, hist, cur, m, oc, pool, allt))))
+                resT[m]["chance_dom"].append((e["persona_id"], min(1.0, m / len(D)) if g in D else 0.0))
+                for p in POLICIES:
+                    offs = offers_multi(p, hist, cur, m, oc, pool, allt)
+                    resT[m][p].append((e["persona_id"], sum(g in o for o in offs) / len(offs)))
+                    if p.endswith("_eq"):
+                        for k, o in enumerate(offs): seedhits[(m, p)][k] += float(g in o)
             resT["all"]["union"].append((e["persona_id"], float(g in offers("union", hist, cur, 0, oc, None, allt))))
     # (L) prequential over learning sessions
     resL = collections.defaultdict(lambda: collections.defaultdict(list)); nl = 0
@@ -141,12 +168,33 @@ def run():
             for p, c in used.items():
                 if p != e["persona_id"]: oc.update(c)
             pool = [x for o in others for x in o[:i]]   # other personas' sessions up to the same position (same amount of history)
-            hist = [(golds[j], S[j]["domain"], vecs[j]) for j in range(i)]; cur = (s["domain"], vecs[i]); g = golds[i]; nl += 1
+            hist = [(golds[j], S[j]["domain"], vecs[j]) for j in range(i)]; cur = (s["domain"], vecs[i]); g = golds[i]; nl += 1; D = dom[s["domain"]]
+            gd = len(g & D)
             for m in MS:
-                resL[m]["chance"].append((e["persona_id"], m / len(allt), len(g) / len(allt), 1 - math.comb(len(allt) - len(g), m) / math.comb(len(allt), m)))
+                resL[m]["chance"].append((e["persona_id"], m / len(allt), len(g) / len(allt), 1 - math.comb(len(allt) - len(g), m) / math.comb(len(allt), m), len(g) / len(allt)))
+                anyd = 1.0 if len(D) - gd < m else 1 - math.comb(len(D) - gd, m) / math.comb(len(D), m)
+                resL[m]["chance_dom"].append((e["persona_id"], min(1.0, m / len(D)) * (gd / len(g)), gd / len(D), anyd, gd / len(D)))
                 for p in POLICIES:
-                    o = set(offers(p, hist, cur, m, oc, pool, allt))
-                    resL[m][p].append((e["persona_id"], len(g & o) / len(g), len(g & o) / m, float(bool(g & o))))
+                    offs = offers_multi(p, hist, cur, m, oc, pool, allt)
+                    vals = []
+                    for o in offs:
+                        hit = g & set(o); vals.append((len(hit) / len(g), len(hit) / m, float(bool(hit)), len(hit) / len(o) if o else 0.0))
+                    resL[m][p].append((e["persona_id"],) + tuple(sum(v[j] for v in vals) / len(vals) for j in range(4)))
+    # paired own minus equal-size others (same sessions)
+    for m in MS:
+        for own, eq in (("domain", "pooled_domain_eq"), ("retrieve", "pooled_retrieve_eq")):
+            resT[m]["diff_" + own] = [(a[0], a[1] - b[1]) for a, b in zip(resT[m][own], resT[m][eq])]
+            resL[m]["diff_" + own] = [(a[0], a[1] - b[1]) for a, b in zip(resL[m][own], resL[m][eq])]
+    # diagnostics: templated learning sessions across personas; consecutive sessions in the same domain
+    who = collections.defaultdict(set)
+    for e in eps:
+        for s in e["learning_sessions"]: who[s["reason_for_call"]].add(e["persona_id"])
+    tot = sum(len(e["learning_sessions"]) for e in eps); shared = sum(1 for e in eps for s in e["learning_sessions"] if len(who[s["reason_for_call"]]) >= 2)
+    cons = sum(a["domain"] == b["domain"] for e in eps for a, b in zip(e["learning_sessions"], e["learning_sessions"][1:])); pairs = sum(len(e["learning_sessions"]) - 1 for e in eps)
+    exp_same = st.mean(sum((c / len(e["learning_sessions"])) ** 2 for c in collections.Counter(s["domain"] for s in e["learning_sessions"]).values()) for e in eps)
+    out["diag"] = dict(strings=len(who), shared_strings=sum(1 for v in who.values() if len(v) >= 2), sessions=tot, sessions_in_shared=shared, consecutive_same=cons, pairs=pairs, expected_same=round(exp_same, 3))
+    n_t = sum(len(e["test_sessions"]) for e in eps)
+    out["seed_sd"] = {f"m{m} {p}": (st.mean(h / n_t for h in v), st.pstdev(h / n_t for h in v), min(h / n_t for h in v), max(h / n_t for h in v)) for (m, p), v in sorted(seedhits.items())}
     out["n_test"], out["n_learning_scored"], out["union_size_mean"] = len(sizes), nl, round(st.mean(sizes), 1)
     out["T"] = {str(m): {p: v for p, v in resT[m].items()} for m in MS}; out["T_union"] = resT["all"]["union"]
     out["L"] = {str(m): {p: v for p, v in resL[m].items()} for m in MS}
@@ -165,17 +213,30 @@ def boot(rows, idx, B=2000, seed=1):
 
 
 def report(out):
-    print(f"catalogue {out['catalogue']} tools, {out['personas']} personas; test sessions {out['n_test']} (one gold tool each); learning sessions scored prequentially {out['n_learning_scored']}; V5-R13 'union' record: mean {out['union_size_mean']} tools")
-    u = out["T_union"]; print(f"(T) 'union' of everything the persona used (size {out['union_size_mean']}): gold in it {boot(u, 1)[0]:.3f}")
-    print("\n(T) TEST sessions: share whose gold tool is among the m offered (95% persona-clustered interval)")
+    print(f"catalogue {out['catalogue']} tools, {out['personas']} personas; domain toolsets (disjoint) {out['domain_sizes']}; test sessions {out['n_test']} (one scored label each); learning sessions scored prequentially {out['n_learning_scored']}; V5-R13 'union' record: mean {out['union_size_mean']} tools")
+    print(f"controls with a random draw (_eq) are averaged over {KSEEDS} seeds; precision = gold offered / m unless stated (fewer than m offered counts as misses)")
+    u = out["T_union"]; print(f"(T) 'union' of everything the persona used (size {out['union_size_mean']}): gold in it {boot(u, 1)[0]:.3f}  <- the ceiling of any policy that offers only the persona's own earlier tools")
+    d = out["diag"]; print(f"diagnostics: learning texts shared by >= 2 personas: {d['shared_strings']} of {d['strings']} distinct strings, covering {d['sessions_in_shared']} of {d['sessions']} sessions; consecutive learning sessions in the same domain: {d['consecutive_same']} of {d['pairs']} (expected if independent {d['expected_same']:.3f})")
+    P = ("chance", "chance_dom") + POLICIES
+    print("\n(T) TEST sessions: share whose scored tool is among the m offered (95% persona-clustered interval)")
     print("policy    " + "".join(f"{'m=' + str(m):>26}" for m in MS))
-    for p in ("chance",) + POLICIES:
+    for p in P:
         print(f"{p:9s} " + "".join("%26s" % ("%.3f (%.3f-%.3f)" % boot(out["T"][str(m)][p], 1)) for m in MS))
-    for lab, idx in (("coverage of the gold set", 1), ("precision of the offered tools", 2), ("any gold tool offered", 3)):
+    print("paired own minus equal-size others (mean over seeds):")
+    for p in ("diff_domain", "diff_retrieve"):
+        print(f"{p:9s} " + "".join("%26s" % ("%+.3f (%+.3f to %+.3f)" % boot(out["T"][str(m)][p], 1)) for m in MS))
+    print("seed spread of the equal-size controls on the test sessions (mean, sd, min, max over seeds):")
+    for k, v in out["seed_sd"].items(): print(f"  {k:28s} {v[0]:.3f} {v[1]:.3f} {v[2]:.3f} {v[3]:.3f}")
+    for lab, idx in (("coverage of the gold set", 1), ("precision of the offered tools (gold offered / m)", 2), ("any gold tool offered", 3), ("precision per tool actually offered (gold offered / number offered)", 4)):
         print(f"\n(L) PREQUENTIAL learning sessions: {lab}")
         print("policy    " + "".join(f"{'m=' + str(m):>26}" for m in MS))
-        for p in ("chance",) + POLICIES:
+        for p in P:
+            if idx == 4 and p == "pooled": continue
             print(f"{p:9s} " + "".join("%26s" % ("%.3f (%.3f-%.3f)" % boot(out["L"][str(m)][p], idx)) for m in MS))
+        if idx == 1:
+            print("paired own minus equal-size others (mean over seeds):")
+            for p in ("diff_domain", "diff_retrieve"):
+                print(f"{p:9s} " + "".join("%26s" % ("%+.3f (%+.3f to %+.3f)" % boot(out["L"][str(m)][p], 1)) for m in MS))
 
 
 def selftest():
