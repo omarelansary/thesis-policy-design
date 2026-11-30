@@ -20,3 +20,5 @@ Why I do not decide: a changed key, quota or model list is not within my limits,
 What I do meanwhile: report GLM as partial; DeepSeek is complete. If access returns, the loop resumes with `design/package-v5/tools/d6a_loop.sh glm zai-org/GLM-5.3 35 --reps 1`.
 
 Update 2026-11-30 (A-3): a models.list call shows the key works and **GLM-5.3 and MiniMax are no longer listed** on the university API; listed: DeepSeek-V4.1-Flash, openai/gpt-oss-120b, google/gemma-4-26B-A4B-it and non-chat models. So the 403 is most likely a withdrawn model, not a blocked key [I]. Decision for the human: whether gpt-oss-120b (or gemma) may replace GLM as the second model; I will not use them without that word.
+
+A-3 CLOSED 2026-11-30 by the human: DeepSeek only; no replacement for GLM-5.3 (gpt-oss-120b and gemma not used).
