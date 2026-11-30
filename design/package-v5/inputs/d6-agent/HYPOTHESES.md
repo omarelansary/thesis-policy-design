@@ -17,3 +17,16 @@ Source for offline tests: ATRBench (20 synthetic personas, 852 sessions: 568 lea
 **Reading rule.** Estimation only: report differences with intervals; "not resolved" when the interval contains 0. **A pass of an offline hypothesis is not evidence of a lower bill**; it only decides whether a model pilot is worth running. Which hypotheses reach Phase E: those where coverage over in-domain chance and h above h\* hold after core exclusion (H1, H5), plus any variant from H2 to H4 that beats H1 on both prequential and test.
 
 **Model pilots (to be written, one protocol each, before the first request):** P-A: ATRBench test sessions, the same prompt form as the first pilot, but the model is offered m seeds from the best store and a search-fallback described in the prompt; scored by coverage of the scored tool and by prompt tokens, DeepSeek-V4.1-Flash and GLM-5.3 separately, with no-memory, placebo and naive-list arms. Cap 5,000 per pilot. (Design details after Phase D.)
+
+## Status after the offline tests and the DeepSeek half of P-A (2026-11-30; added later, the predictions above are unchanged)
+| ID | Status | Basis |
+|---|---|---|
+| H1 task-keyed store | **holds at m = 3 and 5, fails at 10** offline; in the model pilot the text-keyed store M gives +0.25 (+0.21 to +0.30) over no seeds and +0.12 (+0.05 to +0.20) over an equal-size placebo (DeepSeek) | D6A-02, D6A-05 |
+| H2 pooled after cold start | **holds** for the c = 3 switch on test sessions (−0.020); pooled-only is best prequentially; GLM pending | D6A-02 |
+| H3 write and update | **append-only stands**; expiry prediction wrong (loses 0.10); decay over 3 sessions costs 0.04 prequentially; the gate changes nothing; staleness is not testable on a source without changing tools | D6A-02 |
+| H4 dynamic m | **not resolved** on test sessions; precision per offered +0.10 prequentially at fixed coverage (corrected from +0.14) | D6A-02 |
+| H5 h against h\* | **mixed**; measured h in the model pilot: M 0.39, O 0.31, X 0.29, L 0.10, against h\* 0.15 to 0.37 (K = 3); h at or just above the top of the range for M | D6A-05 |
+| H6 naive list | **holds**: below in-domain chance offline; in the pilot L is the weakest seeded arm | D6A-02, D6A-05 |
+| H7 model-written summary | cost accounting only (not tested) | MAP |
+| H8 size cap | not tested (m 3 vs 5 vs 10 offline only: 10 fails) | D6A-02 |
+| New (from P-A) | the user's own history beats an equal-size placebo of other users' same-domain history: **not resolved** (O − X +0.020); a user-keyed advantage is **not supported** on any source here | D6A-05 |
