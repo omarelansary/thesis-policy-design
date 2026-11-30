@@ -1,0 +1,105 @@
+selftest ok
+ds: 3752 result rows, 3698 requests logged
+
+######## ds, replicate 1: sessions with results per arm N:284, O:284, M:284, X:284, L:284
+
+--- non-core gold sessions ---
+arm     n                  final hit                search rate   tokens/session  prompt tokens
+N     244     0.451 (0.415 to 0.490)     0.963 (0.942 to 0.983)             2925            900
+O     244     0.602 (0.551 to 0.654)     0.902 (0.858 to 0.943)             2619            996
+M     244     0.705 (0.652 to 0.760)     0.836 (0.797 to 0.881)             2471            971
+X     244     0.582 (0.520 to 0.645)     0.902 (0.875 to 0.931)             2819            999
+L     244     0.529 (0.477 to 0.587)     0.914 (0.886 to 0.942)             3131           1075
+paired differences vs N (same sessions) and vs placebo X: hit, search rate, tokens/session; rescue = arm hit and N miss; harm = N hit and arm miss
+  O - N: n=244 hit +0.152 (+0.098 to +0.204); search -0.061 (-0.114 to -0.013); tokens -306; rescue 46.0 (0.189), harm 9.0 (0.037)
+  O - X: n=244 hit +0.020 (-0.035 to +0.079); search +0.000 (-0.052 to +0.052); tokens -201; rescue 29.0 (0.119), harm 24.0 (0.098)
+  M - N: n=244 hit +0.254 (+0.209 to +0.303); search -0.127 (-0.167 to -0.084); tokens -454; rescue 70.0 (0.287), harm 8.0 (0.033)
+  M - X: n=244 hit +0.123 (+0.053 to +0.199); search -0.066 (-0.105 to -0.019); tokens -348; rescue 49.0 (0.201), harm 19.0 (0.078)
+  X - N: n=244 hit +0.131 (+0.061 to +0.198); search -0.061 (-0.097 to -0.024); tokens -106; rescue 45.0 (0.184), harm 13.0 (0.053)
+  L - N: n=244 hit +0.078 (+0.026 to +0.132); search -0.049 (-0.077 to -0.019); tokens +206; rescue 34.0 (0.139), harm 15.0 (0.061)
+bill-shaped cost per session (fresh-input = 1; request 2 prefix cached at r; output x5), measured tokens | definitions scaled to 250 tokens each
+  r=0.1: N: 10856 | 13440; O: 8908 | 12055; M: 8288 | 11431; X: 9900 | 13044; L: 11133 | 14457
+  r=0.05: N: 10839 | 13371; O: 8888 | 11962; M: 8270 | 11341; X: 9880 | 12951; L: 11111 | 14358
+  r=0.025: N: 10830 | 13336; O: 8878 | 11915; M: 8260 | 11296; X: 9871 | 12905; L: 11101 | 14308
+
+--- core-gold sessions ---
+arm     n                  final hit                search rate   tokens/session  prompt tokens
+N      40     1.000 (1.000 to 1.000)     1.000 (1.000 to 1.000)             1187            856
+O      40     1.000 (1.000 to 1.000)     1.000 (1.000 to 1.000)             1250            930
+M      40     1.000 (1.000 to 1.000)     1.000 (1.000 to 1.000)             1387           1048
+X      40     1.000 (1.000 to 1.000)     1.000 (1.000 to 1.000)             1260            926
+L      40     1.000 (1.000 to 1.000)     1.000 (1.000 to 1.000)             1424           1077
+paired differences vs N (same sessions) and vs placebo X: hit, search rate, tokens/session; rescue = arm hit and N miss; harm = N hit and arm miss
+  O - N: n=40 hit +0.000 (+0.000 to +0.000); search +0.000 (+0.000 to +0.000); tokens +63; rescue 0 (0.000), harm 0 (0.000)
+  O - X: n=40 hit +0.000 (+0.000 to +0.000); search +0.000 (+0.000 to +0.000); tokens -10; rescue 0 (0.000), harm 0 (0.000)
+  M - N: n=40 hit +0.000 (+0.000 to +0.000); search +0.000 (+0.000 to +0.000); tokens +200; rescue 0 (0.000), harm 0 (0.000)
+  M - X: n=40 hit +0.000 (+0.000 to +0.000); search +0.000 (+0.000 to +0.000); tokens +127; rescue 0 (0.000), harm 0 (0.000)
+  X - N: n=40 hit +0.000 (+0.000 to +0.000); search +0.000 (+0.000 to +0.000); tokens +73; rescue 0 (0.000), harm 0 (0.000)
+  L - N: n=40 hit +0.000 (+0.000 to +0.000); search +0.000 (+0.000 to +0.000); tokens +237; rescue 0 (0.000), harm 0 (0.000)
+bill-shaped cost per session (fresh-input = 1; request 2 prefix cached at r; output x5), measured tokens | definitions scaled to 250 tokens each
+  r=0.1: N: 2311 | 4569; O: 2311 | 4947; M: 2488 | 5537; X: 2378 | 4984; L: 2540 | 5637
+  r=0.05: N: 2293 | 4497; O: 2291 | 4859; M: 2465 | 5431; X: 2358 | 4897; L: 2517 | 5529
+  r=0.025: N: 2284 | 4461; O: 2282 | 4815; M: 2454 | 5378; X: 2348 | 4854; L: 2505 | 5475
+
+--- all sessions ---
+arm     n                  final hit                search rate   tokens/session  prompt tokens
+N     284     0.528 (0.496 to 0.563)     0.968 (0.950 to 0.985)             2680            894
+O     284     0.658 (0.616 to 0.703)     0.915 (0.878 to 0.951)             2426            987
+M     284     0.746 (0.701 to 0.795)     0.859 (0.825 to 0.898)             2319            982
+X     284     0.641 (0.588 to 0.694)     0.915 (0.892 to 0.940)             2600            989
+L     284     0.595 (0.549 to 0.645)     0.926 (0.903 to 0.950)             2890           1075
+paired differences vs N (same sessions) and vs placebo X: hit, search rate, tokens/session; rescue = arm hit and N miss; harm = N hit and arm miss
+  O - N: n=284 hit +0.130 (+0.084 to +0.176); search -0.053 (-0.098 to -0.011); tokens -254; rescue 46.0 (0.162), harm 9.0 (0.032)
+  O - X: n=284 hit +0.018 (-0.030 to +0.067); search +0.000 (-0.045 to +0.044); tokens -174; rescue 29.0 (0.102), harm 24.0 (0.085)
+  M - N: n=284 hit +0.218 (+0.180 to +0.258); search -0.109 (-0.145 to -0.072); tokens -361; rescue 70.0 (0.246), harm 8.0 (0.028)
+  M - X: n=284 hit +0.106 (+0.046 to +0.170); search -0.056 (-0.091 to -0.016); tokens -281; rescue 49.0 (0.173), harm 19.0 (0.067)
+  X - N: n=284 hit +0.113 (+0.052 to +0.171); search -0.053 (-0.083 to -0.021); tokens -80; rescue 45.0 (0.158), harm 13.0 (0.046)
+  L - N: n=284 hit +0.067 (+0.022 to +0.113); search -0.042 (-0.066 to -0.017); tokens +210; rescue 34.0 (0.120), harm 15.0 (0.053)
+bill-shaped cost per session (fresh-input = 1; request 2 prefix cached at r; output x5), measured tokens | definitions scaled to 250 tokens each
+  r=0.1: N: 9652 | 12190; O: 7979 | 11054; M: 7471 | 10600; X: 8840 | 11909; L: 9922 | 13214
+  r=0.05: N: 9635 | 12121; O: 7959 | 10961; M: 7452 | 10509; X: 8821 | 11817; L: 9901 | 13114
+  r=0.025: N: 9626 | 12086; O: 7949 | 10915; M: 7443 | 10463; X: 8811 | 11771; L: 9890 | 13064
+
+seed use (non-core sessions with seeds): measured h = share of the offered seeds named in the final list; gold among seeds / named
+  O: n=226 h = 0.314 (0.292 to 0.336); gold in seeds 119.0, of which named 95
+  M: n=243 h = 0.390 (0.358 to 0.426); gold in seeds 133.0, of which named 119
+  X: n=231 h = 0.292 (0.257 to 0.328); gold in seeds 80.0, of which named 69
+  L: n=244 h = 0.102 (0.086 to 0.124); gold in seeds 33.0, of which named 28
+
+######## ds, replicate 2: sessions with results per arm N:284, M:284
+
+--- non-core gold sessions ---
+arm     n                  final hit                search rate   tokens/session  prompt tokens
+N     244     0.418 (0.373 to 0.461)     0.951 (0.927 to 0.974)             2895            885
+M     244     0.709 (0.658 to 0.763)     0.861 (0.826 to 0.898)             2455            978
+paired differences vs N (same sessions) and vs placebo X: hit, search rate, tokens/session; rescue = arm hit and N miss; harm = N hit and arm miss
+  M - N: n=244 hit +0.291 (+0.237 to +0.343); search -0.090 (-0.132 to -0.050); tokens -440; rescue 77.0 (0.316), harm 6.0 (0.025)
+bill-shaped cost per session (fresh-input = 1; request 2 prefix cached at r; output x5), measured tokens | definitions scaled to 250 tokens each
+  r=0.1: N: 10766 | 13310; M: 8168 | 11335
+  r=0.05: N: 10750 | 13242; M: 8149 | 11243
+  r=0.025: N: 10741 | 13208; M: 8139 | 11197
+
+--- core-gold sessions ---
+arm     n                  final hit                search rate   tokens/session  prompt tokens
+N      40     1.000 (1.000 to 1.000)     1.000 (1.000 to 1.000)             1183            856
+M      40     1.000 (1.000 to 1.000)     1.000 (1.000 to 1.000)             1388           1048
+paired differences vs N (same sessions) and vs placebo X: hit, search rate, tokens/session; rescue = arm hit and N miss; harm = N hit and arm miss
+  M - N: n=40 hit +0.000 (+0.000 to +0.000); search +0.000 (+0.000 to +0.000); tokens +205; rescue 0 (0.000), harm 0 (0.000)
+bill-shaped cost per session (fresh-input = 1; request 2 prefix cached at r; output x5), measured tokens | definitions scaled to 250 tokens each
+  r=0.1: N: 2293 | 4551; M: 2493 | 5542
+  r=0.05: N: 2275 | 4479; M: 2470 | 5436
+  r=0.025: N: 2266 | 4443; M: 2459 | 5383
+
+--- all sessions ---
+arm     n                  final hit                search rate   tokens/session  prompt tokens
+N     284     0.500 (0.467 to 0.534)     0.958 (0.938 to 0.978)             2654            881
+M     284     0.750 (0.705 to 0.797)     0.880 (0.849 to 0.913)             2304            988
+paired differences vs N (same sessions) and vs placebo X: hit, search rate, tokens/session; rescue = arm hit and N miss; harm = N hit and arm miss
+  M - N: n=284 hit +0.250 (+0.208 to +0.290); search -0.077 (-0.114 to -0.042); tokens -349; rescue 77.0 (0.271), harm 6.0 (0.021)
+bill-shaped cost per session (fresh-input = 1; request 2 prefix cached at r; output x5), measured tokens | definitions scaled to 250 tokens each
+  r=0.1: N: 9573 | 12077; M: 7369 | 10519
+  r=0.05: N: 9556 | 12008; M: 7349 | 10425
+  r=0.025: N: 9547 | 11974; M: 7339 | 10378
+
+seed use (non-core sessions with seeds): measured h = share of the offered seeds named in the final list; gold among seeds / named
+  M: n=243 h = 0.396 (0.363 to 0.433); gold in seeds 133.0, of which named 121
