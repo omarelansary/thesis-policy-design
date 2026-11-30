@@ -9,8 +9,8 @@ Evidence for [F]: offline, the task kind predicts the needed tools in ATRBench, 
 **Not standing, and why:**
 | Approach | Why it does not go to a bill test |
 |---|---|
-| User-keyed own store beyond the task key (V5-R15 "own first") | P5 fell on ATRBench: O − X +0.020 (−0.035 to +0.079), not resolved from an equal-size placebo; AppWorld user_freq h 0.09 (D6A-04); UserToolBench below placebo (D6A-01). Only on ATRBench test sessions, where rules were built in, is there an edge (+0.11 to +0.13 over equal-size others) |
-| Naive most-used list | L adds tokens and gives +0.08 over N, below the placebo (D6A-05); h measured 0.10 |
+| User-keyed own store beyond the task key (V5-R15 "own first") | P5 on ATRBench: O − X +0.020 (−0.035 to +0.079), not resolved from an equal-size placebo; AppWorld user_freq h 0.09 (D6A-04); UserToolBench below placebo (D6A-01). Only on ATRBench test sessions, where rules were built in, is there an edge (+0.11 to +0.13 over equal-size others) |
+| Naive most-used list | L gives +0.08 over N, below M and (by point estimate) below the placebo, and costs about 200 more tokens than N (not resolved) (D6A-05); h measured 0.10 |
 | Overwrite, 10-session expiry, dynamic m, own/pooled blend | worse than or equal to append-only counts with a cold-start switch (D6A-02 and addendum) |
 | Mem0/Letta/Zep-style fact memory, MPT/PRefine session summaries, MemToolAgent | token costs of 4x input (MemToolAgent) or about 8.9k tokens per write (PRefine) against a seed block of about 30 to 250 tokens; they store facts, not the tools called (MAP, sections 5 and 6) |
 | SWE-chat and other real-user logs | gated or unavailable (ASK A-1 not accepted); no real-user source was available to me: **this is the largest unknown (section 5)** |
@@ -41,7 +41,7 @@ S is **not worth keeping as a bill design** if, per model (tier 2, both co-prima
 ## 5. Cases against and unknowns
 1. [F] Group B (c) already measured the nearest thing (sibling seeds) and found 0.91, not resolved. The new test adds the cold-start pool, the text key and a placebo; it cannot add power cheaply.
 2. [F] ATRBench and AppWorld are synthetic or curated. Recurrence is built in (AppWorld has 3 tasks per template); real users' recurrence is unmeasured: UserToolBench and Momento show no personal recurrence beyond the task type (D6A-01). If real users do not repeat task types, h falls to the cold level (0.32 to 0.37), near h\*, and the saving to zero.
-3. [F] The placebo recovered about half of the hit gain in P-A (X − N +0.13 against M − N +0.25 on DeepSeek), so some of any gain is non-specific.
+3. [F] The placebo recovered about half of the hit gain in P-A (X − N +0.13 against M − N +0.25 on DeepSeek), so some of any gain is non-specific (X is a domain-matched history of other users, not an empty control; the audit found its seeds hold the gold in 33% of sessions).
 4. [I] In P-A the cost advantage sat in output tokens of a model that thinks at length; on a model with short outputs the saving may vanish or reverse (input part +54 tokens per session).
 5. [U] GLM-5.3 results of P-A are pending; if they disagree in sign with DeepSeek, section 1 changes.
 6. [U] Real-user logs (SWE-chat) were unavailable; a bill test on synthetic recurrence is an upper bound on the effect of the task key.
