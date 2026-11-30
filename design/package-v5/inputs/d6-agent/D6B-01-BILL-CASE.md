@@ -9,7 +9,7 @@ Evidence for [F]: offline, the task kind predicts the needed tools in ATRBench, 
 **Not standing, and why:**
 | Approach | Why it does not go to a bill test |
 |---|---|
-| User-keyed own store beyond the task key (V5-R15 "own first") | P5 on ATRBench: O − X +0.020 (−0.035 to +0.079), not resolved from an equal-size placebo; AppWorld user_freq h 0.09 (D6A-04); UserToolBench below placebo (D6A-01). Only on ATRBench test sessions, where rules were built in, is there an edge (+0.11 to +0.13 over equal-size others) |
+| User-keyed own store beyond the task key (V5-R15 "own first") | P5 on ATRBench: O − X +0.020 (−0.035 to +0.079), not resolved from an equal-size placebo; AppWorld user_freq h 0.09 (D6A-04; below the placebo because the store is empty for 56% of tasks, and AppWorld has no habit-bearing users, so it is uninformative about the user axis); UserToolBench below placebo (D6A-01). Only on ATRBench test sessions, where rules were built in, is there an edge (+0.11 to +0.13 over equal-size others) |
 | Naive most-used list | L gives +0.08 over N, below M and (by point estimate) below the placebo, and costs about 200 more tokens than N (not resolved) (D6A-05); h measured 0.10 |
 | Overwrite, 10-session expiry, dynamic m, own/pooled blend | worse than or equal to append-only counts with a cold-start switch (D6A-02 and addendum) |
 | Mem0/Letta/Zep-style fact memory, MPT/PRefine session summaries, MemToolAgent | token costs of 4x input (MemToolAgent) or about 8.9k tokens per write (PRefine) against a seed block of about 30 to 250 tokens; they store facts, not the tools called (MAP, sections 5 and 6) |
