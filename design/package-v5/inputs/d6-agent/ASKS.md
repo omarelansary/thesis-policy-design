@@ -13,3 +13,8 @@ Cheapest alternative: none needed now; its tool set is generic (small catalogue)
 What: the bill test of section 3 of `D6B-01-BILL-CASE.md` needs (a) money on OpenRouter (staged: about $3 to $4 for the first stop-or-go pass, $24 for tier 1, $82 for tier 2, with reserve) and (b) a provider decision: GMICloud, pinned in the main study and group B, no longer serves MiniMax-M3 or GLM-5.3.
 Why I do not decide: no money and no provider decision are within my limits (AUTH-069).
 What I do meanwhile: nothing is blocked; the design stays as D6B-01 and the report states the cost and the falsifier.
+
+## A-3 (2026-11-30): GLM-5.3 on the university API returns 403
+What: from about 04:04 UTC on 2026-11-30 every call for `zai-org/GLM-5.3` returned PermissionDeniedError 403 (28 failures over 8 hours; 503s and timeouts before that). The protocol stops on 403, so the GLM half of P-A ended at 142 of 284 sessions (D6A-06).
+Why I do not decide: a changed key, quota or model list is not within my limits, and I will not probe or route around a 403.
+What I do meanwhile: report GLM as partial; DeepSeek is complete. If access returns, the loop resumes with `design/package-v5/tools/d6a_loop.sh glm zai-org/GLM-5.3 35 --reps 1`.
