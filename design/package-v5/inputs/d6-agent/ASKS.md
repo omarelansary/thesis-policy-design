@@ -16,5 +16,5 @@ What I do meanwhile: nothing is blocked; the design stays as D6B-01 and the repo
 
 ## A-3 (2026-11-30): GLM-5.3 on the university API returns 403
 What: from about 04:04 UTC on 2026-11-30 every call for `zai-org/GLM-5.3` returned PermissionDeniedError 403 (28 failures over 8 hours; 503s and timeouts before that). The protocol stops on 403, so the GLM half of P-A ended at 142 of 284 sessions (D6A-06).
-Why I do not decide: a changed key, quota or model list is not within my limits, and I will not probe or route around a 403.
+Why I do not decide: a changed key, quota or model list is not within my limits, and I will not route around a 403 (the loop's retries after the first 403 were automatic, 27 in all; no further calls were made after I stopped it).
 What I do meanwhile: report GLM as partial; DeepSeek is complete. If access returns, the loop resumes with `design/package-v5/tools/d6a_loop.sh glm zai-org/GLM-5.3 35 --reps 1`.
