@@ -223,6 +223,9 @@ if args.phase in ("both", "write"):
     print(f"notes: {sum(1 for i in need if notes.get(i))} of {len(need)} written (empty after two tries: {sum(1 for i in need if not notes.get(i) and tries.get(i, 0) >= 2)})", file=sys.stderr)
 if args.phase == "write":
     sys.exit(0)
+if args.phase == "both" and any(not notes.get(i) and tries.get(i, 0) < 2 for i in need):
+    print("some notes are still missing (failed calls): the read phase starts only when every note is written or has had two tries; exit 5", file=sys.stderr)
+    sys.exit(5)
 for rep in reps:
     for u in units:
         for arm in args.arms:
