@@ -27,8 +27,8 @@ ap.add_argument("--max-tokens", type=int, default=4000)
 ap.add_argument("--mock", action="store_true")
 args = ap.parse_args()
 HERE = pathlib.Path(__file__).resolve().parent
-if not args.mock and (args.max_requests > 5000):
-    sys.exit("the protocol allows at most 5,000 requests per pilot; nothing was run")
+if not args.mock and (args.max_requests > 5250):
+    sys.exit("the protocol allows at most 5,250 requests per pilot (human raised it, Amendment 2); nothing was run")
 ATR = pathlib.Path(os.environ.get("D6A_ATR", "/home/omar/Documents/thesis-policy-design/design/package-v5/inputs/pilot/local/d6/atrbench"))
 UNITS = HERE.parent / "inputs/pilot/local/d6a/seedpilot/units.json"
 UNITS2 = HERE.parent / "inputs/pilot/local/d6a/notepilot/units2.json"
