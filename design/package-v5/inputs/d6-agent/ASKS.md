@@ -22,3 +22,6 @@ What I do meanwhile: report GLM as partial; DeepSeek is complete. If access retu
 Update 2026-11-30 (A-3): a models.list call shows the key works and **GLM-5.3 and MiniMax are no longer listed** on the university API; listed: DeepSeek-V4.1-Flash, openai/gpt-oss-120b, google/gemma-4-26B-A4B-it and non-chat models. So the 403 is most likely a withdrawn model, not a blocked key [I]. Decision for the human: whether gpt-oss-120b (or gemma) may replace GLM as the second model; I will not use them without that word.
 
 A-3 CLOSED 2026-11-30 by the human: DeepSeek only; no replacement for GLM-5.3 (gpt-oss-120b and gemma not used).
+
+## A-4 (2026-12-02): P-B needs about 160 more successful requests; cap
+What: P-B (D6C-02) has used 4,812 of its 5,000 requests (the charter's limit per pilot). Missing: 74 first requests and 13 second requests known, about 71 more second requests expected: about 158 successful requests, about 200 to 240 attempts at the current 20 to 33% failure rate on HTTP 429. Asking: raise the cap for this pilot to 5,250 (total used by the task would stay near 11,000 of 40,000). Why I do not decide: 5,000 per pilot is the charter's number. What I do meanwhile: the run stops itself at 5,000; if no answer, I analyse complete cells only and report the missing ones.
