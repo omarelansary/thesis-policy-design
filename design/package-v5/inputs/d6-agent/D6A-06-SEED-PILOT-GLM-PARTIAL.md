@@ -28,7 +28,7 @@ Paired hit differences: O−N +0.160 (+0.067 to +0.248), rescue/harm 27/8; **M�
 - The non-specific gain seen on DeepSeek (placebo and naive list raise the hit even when the gold is absent) is **not seen here**: X with gold absent has 10 rescued and 14 harmed (net −4 of 82); L +3 net of 103. These nets are as small as the DeepSeek ones and about the size of run-to-run noise: "any extra tools help" is **not separable from noise on either model**.
 - 75 of 1,259 stored answers (6%) ended at the 4,000-token cap and score as misses. **Counted per session, the final answer was truncated in N 19 of 120 non-core sessions (16%), X 21 (18%), L 15 (13%), O 14 (12%) and M 8 (7%)**, so the truncation is unequal across arms (auditor's recomputation). Excluding sessions truncated in either arm: M−N +0.198 (+0.144 to +0.256), O−N +0.121 (+0.038 to +0.205), X−N +0.082 (−0.036 to +0.195), O−X +0.045 (−0.035 to +0.153). The conclusions hold in sign; the effect sizes shrink, and M−N is about 0.06 smaller than the headline.
 - Three cells have a SEARCH entry but no second answer (failed calls: N twice, M once) and are scored from the first list; this favours M−N by at most about 0.017 [auditor].
-- Compared with DeepSeek: the search-rate drop is smaller (M −0.075 against −0.127) and O's harm is larger. The 11th persona has only 6 of its 17 sessions done.
+- Compared with DeepSeek: the search-rate drop is smaller (M −0.075 against −0.127) and O's harm is larger. The run covers **10 complete personas and one partial (6 of its 17 sessions)**.
 - The 11 personas done are the first 11 in file order; whether the other 9 differ is [U].
 
 ## Limits
