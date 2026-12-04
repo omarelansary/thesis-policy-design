@@ -1,0 +1,33 @@
+selftest ok
+pc: 2801 result rows, 475 notes, 3577 requests logged; sessions per arm: N:244, M:244, X:244, C:244, T:244, R:244
+
+arm    n                  final hit                search rate  tokens/session  prompt tokens  cost r=.05  trunc sessions
+N    244     0.467 (0.425 to 0.510)     0.947 (0.916 to 0.973)            2874            887       10642              27
+M    244     0.717 (0.652 to 0.782)     0.836 (0.803 to 0.873)            2431            969        8079              18
+X    244     0.566 (0.491 to 0.633)     0.902 (0.876 to 0.928)            2724           1002        9393              20
+C    244     0.713 (0.664 to 0.765)     0.873 (0.837 to 0.908)            2529            990        8469              19
+T    244     0.709 (0.649 to 0.769)     0.996 (0.987 to 1.000)            4056           2029       11606              20
+R    244     0.652 (0.593 to 0.706)     0.988 (0.975 to 1.000)            5014           2815       12980              28
+
+note writing: 475 notes used, empty 0, per note: prompt 197 tokens, completion 229 tokens, bill-shaped cost 1393 (steady state: one note per session)
+
+paired differences in hit (all sessions present in both arms | excluding sessions truncated in either arm); tokens; prompt; cost r=0.05 (without write cost); rescue/harm
+  C - N: n=244 hit +0.246 (+0.194 to +0.301) | n=201 +0.244 (+0.203 to +0.286); tokens -345; prompt +104; cost -2173.246 (-3151.411 to -1258.382); rescue 67.0, harm 7.0
+  C - M: n=244 hit -0.004 (-0.043 to +0.035) | n=214 +0.009 (-0.015 to +0.035); tokens +97; prompt +21; cost +389.735 (-259.237 to +1080.404); rescue 13.0, harm 14.0
+  C - X: n=244 hit +0.148 (+0.083 to +0.220) | n=211 +0.142 (+0.078 to +0.212); tokens -195; prompt -12; cost -923.929 (-1883.598 to +19.073); rescue 53.0, harm 17.0
+  C - T: n=244 hit +0.004 (-0.042 to +0.047) | n=206 -0.005 (-0.041 to +0.033); tokens -1527; prompt -1038; cost -3136.727 (-4025.806 to -2168.855); rescue 21.0, harm 20.0
+  T - N: n=244 hit +0.242 (+0.186 to +0.299) | n=201 +0.264 (+0.218 to +0.312); tokens +1182; prompt +1142; cost +963.481 (+69.341 to +1785.506); rescue 65.0, harm 6.0
+  R - N: n=244 hit +0.184 (+0.136 to +0.237) | n=192 +0.208 (+0.167 to +0.258); tokens +2140; prompt +1928; cost +2337.649 (+943.541 to +3720.058); rescue 54.0, harm 9.0
+  R - T: n=244 hit -0.057 (-0.103 to -0.016) | n=204 -0.034 (-0.067 to +0.000); tokens +958; prompt +786; cost +1374.168 (+375.013 to +2255.364); rescue 13.0, harm 27.0
+  M - N: n=244 hit +0.250 (+0.190 to +0.311) | n=206 +0.238 (+0.184 to +0.292); tokens -443; prompt +82; cost -2562.982 (-3590.179 to -1515.344); rescue 65.0, harm 4.0
+  M - X: n=244 hit +0.152 (+0.077 to +0.226) | n=212 +0.142 (+0.076 to +0.215); tokens -293; prompt -33; cost -1313.664 (-2421.127 to -283.378); rescue 53.0, harm 16.0
+  M - T: n=244 hit +0.008 (-0.033 to +0.052) | n=209 -0.014 (-0.054 to +0.028); tokens -1624; prompt -1060; cost -3526.463 (-4340.722 to -2597.074); rescue 22.0, harm 20.0
+  R - M: n=244 hit -0.066 (-0.115 to -0.015) | n=202 -0.015 (-0.050 to +0.027); tokens +2583; prompt +1846; cost +4900.631 (+4007.209 to +5833.791); rescue 16.0, harm 32.0
+
+cost with the write counted (steady state, one note per session; r = 0.05): C and T carry +1393 each; M, X, N, R carry 0
+  C (with write) - M: +1783.175 (+1134.202 to +2473.844)
+  T (with write) - M: +4919.902 (+3993.516 to +5735.174)
+
+seed quality (244 non-core sessions): sessions with no C seed; gold among C seeds; gold among M seeds; gold among X seeds
+  no C seed 1; gold in C seeds 137; M 133; X 80; mean C seeds 2.91
+  notes naming at least one executed tool: 475 of 475; notes naming a catalogue tool that was not executed in that session: 0
