@@ -8,3 +8,5 @@
 | 2026-12-05 | FreeInference, all weeks | B4 D-bin table, concentration, elasticity, rho, TTFT around changes (`b4-regime-output.txt`) | no | descriptive, exploratory; compare with the independent large-catalogue report (their look is theirs) |
 | 2026-12-05 | AppWorld vectors (the lead's CSV) | B7 variance, ICC, design effect, covariate adjustment, power tables (`b7-aw-power-output.txt`) | no | descriptive arithmetic on measured values |
 | 2026-12-05 | FreeInference accounts, half A (salt "b3") | B3 exploration (`b3-exploration-A-output.txt`) | no: predictions B3-1 to B3-6 set after it | **exploratory** |
+| 2026-12-05 | FreeInference accounts, half B (salt "b3") | B3 confirmation (`b3-confirmation-B-output.txt`), one run after protocol commit 2443bad | yes: B3-1 to B3-6 | **confirmatory** (B3-4, B3-5 falsified; B3-1, B3-6 not met; B3-2, B3-3 held) |
+| 2026-12-05 | AppWorld tokens per task (CSV) | `b7-aw-tokens-per-task-output.txt` | no | descriptive arithmetic |
