@@ -42,5 +42,8 @@ Not downloaded: `commits.parquet` (5.1 GB; checkpoint-to-commit diffs and attrib
 ## 5. Handling rules in force (AUTH-070)
 Raw sessions stay in the ignored folder; no session text, repository names, user ids or file paths appear in any record, commit, chat message, search or sub-agent prompt; only counts, tool names, lengths and aggregate statistics are reported; nothing is uploaded; no experiment and no API request.
 
-## 6. Blocker and what remains
-A parquet reader is needed to profile the tables (schema as stored, nulls, truncation, tool-name vocabulary, MCP rows, per-user session counts, whether any row lists the available tools). Installing one is a software install, which the repository rules forbid and AUTH-070 does not cover (it covers only the Hugging Face skill). The lead stopped and asked the human; the proposed minimal route is an isolated virtual environment inside the ignored folder with one pinned package (DuckDB or pyarrow), nothing system-wide. The suitability assessment (`D6-SWECHAT-SUITABILITY.md`) follows after the profile.
+## 6. Tooling installed (AUTH-070 amendment 1, INT-T-105)
+Isolated virtual environment `design/package-v5/inputs/pilot/local/swechat/.venv` (created with `uv venv`; Python 3.14.4): **duckdb 2.0.1** only (`uv pip install duckdb`; no other package). Settings used: memory limit 5 GB, 4 threads, temporary files in `.duckdb_tmp/` inside the same folder (cap 15 GB). No system-wide change, no sudo. Derived content-free table `conv_slim.parquet` (170 MB: ids, types, names, lengths, flags) in the same folder. Scripts: `design/package-v5/tools/d6_swechat/` (README there). Hugging Face skill: `~/.agents/skills/hf-cli`, symlink `~/.claude/skills/hf-cli`.
+
+## 7. Next
+Suitability assessment and recommendation: `D6-SWECHAT-SUITABILITY.md`. No experiment, no API request and no round-3 charter yet (AUTH-070).

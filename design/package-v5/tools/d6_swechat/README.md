@@ -1,0 +1,3 @@
+# SWE-chat profiling scripts (AUTH-070; exploratory, content-free outputs)
+
+Run from `design/package-v5/inputs/pilot/local/swechat/` with its isolated environment: `.venv/bin/python -I <script>` (Python 3.14.4, duckdb 2.0.1; `uv venv` and `uv pip install duckdb`). Memory limit 5 GB, 4 threads, temporary files in `.duckdb_tmp/` (cap 15 GB), both inside the ignored folder. The scripts print counts, lengths, tool names of generic tools and aggregates only; no session text. `p2` writes `conv_slim.parquet` (ids, types, tool names, lengths and boolean flags; no content) next to the data (ignored). `p6` stops at its gap query (a type error); `p7` and `p8` hold the corrected rest. Numbers are in `D6-SWECHAT-SUITABILITY.md`. Exploratory, not preregistered.
