@@ -1,5 +1,7 @@
 # SWE-chat as the base of a semi-synthetic evaluation: feasibility assessment (AUTH-070 amendment 2, INT-T-106)
 
+**Partly superseded by `D6-SWECHAT-CHALLENGE-RESPONSE.md` (after the human's challenge, INT-T-107): the rejections of B and D and the finding "below break-even in every length class" are withdrawn there.**
+
 Written by the lead, 2026-12-05, after two rounds of literature work (four research sub-agents, one red-team sub-agent, one source-verification sub-agent; none saw session content) and a series of local analyses of the downloaded tables. **A basis for discussion, not a decision, and not a charter.** Every local number is exploratory (not preregistered, several looks, listed in section 9); labels: [F] counted in the files, [P] read in a source, [A] snippet or memory, [I] interpretation, [U] unknown. Scripts: `design/package-v5/tools/d6_swechat/`. Profile: `D6-SWECHAT-SUITABILITY.md`.
 The objective stays: evaluate the **staged tool-exposure policy** (a small changing subset offered, the rest behind search, memory seeding the subset), not build a dataset.
 
