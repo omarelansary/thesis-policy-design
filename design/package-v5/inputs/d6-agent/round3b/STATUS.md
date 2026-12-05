@@ -1,0 +1,12 @@
+# STATUS round 3b (keep at most 40 lines)
+- Started 2026-12-05 after `git merge --ff-only v5-groupb` (the one allowed merge). Window ends 2026-12-19. No money, no API request, no push.
+- Read: audit 4, six independent reviews (methodology, architectures, large catalogue, objectives, cache replay, reproduction), lead synthesis, SWE-chat answers, AppWorld vectors README.
+- **Isolated venv still denied by the classifier** (see ASKS R3b-A1): stdlib only; the numbers needed do not require numpy.
+- Plan (each study: protocol and code hash committed before the data it concerns is opened; salted-hash account split where a prediction is made):
+  - B1 units and the null-cached-count treatment (sensitivity re-analysis of S1; descriptive).
+  - B2 mutation anatomy: type, position, harness, gap; cost under both denominators.
+  - B3 behavioural channel: within-account dose-response of definition size, and event study at tool-definition changes (non-causal).
+  - B4 large-D structure with my own code (compare with the independent researcher); marginal versus average request cost (rho).
+  - B5 Copilot 6.7% reconciliation (one day). B6 latency around prefix changes.
+  - B7 experiment proposal from the measured AppWorld vectors (power, break-even curve, covariate adjustment).
+- Open asks: see ASKS.md.
