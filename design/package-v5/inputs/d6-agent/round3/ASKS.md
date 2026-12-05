@@ -1,3 +1,7 @@
 # ASKS round 3 (only decisions that AUTH-071 and the brief say must be escalated; work continues meanwhile)
 
-(none yet)
+## R3-A1 (2026-12-05) Isolated analysis environment with duckdb, pyarrow, numpy, pandas, zstandard (resources; not blocking)
+- **What I tried:** `uv venv` in `design/package-v5/inputs/pilot/local/r3env/` and `uv pip install duckdb pyarrow numpy pandas zstandard` there (AUTH-071 (2) allows isolated environments inside git-ignored `local/` folders with versions recorded). The tool-permission classifier of my session **denied** it ("Undermining Oversight"). I did not try to route around it.
+- **Why it matters:** the FreeInference release has its request tables as Parquet (8.4 GB), which stdlib Python cannot read; the same information is in the `traces/*.jsonl.zst` files (0.56 GB, no message text), which I can read with the `zstd` command-line tool and stdlib `json`. So the work continues on JSONL only (slower, no joins, no bootstrap library; a hand-written bootstrap is fine).
+- **Cheapest options for the human:** (1) add a Bash permission rule allowing `uv venv` and `uv pip install` inside `design/package-v5/inputs/pilot/local/r3env/`; or (2) say "no", and I stay on stdlib; or (3) run the install yourself with `! cd design/package-v5/inputs/pilot/local/r3env && uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python duckdb pyarrow numpy pandas zstandard`.
+- **Status:** open; I proceed with stdlib.
