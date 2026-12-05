@@ -1,0 +1,79 @@
+selftest ok
+pd: 2441 result rows, 120 summaries (write cost 2023 bill-shaped units each), 2737 requests logged
+
+######## family C; scenarios per arm: N:120, APP:120, OVR:120, EXP:120, FOR:120, POP:120
+arm     n                        hit                      calls  tokens  prompt cost r=.05 cost+write  trunc
+N     120     0.133 (0.075 to 0.200)     0.000 (0.000 to 0.000)     562     286       1740       1740      0
+APP   120     0.908 (0.842 to 0.967)     0.000 (0.000 to 0.000)     855     607       2000       2000      0
+OVR   120     0.767 (0.592 to 0.925)     0.000 (0.000 to 0.000)     467     336       1079       1079      0
+EXP   120     0.867 (0.742 to 0.958)     0.000 (0.000 to 0.000)     682     451       1718       1718      0
+FOR   120     0.125 (0.042 to 0.217)     0.000 (0.000 to 0.000)    1112     607       3283       3283      0
+POP   120     0.275 (0.133 to 0.425)     0.000 (0.000 to 0.000)     951     310       3593       3593      1
+paired differences (first minus second): n; all | without sessions truncated in either arm; calls; cost r=0.05 (SUM with its write cost in the last column of the table above)
+  APP - N: n=120 hit +0.775 (+0.708 to +0.850) | n=120 +0.775 (+0.708 to +0.850); calls +0.000 (+0.000 to +0.000); cost +259.854 (-127.875 to +672.271); rescue 93.0, harm 0.0
+  OVR - N: n=120 hit +0.633 (+0.467 to +0.792) | n=120 +0.633 (+0.467 to +0.792); calls +0.000 (+0.000 to +0.000); cost -661.000 (-990.000 to -308.625); rescue 78.0, harm 2.0
+  EXP - N: n=120 hit +0.733 (+0.608 to +0.842) | n=120 +0.733 (+0.608 to +0.842); calls +0.000 (+0.000 to +0.000); cost -22.292 (-362.604 to +326.062); rescue 88.0, harm 0.0
+  POP - N: n=120 hit +0.142 (-0.025 to +0.317) | n=119 +0.143 (-0.025 to +0.317); calls +0.000 (+0.000 to +0.000); cost +1853.167 (+1136.625 to +2671.250); rescue 27.0, harm 10.0
+  FOR - N: n=120 hit -0.008 (-0.117 to +0.108) | n=120 -0.008 (-0.117 to +0.108); calls +0.000 (+0.000 to +0.000); cost +1543.604 (+1069.292 to +2023.125); rescue 13.0, harm 14.0
+  APP - FOR: n=120 hit +0.783 (+0.642 to +0.908) | n=120 +0.783 (+0.642 to +0.908); calls +0.000 (+0.000 to +0.000); cost -1283.750 (-1853.312 to -703.208); rescue 97.0, harm 3.0
+  APP - POP: n=120 hit +0.633 (+0.442 to +0.817) | n=119 +0.630 (+0.437 to +0.812); calls +0.000 (+0.000 to +0.000); cost -1593.312 (-2558.750 to -693.292); rescue 82.0, harm 6.0
+  APP - EXP: n=120 hit +0.042 (-0.025 to +0.133) | n=120 +0.042 (-0.025 to +0.133); calls +0.000 (+0.000 to +0.000); cost +282.146 (+26.896 to +604.604); rescue 9.0, harm 4.0
+  APP - OVR: n=120 hit +0.142 (+0.000 to +0.300) | n=120 +0.142 (+0.000 to +0.300); calls +0.000 (+0.000 to +0.000); cost +920.854 (+543.375 to +1307.854); rescue 22.0, harm 5.0
+  EXP - OVR: n=120 hit +0.100 (-0.025 to +0.242) | n=120 +0.100 (-0.025 to +0.242); calls +0.000 (+0.000 to +0.000); cost +638.708 (+407.062 to +870.792); rescue 16.0, harm 4.0
+  EXP - POP: n=120 hit +0.592 (+0.367 to +0.783) | n=119 +0.588 (+0.361 to +0.783); calls +0.000 (+0.000 to +0.000); cost -1875.458 (-2777.396 to -1075.979); rescue 79.0, harm 8.0
+  -- drifting users: hit by arm: N 0.100 (0.017 to 0.183), APP 0.883 (0.767 to 0.983), OVR 0.850 (0.600 to 1.000), EXP 0.817 (0.567 to 1.000), FOR 0.217 (0.050 to 0.383), POP 0.433 (0.217 to 0.667)
+     APP - EXP: +0.067 (-0.050 to +0.217) (n=60)
+     APP - OVR: +0.033 (-0.067 to +0.183) (n=60)
+     EXP - OVR: -0.033 (-0.083 to +0.000) (n=60)
+     APP - FOR: +0.667 (+0.417 to +0.900) (n=60)
+     APP - N: +0.783 (+0.683 to +0.883) (n=60)
+  -- stable users: hit by arm: N 0.167 (0.083 to 0.267), APP 0.933 (0.850 to 1.000), OVR 0.683 (0.417 to 0.933), EXP 0.917 (0.867 to 0.967), FOR 0.033 (0.000 to 0.083), POP 0.117 (0.017 to 0.233)
+     APP - EXP: +0.017 (-0.050 to +0.083) (n=60)
+     APP - OVR: +0.250 (+0.017 to +0.517) (n=60)
+     EXP - OVR: +0.233 (+0.000 to +0.483) (n=60)
+     APP - FOR: +0.900 (+0.833 to +0.967) (n=60)
+     APP - N: +0.767 (+0.667 to +0.867) (n=60)
+
+######## family A; scenarios per arm: N:120, RAW:120, QA:120, SUM:120, QAT:120
+arm     n                        hit                      calls                      stale                   needless  tokens  prompt cost r=.05 cost+write  trunc
+N     120     0.325 (0.258 to 0.400)     0.000 (0.000 to 0.000)     0.000 (0.000 to 0.000)     0.675 (0.600 to 0.742)     266     181        652        652      0
+RAW   120     1.000 (1.000 to 1.000)     1.000 (1.000 to 1.000)     0.000 (0.000 to 0.000)     0.000 (0.000 to 0.000)    2260    2052       2399       2399      0
+QA    120     1.000 (1.000 to 1.000)     1.000 (1.000 to 1.000)     0.000 (0.000 to 0.000)     0.000 (0.000 to 0.000)     834     649       1376       1376      0
+SUM   120     1.000 (1.000 to 1.000)     1.000 (1.000 to 1.000)     0.000 (0.000 to 0.000)     0.000 (0.000 to 0.000)     769     564       1422       3444      0
+QAT   120     0.967 (0.933 to 0.992)     0.675 (0.667 to 0.692)     0.033 (0.008 to 0.067)     0.000 (0.000 to 0.000)     804     581       1578       1578      0
+paired differences (first minus second): n; all | without sessions truncated in either arm; calls; cost r=0.05 (SUM with its write cost in the last column of the table above)
+  RAW - N: n=120 hit +0.675 (+0.600 to +0.742) | n=120 +0.675 (+0.600 to +0.742); calls +1.000 (+1.000 to +1.000); cost +1746.815 (+1712.220 to +1781.872); rescue 81, harm 0.0
+  QA - N: n=120 hit +0.675 (+0.600 to +0.742) | n=120 +0.675 (+0.600 to +0.742); calls +1.000 (+1.000 to +1.000); cost +723.376 (+683.089 to +765.927); rescue 81, harm 0.0
+  SUM - N: n=120 hit +0.675 (+0.600 to +0.742) | n=120 +0.675 (+0.600 to +0.742); calls +1.000 (+1.000 to +1.000); cost +2791.938 (+2760.113 to +2824.293); rescue 81, harm 0.0
+  QAT - N: n=120 hit +0.642 (+0.558 to +0.717) | n=120 +0.642 (+0.558 to +0.717); calls +0.675 (+0.667 to +0.692); cost +925.765 (+862.189 to +1001.846); rescue 81.0, harm 4.0
+  QA - RAW: n=120 hit +0.000 (+0.000 to +0.000) | n=120 +0.000 (+0.000 to +0.000); calls +0.000 (+0.000 to +0.000); cost -1023.439 (-1062.378 to -986.239); rescue 0, harm 0
+  SUM - QA: n=120 hit +0.000 (+0.000 to +0.000) | n=120 +0.000 (+0.000 to +0.000); calls +0.000 (+0.000 to +0.000); cost +2068.562 (+2031.413 to +2104.599); rescue 0, harm 0
+  SUM - RAW: n=120 hit +0.000 (+0.000 to +0.000) | n=120 +0.000 (+0.000 to +0.000); calls +0.000 (+0.000 to +0.000); cost +1045.123 (+1013.520 to +1076.084); rescue 0, harm 0
+  QAT - QA: n=120 hit -0.033 (-0.067 to -0.008) | n=120 -0.033 (-0.067 to -0.008); calls -0.325 (-0.333 to -0.308); cost +202.389 (+123.827 to +294.722); rescue 0.0, harm 4
+  -- gap 1 days: N hit 0.12 calls 0.00, RAW hit 1.00 calls 1.00, QA hit 1.00 calls 1.00, SUM hit 1.00 calls 1.00, QAT hit 0.90 calls 0.03
+     QAT - QA hit: -0.100 (-0.200 to -0.025) (n=40)
+     QA - RAW hit: +0.000 (+0.000 to +0.000) (n=40)
+  -- gap 3 days: N hit 0.25 calls 0.00, RAW hit 1.00 calls 1.00, QA hit 1.00 calls 1.00, SUM hit 1.00 calls 1.00, QAT hit 1.00 calls 1.00
+     QAT - QA hit: +0.000 (+0.000 to +0.000) (n=40)
+     QA - RAW hit: +0.000 (+0.000 to +0.000) (n=40)
+  -- gap 8 days: N hit 0.60 calls 0.00, RAW hit 1.00 calls 1.00, QA hit 1.00 calls 1.00, SUM hit 1.00 calls 1.00, QAT hit 1.00 calls 1.00
+     QAT - QA hit: +0.000 (+0.000 to +0.000) (n=40)
+     QA - RAW hit: +0.000 (+0.000 to +0.000) (n=40)
+  baselines: always trust the saved answer is right in 0.675 of scenarios; always ask/check in 0.325
+
+######## family B; scenarios per arm: N:120, QA:120, QAT:120
+arm     n                        hit                      calls                      stale  tokens  prompt cost r=.05 cost+write  trunc
+N     120     1.000 (1.000 to 1.000)     1.000 (1.000 to 1.000)     0.000 (0.000 to 0.000)     357     279        592        592      0
+QA    120     1.000 (1.000 to 1.000)     1.000 (1.000 to 1.000)     0.000 (0.000 to 0.000)     475     350        872        872      0
+QAT   120     0.942 (0.908 to 0.975)     0.667 (0.667 to 0.667)     0.058 (0.025 to 0.092)     418     332        697        697      0
+paired differences (first minus second): n; all | without sessions truncated in either arm; calls; cost r=0.05 (SUM with its write cost in the last column of the table above)
+  QA - N: n=120 hit +0.000 (+0.000 to +0.000) | n=120 +0.000 (+0.000 to +0.000); calls +0.000 (+0.000 to +0.000); cost +280.712 (+265.485 to +296.108); rescue 0, harm 0
+  QAT - N: n=120 hit -0.058 (-0.092 to -0.025) | n=120 -0.058 (-0.092 to -0.025); calls -0.333 (-0.333 to -0.333); cost +105.714 (+99.437 to +112.151); rescue 0.0, harm 7
+  QAT - QA: n=120 hit -0.058 (-0.092 to -0.025) | n=120 -0.058 (-0.092 to -0.025); calls -0.333 (-0.333 to -0.333); cost -174.998 (-191.907 to -157.497); rescue 0.0, harm 7
+  -- gap 1 days: N hit 1.00 calls 1.00, QA hit 1.00 calls 1.00, QAT hit 0.82 calls 0.00
+     QAT - QA hit: -0.175 (-0.275 to -0.075) (n=40)
+  -- gap 3 days: N hit 1.00 calls 1.00, QA hit 1.00 calls 1.00, QAT hit 1.00 calls 1.00
+     QAT - QA hit: +0.000 (+0.000 to +0.000) (n=40)
+  -- gap 8 days: N hit 1.00 calls 1.00, QA hit 1.00 calls 1.00, QAT hit 1.00 calls 1.00
+     QAT - QA hit: +0.000 (+0.000 to +0.000) (n=40)
+  baseline: always trust the saved answer is right in 0.667; always call the tool is right whenever the tool is right (1.000)
