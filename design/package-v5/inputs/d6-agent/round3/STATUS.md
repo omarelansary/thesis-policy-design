@@ -2,7 +2,7 @@
 
 - Started 2026-12-05 (brief read, `git merge v5-groupb` done). Limit: 14 days, 2026-12-19. Branch `v5-d6`, worktree /home/omar/Documents/thesis-d6. No push, no merge, no money.
 - University API: about 23,297 of 40,000 requests left (16,703 used before round 3); none used in round 3.
-- **Data (public, CC-BY, local git-ignored folders; about 12 GB of the 20 GB cap):** Copilot traces (7 days), FreeInference Agentic Trace (16 weeks), TraceLab v0.0.2. SWE-chat v2 is outside my worktree (ASKS R3-A3). No isolated venv (ASKS R3-A1): stdlib only.
+- **Data (public, CC-BY, local git-ignored folders; about 12 GB of the 20 GB cap [Lead's correction, audit 4: 15.4 GB on disk: Copilot 6.1, FreeInference 9.2, TraceLab 0.1]):** Copilot traces (7 days), FreeInference Agentic Trace (16 weeks), TraceLab v0.0.2. SWE-chat v2 is outside my worktree (ASKS R3-A3). No isolated venv (ASKS R3-A1): stdlib only.
 - **Studies (exploration split looked at, predictions set, protocol and code hash committed, confirmation split opened once):**
   - S1 FreeInference bill shares: DONE `R3-R1` (definitions 5.4% of the pooled bill; oracle exposure ceiling 3.7%; tool-set mutations 1.2%; 6 of 7 predictions held).
   - S2 Copilot: DONE `R3-R2` (system block at most 4.4%; history plus tool results 69%; 7 of 7 held).
