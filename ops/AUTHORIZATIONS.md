@@ -1026,6 +1026,6 @@ Lead's record (not the human's words): the limits in the row are the lead's read
 Lead's record (not the human's words): the limits in the row are the lead's reading; the human may widen or narrow them.
 
 ## AUTH-071 amendment 2 verbatim human text (typed message of 2026-12-05)
-**INT-T-111** (`requirements/intake/2026-12-05-user-methodology-ownership-formulation-margins-nullcache.md`, body sha256 `d0f08ea8b889...`): the full message is the body of that intake file.
+**INT-T-111** (`requirements/intake/2026-12-05-user-methodology-ownership-formulation-margins-nullcache.md`, body sha256 `9342b068629b...`): the full message is the body of that intake file.
 
 Lead's record (not the human's words): the limits in the row are the lead's reading; the human may widen or narrow them.

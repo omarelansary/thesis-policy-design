@@ -7,7 +7,7 @@ supplied_utc: "2026-12-05 (time of day not recorded)"
 form: "message"
 stated_nature: "Objective framing (working, not frozen), request to investigate formulations, margins, prior work, existing paired outcomes, power, sample sizes and costs, to investigate the semantics of null cached counts, and to prepare provisional designs and conditional budgets; no paid or university-API execution"
 caveats: "Read by the lead as: (1) D6 has the continuation prompt and proceeds independently; (2) the lead owns the cross-workstream questions (objective formulation, margins and power, null-cache semantics, provisional designs and conditional budgets) and may commission independent researchers, including literature on margins and prior work, reanalysis of existing data and existing paired task outcomes; (3) accuracy preservation is treated as an essential condition in the working formulation, which is explicitly not frozen; (4) the human selects no margin or budget cap yet; (5) no paid, OpenRouter or university-API execution; all AUTH-071 hard limits stay (no pilot, no recruitment, no push, no SWE-chat access for agents, no edits to settings or hooks)."
-body_sha256: "d0f08ea8b88977ff6c52389b38daa1c125808ac392e7347f0f4e4e66d0d1d6ae"
+body_sha256: "9342b068629b508e982a23316cfd0321024db449214d46d521349a7eebb4751b"
 ---
 <<<BEGIN-VERBATIM
 D6 has received the continuation prompt. Let it proceed independently under its existing scientific ownership.
