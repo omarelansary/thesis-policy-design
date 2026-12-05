@@ -1,0 +1,37 @@
+half A: session records 8831; events (clean windows) 700 from 69 accounts; control strata 70
+
+== increase (post/pre definition tokens >= 1.2): events 197, accounts 37 ==
+  DiD ln(1+completion) per request: -0.0601 (-0.2270 to +0.1777) n=197
+  DiD tool calls per request: +0.1573 (+0.0424 to +0.4079) n=197
+  DiD tool-error share of calls: -0.0191 (-0.0482 to +0.0119) n=195
+  DiD session ends within 20 requests of the event: +0.0202 (-0.0473 to +0.1083) n=197
+
+== decrease (<= 1/1.2): events 88, accounts 22 ==
+  DiD ln(1+completion) per request: +0.1344 (+0.0391 to +0.2814) n=88
+  DiD tool calls per request: +0.3187 (+0.0544 to +0.5183) n=88
+  DiD tool-error share of calls: +0.1495 (-0.0075 to +0.2814) n=87
+  DiD session ends within 20 requests of the event: +0.2969 (+0.0091 to +0.5486) n=88
+
+== small change: events 415, accounts 51 ==
+  DiD ln(1+completion) per request: -0.0245 (-0.1134 to +0.0921) n=415
+  DiD tool calls per request: +0.1671 (+0.0897 to +0.2689) n=415
+  DiD tool-error share of calls: +0.0422 (+0.0140 to +0.0866) n=412
+  DiD session ends within 20 requests of the event: +0.1522 (+0.0583 to +0.2843) n=415
+
+== contrast with the small-change group as placebo (same accounts resampled together; group minus small change) ==
+  increase minus small change, ln(1+completion) per request: -0.0356 (-0.2079 to +0.1927)
+  increase minus small change, tool calls per request: -0.0098 (-0.1634 to +0.2467)
+  increase minus small change, tool-error share of calls: -0.0612 (-0.1098 to -0.0238)
+  increase minus small change, session ends within 20 requests of the event: -0.1320 (-0.2628 to -0.0082)
+  decrease minus small change, ln(1+completion) per request: +0.1589 (-0.0049 to +0.3280)
+  decrease minus small change, tool calls per request: +0.1516 (-0.1635 to +0.4021)
+  decrease minus small change, tool-error share of calls: +0.1073 (-0.0587 to +0.2421)
+  decrease minus small change, session ends within 20 requests of the event: +0.1447 (-0.1972 to +0.4046)
+
+== Part 2: within (account, harness) dose-response of ln(median definition tokens) on session outcomes ==
+  [account x harness] ln(requests): slope per unit ln D +0.1416 (+0.0424 to +0.4388); sessions in groups 7595, groups 197, accounts 133; SD of ln D across sessions 1.33
+  [account x harness] mean ln(1+completion): slope per unit ln D -0.0553 (-0.1518 to -0.0172); sessions in groups 7595, groups 197, accounts 133; SD of ln D across sessions 1.33
+  [account x harness] tool-error rate: slope per unit ln D -0.0021 (-0.0187 to +0.0042); sessions in groups 7595, groups 197, accounts 133; SD of ln D across sessions 1.33
+  [account x harness x first model] ln(requests): slope per unit ln D +0.1735 (+0.0383 to +0.5288); sessions in groups 7502, groups 386, accounts 127; SD of ln D across sessions 1.33
+  [account x harness x first model] mean ln(1+completion): slope per unit ln D -0.0480 (-0.1333 to +0.0153); sessions in groups 7502, groups 386, accounts 127; SD of ln D across sessions 1.33
+  [account x harness x first model] tool-error rate: slope per unit ln D -0.0030 (-0.0175 to +0.0054); sessions in groups 7502, groups 386, accounts 127; SD of ln D across sessions 1.33
