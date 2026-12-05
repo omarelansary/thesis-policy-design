@@ -1,0 +1,21 @@
+day dirs 5; shards 561; sessions 279223; llm calls 8579148; calls with result not Success: 113245; initiators {'agent': 7517631, 'user': 1048012, '': 13505}
+calls per session: median 11, mean 30.7, p90 80, p99 265; share of sessions by length bin: 1-15: 0.56, 16-60: 0.29, 61-inf: 0.14
+tool calls per session: median 9, mean 28.6; sessions with no tool call: 0.32; distinct tool names per session: median 4, p90 10; distinct names overall 2396; top-5 names share of calls 0.74
+System segment tokens (first call and later): median 4091, p90 8297; first-call prompt tokens: median 13687, p90 106506
+cached share of prompt tokens (pooled): 85.4% (85.2 to 85.6)
+
+== Bill shares by segment type (pooled; prefix-order allocation of cached tokens; output weight 5) ==
+  (r=0.1, w=1.25): output 12.5% (12.3 to 12.7); System 4.4% (4.4 to 4.5); UserMessage 0.7% (0.6 to 0.7); History 47.6% (47.3 to 48.0); FunctionCalls 21.1% (20.9 to 21.3); Context 4.7% (4.6 to 4.9); IdeState 0.4% (0.4 to 0.4); Instructions 1.9% (1.8 to 1.9)
+  (r=0.1, w=1.0): output 14.2% (14.0 to 14.4); System 4.5% (4.4 to 4.5); UserMessage 0.6% (0.6 to 0.7); History 47.0% (46.7 to 47.3); FunctionCalls 20.5% (20.3 to 20.6); Context 4.5% (4.4 to 4.7); IdeState 0.4% (0.4 to 0.4); Instructions 1.9% (1.8 to 1.9)
+  (r=0.05, w=1.25): output 14.5% (14.3 to 14.7); System 3.9% (3.9 to 4.0); UserMessage 0.7% (0.6 to 0.7); History 45.8% (45.5 to 46.2); FunctionCalls 21.1% (20.8 to 21.3); Context 4.9% (4.8 to 5.0); IdeState 0.4% (0.4 to 0.4); Instructions 1.7% (1.7 to 1.8)
+  share of the whole bill (0.1, 1.25) in sessions of each length: 1-15: 0.09, 16-60: 0.27, 61-inf: 0.64
+  by session length at (0.1, 1.25): share of the bill in System (upper bound for any tool-definition share) | FunctionCalls (tool results) | History
+    1-15: System 6.8% (6.7 to 6.9) | FunctionCalls 9.8% (9.6 to 10.0) | History 50.3% (49.9 to 50.7)
+    16-60: System 4.9% (4.8 to 4.9) | FunctionCalls 22.9% (22.6 to 23.1) | History 41.7% (41.2 to 42.1)
+    61-inf: System 3.9% (3.8 to 3.9) | FunctionCalls 22.0% (21.7 to 22.3) | History 49.7% (49.3 to 50.2)
+
+== Gap between consecutive calls of a session (previous call's end to this call's start; includes tool time) ==
+  gap 0-30 s: calls 7108933 (0.857 of calls with a predecessor), mean cached share 0.897, share with zero cached tokens 0.039
+  gap 30-300 s: calls 863182 (0.104 of calls with a predecessor), mean cached share 0.766, share with zero cached tokens 0.105
+  gap 300-3600 s: calls 275358 (0.033 of calls with a predecessor), mean cached share 0.210, share with zero cached tokens 0.585
+  gap 3600-inf s: calls 52452 (0.006 of calls with a predecessor), mean cached share 0.067, share with zero cached tokens 0.714

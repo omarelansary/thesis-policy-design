@@ -1,0 +1,24 @@
+half=odd: users 29, sessions 5235, rounds 388600; sessions by provider {'claude': 3315, 'codex': 1920}
+rounds per session: median 14, p90 123
+
+sessions with no non-core tool: 0.78; share of distinct non-core names (per session) that are MCP: 0.00
+== Recurrence of a session's non-core tool names (share of the session's names seen before in the scope; pooled over names, user-cluster bootstrap) ==
+  seen in the SAME USER'S earlier sessions (any project): 0.919 (0.855 to 0.944) n=2707
+  seen in the same user's earlier sessions of the SAME PROJECT (Claude rows): 0.873 (0.798 to 0.913) n=2078
+  seen in the same user's earlier sessions but NOT in the same project's: 0.077 (0.043 to 0.133) n=2078
+  seen in OTHER users' earlier sessions: 0.831 (0.743 to 0.966) n=2729
+  never seen before by anyone in this half (first appearance): 0.030 (0.012 to 0.061) n=2729
+
+== Top-3 seeds by session count from each history; per-session coverage (share of the session's non-core names in the seeds) and precision (share of seeds used); sessions with a non-empty seed list ==
+  glob : coverage 0.314 (0.212 to 0.456) n=1129; precision 0.222 (0.149 to 0.336) n=1129
+  user : coverage 0.677 (0.587 to 0.779) n=1111; precision 0.504 (0.425 to 0.595) n=1111
+  proj : coverage 0.731 (0.640 to 0.840) n=800; precision 0.591 (0.511 to 0.660) n=800
+  paired coverage difference, own-user seeds minus other-users' seeds (sessions where both lists are non-empty): 0.368 (0.163 to 0.562) n=1100
+  paired coverage difference, own-project seeds minus own-user seeds (Claude sessions with a project history): 0.041 (0.003 to 0.075) n=800
+
+== Accounting checks on Claude rounds (177610 consecutive pairs) ==
+  prefix continuity prefix_t / input_(t-1): median 1.000, p10 0.999, p90 1.000; share within [0.98, 1.02]: 0.943
+  gap 0-30 s (previous round's last event to this round's first event): rounds 135301, share where less than half of the previous prompt was read from cache (cache lost) 0.008
+  gap 30-300 s (previous round's last event to this round's first event): rounds 25359, share where less than half of the previous prompt was read from cache (cache lost) 0.019
+  gap 300-3600 s (previous round's last event to this round's first event): rounds 6219, share where less than half of the previous prompt was read from cache (cache lost) 0.703
+  gap 3600-inf s (previous round's last event to this round's first event): rounds 1063, share where less than half of the previous prompt was read from cache (cache lost) 0.982

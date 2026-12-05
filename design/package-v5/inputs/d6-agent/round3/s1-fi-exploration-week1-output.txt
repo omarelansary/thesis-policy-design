@@ -1,0 +1,43 @@
+files 1; sessions (incl. nested) 125; users 8; requests 10738; harnesses {'hermes': 28, 'cline': 15, 'kilo': 46, 'opencode': 31, 'pi': 5}
+top models by requests: [('glm-5.1', 6661), ('minimax-m2.7', 2070), ('deepseek-v4-pro', 1039), ('glm-5-turbo', 946), ('minimax-m2.5', 22)]
+requests per session: median 25, mean 85.9, p90 211; share of sessions by length bin: 1-15: 0.39, 16-60: 0.31, 61-inf: 0.30
+tool-definition tokens per request: median 7221, mean 7674, p90 14809; exposed names per request: median 26.0, p90 39
+share of requests with zero definition tokens: 0.05
+
+== Token shares of the prompt (pooled, ratio of sums, user-cluster bootstrap) ==
+  role system           : 4.0% (2.1 to 8.5)   (tiktoken counts over provider prompt tokens; may not sum to 1)
+  role user             : 4.2% (1.2 to 6.0)   (tiktoken counts over provider prompt tokens; may not sum to 1)
+  role assistant        : 27.2% (20.4 to 31.6)   (tiktoken counts over provider prompt tokens; may not sum to 1)
+  role tool             : 57.8% (46.8 to 60.4)   (tiktoken counts over provider prompt tokens; may not sum to 1)
+  role tool_definitions : 8.8% (4.4 to 19.8)   (tiktoken counts over provider prompt tokens; may not sum to 1)
+  cached share of prompt tokens: 81.3% (74.5 to 94.4)
+
+== Bill shares at (r, w) = (0.1, 1.25), (0.1, 1.0), (0.05, 1.25); output weight 5 ==
+  (r=0.1, w=1.25): tool definitions share of the bill 7.5% (3.0 to 27.4); definitions of tools never called in the session (upper bound of an oracle exposure saving, equal weight per name) 6.3% (2.5 to 23.3)
+  (r=0.1, w=1.0): tool definitions share of the bill 7.5% (3.1 to 26.1); definitions of tools never called in the session (upper bound of an oracle exposure saving, equal weight per name) 6.2% (2.6 to 22.1)
+  (r=0.05, w=1.25): tool definitions share of the bill 7.3% (2.7 to 29.5); definitions of tools never called in the session (upper bound of an oracle exposure saving, equal weight per name) 6.2% (2.2 to 25.3)
+  by session length (requests): definitions share at (0.1, 1.25) [pooled over sessions of that length]
+    1-15: 49.8% (13.0 to 64.4) (5 users)
+    16-60: 30.8% (11.9 to 44.7) (7 users)
+    61-inf: 4.7% (2.3 to 16.7) (5 users)
+  share of the whole bill (0.1, 1.25) that sits in sessions of each length: 1-15: 0.02, 16-60: 0.08, 61-inf: 0.90
+  per-user definitions share of the bill (0.1, 1.25), each user equal weight: median 0.139, p25 0.085, p75 0.316 (users 8)
+  session-level definitions share at (0.1, 1.25): median 0.152, p25 0.076, p75 0.423; share of sessions with share above 0.25: 0.38
+  per-session unused fraction of exposed names: median 0.83, mean 0.77 (sessions with at least one name: 118)
+
+== By harness (definitions share of the bill at (0.1, 1.25); unused-defs upper bound) ==
+  kilo           sessions    46 users    2: defs 31.5% (15.3 to 31.6); unused 26.4% (8.3 to 26.5)
+  opencode       sessions    31 users    2: defs 8.4% (7.5 to 8.5); unused 6.3% (3.0 to 6.6)
+  hermes         sessions    28 users    2: defs 10.6% (8.5 to 13.8); unused 7.1% (6.4 to 8.2)
+  cline          sessions    15 users    1: defs 2.0% (2.0 to 2.0); unused 1.7% (1.7 to 1.7)
+  pi             sessions     5 users    2: defs 33.7% (28.6 to 37.8); unused 32.5% (27.2 to 36.8)
+
+== Mutations (the input changed other than by append) ==
+  causes: {'injection': 192, 'tool_definitions': 59, 'dropped_turns': 848, 'other': 187, 'system_prompt': 32, 'tool_result': 12, 'compaction': 5} ; requests with a switch: 33
+  tool-definition mutations: 59; cache tokens lost at those requests (previous cached minus cached, floor 0) valued at (w - r) = 2861753 units; share of the total bill at (0.1, 1.25): 0.9% (0.5 to 2.2)
+
+== Idle gap before a request against the cached share of its prompt ==
+  gap 0-30 s: requests 8981, mean cached share 0.800
+  gap 30-300 s: requests 1279, mean cached share 0.752
+  gap 300-3600 s: requests 280, mean cached share 0.625
+  gap 3600-inf s: requests 73, mean cached share 0.154
