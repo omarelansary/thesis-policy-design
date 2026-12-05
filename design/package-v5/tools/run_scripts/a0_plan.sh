@@ -16,7 +16,7 @@ TASKFILE=design/package-v5/inputs/main/MAIN-TASKS.json
 RUNS=${MAIN_RUNS:-design/package-v5/inputs/pilot/local/runs-scads}
 DONE=${MAIN_DONE:-design/package-v5/inputs/pilot/local/a0-done}
 LOCK=${MAIN_LOCK:-/tmp/a0_plan.lock}
-CAP=${MAIN_CAP:-15}
+CAP=${MAIN_CAP:-40}
 export MAIN_DIR=${MAIN_DIR:-design/package-v5/inputs/a0} MAIN_HARNESS=v5_pilot_scads_h.py MAIN_RUNS=$RUNS MAIN_LEDGER=${MAIN_LEDGER:-design/package-v5/inputs/pilot/local/ledger-scads-h.jsonl}
 export MAIN_TASKS=${MAIN_TASKS:-$TASKFILE}
 T=design/package-v5/tools; export MAIN_PIN_EXTRA=${MAIN_PIN_EXTRA-a0_preflight.py=$T/a0_preflight.py,a0_plan.sh=$T/run_scripts/a0_plan.sh,pilot_run_scads_h.sh=$T/run_scripts/pilot_run_scads_h.sh,a0_analyze.py=$T/a0_analyze.py,groupb_analyze.py=$T/groupb_analyze.py,plan_preflight.py=$T/plan_preflight.py,A0-CONTROL-TASKS.json=design/package-v5/inputs/a0/A0-CONTROL-TASKS.json,A0-PROTOCOL.md=design/package-v5/inputs/a0/A0-PROTOCOL.md}
