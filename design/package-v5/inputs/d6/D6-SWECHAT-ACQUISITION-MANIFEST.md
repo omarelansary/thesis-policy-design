@@ -47,3 +47,6 @@ Isolated virtual environment `design/package-v5/inputs/pilot/local/swechat/.venv
 
 ## 7. Next
 Suitability assessment and recommendation: `D6-SWECHAT-SUITABILITY.md`. No experiment, no API request and no round-3 charter yet (AUTH-070).
+
+## 8. Public tool catalogue added (AUTH-070 amendment 2)
+`automatelab/mcp-servers-tool-catalog` (Hugging Face, CC-BY-4.0 for its additions; 3.2 MB: `data/servers.parquet`, `data/tools.parquet`) downloaded with `hf download` into `design/package-v5/inputs/pilot/local/mcp-public/` (Git-ignored through the `local/` line in `.git/info/exclude`; not tracked). Used only to measure how much observed MCP use can be tied to public definitions (name and alias matching, counts only). Further scripts `p11` to `p19` in `design/package-v5/tools/d6_swechat/`.
