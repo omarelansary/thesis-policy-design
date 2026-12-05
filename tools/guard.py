@@ -36,7 +36,7 @@ PARENT = re.compile(
     r"(?:" + _drive + r":|/" + _drive + r")" + "".join(r"[\\/]+" + re.escape(p) for p in WS.parent.parts[1:])
     + r"(?![\\/]+" + re.escape(WS.name) + r"(?![\w.-]))", re.I)
 DOTDOT = re.compile(r"(^|[\s\"'=(])\.\.(?=[\\/\s;&|)\"']|$)")
-SCRATCH = re.compile(r"[\\/]AppData[\\/]Local[\\/]Temp[\\/]claude[\\/]", re.I)
+SCRATCH = re.compile(r"[\\/]AppData[\\/]Local[\\/]Temp[\\/]claude[\\/]|^/tmp/claude-\d+/", re.I)
 ALWAYS_IMMUTABLE = ["evidence/governing/**", "evidence/sources.json", "evidence/restricted.json", "evidence/origin-index.tsv",
                     "config/origin.json", ".git/**", ".claude/settings.local.json"]
 CREATE_ONLY = ["requirements/intake/20*"]  # recorded intake texts: a new file may be created, an existing one may not be changed (edit tools only)
