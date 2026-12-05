@@ -10,6 +10,6 @@
   - S1b FreeInference recurrence by account: DONE `R3-R4` (own-history seeds cover +0.30 more than others'; S1b-3 falsified, S1b-4 narrowly missed).
   - Regime map and repricing argument: DONE `R3-R5` (exploratory, share validated within one point by length bin; bill under-predicted).
   - Telemetry and ethics design: DONE `R3-D1`. Design memo: DONE `R3-D2`.
-  - Exploratory only, no prediction: tool-size check (`s6`; one-name changes are all about 160 tokens, called and uncalled alike, but the mean per name at session start is 409, so these changes are a few small tools and do not test the equal-weight assumption), first-call size on three Copilot days (`s5`, running).
-- **Next:** read `s5`; evidence register (claim to source and status); optional independent fresh-context check of R3-R1, R3-R4, R3-R5 numbers by a sub-agent (content-free); final report `D6-ROUND3-REPORT.md` (due 2026-12-19; may be earlier).
+  - Exploratory only, no prediction: tool-size check (`s6`; one-name changes are all about 160 tokens, called and uncalled alike, but the mean per name at session start is 409, so these changes are a few small tools and do not test the equal-weight assumption), first-call size on three Copilot days (`s5`, stopped unfinished, no result).
+- **Final report written:** `D6-ROUND3-REPORT.md` (with the evidence register). Remaining: any lead or human correction.
 - **Open asks:** R3-A1 (isolated environment denied), R3-A2 (per-task AppWorld vectors), R3-A3 (SWE-chat content-free queries). None blocks work. Lead's identity for the report message is unresolved.
