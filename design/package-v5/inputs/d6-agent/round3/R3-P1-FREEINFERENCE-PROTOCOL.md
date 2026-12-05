@@ -1,0 +1,30 @@
+# R3-P1: protocol of study S1, Layer-0 accounting on the FreeInference Agentic Trace (written 2026-12-05 BEFORE the confirmation weeks were opened)
+
+Estimation only. Source: Hugging Face `harvardMadsys/freeinference_agentic_trace` (CC-BY-4.0, ungated, no message text; 12,002 sessions, 267 accounts, 14 harnesses, 16 weeks 2026-05-17 to 2026-09-05; models mostly open-weight; no cache-write counter, no outcomes, no accuracy). Fetched with `tools/d6r3_fetch_freeinference.py` (sha256 of every file checked against the LFS listing). Labels [F] [P] [I] [U]. No money, no API request.
+
+## Question (mandate items 1 and 2)
+In real agent sessions, what share of the bill is the tool-definition block, how does that depend on session length, how much of it belongs to tools the session never calls (the ceiling of any exposure policy), what does a change of the exposed tool set cost the cache, and how does an idle gap affect the cached share? This is the first direct, logged measure of "does the tool block dominate real bills" (G1's most dangerous assumption) where the catalogue is recorded per request.
+
+## Data split (the exploration set is fully looked at; the confirmation set is not)
+- **Exploration: week 2026-05-17_2026-05-23** (125 sessions incl. nested, 8 accounts, 10,738 requests). Used to write and debug the analysis code and to choose the predictions below. Its output is in the ledger as **exploratory**.
+- **Confirmation: the 15 other weeks (2026-05-24 to 2026-09-05)**, opened for the first time by one run of `tools/d6r3_fi_analyze.py` after this protocol is committed. The run is made once; reruns are disclosed.
+- Frozen code (sha256 at the time of writing): `d6r3_fi_analyze.py` 10c2b8ee036c85ef6b1ef28a24c205d1b4e73e5b6417db81231c650869eb8285; `d6r3_fi_slim.py` f51f9ef5ca6e99cd92713c23166844d0949d9525132516ecb9b077e2da21dcb4. The slim step projects the traces into compact JSONL without computing a statistic (it drops block ids and tool arguments, flattens nested subagent sessions).
+
+## Accounting (stated, not fitted)
+Per request: cached tokens c* = min(cached, prompt); cost = c*·r + (prompt − c*)·w + 5·completion. Grid (r, w) ∈ {(0.1, 1.25), (0.1, 1.0), (0.05, 1.25)} (primary: (0.1, 1.25)). Tool definitions are rendered first in the prefix (dataset card), so definitions cost = min(c*, defs)·r + (defs − min(c*, defs))·w. "Unused definitions" = definitions' cost × the session's fraction of exposed names never called (equal weight per name; per-tool sizes are not recorded [U]); this is a ceiling for an oracle exposure policy before the cost of loading the tool when it is needed. Tool-set mutation cost = tokens of cache lost at a request whose mutation cause is `tool_definitions` (previous cached − cached, floor 0) × (w − r). Idle gap = start of a request − end of the previous one; cached share by gap bin. Units: sessions (nested subagent sessions are their own rows); uncertainty: bootstrap over accounts (2,000 resamples, seed 1), ratio of sums; each pooled estimate is also given per account (macro) because a few heavy accounts can dominate.
+
+## Predictions (set after the exploration week; the confirmation weeks are unseen)
+- **S1-1 (the tool block does not dominate the pooled bill):** pooled definitions share at (0.1, 1.25) between 4% and 20%. **Falsifier:** the 95% interval's upper end above 25%, or the point estimate below 3%.
+- **S1-2 (session length gradient):** definitions share in sessions of 1 to 15 requests exceeds the share in sessions of 61 or more by at least 10 percentage points (difference of pooled shares, interval above 0). **Falsifier:** difference below 5 points or interval including 0. (Exploration: about 50% against 5%.)
+- **S1-3 (where the bill sits):** sessions of 61 or more requests carry at least 70% of the bill (exploration 90%). **Falsifier:** below 50%. If S1-1 and S1-3 hold, the answer to "does the tool block dominate typical bills" is no for the pooled bill and yes for short sessions, which carry a small part of it.
+- **S1-4 (ceiling of an exposure policy):** unused-definition cost / definition cost between 0.6 and 0.95 (exploration 0.84), so an oracle exposure saving, as a share of the whole bill, is at most about the definitions share times that ratio. **Falsifier:** ratio below 0.5.
+- **S1-5 (changing the exposed set costs the cache):** tool-definition mutations: cache value lost under 3% of the pooled bill (exploration 0.9%); mutations on 0.2% to 2% of requests. **Falsifier:** at or above 3%.
+- **S1-6 (idle gaps):** mean cached share in the 300 to 3,600 s gap bin at least 0.10 below the 0 to 30 s bin, and in the over-3,600 s bin below 0.4 (exploration 0.80, 0.625, 0.154). **Falsifier:** difference below 0.05.
+- **S1-7 (heterogeneity):** among harnesses with at least 5 accounts, the largest definitions share is at least 3 times the smallest. **Falsifier:** below 2 times. (Exploration: 2% to 34% across 5 harnesses, with 1 to 2 accounts each: not usable.)
+- Reported but not predicted: models, per-harness table, share of requests with zero definition tokens, role token shares, the cached share of prompt tokens.
+
+## What I will not conclude
+Anything about accuracy or task success (none is recorded); anything for a harness or model class outside this gateway's 14 harnesses and its mostly open-weight models; the cost of a model's own tool search (a search tool is not identified here unless a name says so, to be checked); a net effect of any exposure policy (a ceiling only); per-user recurrence (round 3, S3). The write ratio w cannot be observed, it is an accounting factor. Definition tokens are counted with `o200k_base`, not the provider's tokenizer.
+
+## Limits stated in advance
+Accounts are consenting volunteers of one free gateway (selection); sessions are reconstructed by linking requests (some may be split or merged); the provider-reported cached count is for the provider's own cache, with provider-specific lifetimes; the bill proxy assumes DPR-0006 weights for every provider.
