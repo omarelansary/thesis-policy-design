@@ -1,0 +1,2 @@
+# STATUS round 3c (2026-12-05)
+Corrections 1 to 7 of the brief are answered in `D6-ROUND3C-REPORT.md`; optional items (a) and (b) done as statements and arithmetic. Null policies: zero, excluded and per provider are shown side by side; imputation retired. Open: events and harness rates against the reproduction (ASK R3c-A1); window sizes (R3c-A2). No money, API, pilot, push, merge, SWE-chat access or edits outside `round3c/` and `tools/d6r3c_*`. Window ends 2026-12-19; I consider the evidence sufficient for this brief and stop unless the lead asks for more.

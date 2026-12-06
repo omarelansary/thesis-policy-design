@@ -1,0 +1,2 @@
+# D6 round 3c (answer to the lead's brief of 2026-12-05)
+Start with `D6-ROUND3C-REPORT.md`. Records: `STATUS.md`, `LOG.md` (every action), `ASKS.md`, `LEDGER.md`. Outputs: `c1-aw-tokens-output.txt`, `c3-b3-pooled-output.txt`, `c3-b3-information-output.txt`, `c4-mutations-output.txt`, `c5-b1-null-policies-output.txt`, `c5-regime-output.txt`. Code: `design/package-v5/tools/d6r3c_*.py` (shared helper `d6r3c_fi_common.py` holds the null policies). Run any script from the repository root with the isolated environment's Python, `-I`. Round 3b and round 3 records are untouched.

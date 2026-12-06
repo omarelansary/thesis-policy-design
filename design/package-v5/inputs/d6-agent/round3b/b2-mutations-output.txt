@@ -1,0 +1,33 @@
+requests 1222199; tool-definition change events 4554 (0.0037 of requests); events with both cached counts non-null 3466
+cost of the loss, share of the whole bill: 0.8% (0.5 to 1.1); share of the INPUT cost only: 0.8% (0.6 to 1.2); upper bound with null cached counted as total loss: 1.2% (0.9 to 1.6)
+
+== by type, all gaps ==
+  add-only: events 1492 (0.33); non-null 1179; cached retained of the previous prompt: median 0.27, p25 0.05, p75 0.96; share of events retaining under 0.2: 0.46; tokens lost per event: 38352
+  remove-only: events 1836 (0.40); non-null 1464; cached retained of the previous prompt: median 0.05, p25 0.00, p75 0.65; share of events retaining under 0.2: 0.67; tokens lost per event: 90471
+  add and remove: events 252 (0.06); non-null 168; cached retained of the previous prompt: median 0.02, p25 0.00, p75 0.14; share of events retaining under 0.2: 0.76; tokens lost per event: 89870
+  same names, other size: events 974 (0.21); non-null 655; cached retained of the previous prompt: median 0.10, p25 0.00, p75 0.51; share of events retaining under 0.2: 0.60; tokens lost per event: 103089
+
+== by type, gap under 30 s ==
+  add-only: events 977 (0.37); non-null 814; cached retained of the previous prompt: median 0.34, p25 0.07, p75 0.95; share of events retaining under 0.2: 0.43; tokens lost per event: 24157
+  remove-only: events 1361 (0.52); non-null 1121; cached retained of the previous prompt: median 0.06, p25 0.00, p75 0.72; share of events retaining under 0.2: 0.66; tokens lost per event: 90378
+  add and remove: events 69 (0.03); non-null 46; cached retained of the previous prompt: median 0.03, p25 0.00, p75 0.12; share of events retaining under 0.2: 0.78; tokens lost per event: 80317
+  same names, other size: events 211 (0.08); non-null 151; cached retained of the previous prompt: median 0.16, p25 0.05, p75 0.66; share of events retaining under 0.2: 0.53; tokens lost per event: 73197
+
+== by type, gap 30 s or more ==
+  add-only: events 515 (0.27); non-null 365; cached retained of the previous prompt: median 0.18, p25 0.02, p75 0.99; share of events retaining under 0.2: 0.52; tokens lost per event: 70009
+  remove-only: events 475 (0.25); non-null 343; cached retained of the previous prompt: median 0.05, p25 0.00, p75 0.44; share of events retaining under 0.2: 0.69; tokens lost per event: 90774
+  add and remove: events 183 (0.09); non-null 122; cached retained of the previous prompt: median 0.01, p25 0.00, p75 0.14; share of events retaining under 0.2: 0.75; tokens lost per event: 93472
+  same names, other size: events 763 (0.39); non-null 504; cached retained of the previous prompt: median 0.09, p25 0.00, p75 0.49; share of events retaining under 0.2: 0.62; tokens lost per event: 112045
+
+== by harness (events with 100 or more; all gaps): events per 1,000 requests | share of events that are remove-only | share of non-null events retaining under 0.2 | loss as share of that harness's whole bill (point) ==
+  hermes: events 1185; per 1,000 requests 4.7; remove-only 0.54; retained under 0.2: 0.65; loss 0.98% of its bill
+  copilot: events 886; per 1,000 requests 24.7; remove-only 0.45; retained under 0.2: 0.26; loss 2.77% of its bill
+  codex: events 647; per 1,000 requests 10.1; remove-only 0.73; retained under 0.2: 0.92; loss 4.76% of its bill
+  opencode: events 640; per 1,000 requests 2.9; remove-only 0.08; retained under 0.2: 0.53; loss 0.55% of its bill
+  pi: events 421; per 1,000 requests 1.4; remove-only 0.11; retained under 0.2: 0.77; loss 0.33% of its bill
+  kilo: events 229; per 1,000 requests 3.3; remove-only 0.36; retained under 0.2: 0.65; loss 0.99% of its bill
+  claude-code: events 174; per 1,000 requests 2.7; remove-only 0.22; retained under 0.2: 0.33; loss 0.12% of its bill
+  openclaw: events 148; per 1,000 requests 11.5; remove-only 0.45; retained under 0.2: 0.55; loss 1.61% of its bill
+  oh-my-pi: events 122; per 1,000 requests 1.6; remove-only 0.18; retained under 0.2: 0.85; loss 0.30% of its bill
+
+concentration: accounts with at least one event 158; top 5 accounts hold 0.42 of events, top 10 0.55

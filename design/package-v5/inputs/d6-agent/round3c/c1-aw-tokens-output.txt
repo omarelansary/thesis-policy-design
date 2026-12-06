@@ -1,0 +1,63 @@
+study | model | arm | tasks | mean requests | mean fresh+write input | mean cache read | mean output (incl. reasoning) | pass rate
+d4 | glm_scads | a1 | 57 | 15.5 | 14439 | 149297 | 9282 | 0.93
+d4 | glm_scads | ca | 57 | 16.4 | 18418 | 137470 | 3443 | 0.95
+d4 | glm_scads | k0 | 57 | 8.4 | 12449 | 679595 | 7468 | 0.93
+d4 | glm_scads | ps | 57 | 10.6 | 16145 | 206372 | 12940 | 0.93
+d5 | ds_scads | a1 | 168 | 15.5 | 20650 | 310653 | 14035 | n/a
+d5 | ds_scads | ca | 168 | 15.7 | 10498 | 127829 | 30169 | n/a
+d5 | ds_scads | k0 | 168 | 9.2 | 12645 | 753543 | 6169 | n/a
+d5 | ds_scads | ps | 168 | 13.1 | 21259 | 320354 | 18739 | n/a
+deepseek | ds_scads | a1 | 57 | 14.5 | 19116 | 254625 | 16001 | 0.82
+deepseek | ds_scads | ca | 57 | 12.7 | 11148 | 81637 | 17650 | 0.96
+deepseek | ds_scads | k0 | 57 | 8.5 | 16974 | 698896 | 10127 | 0.88
+deepseek | ds_scads | ps | 57 | 9.8 | 16334 | 180262 | 14253 | 0.91
+main_groupb | glm | a1 | 57 | 13.0 | 12955 | 114774 | 3989 | 0.79
+main_groupb | glm | ca | 57 | 11.0 | 8917 | 63751 | 816 | 0.93
+main_groupb | glm | h | 57 | 10.3 | 11984 | 105396 | 3472 | 0.81
+main_groupb | glm | k0 | 57 | 6.8 | 39950 | 486219 | 4273 | 0.77
+main_groupb | glm | ks120 | 39 | 7.4 | 43647 | 201984 | 3845 | 0.74
+main_groupb | glm | ks60 | 57 | 7.6 | 34389 | 82787 | 4223 | 0.79
+main_groupb | glm | m | 38 | 8.4 | 13734 | 80529 | 4201 | 0.82
+main_groupb | glm | ps | 57 | 8.3 | 13618 | 57327 | 4129 | 0.86
+main_groupb | mm | a1 | 57 | 11.6 | 30948 | 150181 | 9096 | 0.88
+main_groupb | mm | ca | 57 | 13.8 | 23681 | 198873 | 3393 | 0.93
+main_groupb | mm | h | 57 | 13.1 | 22747 | 219179 | 10649 | 0.74
+main_groupb | mm | k0 | 57 | 11.1 | 39159 | 927588 | 10143 | 0.86
+main_groupb | mm | ks120 | 42 | 11.2 | 36364 | 372373 | 11615 | 0.81
+main_groupb | mm | ks60 | 57 | 10.4 | 25888 | 217353 | 8728 | 0.67
+main_groupb | mm | m | 38 | 11.1 | 21765 | 163267 | 8572 | 0.87
+main_groupb | mm | ps | 57 | 13.2 | 27799 | 200349 | 10047 | 0.82
+
+== arm over A1 (pass 1, matched tasks), ratio of means: requests | prompt tokens (fresh + write + cache read) | output | bill proxy (A: ratio of totals) | SD of ln(arm/A1) per task | SD per task implied by a paired bootstrap of ln(sum arm / sum A1) | tasks for a 95% half-width of 0.10 on each (raw, no design effect) ==
+d4 | glm_scads | ca | n=57 | req 1.05 | prompt 0.95 | output 0.37 | bill 0.65 | SD(mean ln ratio) 0.75 | SD(ratio of totals) 1.22 | tasks 214 vs 575
+d4 | glm_scads | k0 | n=57 | req 0.54 | prompt 4.23 | output 0.80 | bill 1.55 | SD(mean ln ratio) 0.43 | SD(ratio of totals) 0.65 | tasks 72 vs 162
+d4 | glm_scads | ps | n=57 | req 0.68 | prompt 1.36 | output 1.39 | bill 1.34 | SD(mean ln ratio) 0.71 | SD(ratio of totals) 1.71 | tasks 191 vs 1118
+d5 | ds_scads | ca | n=168 | req 1.01 | prompt 0.42 | output 2.15 | bill 1.43 | SD(mean ln ratio) 1.24 | SD(ratio of totals) 2.41 | tasks 586 vs 2222
+d5 | ds_scads | k0 | n=168 | req 0.59 | prompt 2.31 | output 0.44 | bill 0.97 | SD(mean ln ratio) 0.83 | SD(ratio of totals) 2.06 | tasks 266 vs 1627
+d5 | ds_scads | ps | n=168 | req 0.85 | prompt 1.03 | output 1.34 | bill 1.21 | SD(mean ln ratio) 1.06 | SD(ratio of totals) 3.09 | tasks 435 vs 3662
+deepseek | ds_scads | ca | n=57 | req 0.88 | prompt 0.34 | output 1.10 | bill 0.86 | SD(mean ln ratio) 1.15 | SD(ratio of totals) 1.59 | tasks 507 vs 970
+deepseek | ds_scads | k0 | n=57 | req 0.59 | prompt 2.62 | output 0.63 | bill 1.10 | SD(mean ln ratio) 0.89 | SD(ratio of totals) 2.02 | tasks 301 vs 1569
+deepseek | ds_scads | ps | n=57 | req 0.68 | prompt 0.72 | output 0.89 | bill 0.85 | SD(mean ln ratio) 0.73 | SD(ratio of totals) 1.71 | tasks 205 vs 1122
+main_groupb | glm | ca | n=57 | req 0.84 | prompt 0.57 | output 0.20 | bill 0.44 | SD(mean ln ratio) 0.64 | SD(ratio of totals) 0.90 | tasks 158 vs 314
+main_groupb | glm | h | n=57 | req 0.79 | prompt 0.92 | output 0.87 | bill 0.90 | SD(mean ln ratio) 0.32 | SD(ratio of totals) 0.55 | tasks 40 vs 117
+main_groupb | glm | k0 | n=57 | req 0.52 | prompt 4.12 | output 1.07 | bill 2.48 | SD(mean ln ratio) 0.56 | SD(ratio of totals) 0.61 | tasks 122 vs 143
+main_groupb | glm | ks120 | n=39 | req 0.54 | prompt 1.79 | output 1.36 | bill 2.14 | SD(mean ln ratio) 0.40 | SD(ratio of totals) 1.14 | tasks 61 vs 497
+main_groupb | glm | ks60 | n=57 | req 0.58 | prompt 0.92 | output 1.06 | bill 1.44 | SD(mean ln ratio) 0.41 | SD(ratio of totals) 0.54 | tasks 66 vs 110
+main_groupb | glm | m | n=38 | req 0.63 | prompt 0.71 | output 1.01 | bill 0.92 | SD(mean ln ratio) 0.26 | SD(ratio of totals) 0.39 | tasks 26 vs 59
+main_groupb | glm | ps | n=57 | req 0.63 | prompt 0.56 | output 1.04 | bill 0.90 | SD(mean ln ratio) 0.29 | SD(ratio of totals) 0.42 | tasks 31 vs 67
+main_groupb | mm | ca | n=57 | req 1.19 | prompt 1.23 | output 0.37 | bill 0.66 | SD(mean ln ratio) 0.88 | SD(ratio of totals) 1.58 | tasks 295 vs 961
+main_groupb | mm | h | n=57 | req 1.13 | prompt 1.34 | output 1.17 | bill 1.07 | SD(mean ln ratio) 0.46 | SD(ratio of totals) 0.97 | tasks 82 vs 358
+main_groupb | mm | k0 | n=57 | req 0.95 | prompt 5.34 | output 1.12 | bill 2.00 | SD(mean ln ratio) 0.70 | SD(ratio of totals) 0.76 | tasks 190 vs 223
+main_groupb | mm | ks120 | n=42 | req 0.97 | prompt 2.21 | output 1.23 | bill 1.37 | SD(mean ln ratio) 0.65 | SD(ratio of totals) 1.24 | tasks 163 vs 594
+main_groupb | mm | ks60 | n=57 | req 0.90 | prompt 1.34 | output 0.96 | bill 1.00 | SD(mean ln ratio) 0.55 | SD(ratio of totals) 0.65 | tasks 115 vs 160
+main_groupb | mm | m | n=38 | req 0.97 | prompt 1.06 | output 0.95 | bill 0.91 | SD(mean ln ratio) 0.38 | SD(ratio of totals) 0.44 | tasks 56 vs 74
+main_groupb | mm | ps | n=57 | req 1.14 | prompt 1.26 | output 1.10 | bill 1.07 | SD(mean ln ratio) 0.54 | SD(ratio of totals) 0.64 | tasks 114 vs 157
+
+== direction of each component by arm (count of cells where the arm/A1 ratio is below 1 | above 1) ==
+  ca: cells 5; requests down/up 2/3; prompt down/up 4/1; output down/up 3/2; SD(mean ln ratio) 0.64 to 1.24; SD(ratio of totals) 0.90 to 2.41
+  h: cells 2; requests down/up 1/1; prompt down/up 1/1; output down/up 1/1; SD(mean ln ratio) 0.32 to 0.46; SD(ratio of totals) 0.55 to 0.97
+  k0: cells 5; requests down/up 5/0; prompt down/up 0/5; output down/up 3/2; SD(mean ln ratio) 0.43 to 0.89; SD(ratio of totals) 0.61 to 2.06
+  ks120: cells 2; requests down/up 2/0; prompt down/up 0/2; output down/up 0/2; SD(mean ln ratio) 0.40 to 0.65; SD(ratio of totals) 1.14 to 1.24
+  ks60: cells 2; requests down/up 2/0; prompt down/up 1/1; output down/up 1/1; SD(mean ln ratio) 0.41 to 0.55; SD(ratio of totals) 0.54 to 0.65
+  m: cells 2; requests down/up 2/0; prompt down/up 1/1; output down/up 1/1; SD(mean ln ratio) 0.26 to 0.38; SD(ratio of totals) 0.39 to 0.44
+  ps: cells 5; requests down/up 4/1; prompt down/up 2/3; output down/up 1/4; SD(mean ln ratio) 0.29 to 1.06; SD(ratio of totals) 0.42 to 3.09

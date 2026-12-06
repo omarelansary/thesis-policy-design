@@ -1,0 +1,44 @@
+
+== all cells (as round 3c; D5 included, test_normal): 23 cells ==
+  SD of ln(arm/A1) per task (mean of per-task log ratios): min 0.26 / p25 0.42 / median 0.64 / p75 0.79 / max 1.24
+    tasks for a 95% half-width 0.05: median 633 (min 103, p25 275, p75 959, max 2344)
+    tasks for a 95% half-width 0.10: median 158 (min 26, p25 69, p75 240, max 586)
+  SD per task implied for ln ratio of totals (A): min 0.39 / p25 0.62 / median 0.97 / p75 1.65 / max 3.09
+    tasks for a 95% half-width 0.05: median 1432 (min 236, p25 600, p75 4177, max 14646)
+    tasks for a 95% half-width 0.10: median 358 (min 59, p25 150, p75 1044, max 3662)
+  per-cell ratio SD_A/SD_m: median 1.64 (p25 1.34, p75 2.19); per-cell ratio of tasks (= its square): median 2.69; ratio of the two medians of tasks (half-width 0.05): 2.26
+
+== dev cells only (D5 excluded): 20 cells ==
+  SD of ln(arm/A1) per task (mean of per-task log ratios): min 0.26 / p25 0.41 / median 0.56 / p75 0.71 / max 1.15
+    tasks for a 95% half-width 0.05: median 474 (min 103, p25 258, p75 778, max 2030)
+    tasks for a 95% half-width 0.10: median 118 (min 26, p25 64, p75 195, max 507)
+  SD per task implied for ln ratio of totals (A): min 0.39 / p25 0.60 / median 0.83 / p75 1.33 / max 2.02
+    tasks for a 95% half-width 0.05: median 1074 (min 236, p25 545, p75 2744, max 6277)
+    tasks for a 95% half-width 0.10: median 268 (min 59, p25 136, p75 686, max 1569)
+  per-cell ratio SD_A/SD_m: median 1.51 (p25 1.27, p75 1.96); per-cell ratio of tasks (= its square): median 2.27; ratio of the two medians of tasks (half-width 0.05): 2.27
+
+== D5 cells only (test_normal, 168 tasks; descriptive, not a dev variance): 3 cells ==
+  SD of ln(arm/A1) per task (mean of per-task log ratios): min 0.83 / p25 0.95 / median 1.06 / p75 1.15 / max 1.24
+    tasks for a 95% half-width 0.05: median 1739 (min 1063, p25 1401, p75 2042, max 2344)
+    tasks for a 95% half-width 0.10: median 435 (min 266, p25 350, p75 510, max 586)
+  SD per task implied for ln ratio of totals (A): min 2.06 / p25 2.23 / median 2.41 / p75 2.75 / max 3.09
+    tasks for a 95% half-width 0.05: median 8888 (min 6509, p25 7699, p75 11767, max 14646)
+    tasks for a 95% half-width 0.10: median 2222 (min 1627, p25 1925, p75 2942, max 3662)
+  per-cell ratio SD_A/SD_m: median 2.47 (p25 2.21, p75 2.69); per-cell ratio of tasks (= its square): median 6.13; ratio of the two medians of tasks (half-width 0.05): 5.11
+
+== arm over A1 ratios of means by arm: range over cells (all | dev only), cells in brackets ==
+  ca: requests 0.84 to 1.19 | 0.84 to 1.19; prompt 0.34 to 1.23 | 0.34 to 1.23; output 0.20 to 2.15 | 0.20 to 1.10 [5 | 4]
+  h: requests 0.79 to 1.13 | 0.79 to 1.13; prompt 0.92 to 1.34 | 0.92 to 1.34; output 0.87 to 1.17 | 0.87 to 1.17 [2 | 2]
+  k0: requests 0.52 to 0.95 | 0.52 to 0.95; prompt 2.31 to 5.34 | 2.62 to 5.34; output 0.44 to 1.12 | 0.63 to 1.12 [5 | 4]
+  ks120: requests 0.54 to 0.97 | 0.54 to 0.97; prompt 1.79 to 2.21 | 1.79 to 2.21; output 1.23 to 1.36 | 1.23 to 1.36 [2 | 2]
+  ks60: requests 0.58 to 0.90 | 0.58 to 0.90; prompt 0.92 to 1.34 | 0.92 to 1.34; output 0.96 to 1.06 | 0.96 to 1.06 [2 | 2]
+  m: requests 0.63 to 0.97 | 0.63 to 0.97; prompt 0.71 to 1.06 | 0.71 to 1.06; output 0.95 to 1.01 | 0.95 to 1.01 [2 | 2]
+  ps: requests 0.63 to 1.14 | 0.63 to 1.14; prompt 0.56 to 1.36 | 0.56 to 1.36; output 0.89 to 1.39 | 0.89 to 1.39 [5 | 4]
+
+== PS cells: sign pattern of the D4-GLM cell (requests down, prompt up, output up), strict and with a flat band of +-5% ==
+  d4 glm_scads: requests 0.68 (down; band down), prompt 1.36 (up; band up), output 1.39 (up; band up)
+  d5 ds_scads: requests 0.85 (down; band down), prompt 1.03 (up; band flat), output 1.34 (up; band up)
+  deepseek ds_scads: requests 0.68 (down; band down), prompt 0.72 (down; band down), output 0.89 (down; band down)
+  main_groupb glm: requests 0.63 (down; band down), prompt 0.56 (down; band down), output 1.04 (up; band flat)
+  main_groupb mm: requests 1.14 (up; band up), prompt 1.26 (up; band up), output 1.10 (up; band up)
+  full pattern: strict 2 of 5 cells (d4, d5); with the band 1 of 5 (d4); dev cells only: strict 1 of 4

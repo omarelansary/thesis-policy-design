@@ -1,0 +1,32 @@
+session records 14036; total bill units 3.826e+10
+
+== 1. by session-median definition tokens D (null cached counted as zero, as R3-R1) ==
+D bin | sessions | accounts | share of all sessions' bill | pooled definitions share | session-mean share | unused ceiling (share of the bin's bill)
+0-2000 | 1836 | 55 | 0.079 | 0.5% (0.4 to 0.8) | 1.4% (0.9 to 2.6) | 0.1% (0.0 to 0.3)
+2000-5000 | 2048 | 102 | 0.204 | 1.4% (1.1 to 2.6) | 5.5% (4.3 to 7.2) | 0.6% (0.4 to 1.8)
+5000-10000 | 3003 | 169 | 0.242 | 3.3% (2.8 to 4.0) | 10.5% (8.5 to 12.7) | 1.7% (1.4 to 2.2)
+10000-15000 | 3952 | 128 | 0.256 | 6.2% (5.2 to 7.6) | 14.1% (12.3 to 16.1) | 3.9% (3.1 to 5.0)
+15000-20000 | 1395 | 88 | 0.105 | 7.7% (6.2 to 10.2) | 18.8% (16.3 to 22.0) | 5.5% (4.4 to 7.4)
+20000-26000 | 776 | 60 | 0.055 | 12.6% (10.8 to 14.8) | 23.2% (19.6 to 27.7) | 9.9% (8.4 to 11.9)
+26000-30000 | 181 | 27 | 0.011 | 17.1% (13.7 to 21.3) | 21.2% (16.2 to 27.3) | 13.2% (10.2 to 16.9)
+30000-40000 | 475 | 27 | 0.036 | 19.2% (15.2 to 24.7) | 26.7% (22.0 to 32.2) | 16.2% (12.5 to 21.2)
+40000-inf | 336 | 15 | 0.012 | 28.6% (20.5 to 33.4) | 40.6% (28.4 to 45.8) | 25.5% (16.8 to 30.1)
+
+== 2. concentration (requests are not stored; sessions are the unit here: bill held and definition bill held) ==
+  D >= 15000: sessions 3163, accounts 112; share of the whole bill 0.219; share of the whole definition bill 0.501; top 1, 5, 10 accounts hold 0.16, 0.41, 0.58 of these sessions' bill; harnesses 11
+  D >= 26000: sessions 992, accounts 46; share of the whole bill 0.059; share of the whole definition bill 0.224; top 1, 5, 10 accounts hold 0.16, 0.54, 0.78 of these sessions' bill; harnesses 11
+  D >= 40000: sessions 336, accounts 15; share of the whole bill 0.012; share of the whole definition bill 0.063; top 1, 5, 10 accounts hold 0.44, 0.85, 0.98 of these sessions' bill; harnesses 7
+
+== 3. elasticity of the session definitions share (top-level sessions with at least 3 requests, harness fixed effects) ==
+  elasticity of share on ln D: +0.80 (+0.71 to +0.88); sessions 11962, accounts 263
+  elasticity of share on ln L: -0.29 (-0.33 to -0.24); sessions 11962, accounts 263
+
+== 4. marginal against average request cost ==
+  rho = mean bill of the last 3 requests / mean bill of all requests, sessions of >= 5 requests (11602): median 1.09, p25 0.81, p75 1.55, bill-weighted mean 1.75
+  mean request bill relative to the session mean, by step (0-4, 5-19, 20-99, 100+): 0.98, 0.82, 0.95, 1.08
+
+== 5. TTFT change from the previous request (gap < 30 s), tool-definition change events against all other requests, by previous prompt length ==
+  prefix 0-10000: events 8 (too few)
+  prefix 10000-30000: events 302 median change +578 ms; other requests 73185 median -1 ms; difference +580 ms (+348 to +816)
+  prefix 30000-100000: events 990 median change +1059 ms; other requests 361077 median -4 ms; difference +1063 ms (+811 to +1363)
+  prefix 100000-inf: events 1316 median change +3922 ms; other requests 621786 median -6 ms; difference +3928 ms (+3518 to +4541)
