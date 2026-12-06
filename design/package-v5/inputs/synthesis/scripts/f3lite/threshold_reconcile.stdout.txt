@@ -12,9 +12,12 @@ PART 2  AppWorld group B (57 dev tasks; reference prices; tasks complete in all 
   Pilot extension (15 tasks, oracle-complete; EXTENSION-RESULTS.md, reported): KS-30/60/120/250 over A1: MiniMax 0.95, 0.89, 1.26, 1.85 (crossing 73.5 by log-linear interpolation); GLM 0.82, 0.96, 1.58 (crossing 62.6).
 
 PART 3  D-01 (calc/regime_bill.py structure) evaluated with each experiment's own measured D and T (tool block only; w=1 as AppWorld bills cache write as fresh)
-  P5 (GLM, stubs): D=1, T=5, core ~1.4k tokens: N* cached core 13; uncached core 28
-  AppWorld GLM: D~2.9, T~9, d~150, core ~ prompt of A1 first request (about 3k): N* cached core 42; uncached core 113
-  AppWorld MiniMax: D~4.4, T~9, d~150, core 3k: N* cached core 55; uncached core 131
+  Inputs below are the MEASURED values quoted in Part 2 (revised 2026-12-06 after review R7 F5: the first version hard-coded D = 2.9 and T = 9 and a core of 3,000 for both models).
+  H = 5,000 history tokens re-read per discovery, Q = 150 output tokens, K = 3 appended definitions are D-01 DEFAULTS with no empirical source; core size is NOT measured for AppWorld A1: three cases are shown (D-01 default 5 tools + search = 1,050; 1,500; 3,000).
+  P5 (GLM, stubs): D=1, T=5, d=230: core 1439: cached 13, uncached 28
+  AppWorld GLM: D=3.3, T=7.1 (expose arms), d=152: core 1050: cached 31, uncached 56; core 1500: cached 35, uncached 71; core 3000: cached 48, uncached 119
+  AppWorld MiniMax: D=4.25, T=11 (expose arms 10.5 to 11.5), d=156: core 1050: cached 33, uncached 58; core 1500: cached 36, uncached 73; core 3000: cached 49, uncached 122
+  Outside D-01: GLM A1 makes 12.5 requests per task against 7.1 under KS (5.4 extra for 3.3 discoveries): a behavioural (T3) term that D-01 does not contain. MiniMax: 11.7 against 10.5 to 11.5.
 
   Sensitivity of D-01 N* (cached core) to discoveries D, requests T and core size, d = 150 (AppWorld) and 230 (P5), r = 0.186, o = 3.14:
    d=150 T= 5: core 1500: D=1: 19, D=2: 28, D=3: 37, D=4.4: 50, D=6: 64  core 3000: D=1: 31, D=2: 41, D=3: 51, D=4.4: 65, D=6: 81

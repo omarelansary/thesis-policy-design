@@ -78,10 +78,13 @@ def dstar(dtok, T, rr, o_, disc, core_cached, core_tokens, H=5000, K=3, Q=150):
         prefix = p * (1 + (reqs - 1) * rr) if core_cached else p * reqs
         return prefix + disc * (H * rr + o_ * Q + K * dtok * (1 + (T / 2) * rr))
     return next((m for m in range(1, 5000) if dfr(m) < exp_(m)), None)
-for lab, dtok, T, rr, oo, disc, core in (('P5 (GLM, stubs): D=1, T=5, core ~1.4k tokens', 230, 5, 0.186, 3.14, 1, 1439),
-                                          ('AppWorld GLM: D~2.9, T~9, d~150, core ~ prompt of A1 first request (about 3k)', 150, 9, 0.186, 3.14, 2.9, 3000),
-                                          ('AppWorld MiniMax: D~4.4, T~9, d~150, core 3k', 150, 9, 0.2, 4.0, 4.4, 3000)):
-    print(f"  {lab}: N* cached core {dstar(dtok, T, rr, oo, disc, True, core)}; uncached core {dstar(dtok, T, rr, oo, disc, False, core)}")
+print('  Inputs below are the MEASURED values quoted in Part 2 (revised 2026-12-06 after review R7 F5: the first version hard-coded D = 2.9 and T = 9 and a core of 3,000 for both models).')
+print('  H = 5,000 history tokens re-read per discovery, Q = 150 output tokens, K = 3 appended definitions are D-01 DEFAULTS with no empirical source; core size is NOT measured for AppWorld A1: three cases are shown (D-01 default 5 tools + search = 1,050; 1,500; 3,000).')
+for lab, dtok, T, rr, oo, disc, cores in (('P5 (GLM, stubs): D=1, T=5, d=230', 230, 5, 0.186, 3.14, 1, (1439,)),
+                                          ('AppWorld GLM: D=3.3, T=7.1 (expose arms), d=152', 152, 7.1, 0.186, 3.14, 3.32, (1050, 1500, 3000)),
+                                          ('AppWorld MiniMax: D=4.25, T=11 (expose arms 10.5 to 11.5), d=156', 156, 11.0, 0.2, 4.0, 4.25, (1050, 1500, 3000))):
+    print(f"  {lab}: " + "; ".join(f"core {c}: cached {dstar(dtok, T, rr, oo, disc, True, c)}, uncached {dstar(dtok, T, rr, oo, disc, False, c)}" for c in cores))
+print('  Outside D-01: GLM A1 makes 12.5 requests per task against 7.1 under KS (5.4 extra for 3.3 discoveries): a behavioural (T3) term that D-01 does not contain. MiniMax: 11.7 against 10.5 to 11.5.')
 
 print('\n  Sensitivity of D-01 N* (cached core) to discoveries D, requests T and core size, d = 150 (AppWorld) and 230 (P5), r = 0.186, o = 3.14:')
 for dtok in (150, 230):
