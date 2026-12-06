@@ -90,7 +90,7 @@ def request_ratio(D, X, Y, px=None, py=None, only=None):
     if not px or not py:
         return None
     tasks = sorted(set.intersection(*[set(D[(X, p)][1]) for p in px], *[set(D[(Y, p)][1]) for p in py], *([set(only)] if only else [])))
-    cnt = lambda arm, ps, t: sum(1 for p in ps for r in D[(arm, p)][0] if r["task"] == t) / len(ps)
+    cnt = lambda arm, ps, t: sum(1 for p in ps for r in D[(arm, p)][0] if r["task"] == t and r.get("status") == "ok") / len(ps)      # bug fix of 2026-12-06: HTTP 429 retry rows (status error, unbilled) are not requests of the model
     lr = {t: math.log(cnt(X, px, t) / cnt(Y, py, t)) for t in tasks if cnt(X, px, t) > 0 and cnt(Y, py, t) > 0}
     tot = sum(cnt(X, px, t) for t in tasks) / max(sum(cnt(Y, py, t) for t in tasks), 1e-9)
     out = clustered_ci(lr) if lr else None
@@ -128,6 +128,10 @@ def block(D, P, sp, X, Y, px=None, py=None):
         return None
     tasks_set = None
     out = dict(compare=cmp, rule=G.rule(cmp, sp, X, Y))
+    tl = set(cmp["coverage"] and sorted(set.intersection(*[set(D[(X, q)][1]) for q in (px or G.PASSES[X]) if (X, q) in D], *[set(D[(Y, q)][1]) for q in (py or G.PASSES[Y]) if (Y, q) in D])))
+    nx = len([q for q in (px or G.PASSES[X]) if (X, q) in D]); ny = len([q for q in (py or G.PASSES[Y]) if (Y, q) in D])
+    okcount = lambda arm, ps_, n_: round(sum(1 for q in ps_ if (arm, q) in D for r in D[(arm, q)][0] if r["task"] in tl and r.get("status") == "ok") / (n_ * len(tl)), 2)
+    cmp["requests_per_task_on_these_tasks_ok_only"] = dict(x=okcount(X, px or G.PASSES[X], nx), y=okcount(Y, py or G.PASSES[Y], ny), note="successful requests only; HTTP 429 retry rows excluded (the generic `requests_per_task_on_these_tasks` counts them)")
     out["delta_success_all"] = paired_delta(D, X, Y, px, py)
     capped = set(cmp["ratio_excluding_capped"]["excluded"]) if cmp.get("ratio_excluding_capped") else set()
     out["delta_success_excluding_capped"] = paired_delta(D, X, Y, px, py, drop=capped) if capped else "no capped task in the compared set"
