@@ -8,7 +8,7 @@ TMP = tempfile.mkdtemp()
 
 
 def args(kind, **kw):
-    d = dict(scale=1.0, min_interval=0.0, out="x", route_label="MOCK", base_url="", model="m", key_env="E_PROBE_API_KEY", seed=7, reps=4, sizes="tiny", warm=3, warm_spacing=0.005, stagger=0.01, nonce="unique",
+    d = dict(ascending=False, scale=1.0, min_interval=0.0, out="x", route_label="MOCK", base_url="", model="m", key_env="E_PROBE_API_KEY", seed=7, reps=4, sizes="tiny", warm=3, warm_spacing=0.005, stagger=0.01, nonce="unique",
              variants="control,append_tool,edit_first,edit_mid,append_turn,fresh", gaps="0.05", recheck_delay=0.005, probe_repeat=False, step_delay=0.005, result_chars=300, forced=False)
     d.update(kw); return argparse.Namespace(**d)
 
@@ -79,6 +79,31 @@ def t_gate():
     print("ok gate: refuses without file, on plan change, over ceiling, wrong route, expired; ledger ceiling stops")
 
 
+def t_rate_limit():
+    cache = M.Cache("plain", "tools_first"); cache.rate_limit_after = 4
+    plan = E.e0_plan(args("e0", variants="control", reps=3, sizes="tiny", gaps="0.01")); srv, url = M.make_server(cache); plan["base_url"] = url; E.materialise(plan)
+    led = os.path.join(TMP, "rl.jsonl"); n_before = 0
+    try: L.run_families(plan["families"], plan, url, "SECRETKEY123", L.Ledger(led, 100), L.Clock()); raise AssertionError("must stop on 429")
+    except SystemExit as e: assert e.code == 3, e.code
+    srv.shutdown(); rows = [json.loads(l) for l in open(led)]; bad = [r for r in rows if r["http"] == 429]
+    assert len(bad) == 1 and len(rows) == 5, (len(bad), len(rows))  # exactly one 429, never retried, nothing sent after it
+    assert bad[0]["retry_after_s"] == 55 and "ab" * 32 not in open(led).read() and "<hex-redacted>" in open(led).read()
+    print("ok rate limit: first 429 stops the run (exit 3), is not retried, nothing is sent after it, Retry-After kept, key hash redacted")
+
+
+def t_keyfile_and_stage0():
+    kf = os.path.join(TMP, "key"); open(kf, "w").write("SECRETKEY123\n"); os.chmod(kf, 0o644)
+    try: E.read_key({"key_env": "X"}, kf); raise AssertionError("must refuse a world-readable key file")
+    except SystemExit as e: assert "REFUSED" in str(e)
+    os.chmod(kf, 0o600); assert E.read_key({"key_env": "X"}, kf) == "SECRETKEY123"
+    try: E.read_key({"key_env": "E_NOT_SET_XYZ"}, None); raise AssertionError("no key must refuse")
+    except SystemExit: pass
+    plan = E.e0_plan(args("e0", variants="control", sizes="tiny", reps=1, gaps="0.01", warm=1)); led = run(plan, M.Cache("plain", "tools_first"), "s0")
+    E.TARGET_TOKENS["tiny"] = 1000; r = E.stage0(plan, led)
+    assert r["families"][0]["complete"] and r["families"][0]["cached_fields_reported"] and r["recommended_scale_median"] > 0, r
+    print("ok key file mode check and stage 0 sizing summary")
+
+
 def t_usage():
     assert L.normalise_usage({"prompt_tokens": 10, "prompt_tokens_details": {"cached_tokens": 4, "created_cache_tokens": 6}, "completion_tokens": 2}) == {"prompt": 10, "cached": 4, "created": 6, "completion": 2}
     assert L.normalise_usage({"input_tokens": 9, "input_tokens_details": {"cached_tokens": 3, "cache_write_tokens": 2}})["cached"] == 3
@@ -94,5 +119,5 @@ def t_deterministic():
 
 
 if __name__ == "__main__":
-    for t in (t_usage, t_deterministic, t_gate, t_plain, t_persist_needs_repeat, t_interference, t_random_routing, t_e1a): t()
+    for t in (t_keyfile_and_stage0, t_rate_limit, t_usage, t_deterministic, t_gate, t_plain, t_persist_needs_repeat, t_interference, t_random_routing, t_e1a): t()
     print("ALL OK")

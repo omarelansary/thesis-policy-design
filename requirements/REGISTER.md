@@ -231,5 +231,14 @@ Relations recorded: REQ-U1206-03 and REQ-U1206-08 sit beside INT-T-022 (estimati
 | REQ-U1206-35 | INT-T-121 par. 6-8 | user-decision | Routine preparatory work needs no further approval; bring forward executable protocols with the supporting evidence and proposed execution boundaries; greater experimental autonomy is intended after the protocols and safeguards are established as sound. |
 | REQ-U1206-36 | INT-T-121 par. 9 | user-decision | Preparation is authorised; model execution and new expenditure are not yet authorised. Standing principles hold. |
 
+### H.10 The human's decisions of 2026-12-06 after the E0/E1a protocols (INT-T-122, AUTH-073; class user-decision; pointers are paragraphs of the body of `requirements/intake/2026-12-06-user-approve-stage0-four-models-stage-b-dossiers.md`)
+| Id | Source | Class | Requirement |
+|---|---|---|---|
+| REQ-U1206-37 | INT-T-122 par. 2 | user-decision | Stage 0 is approved on the four proposed university-route models with a combined ceiling of 36 request attempts, failures and retries included; the lead allocates the AUTH id and provides the authorisation steps that genuinely need the human. |
+| REQ-U1206-38 | INT-T-122 par. 3 | user-decision | Obtain and preserve D6's small ScaDS cache experiment (replicate 1 supports prefix preservation under append-only tool exposure; replicate 2 blocked by model-per-key rate limits): findings, script, limitations, authorisation history; independently determine its bearing on E0 and the execution safeguards. |
+| REQ-U1206-39 | INT-T-122 par. 4 | user-decision | The lead owns Stage 0 preparation, execution within the boundaries, pacing, failure handling and interpretation; requests are never repeated against a known rate limit. |
+| REQ-U1206-40 | INT-T-122 par. 5 | user-decision | Stage B dossiers (scientific value of distinct cache architectures, expected expenditure) may be prepared; spending is not authorised. |
+| REQ-U1206-41 | INT-T-122 par. 6-7 | user-decision | After Stage 0 the lead decides whether evidence and safeguards justify proceeding to Stage A and presents execution boundaries; routine preparatory decisions need no approval; Stage A and commercial API execution remain unauthorised; standing principles apply. |
+
 ## Read this before using sections B-D
 The 2026-10-02 transcript is automatic speech recognition with garbled names; two records disagree on whether "each step saves tokens" is per step or collective; the brief and the candidate records mark illustrative examples (tier sizes, 100 to 60, 27B model, 50%) as examples, not requirements. See `evidence/CAVEATS.md` rows 5, 6, 13.

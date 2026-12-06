@@ -54,6 +54,10 @@ def make_server(cache, port=0):
         def log_message(self, *a): pass
         def do_POST(self):
             body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
+            cache.n_seen = getattr(cache, "n_seen", 0) + 1
+            if getattr(cache, "rate_limit_after", None) is not None and cache.n_seen > cache.rate_limit_after:  # mock of a proxy's per-model rate limit; the message echoes a key hash like the real proxy did
+                b = json.dumps({"error": {"message": "litellm.RateLimitError: model_per_key Limit type: requests. Current limit: 2. key: " + "ab" * 32}}).encode()
+                self.send_response(429); self.send_header("Retry-After", "55"); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b); return
             n_tok, cached = cache.lookup_and_store(body)
             out = {"choices": [{"message": {"role": "assistant", "content": "ok"}, "finish_reason": "stop"}],
                    "usage": {"prompt_tokens": n_tok, "completion_tokens": 3, "prompt_tokens_details": {"cached_tokens": cached, "created_cache_tokens": max(0, n_tok - cached)}}}

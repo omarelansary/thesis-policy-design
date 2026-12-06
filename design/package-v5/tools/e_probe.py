@@ -14,7 +14,15 @@ SIZES = {"s5k": dict(n_tools=20, desc_chars=420, system_chars=2000, n_turns=6, t
          "s70k": dict(n_tools=300, desc_chars=520, system_chars=4000, n_turns=14, turn_chars=3500, seed=5)}  # chars/4 gives roughly the token class; the real class is read from prompt_tokens
 
 
+def scale_of(spec, name):
+    """--scale accepts one number (all sizes) or 's5k=1.1,s20k=0.9,s70k=0.8' (per size, as stage 0 may show different factors per size class)."""
+    spec = str(spec)
+    if "=" in spec: return float(dict(x.split("=") for x in spec.split(",")).get(name, 1.0))
+    return float(spec)
+
+
 def scaled(name, f):
+    f = scale_of(f, name) if not isinstance(f, (int, float)) else f
     s = dict(SIZES[name]); 
     for k in ("desc_chars", "system_chars", "turn_chars"): s[k] = max(10, int(s[k] * f))
     return s
@@ -38,11 +46,12 @@ def e0_plan(a):
                 for r in range(a.reps):
                     k += 1; fams.append({"id": f"e0-{size}-{v}-g{int(g)}-r{r}", "size": size, "variant": v, "gap_s": g, "rep": r, "nonce": new_nonce(a.nonce, k)})
     rng.shuffle(fams)
+    if a.ascending: fams.sort(key=lambda f: list(SIZES).index(f["size"]))  # stage 0: smallest prompt first, so a context-limit error on the largest ends the plan with the smaller ones done
     for f in fams:
         spec = scaled(f["size"], a.scale); base, _ = L.variant(spec, f["nonce"], "control"); var, meta = L.variant(spec, f["nonce"], f["variant"]); f["meta"] = meta
         f["steps"] = [{"name": f"warm{i}", "delay_s": 0 if i == 0 else a.warm_spacing} for i in range(a.warm)] + [{"name": "probe", "delay_s": f["gap_s"]}] + \
             ([{"name": "probe2", "delay_s": a.recheck_delay}] if a.probe_repeat else []) + [{"name": "recheck", "delay_s": a.recheck_delay}]
-    return {"kind": "e0", "route_label": a.route_label, "base_url": a.base_url, "model": a.model, "key_env": a.key_env, "seed": a.seed, "stagger_s": a.stagger, "min_interval_s": a.min_interval, "nonce_mode": a.nonce,
+    return {"kind": "e0", "route_label": a.route_label, "base_url": a.base_url, "model": a.model, "key_env": a.key_env, "seed": a.seed, "stagger_s": a.stagger, "min_interval_s": a.min_interval, "max_tries": 1, "nonce_mode": a.nonce,
             "warm": a.warm, "families": fams, "n_requests_planned": sum(len(f["steps"]) for f in fams), "sizes": {s: scaled(s, a.scale) for s in sizes}, "max_tokens": 1, "scale": a.scale}
 
 
@@ -56,7 +65,7 @@ def e1a_plan(a):
     for f in fams:
         spec = scaled(f["size"], 1.0); f["steps"] = [{"name": f"warm{i}", "delay_s": 0 if i == 0 else a.warm_spacing} for i in range(a.warm)] + \
             [{"name": n, "delay_s": a.step_delay} for n in (["q1", "q2"] if f["arm"] == "X" else ["q1", "q2", "q3"])]
-    return {"kind": "e1a", "route_label": a.route_label, "base_url": a.base_url, "model": a.model, "key_env": a.key_env, "seed": a.seed, "stagger_s": a.stagger, "min_interval_s": a.min_interval, "nonce_mode": a.nonce,
+    return {"kind": "e1a", "route_label": a.route_label, "base_url": a.base_url, "model": a.model, "key_env": a.key_env, "seed": a.seed, "stagger_s": a.stagger, "min_interval_s": a.min_interval, "max_tries": 1, "nonce_mode": a.nonce,
             "warm": a.warm, "families": fams, "n_requests_planned": sum(len(f["steps"]) for f in fams), "sizes": {s: scaled(s, a.scale) for s in a.sizes.split(",")}, "max_tokens": 64, "scale": a.scale,
             "forced_tool_choice": a.forced, "result_chars": a.result_chars}
 
@@ -181,23 +190,62 @@ def analyze_e1a(plan, ledger):
     return out
 
 
+TARGET_TOKENS = {"s5k": 5000, "s20k": 20000, "s70k": 70000}
+REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, os.pardir, os.pardir))
+
+
+def read_key(plan, key_file):
+    """Key from a file made by the human (mode 0600 or 0400, owner only, outside the repository) or from the environment variable named in the plan. Never printed."""
+    if key_file:
+        p = os.path.abspath(os.path.expanduser(key_file)); st = os.stat(p)
+        if st.st_mode & 0o077: raise SystemExit("REFUSED: key file is readable by others (chmod 600).")
+        if p.startswith(REPO + os.sep): raise SystemExit("REFUSED: key file lies inside the repository.")
+        k = open(p).read().strip()
+    else: k = os.environ.get(plan["key_env"], "")
+    if not k: raise SystemExit("REFUSED: no key (file empty or environment variable not set)")
+    return k
+
+
+def stage0(plan, ledger):
+    """Sizing and live-check summary of a stage 0 run: observed prompt tokens against the nominal class and the scale that would bring each class to its target (nominal tokens are chars/4)."""
+    d = rows_by_family(ledger); rows = [json.loads(l) for l in open(ledger)]; out = {"requests_in_ledger": len(rows), "http_codes": sorted({r["http"] for r in rows}), "families": []}
+    materialise(plan)
+    for f in plan["families"]:
+        r = d.get(f["id"], {}); w = r.get("warm0"); p = r.get("probe"); c = r.get("recheck")
+        if not (w and w["usage"]): out["families"].append({"id": f["id"], "complete": False}); continue
+        chars = len(json.dumps({"t": f["steps"][0]["body"]["tools"], "m": f["steps"][0]["body"]["messages"]})); tok = w["usage"]["prompt"]
+        out["families"].append({"id": f["id"], "size": f["size"], "complete": bool(p and c), "chars": chars, "prompt_tokens": tok, "chars_per_token": round(chars / tok, 3) if tok else None,
+                                "recommended_scale": round(TARGET_TOKENS[f["size"]] / tok, 3) if tok else None, "cached_fields_reported": w["usage"]["cached"] is not None, "created_reported": w["usage"]["created"] is not None,
+                                "cached_warm0": w["usage"]["cached"], "cached_probe": p["usage"]["cached"] if p and p["usage"] else None, "cached_recheck": c["usage"]["cached"] if c and c["usage"] else None,
+                                "probe_over_prompt": round(p["usage"]["cached"] / p["usage"]["prompt"], 3) if p and p["usage"] and p["usage"]["cached"] is not None and p["usage"]["prompt"] else None})
+    sc = [x["recommended_scale"] for x in out["families"] if x.get("recommended_scale")]
+    out["recommended_scale_median"] = statistics.median(sc) if sc else None; out["scale_spread"] = [min(sc), max(sc)] if sc else None
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(); sp = ap.add_subparsers(dest="cmd", required=True)
     for name in ("e0-plan", "e1a-plan"):
         p = sp.add_parser(name); p.add_argument("--out", required=True); p.add_argument("--route-label", default="UNSET"); p.add_argument("--base-url", default="UNSET"); p.add_argument("--model", default="UNSET")
         p.add_argument("--key-env", default="E_PROBE_API_KEY"); p.add_argument("--seed", type=int, default=20261206); p.add_argument("--reps", type=int, default=5); p.add_argument("--sizes", default="s5k,s20k,s70k")
-        p.add_argument("--warm", type=int, default=3); p.add_argument("--warm-spacing", type=float, default=2.0); p.add_argument("--stagger", type=float, default=2.0); p.add_argument("--min-interval", type=float, default=0.0); p.add_argument("--scale", type=float, default=1.0); p.add_argument("--nonce", choices=["unique", "shared"], default="unique")
-        if name == "e0-plan": p.add_argument("--variants", default=",".join(L.VARIANTS)); p.add_argument("--gaps", default="2,60,600"); p.add_argument("--recheck-delay", type=float, default=2.0); p.add_argument("--probe-repeat", action="store_true")
+        p.add_argument("--warm", type=int, default=3); p.add_argument("--warm-spacing", type=float, default=2.0); p.add_argument("--stagger", type=float, default=2.0); p.add_argument("--min-interval", type=float, default=0.0); p.add_argument("--scale", default="1.0"); p.add_argument("--nonce", choices=["unique", "shared"], default="unique")
+        if name == "e0-plan": p.add_argument("--variants", default=",".join(L.VARIANTS)); p.add_argument("--gaps", default="2,60,600"); p.add_argument("--recheck-delay", type=float, default=2.0); p.add_argument("--probe-repeat", action="store_true"); p.add_argument("--ascending", action="store_true")
         else: p.add_argument("--step-delay", type=float, default=2.0); p.add_argument("--result-chars", type=int, default=800); p.add_argument("--forced", action="store_true")
-    r = sp.add_parser("run"); r.add_argument("plan"); r.add_argument("--ledger", required=True)
+    r = sp.add_parser("run"); r.add_argument("plan"); r.add_argument("--ledger", required=True); r.add_argument("--key-file")
+    ck = sp.add_parser("check"); ck.add_argument("plan"); ck.add_argument("--key-file")
+    s0 = sp.add_parser("stage0"); s0.add_argument("plan"); s0.add_argument("ledger")
     ah = sp.add_parser("authhash"); ah.add_argument("plan")
     an = sp.add_parser("analyze"); an.add_argument("plan"); an.add_argument("ledger")
     a = ap.parse_args()
     if a.cmd in ("e0-plan", "e1a-plan"):
         plan = e0_plan(a) if a.cmd == "e0-plan" else e1a_plan(a); json.dump(plan, open(a.out, "w")); print(f"plan written: {plan['n_requests_planned']} requests planned in {len(plan['families'])} families; authorisation hash (protocol_sha256) {L.protocol_sha(plan_for_auth(plan))}")
     elif a.cmd == "run":
-        plan = json.load(open(a.plan)); ceiling = L.authorise(plan_for_auth(plan)); key = os.environ.get(plan["key_env"]) or sys.exit("REFUSED: key environment variable not set")
+        plan = json.load(open(a.plan)); ceiling = L.authorise(plan_for_auth(plan)); key = read_key(plan, a.key_file)
         materialise(plan); led = L.Ledger(a.ledger, ceiling); L.run_families(plan["families"], plan, plan["base_url"], key, led, L.Clock()); print("done; requests attempted:", led.n)
+    elif a.cmd == "check":  # sends nothing: verifies the authorisation file, the key and the plan
+        plan = json.load(open(a.plan)); ceiling = L.authorise(plan_for_auth(plan)); read_key(plan, a.key_file); print(f"CHECK OK (no request sent): route {plan['route_label']}, model {plan['model']}, planned {plan['n_requests_planned']}, authorised ceiling {ceiling}, pacing {plan.get('min_interval_s', 0)} s")
+    elif a.cmd == "stage0":
+        plan = json.load(open(a.plan)); print(json.dumps(stage0(plan, a.ledger), indent=1))
     elif a.cmd == "authhash":
         plan = json.load(open(a.plan)); print(json.dumps({"auth": "AUTH-<id>", "protocol_sha256": L.protocol_sha(plan_for_auth(plan)), "request_ceiling": int(plan["n_requests_planned"] * 1.1) + 5, "route_label": plan["route_label"], "expires": "YYYY-MM-DD"}, indent=1))
     else:

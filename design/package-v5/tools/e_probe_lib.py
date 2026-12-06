@@ -112,15 +112,28 @@ class Ledger:
         with open(self.path, "a") as f: f.write(json.dumps(row, separators=(",", ":")) + "\n")
 
 
+import re
+_HEX = re.compile(r"[0-9a-fA-F]{32,}")
+
+
+def redact(txt):
+    """Remove long hex strings (a proxy may echo a hash of the key in an error message) before anything is written."""
+    return _HEX.sub("<hex-redacted>", txt or "")
+
+
 def send(base_url, key, body, timeout=300):
+    """Returns (http_code, json_or_error_dict, seconds, retry_after_seconds_or_None). Error text is redacted and truncated."""
     req = urllib.request.Request(base_url.rstrip("/") + "/chat/completions", data=json.dumps(body).encode(), headers={"Content-Type": "application/json", "Authorization": "Bearer " + key})
     t0 = time.time()
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r: j = json.loads(r.read()); return 200, j, time.time() - t0
+        with urllib.request.urlopen(req, timeout=timeout) as r: j = json.loads(r.read()); return 200, j, time.time() - t0, None
     except urllib.error.HTTPError as e:
-        return e.code, {"error": e.read()[:300].decode("utf8", "replace")}, time.time() - t0
+        ra = e.headers.get("Retry-After") if e.headers else None
+        try: ra = float(ra) if ra is not None else None
+        except ValueError: ra = None
+        return e.code, {"error": redact(e.read()[:300].decode("utf8", "replace"))}, time.time() - t0, ra
     except Exception as e:
-        return 0, {"error": str(e)[:200]}, time.time() - t0
+        return 0, {"error": redact(str(e)[:200])}, time.time() - t0, None
 
 
 def _called(j):
@@ -133,23 +146,32 @@ def _finish(j):
     except Exception: return None
 
 
+def stop(code, msg):
+    print(msg, file=sys.stderr); raise SystemExit(code)
+
+
 def run_families(families, plan, base_url, key, ledger, clock, sleeper=None, max_consec_fail=3):
-    """families: list of dicts {id, steps:[{name, delay_s, body}]}. Serial sends; each family's next step is due delay_s after its previous send. Earliest due first; order of ties randomised by plan seed."""
-    rng = random.Random(plan["seed"]); q = []; t0 = clock.now(); consec = 0; last = -1e18; gapmin = plan.get("min_interval_s", 0)
+    """families: list of dicts {id, steps:[{name, delay_s, body}]}. Serial sends; each family's next step is due delay_s after its previous send. Earliest due first.
+    Failure policy (fixed before any request): max_tries per step defaults to 1 (no retry unless the plan says so); HTTP 429 is NEVER retried: the run stops at once with exit code 3 and the ledger row
+    carries the redacted message and Retry-After if sent; HTTP 400 on a forced tool choice is recorded and the run stops for the lead's decision; three consecutive failures stop the run."""
+    rng = random.Random(plan["seed"]); q = []; t0 = clock.now(); consec = 0; last = -1e18; gapmin = plan.get("min_interval_s", 0); max_tries = plan.get("max_tries", 1)
     for i, f in enumerate(families): heapq.heappush(q, (t0 + i * plan.get('stagger_s', 2.0) + rng.random(), i, 0))
     while q:
         due, i, k = heapq.heappop(q); now = clock.now()
         if due > now: clock.sleep(due - now)
         f = families[i]; st = f["steps"][k]; tries = 0
         while True:
-            if clock.now() - last < gapmin: clock.sleep(gapmin - (clock.now() - last))  # route pacing (e.g. the university proxy's limits)
-            last = clock.now(); code, j, lat = send(base_url, key, st["body"]); tries += 1
+            if clock.now() - last < gapmin: clock.sleep(gapmin - (clock.now() - last))  # route pacing
+            last = clock.now(); code, j, lat, ra = send(base_url, key, st["body"]); tries += 1
             row = {"t": clock.now(), "family": f["id"], "step": st["name"], "http": code, "latency_s": round(lat, 3), "usage": normalise_usage(j.get("usage")) if code == 200 else None, "try": tries,
                    "called": _called(j) if code == 200 else None, "finish": _finish(j) if code == 200 else None}
+            if code != 200: row["error"] = (j.get("error") or "")[:200]; row["retry_after_s"] = ra
             ledger.add(row)
             if code == 200: consec = 0; break
             consec += 1
-            if consec >= max_consec_fail: raise SystemExit("STOP: consecutive failures; run halted (drift or limit); nothing is retried silently.")
-            if tries >= 3 or code not in (0, 429, 500, 502, 503, 504): break
+            if code == 429: stop(3, f"STOP (exit 3): HTTP 429 rate limit on family {f['id']} step {st['name']}; not retried; Retry-After {ra}; the plan is incomplete and is not resumed in this run.")
+            if code == 400: raise SystemExit(f"STOP: HTTP 400 on family {f['id']} step {st['name']} (for example forced tool choice or a size limit); the lead decides before any further request.")
+            if consec >= max_consec_fail: raise SystemExit("STOP: consecutive failures; run halted (drift or limit or outage); nothing is retried silently.")
+            if tries >= max_tries or code not in (0, 500, 502, 503, 504): break
             clock.sleep(20 * tries)
         if k + 1 < len(f["steps"]): heapq.heappush(q, (clock.now() + f["steps"][k + 1]["delay_s"], i, k + 1))

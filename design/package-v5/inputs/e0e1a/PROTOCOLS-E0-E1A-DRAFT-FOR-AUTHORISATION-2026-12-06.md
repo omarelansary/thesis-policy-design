@@ -52,3 +52,11 @@ Demonstrated: a hash-bound, ceiling-bound gate that the code cannot bypass; comp
 
 ## 8. Limits
 Mechanics on synthetic prompts; routes and times of the runs only; open-weight proxy models may differ across hours (V5); stage A covers one route family; architecture (e) and the price conventions of commercial routes are in stage B; E1a omits behavioural effects by design; tokens are nominal until stage 0.
+
+## 9. Addendum 2026-12-06 (INT-T-122, AUTH-073): changes made after the human's review; they replace the conflicting items above
+- **Stage 0 is authorised** for the four university models (ceiling 36 attempts, 9 per plan, no retries) under AUTH-073; nothing else is. Stage A, stage B and any commercial route remain unauthorised.
+- **Failure policy (supersedes section 4 items 2 and 3):** no retries (`max_tries` 1); HTTP 429 stops the plan at once (exit 3), is never retried, is not resumed inside AUTH-073, and the ledger keeps the redacted message and any Retry-After; HTTP 400 stops the plan for the lead's decision; three consecutive failures stop the run; ceiling per plan = its planned requests (9 for stage 0) with no slack for retries (the earlier proposal of plan size x 1.1 + 5 is withdrawn).
+- **Key handling (supersedes item 4):** the key is read from a file made by the human (`--key-file`, mode 0600 or 0400, outside the repository) or from the environment variable named in the plan; never printed or written. Error text is redacted of hex strings of 32 characters or more before it reaches the ledger.
+- **Pacing:** stage 0 at 20 s between requests (40 s on GLM-5.3), serial, families in ascending size order; stage A plans are provisional at the same spacings and are regenerated after stage 0 with per-size `--scale`.
+- **New commands:** `check` (verifies the authorisation file, the key file and the plan; sends nothing) and `stage0` (reads a stage-0 ledger and prints reachability, usage fields, observed tokens per size and the recommended per-size scale).
+- Plan hashes: see `plans/HASHES.tsv`; steps for the human: `STAGE0-AUTHORISATION-STEPS-FOR-THE-HUMAN-2026-12-06.md`.

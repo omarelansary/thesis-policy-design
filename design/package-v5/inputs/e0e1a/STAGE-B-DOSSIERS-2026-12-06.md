@@ -1,0 +1,65 @@
+# Stage B dossiers: testing distinct cache architectures on commercial routes (lead, 2026-12-06; INT-T-122, AUTH-073 item 6)
+
+**Status.** Preparation only. **No spending, account, key or request is authorised or has occurred.** Prices are copied from provider pages read on 2026-12-06 through a fetch agent (none of the three pricing pages carried a date or version stamp; DeepSeek's page says prices may be adjusted); the expenditure script is `scripts/stageb_cost.py` (output `scripts/stageb_cost.stdout.txt`). Provider documentation is evidence of what a vendor says, not of how the route behaves [D]. Labels: [D] documentation as read, [O] observed earlier, [R] stored record, [I] interpretation, [U] unknown. The human decides each route separately (INT-T-122: "Spending is not yet authorized").
+
+## 1. Why distinct cache architectures need separate tests [I]
+E0 and E1a measure properties of a **serving stack**, not of a model: whether an appended tool definition, an appended message or an appended definition-as-message keeps the cached prefix, and what one discovery costs. P0 already showed three open-weight models on one proxy behaving in three ways [O]. The documentation describes four architectures, and a thesis claim of the form "append-only exposure preserves the cache" holds only for architectures that were measured:
+
+| Architecture | Where it exists | What it would settle | Cannot be settled by the university route because |
+|---|---|---|---|
+| (i) plain block-prefix, implicit | R-S (stage 0/A) | retention by position, size and gap | this *is* R-S |
+| (ii) persisted-unit, best-effort (third-request effect) [D] | R-D DeepSeek API | whether a tools append behaves differently when cache units are whole persisted prefixes; whether tools count in the prefix (the page does not say) | R-S models were not shown to behave this way; the A0 stand-in ran on R-S |
+| (iii) explicit/parameterised cache with write premium [D] | R-O (`prompt_cache_options`, 30m/12h write at 1.25x/2.5x on the newest models), R-A (explicit breakpoints, 5m/1h writes) | bill consequence of a write price; whether breakpoints change the append result; D-01's T2 term with a write premium | R-S has no write price and no control parameters |
+| (iv) vendor-hosted deferral [D] | R-O (Responses API, `gpt-5.4` and later: `tool_search`, `defer_loading`, `additional_tools`), R-A (`tool_search_tool_*`, `tool_reference`) | whether the vendor mechanism keeps the prefix and what one discovery costs in billed tokens; D-01h | R-S has no deferral mechanism |
+
+Both vendors state that their deferral mechanism preserves the cache (OpenAI: discovered tools are injected at the end of the context window; "changing the loaded tool set will break the model's cache from that point forward". Anthropic: deferred definitions are excluded from the prefix and appear as `tool_reference` blocks; a deferred tool cannot carry `cache_control`) [D]. **Neither page states usage-field behaviour for tool search** (OpenAI page silent; Anthropic: "Tool search isn't metered as a separate server tool") [D], so what a discovery costs in billed tokens is exactly an open measurement [U].
+
+**Scientific value, ranked [I].** (iv) is the highest: it is the only route to evidence on the policy's actual candidate mechanism (D-01h, F2a, HYP-0007/0009 for vendor-hosted search) and the vendors' claims are untested by us. (iii) second: it fixes the price convention the bill equation needs. (ii) third: it widens the cache-family coverage; it is also the cheapest.
+
+## 2. What is not known and could break the plan [U]
+- Whether the adapters work: Responses-API items (`tool_search_call`, `tool_search_output`, `additional_tools`) and Messages blocks (`server_tool_use`, `tool_search_tool_result`) are unwritten; request shapes come from pages read today and are checked with the first requests of an authorised ceiling.
+- Reasoning models may spend output tokens on thinking even with a small cap; OpenAI newer models may need other parameter names (`max_completion_tokens`). The harness's `max_tokens=1` could be refused or truncated; the ledger records it. Expected output cost is therefore stated at the cap and is a lower bound for reasoning models.
+- Minimum cacheable prefix lengths and cached-count granularity (128-token multiples on earlier OpenAI models; exact boundaries on GPT-5.6 and later [D]) by model. Hence model choice below is [I] and checked at stage 0.
+- Tokenisation of synthetic text: nominal tokens are chars/4; Anthropic's newer tokenizer produces about 30% more tokens than the previous one for the same text [D]. Both a 1.0 and a 1.6 factor are shown below.
+- Peak/off-peak (DeepSeek) and per-minute routing limits (OpenAI about 15 requests per minute per key before overflow [D]) change timing, not mechanics.
+
+## 3. Expected expenditure
+Basis: the same stage-A plan shape as on R-S (E0 stage A, 1,134 requests; E1a stage A, 306 requests; per model about 45 M nominal input tokens), on a route's model with the listed prices. **LOW** = first request of each family billed at the write price and all later requests at the cached-read price (full retention); **HIGH** = every request at the fresh input price (no cache hit at all). Real cost lies between, and a probe that breaks the cache by design pushes toward HIGH. Output at the cap (1 and 64 tokens) is included. Prices: USD per 1M tokens as read.
+
+| Route and model (as read 2026-12-06) | Fresh input | Cached read | Write | Output | One-model stage A, LOW to HIGH, factor 1.0 | factor 1.6 |
+|---|---|---|---|---|---|---|
+| R-D DeepSeek `deepseek-flash`, off-peak | 0.15 | 0.003 | none stated | 0.6 | $1.27 to $6.83 | $2.03 to $10.91 |
+| R-D same, peak | 0.30 | 0.006 | none stated | 1.2 | $2.55 to $13.65 | $4.06 to $21.83 |
+| R-O `gpt-6-luna` | 0.10 | 0.01 | 0.125 (30m) | 0.50 | $1.34 to $4.55 | $2.15 to $7.28 |
+| R-O `gpt-5.4-nano` (no write price listed) | 0.20 | 0.02 | - | 1.25 | $2.31 to $9.11 | $3.68 to $14.56 |
+| R-O `gpt-5.4-mini` | 0.75 | 0.075 | - | 4.50 | $8.67 to $34.16 | $13.81 to $54.59 |
+| R-O `gpt-6.1-terra` | 1.00 | 0.05 | 1.25 (30m) | 5.00 | $11.56 to $45.52 | $18.44 to $72.77 |
+| R-A Haiku 5.5 (prompt <= 100k) | 0.10 | 0.01 | 0.125 (5m) | 0.50 | $1.34 to $4.55 | $2.15 to $7.28 |
+| R-A Sonnet 5.5 | 2.00 | 0.10 | 2.50 (5m) | 10.00 | $23.12 to $91.04 | $36.87 to $145.54 |
+
+Stage 0 alone (9 requests, three sizes) costs under about $0.60 on every row, under $0.10 on the cheapest ones. Tool search itself: Anthropic states it adds no separate per-search charge, only input tokens for the loaded definitions [D]; OpenAI's page states no price [D, silent]. Anthropic web search ($10 per 1,000) and similar server tools are not used.
+The OpenAI `gpt-6.2` / `gpt-6` families have higher prices; they are not proposed for mechanics runs unless stage 0 shows a smaller model does not report cache counts or does not support tool search (`gpt-5.4` and later is stated as the floor for `tool_search` [D]; `gpt-5.4-nano` or `-mini` are the cheapest listed models at or above that floor).
+
+## 4. Designs compared, including cheaper ones
+| Design | Content | Requests/route | What it loses | Equivalent to stage A? |
+|---|---|---|---|---|
+| B-full | the R-S stage-A plans (E0 1,134 + E1a 306) | 1,440 | nothing | reference |
+| B-core (proposed) | E0: variants control, fresh, append_tool, append_defs_msg, append_turn at the 20k size only, gaps 20 s and 300 s, 3 families per cell, second probe: about 180 requests (about 3.6 M nominal tokens, lead arithmetic); E1a: 3 arms x 3 sizes x 3 families = 81 | about 260 | sizes 5k/70k and gap 60 s on those routes; `edit_*` position variants (the plain-prefix position law is tested on R-S, where it is cheap) | **No.** It answers "does append X preserve the cache on this architecture", not "how does retention vary with size and gap". Where B-core shows a surprise, the cell is extended (replication rule of protocol section 2) |
+| B-native | E1a only on the native deferral mechanisms with the two chat layouts as comparators, 3 sizes x 6 families, plus a 20-request adapter check | about 120 | E0 details | **No**; it is the cheapest way to get architecture (iv) and is a subset of B-core's purpose |
+Arguing equivalence between a cheap model and an expensive one on the same route is **not** available [U]: cached-prefix mechanics may depend on the model family within a vendor (minimum lengths, granularity). The proposal therefore uses the cheapest model that satisfies the criteria C1 (cached counts reported), C3 (forced tool choice) and, for (iv), the native deferral floor, and verifies those at stage 0 on that route.
+Rough B-core expenditure (nominal 20k-token prompts, about 260 requests, about 5 M nominal tokens, lead arithmetic; actual from token counts at stage 0): cheapest rows at most about $0.5 to $1.6 at HIGH (factors 1.0 to 1.6); `gpt-6.1-terra` about $5 to $8 and Sonnet 5.5 about $10 to $16 at HIGH. Money is small relative to the experiment's purpose; **the binding costs are adapters and the human's authorisations, not dollars**.
+
+## 5. Per-route dossier
+**R-D DeepSeek API (architecture ii).** Value: only persisted-unit cache we can reach; unknown whether tools count in the cached prefix [D: page silent]; also the A0 model family. Needs: account/key and a decision on spend; prices: flash $0.15/$0.003/$0.6 off-peak, double at peak (peak 01:00 to 04:00 and 06:00 to 10:00 UTC on weekdays) [D]; run off-peak. Plan: B-core + the second/third-request logic (three warm sends already in protocol). Expected spend, one model: about $1.3 to $11 (B-full) or about $0.1 to $1 (B-core, off-peak). Risk: forced tool choice and `cached` field naming; the harness normalises `prompt_cache_hit_tokens`. Consequence of not testing: persisted-unit behaviour is documentation-only; D-01 applies to R-S-like caches only.
+**R-O OpenAI (architectures iii and iv).** Value: write-premium pricing and native deferral with the vendor claiming prefix preservation. Needs: account/key; Responses-API adapter for tool search and `additional_tools` (E1a native arm); chat-completions path for E0 where the model accepts it; a decision on the cache option (`prompt_cache_options` default vs explicit 30m/12h). Plan: B-core on the cheapest model at or above the tool-search floor; native arm via the adapter; one request per adapter shape verified first. Expected spend: about $0.5 to $1.6 at HIGH (B-core on `gpt-6-luna`/`gpt-5.4-nano`), up to about $35 (B-full on `gpt-5.4-mini`). Consequence of not testing: no evidence on vendor deferral; D-01h stays a model; the thesis states it as untested.
+**R-A Anthropic (architectures iii and iv).** Value: explicit breakpoints (four per request), `tool_reference` deferral, deferred tools cannot carry `cache_control` [D]; prices known. Needs: account/key; Messages adapter (`server_tool_use`, `tool_search_tool_result`); the cache breakpoint placement decision (on a non-deferred tool). Plan: B-core on Haiku 5.5 or Sonnet 5.5 (Haiku 5.5's price tier changes above 100k prompt tokens; our prompts stay under). Expected spend: about $0.5 to $0.8 (Haiku 5.5) and $10 to $16 (Sonnet 5.5), both at HIGH. Consequence of not testing: same as R-O, for the second vendor; claims could not span the two native designs.
+**R-R OpenRouter, R-T Together/Fireworks (optional).** Not drafted: only read through search snippets; a gateway adds routing noise (the pinned provider left the host [R]). If the human wants gateway representativeness, a short survey (no spend) precedes any dossier.
+
+## 6. Recommendation [I]
+1. Run stage 0 and then stage A on R-S as authorised separately; they establish the harness on real behaviour at no money.
+2. For stage B, prefer **B-core on R-O and R-A with the native arm**, then R-D. Total for the three routes at the cheapest suitable models is probably under about $10 for B-core, and, for B-full, under about $150 even at the most expensive row listed (Sonnet 5.5 at HIGH, factor 1.6); a **spend ceiling per route** (for example $15 for the three B-core plans combined, or a number the human prefers) should be set by the human, not by the lead.
+3. The human's decisions needed: (a) which routes, (b) accounts and keys (same hidden-input key-file mechanism), (c) per-route spend ceiling, (d) B-core vs B-full, (e) whether the adapters may be written now (preparation, no requests). None is requested of the human today beyond reading this dossier; **spending remains unauthorised**.
+4. Not conducting stage B leaves architectures (ii) to (iv) as documentation claims in the thesis; a negative or untested status is reportable (a negative result is still a thesis) but is a limitation on any claim that exceeds the university route.
+
+## 7. Limits
+Prices from pages without date stamps; model names and availability may change; token counts nominal; B-core's equivalence to full stage A is not claimed; reasoning-model output costs are not bounded by the stated caps; no adapter exists yet; no vendor behaviour has been tested.
