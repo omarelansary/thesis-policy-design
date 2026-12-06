@@ -1,270 +1,269 @@
-# 20. Research roadmap: dependencies, dispositions and decision gates (lead; revision 2 of 2026-12-06, after the independent challenge R6; INT-T-115; AUTH-071 amendment 4)
+# 20. Research roadmap: evidence requirements, dependencies, dispositions and decision gates (lead; revision 3 of 2026-12-06, after the human's standing principles; INT-T-115, INT-T-116; AUTH-071 amendments 4 and 5)
 
-**Status: a proposal for the human. Nothing here is a decision, an approval or an authorization.** No experiment, university-API request, money, pilot, held-out split or push is proposed for now. The dispositions in section 3 are the lead's recommendations; **the human accepts, changes or vetoes each one**; no hypothesis status, register entry, margin, budget, route, framing or policy is changed by this file. Labels: [F] in a named committed file, [R] reported by a researcher and not re-run by the lead, [I] interpretation, [P] proposal, [U] unknown. Sources: `inputs/synthesis/SYNTHESIS-2026-12-06.md` (rev 2) with reports R1 to R5, the challenge of this roadmap `inputs/synthesis/R6-CHALLENGE-OF-ROADMAP-REPORT-2026-12-06.md` (filed verbatim; its findings were spot-checked by the lead before use), `inputs/d6-agent/round3/D6-ROUND3-REPORT.md`, `inputs/d6/D6-SWECHAT-CHALLENGE-RESPONSE.md`, `04-design.md`, `19-provisional-experimental-designs.md` (rev 3), `ops/STATE.md`, `hypotheses/`, `requirements/REGISTER.md`. The lead re-ran none of the researchers' numbers. Revision 1 is in commit ac2687d; section 10 says what changed.
+**Status: a proposal for the human; nothing here is a decision, an approval or an authorization to run a model.** The human **provisionally accepted the ledger as a research-management structure, subject to the standing principles** (REQ-U1206-06), approved D6 round 4, the five free investigations (subject to their dependencies) and explicit metric names (REQ-U1206-07), and left the accuracy standard provisional (REQ-U1206-08). No experiment, university-API request, money, pilot, held-out split or push is authorised. Labels: [F] computed or quoted from a named committed file, [R] reported by a researcher and not re-run by the lead, [I] interpretation, [P] proposal, [U] unknown. Sources: `ops/RESEARCH-PRINCIPLES.md`; `inputs/synthesis/` (synthesis rev 2, reports R1 to R6, `CEILING-CLOSURE-AND-VARIANCE-NOTES-2026-12-06.md`); `inputs/d6-agent/round3/D6-ROUND3-REPORT.md`; `04-design.md`; `19-provisional-experimental-designs.md` (rev 3); `17-benchmark-register.md`; `hypotheses/`; `requirements/REGISTER.md` (H.5). Revision 2: commit 9efad78; section 13 lists what changed. **Revision 3 has had no independent challenge** (all six launches of amendment 3 are used; see H9).
 
 ---
 
 ## 0. The answer in one page
 
-1. **Why the programme has not converged [I].** Nothing has been *closed*: all 21 hypotheses are `proposed`, the to-do list dates from 7 November, and most open items wait on the same few decisions. The cost side is well measured (D6, P5, the AppWorld studies). What is missing is **(i) a decision about which object the thesis claims** and **(ii) evidence about accuracy and behaviour for that object**. More observation of the cost side no longer changes a decision, **with two exceptions**: whether session length is predictable from start-of-session variables, and whether recovery turns are visible in the logs.
-2. **Your structure (F1 foundation; F2 and F4 mechanisms; F3 selection) is right in outline and needs five amendments** (section 1): F1 has a finished cost half and an open behaviour half; **"staged" is three different objects in the record** (V5-R's append-only graph, a swap or shrink policy, and the supervisor's multi-stage question cascade with re-adding); F4 is three things (seeds; tool-result handling; history, compaction and resumption); F3 has a simple form that is upstream as the comparator, and the supervisors' latest word ("before the query comes", 20 November) points at it; and model or route and accuracy preservation cut across every mechanism.
-3. **What to finish first:** G0a, a human-only decision set that can be settled now; then three bounded workstreams that are needed whichever path is chosen (D6's optional round 4; the lead's free items: power-parameter reconciliation, the simple selection rule written down with its threshold conflict resolved, and a mapping of the 14 older hypotheses). A supervisor-dependent set (G0b: which object, what "the graph" means) follows. Section 4.
-4. **Everything else** is closed (14 investigations, some with a stated caveat), waiting for one named step (4), blocked by a named decision (9), or parked or eliminated (6); section 3 gives the evidence and the trigger that would reopen each.
-5. **How this reaches a defensible contribution** (section 6): three paths with the same columns (cost, obstacle, what failure gives); **no path is chosen**. By the human's decision D-G the final form of the contribution is left to the research: a calculator or regime map is one possible outcome, not an assumption. The three workstreams in point 3 are needed on every path, so waiting for the supervisors loses nothing.
+1. **The principle changes the order of this document.** Evidence requirements come first (section 2), feasibility second and separately (section 3). Nothing in section 2 was edited to fit a budget, the pool of 147 tasks, the remaining request quota or the calendar. **The number of experiments is an output** of sections 2 and 6, and is not stated here: it depends on the object the thesis claims (G0b), which is still open.
+2. **Ceiling-based closure is withdrawn.** A test on the stored AppWorld runs (section 2.2) shows that behavioural terms exceed the direct-token ceilings: the request ratio differs from 1 by more than the 3.7% definitions ceiling in 16 of 18 arm-against-A1 cells; the same design run twice moves the pooled bill by a median 16%; bill per solved task differs from the bill ratio by up to about 33%. A ceiling bounds one term of the bill on a fixed trajectory; it cannot close a mechanism. Closure criteria are now **term-resolved** (2.2).
+3. **The ledger keeps its structure but every item now has two statuses**: the scientific status of its question (what is and is not established, with the interval) and an operational status with a reason category. Resource shortage is never a reason category (section 4). A closed item no longer reads as a settled hypothesis.
+4. **The accuracy standard has no recommendation.** My earlier "estimation-only at 0.10 and 0.075" fitted the pool and is withdrawn. Section 2.3 gives the routes by which a standard could be justified; the value judgement is the supervisors' and the human's.
+5. **Structure of the programme (unchanged in substance, section 1):** the human's hypothesis holds with five amendments (F1 split; "staged" is three objects; F4 is three parts; F3-lite is upstream and per N20 a candidate own method; model/route and accuracy cut across all mechanisms).
+6. **Done under the approvals:** the variance conflict is reconciled as a range (0.027 to 0.061; the 0.05 margin needs 185 to 350 tasks at k = 1 to 3 against at most 147); the register check for a long-result test bed found candidates, none piloted; the older hypotheses were read at the level of their falsifiers; the local-logging design was reviewed (`inputs/logging/`); supervisor questions and the D6 file are written. **Not yet done:** the simple rule with its threshold reconciliation (F3-lite) and the F2b/F2c term-resolved memo (it waits for G0b).
+7. **Three honest tensions with the principles** are stated rather than hidden (section 8), and the lead's own earlier resource-fitted choices are listed and corrected (section 9).
 
 ---
 
-## 1. Dependency structure: the human's hypothesis, tested
+## 1. Dependency structure (the human's hypothesis, tested; as in revision 2 with the changes marked)
 
 ### 1.1 The hypothesis (S0) against the record
 | S0 claim | What the record shows | Verdict |
 |---|---|---|
-| F1 is the empirical foundation | Cost-side decomposition exists and is audited: definitions about 5.4% of the pooled bill (4.1 to 7.1) in 267 free-gateway accounts, oracle exposure ceiling 3.7% (2.6 to 5.1), tool-set mutation 1.2% (0.8 to 1.7); an analytic regime map agrees with the observed **share** within one point by length bin but **in-sample, as a share and not a bill** (the bill is under-predicted by 16 to 38%; beyond 22,000 tokens it is arithmetic extrapolation) [F, D6 round 3 report section 1 items 1 to 4, E1 to E7]; break-even 10 to 30 tools on GLM [F, P5]. **The large-catalogue regime is partly observable:** FreeInference has 48 accounts, 1,017 sessions and 5.6% of requests at D of 26k or more, up to 120k tokens, though 229 of 240 tool sets belong to one account and no deferral harness is identified [F, `D6-REVIEW-LARGE-CATALOGUE-2026-12-05.md`; audit 4 item 8] | **Holds for the cost half.** Accuracy and behaviour of the exposure lever are unresolved for every mechanism beyond a one-shot subset |
-| F2 is a candidate mechanism | Three objects. **F2a** V5-R's graph: tools array never changed within a session, matches appended [F, `04-design.md` section 3; HYP-0009]. The central operation, appending discovered definitions after the prefix, **has not been run end to end**: the studies' A1 uses meta-tools with search results returned as text, PS and H declare predicted tools up front, A0's S holds the array constant, and appending to the tools array rewrote 65% of the prompt on GLM-5.3 [F, `04-design.md` correction of 2026-11-10; `MAIN-STUDY-PROTOCOL.md`]. **F2b** swap or shrink mid-session: unbuilt; removing definitions is not appendable and breaks even only after roughly 240 to 290 remaining requests under stated parameters (L about 50k, w 1.25, r 0.1), a route-dependent figure [R, R2; D6 cache-replay and architectures reviews]. **F2c** the supervisor's staged question cascade: filter by invoker, narrow in steps (1,000 to 10), one question per stage, a filtered tool may be re-added (REQ-O14F-04 to 06; O14 L396-423). V5-R is its reduced form [F, `04-design.md`]; HYP-0002 is the null for the cascade; whether the graph survives the narrowed 21 October scope is open (register N-28) | **Holds, as three objects.** Earlier text (the synthesis, roadmap revision 1) read "the graph" as F2b; the record does not say that |
-| F4 is a candidate mechanism | **F4a seeds** (HYP-0016, 0017): own-history recurrence real in sequential tests (+0.15 to +0.30 coverage over others'), but not under a frozen time split for built-in deferred tools (own minus global −0.06, −0.14 to +0.03); net bill effect "small, near zero, sign depends on the size of a tool definition"; adaptive and history-conditioned seeding **not falsified** [F, SWE-chat feasibility assessment section 1 and `D6-SWECHAT-CHALLENGE-RESPONSE.md` items 2, 6, 8, which partly supersede the assessment]. **F4b tool-result handling:** tool results are 21.1% of the Copilot bill and 39.8% of FreeInference prompt tokens [F, D6 round 3 R3-R2; R, R6 for the FreeInference split]; P4 clearing cost x2.06 on short tasks. **F4c history, compaction and resumption:** conversation history is 47.6% of the Copilot bill and 41.8% of FreeInference prompt tokens [as above]; no experiment | **Holds only as three parts.** F4b and F4c have the largest ceiling and no test bed. The earlier "69% and 82%" mixed history with tool results and a token share with a bill share |
-| F3 selects or combines | V5-R has a deployment-level rule (graph step S2; `04-design.md` section 3: "Claude Code ships an equivalent threshold"); HYP-0001 (a quantity observable at or shortly after session start predicts whether restriction pays), HYP-0013 (a rule-derived core is not dominated by simple comparators) and HYP-0014 (usage concentrates and transfers to held-out tasks; "precondition of any core rule") are untested. **The supervisors' last word is pre-deployment:** "it should be a task before the query comes ... if you change anything then the whole explicit cache will be lost", "predict from the data set" (N20 L411-450); "for each of the query you need some sort of policy beforehand, and accordingly you will decide which layer you will optimize" (N20 L363) | **Holds.** F3-lite is the comparator and a candidate own method; F3-full (per session or adaptive) needs L-predictability and mechanisms whose ranking reverses |
+| F1 is the empirical foundation | Cost decomposition exists and is audited: definitions about 5.4% of the pooled bill (4.1 to 7.1) in 267 free-gateway accounts, oracle exposure ceiling 3.7% (2.6 to 5.1), tool-set mutation 1.2% (0.8 to 1.7); the analytic regime map agrees with the observed **share** within one point by length bin, in-sample and as a share, not a bill (bill under-predicted by 16 to 38%) [F, D6 round 3 report]; break-even 10 to 30 tools on GLM [F, P5]. The large-catalogue regime is partly observable (FreeInference: 48 accounts, 5.6% of requests at D of 26k or more, up to 120k; 229 of 240 tool sets from one account; no deferral harness identified) [F, `D6-REVIEW-LARGE-CATALOGUE-2026-12-05.md`] | **Holds for the cost half.** Behaviour and accuracy are open for every mechanism beyond a one-shot subset |
+| F2 is a candidate mechanism | Three objects. **F2a** V5-R's graph: tools array never changed within a session, matches appended [F, `04-design.md` section 3; HYP-0009]; the append operation was **not run end to end** (A1 uses meta-tools with results as text; PS and H declare predicted tools; A0's S holds the array constant; appending to the tools array rewrote 65% of the prompt on GLM-5.3) [F, `04-design.md` correction of 2026-11-10; `MAIN-STUDY-PROTOCOL.md`]. **F2b** swap or shrink: unbuilt; removal is not appendable and breaks even only after roughly 240 to 290 remaining requests under stated parameters, a route-dependent figure [R, R2]. **F2c** the supervisor's staged question cascade with re-adding (REQ-O14F-04 to 06; O14 L396-423); V5-R is its reduced form; HYP-0002 is its null; whether it survives the narrowed 21 October scope is open (register N-28) | **Holds, as three objects** |
+| F4 is a candidate mechanism | **F4a seeds**: own-history recurrence real in sequential tests (+0.15 to +0.30), not under a frozen time split for built-in deferred tools (own minus global −0.06, −0.14 to +0.03); net bill effect "small, near zero, sign depends on the size of a tool definition"; adaptive seeding **not falsified** [F, SWE-chat feasibility assessment and `D6-SWECHAT-CHALLENGE-RESPONSE.md`]. **F4b tool-result handling**: tool results 21.1% of the Copilot bill, 39.8% of FreeInference prompt tokens [F, D6 R3-R2; R, R6]; P4 clearing x2.06 on short tasks. **F4c history, compaction, resumption**: history 47.6% of the Copilot bill, 41.8% of FreeInference prompt tokens; no experiment | **Holds as three parts**; F4b and F4c have the largest ceilings (which are ceilings, not savings) and the least evidence |
+| F3 selects or combines | V5-R has a deployment-level rule (S2; `04-design.md`); HYP-0001 (static variables fully predict the choice, so no runtime quantity adds power), HYP-0013 and HYP-0014 are untested. The supervisors' latest word is pre-deployment: "before the query comes", "predict from the data set" (N20 L411-450), "for each of the query you need some sort of policy beforehand" (N20 L363) | **Holds.** F3-lite is the comparator and a candidate own method; F3-full needs L-predictability and mechanisms whose ranking reverses |
 
 ### 1.2 Five amendments [I]
-- **A. Split F1.** *F1c* (cost accounting) is closed enough, with the population caveats above. *F1b* (accuracy and behavioural response to a changed offering) is the open half and gates every mechanism. Logs bound behavioural effects only above about 50% per tenfold change of D [R, D6].
-- **B. Split F2 into three objects, and decide which one "the graph" is before anything is built (G0b).** The supervisors' own description (cascade with re-add) is closest to F2c, of which V5-R is the reduced form; F2b is the lead's earlier reading and the form with the narrowest best case. **Correction recorded:** the synthesis section 9 option 2 and section 10 F2 row, and revision 1 of this roadmap, treated F2b as "the staged policy / your novelty".
-- **C. Split F4 into three parts** (seeds; tool-result handling; history, compaction and resumption). Seeds are part of F2's first offering (stage 0). F4b and F4c act on a different term of the bill, interact with the cache more than "through shared accounting" (P4 multiplied calls and bills), and are blocked by the scope decision (REQ-U21-12 names only "files not context" and hello-style remarks as illustrations; recovery and resumption are not in it) and by the absence of a test bed with long results.
-- **D. Split F3.** *F3-lite* is a deployment-level threshold rule from the billing equation and static variables; it is the comparator any F2 or F4 claim must beat, and per N20 a candidate own method. **Caveat:** a threshold from the billing equation is existing practice (a vendor ships one; industry static-list break-evens of about 25 to 28 tools [R, R2]), which is the supervisor's "evaluating existing methods" test (O14 L221). Its preconditions are HYP-0013 and HYP-0014 (untested) and a threshold conflict (10 to 30 tools in P5 against about 63 to 74 in the pilot extension). *F3-full* needs L-predictability and at least two mechanisms whose ranking reverses.
-- **E. Two cross-cutting dependencies.** *Model and route:* H changed accuracy by −0.158 on MiniMax, +0.009 on GLM and +0.061 on DeepSeek; K0 comparisons depend on the assumed cached price; appending to the tools array behaves differently by route. *Accuracy preservation* is a gate on **each** mechanism before any end-to-end test, not only a property of the final study.
+A. **Split F1:** *F1c* (cost accounting) closed enough, with its population caveats; *F1b* (accuracy and behaviour of the offering) open and gating every mechanism. B. **Split F2 into F2a, F2b, F2c**; which object "the graph" is must be decided before anything is built (G0b). The synthesis and roadmap revision 1 had read it as F2b; the record describes a cascade. C. **Split F4 into seeds, tool-result handling, history and resumption**; seeds are stage 0 of F2; F4b and F4c act on a different term of the bill and interact with the cache (P4 multiplied calls and bills). D. **Split F3:** *F3-lite* (deployment-level threshold rule) is the comparator and, by N20, a candidate own method, but a threshold from the billing equation is existing practice (a vendor ships one; O14 L221 says that evaluating existing methods "doesn't work"); *F3-full* needs L-predictability and mechanism reversals. E. **Two cross-cutting dependencies:** *model and route* (H changed accuracy by −0.158 on MiniMax, +0.009 on GLM, +0.061 on DeepSeek; appending to the tools array behaves differently by route) and *accuracy preservation* as a gate on every mechanism before any end-to-end claim.
 
-### 1.3 Alternative dependency structures considered
-| Structure | Idea | Implication | Verdict |
-|---|---|---|---|
-| **S0** (the human's hypothesis) | F1 → {F2, F4} → F3 | Foundation, then mechanisms, then selection | Right in outline; hides that F3-lite is upstream, that F2 and F4 are three objects each, and the two cross-cutting dependencies |
-| **S1 ceiling-gated ladder** | Each component passes its own best-case ceiling before integration | Free arithmetic before any run | **Adopted as the entry test, for the typical regime only.** D6's own limit: repricing "fails to settle sign inside the large-D corner", and the human warned that a mechanism marginal under observed trajectories may change search frequency, retries, accuracy or completion (INT-T-109). A ceiling can close a mechanism in a regime where the ceiling is below the behavioural allowance; it cannot close it in the large-D corner |
-| **S2 two levers, one ledger** | Definitions lever (F2, F4a, F3) and results lever (F4b, F4c) are different terms of one bill | Decide which lever(s) are in scope | **Adopted as the top-level split** |
-| **S3 selection first** | F3-lite first: find the regimes with no-model answers, then study mechanisms only where one is needed | Write the simple rule | **Adopted as the order inside the definitions lever** |
-| **S4 parallel independent** | All directions at once | Nothing blocks | Rejected: the pattern that produced the convergence problem |
-
-**Recommended structure [P]:** S2 at the top, S3 as the order inside the definitions lever, S1 as the entry test in the typical regime, with the two cross-cutting dependencies (E).
+### 1.3 Structures considered
+S0 (the human's), S1 (ceiling-gated ladder), S2 (two levers, one ledger), S3 (selection first), S4 (all in parallel). **Recommended [P]:** S2 at the top (definitions lever: F2, F4a, F3; results lever: F4b, F4c), S3 as the order inside the definitions lever, and, **replacing S1's ceiling entry test, term-resolved evidence requirements for every mechanism (2.2)**; E as cross-cutting. S4 is rejected: it is the pattern that produced the convergence problem.
 
 ```mermaid
 flowchart TD
-  G0a["G0a human-only decisions: accuracy standard, naming, timeline, D6 round 4, ledger, AC-3, logging date"]
-  G0b["G0b with supervisors: which object, what the graph is, call-count lever"]
+  G0a["G0a human-only: accuracy standard route, timeline, ledger, logging start"]
+  G0b["G0b with supervisors: object, the graph, before the query, scope limits"]
+  ER["Evidence requirements written first (section 2)"]
   F1c["F1c cost accounting (closed enough)"]
-  PW["Power parameters reconciled (free)"]
-  F3l["F3-lite rule written in advance, threshold reconciled (free)"]
-  L["L-predictability, out-of-sample rule test, recovery turns (D6 round 4, optional, free)"]
-  HM["Older hypotheses mapped (free)"]
-  F2a["F2a append mechanism: untested end to end"]
-  F2x["F2b swap/shrink and F2c cascade: ceiling memo, typical regime only"]
-  F4["F4a seeds, F4b results, F4c history: scope and a test bed"]
+  PW["Variance reconciled: a range (done)"]
+  F3l["F3-lite rule written in advance, threshold reconciled (next)"]
+  L["D6 round 4: L-predictability, out-of-sample rule, recovery turns (approved)"]
+  F2["F2a append untested end to end; F2b swap/shrink; F2c cascade: term-resolved evidence memo"]
+  F4["F4a seeds, F4b tool results, F4c history: evidence and a test bed"]
   F3f["F3-full: only if L predictable AND mechanisms reverse"]
-  G1["G1 free feasibility closure (no runs)"]
-  G2["G2 at most one experiment authorised"]
+  M["Methods, designs, resources (section 3), then dossiers"]
+  G1["G1 evidence requirements complete; designs compared"]
+  G2["G2 each necessary experiment decided individually by the human"]
   W["Write-up"]
-  G0a --> PW
-  G0a --> F3l
-  F1c --> F3l
-  F1c --> PW
-  G0b --> F2x
-  G0b --> F4
-  PW --> G1
-  F3l --> G1
-  L --> G1
-  HM --> G1
-  F2x --> G1
-  F4 --> G1
-  F2a --> G1
+  G0a --> ER
+  G0b --> ER
+  F1c --> ER
+  PW --> ER
+  F3l --> ER
+  L --> ER
+  F2 --> ER
+  F4 --> ER
+  ER --> M
+  M --> G1
   G1 --> G2
   G2 --> W
   F3l --> F3f
   L --> F3f
-  G1 --> F3f
   F3f --> W
 ```
 
-### 1.4 What follows from the structure
-| Class | Items |
-|---|---|
-| **Prerequisites of others** | G0a (accuracy standard) gates every sizing; G0b (object) gates F2b/F2c, F4 and F3-full's scope; F1c gates all and is done; F3-lite gates the claim that any mechanism adds value; L-predictability gates F3-full |
-| **Independent of each other** | The definitions lever and the results lever; D6 round 4 and the lead's free items; F3-lite and the F2a component studies |
-| **Need only preliminary feasibility evidence** | F2b and F2c (a best-case ceiling, typical regime; anchor A not closable by arithmetic), F4b and F4c (a read-only check of the existing benchmark register; recovery turns in logs), F3-full (L-predictability and the out-of-sample rule test) |
-| **Cannot be finalised until earlier questions are resolved** | The thesis claim and framing (G0b); a margin and population (G0a, power reconciliation); the form of F3 (G1); any end-to-end test (G1, G2); the contribution statement (G2) |
+### 1.4 What follows
+Prerequisites: G0a (the accuracy standard gates every precision requirement) and G0b (the object gates which evidence requirements apply). Independent: the definitions lever and the results lever; D6 round 4 and the lead's free items. Preliminary-feasibility only: F2b/F2c term-resolved memo, F4b/F4c test-bed check, F3-full's L-predictability. Cannot be finalised before earlier questions: the claim and its limits (G0b), the standard and populations (G0a, section 2.3), the form of F3, any end-to-end test, the contribution.
 
 ---
 
-## 2. Closing is not proving: closure types and the reopening rule
-- **C+** closed, positive within stated limits. **C−** closed, negative or bounded (the effect is below a stated ceiling or the mechanism does not pay in the regime tested; "a negative result is still a thesis"). **C0** closed, inconclusive (wide interval, and no feasible further study would change a consequential decision). **P** parked, with a trigger. **X** eliminated.
-- A closed investigation reopens **only** on new evidence (named), a consequential methodological flaw (named, with its effect), or a dependency that requires reconsideration. Section 7 applies this to the lead's own work. Closing an investigation does not change a hypothesis status; statuses change only on the human's word (H5).
+## 2. Evidence requirements: what would be required to answer the research question correctly (written before, and independent of, any feasibility consideration)
 
----
+The thesis question (provisional; `requirements/THESIS_QUESTION.md` is pointers only): *when does a policy for exposing tools and handling memory and tool calls lower the average bill of an LLM agent at nearly the same accuracy, and can it be chosen from information available before execution.* The requirements below follow from that and from the supervisors' scope; they apply in full to whichever object G0b names and **not all apply to every path**; the column "applies to" says which.
 
-## 3. The programme ledger
-
-Ids are this document's. Owners: **L** lead, **D6** the independent D6 owner (reached only by a file the human passes on), **H** the human, **S** the supervisors.
-
-### 3.1 Sufficient evidence to close (14)
-| Id | Investigation | Evidence and limits | Type | Reopens if |
+### 2.1 Requirements
+| ER | Research question and the evidence it requires | Applies to | What exists now (with its limits) | Decision it supports |
 |---|---|---|---|---|
-| W-01 | Cost-side observational programme (D6 rounds 1 to 3d: FreeInference, Copilot, TraceLab; shares, ceilings, mutation 1.0 to 1.3%, cached share after gaps, regime map) | Audited six times; confirmatory splits; free-gateway, mostly open-weight population at proxy prices; regime map validated in-sample as a share only; large D observable only in FreeInference (one account holds 229 of 240 tool sets); no deferral harness identified | **C+ / C−** (bounded) | a corpus with several accounts at D of 26k or more, an identified deferral harness, or a flaw in the 5% share |
-| W-03 | University API reading and probes (P0) | HYP-0020: the falsifier did not occur on six models; a discount is unobservable, so bills stay in reference units | **C+** | provider documentation of cached prices |
-| W-04 | Probes R1 to R3 (offer all 469 against subset) | All tools cost 2.2 to 2.6 times the subset on MiniMax; about 1.5 on GLM | **C+** | none |
-| W-05 | P3 uninstructed search and stop rule | Models search unprompted; stop rule cut wasted requests 32 to 48% (in-sample). V5-R17's tools-array form of the stop is untested (`18-e2e-readiness.md`; `OPEN-TASKS` section 1) | **C+ with a caveat** | the end-to-end items a to c of V5-R17 are authorised |
-| W-06 | P2 and P2b fixed-prefix offering | Cache kept; no accuracy difference for most arms; gpt-5-mini +0.117 (+0.033 to +0.217) | **C0**; **HYP-0018 stays `proposed` at the human's word (INT-T-044: "donot close it we moght need more eviddenve")** | a design that can resolve small effects |
-| W-07 | P1 role memory | About one search saved per session; bill estimates −16%, −5%, +16% with every interval including zero [R, R6]; falsifier "not decided for role memory"; per-user memory loses on gold | **C0** for role memory, **C−** for per-user memory on gold | real returning-user data with outcomes |
-| W-08 | P4 clearing old tool results | x2.06 on short tasks (x2.66 where it fired); accuracy difference not detected; long results untested | **C−** on short tasks; the long-result question is F4b (W-21) | a long-result test bed |
-| W-09 | AppWorld comparative studies (main, DeepSeek, group B complete-case, D4 two passes, D5 held-out, K0 on GLM) | Designs 0.16 to 0.41 of all tools in reference units; PS, CA and the stand-in H against A1 unresolved; K0 comparison depends on the cached price | **C0** | a built staged arm or a changed accuracy standard |
-| W-10 | A0 (stand-in H on DeepSeek, 57 dev tasks x 2) | Bill ratio 0.82 (0.69 to 1.01), 0.93 if the refused attempt counts; accuracy +0.061 (+0.009 to +0.123): no loss shown, not "maintained"; exploratory | **C0** | W-24 is authorised |
-| W-11 | Requirements trace, power, estimands, synthesis (INT-T-114) | Reports R1 to R5 filed; synthesis rev 2 challenged; residuals are W-16 and the naming of B (a decision) | **C+ as analysis** | none |
-| W-12 | SWE-chat (acquisition, suitability, feasibility, challenge response) | Not a policy-evaluation environment as it stands, but the lead's later response **withdraws the blanket rejection**: direction B survives as a conditional design and D as a staged option; seeding accounting small, near zero, sign depends on definition size; adaptive seeding not falsified; the "net −0.4% to +0.1%" figure is the lead's audit-note figure, not found in a committed SWE-chat document (the response gives other ranges) | **C0** for seeds; B conditional and D staged parked (W-30) | adaptive-rule accounting is extended |
-| W-13 | ReAct re-send assessment | Prefix re-read was 66% of the all-tools bills; the number of model calls was never analysed as a lever; the supervisor question "is reducing calls in scope" is unanswered | **C+ as assessment**; the scope question is H12 | scope answer |
-| W-14 | Executor investigation | Closed by the human (WD-069, INT-T-025) | **C** | the human or the supervisor reopens |
-| W-15 | Literature, landscape and benchmark searches (13, 14, 15, 17; D6 benchmark searches) | No new search authorised; prior art for joint pre-execution selection "not found" in 6 snippet-level searches | **C+** for the landscape, **C0** for F3's novelty | a named gap |
+| ER1 | Where in the bill can each lever act, by regime (D, L, harness, provider, model)? **Required:** share and bill by component across regimes including the large-D corner and a deferral harness, validated out of sample as a share **and** as a bill | all | Typical regimes audited; large D from one account; no deferral harness; bill under-predicted 16 to 38%; in-sample | which regimes matter; where an experiment is informative |
+| ER2 | **Net bill effect of each candidate mechanism, all terms inside:** request count, searches, retries and loops, reasoning and output tokens, cache effects, failed and capped tasks. **Required:** paired runs on executable tasks, contemporaneous baselines, per-term decomposition, per mechanism and model, with precision that resolves the smallest effect that would change a consequential decision (that threshold is itself part of G0a/G0b) | F2, F4, F3 | One-shot subsets and baselines on AppWorld, three models: net effects measured (log half-width about 0.19 at 57 tasks), mechanisms unresolved against A1; **no staged, swap, cascade, results or memory mechanism measured** | which mechanism pays; the sign, not just the size |
+| ER3 | **Accuracy of each mechanism against its baseline at a justified standard** (2.3), including difficult cases (capped, refused, failed tasks), per model. **Required:** enough tasks and runs for the chosen estimand and standard; difficult cases inside | all | ±0.08 to 0.19 at 57 tasks; A0 +0.061 (+0.009 to +0.123) for a stand-in; H −0.158, +0.009, +0.061 across models | whether "nearly the same accuracy" can be stated and for which mechanism |
+| ER4 | **Behavioural response to the offering** (requests, searches, retries, reasoning, loops, completion) as a function of menu size and structure, including the large-D regime. **Required:** designed variation (switchback or randomised), not only logs | F2, F3, F4 | Logs bound effects only above about 50% per tenfold change of D; AppWorld arms show request ratios of 0.6 to 1.9 against A1 (descriptive, arms differ in more than exposure) | whether the behavioural term helps or hurts and where |
+| ER5 | **Selectability before execution:** (a) can start-of-session variables predict L and discoveries; (b) a rule fixed in advance evaluated out of sample against the default and the hindsight best; (c) mechanisms whose ranking **reverses** across regimes | F3 | Static variables known; L unpredicted; rule not written; reversals only for deferral against all tools (break-even, with the threshold conflict unresolved) | whether F3-full exists; whether F3-lite is the method |
+| ER6 | **Memory and seeds for returning users:** bill and accuracy with real or realistically constructed multi-session workloads, including adaptive and habit-gated rules | F4a | Synthetic world; SWE-chat accounting near zero, adaptive not falsified; P1 about one search; n = 1 logging begins | whether memory-informed offering is in the tested policy's claim (REQ-J22-01) |
+| ER7 | **Tool-result storage, recovery, compaction and resumption** on long-result tasks with executable scoring | F4b, F4c | P4 on short tasks only; candidate beds in the register (MCPMark local services, a stratified SWE-bench Verified subset, constructed large-output tasks), none piloted; AppWorld's tool-result sizes unmeasured | whether the largest ceiling is a saving |
+| ER8 | **Generality:** other model families and harnesses, another benchmark, real users, a large catalogue | by G0b | one benchmark, three models (open-weight), logs for others | the limits of the claim |
+| ER9 | **Measurement validity:** contemporaneous baselines, repeat variation measured, price conventions, route pinned | all | drift observed in December (about 120 retries against 1); repeat variation of the same design median 16% in the pooled bill | whether any difference can be believed |
 
-### 3.2 Need one specific remaining step before closure (4)
-| Id | Step | Owner | Closes |
-|---|---|---|---|
-| W-16 | Reconcile the stand-in's run-to-run variance (0.027 or 0.061) in R3's script on existing per-task vectors | L | every sample-size table (document 19 section 4; synthesis section 5) |
-| W-17 | D6 round 4: **Q1** (can start-of-session variables predict L, discoveries, event counts), **Q2** (how would a rule defined from realised behaviour perform on sessions not used to define it: the observational out-of-sample test of F3-lite), **Q3** (recovery turns), **Q4** (ranked value of further observation). A one-page "no change" note is an acceptable outcome | D6 (the human passes the brief) | F3-full's per-session form; F3-lite's out-of-sample check; F4's observational anchor; D6's cost-side workstream |
-| W-18 | **F3-lite, including W-02 (break-even economics):** write the rule in advance (inputs, thresholds, fallback); resolve the 10 to 30 tools (P5 on GLM with client deferral) against about 63 to 74 tools (pilot extension, oracle-complete catalogues, interpolation with 2 to 5 clusters) difference on one comparator **from existing data if it allows**; state the evaluation plan on units not used to define it; check HYP-0013 and HYP-0014 against what exists. If existing data cannot settle the threshold, the existing candidate is document 19 Option B (catalogue dose-response, about 7,200 requests, about a third of the quota; not authorised) | L, reviewed by design-challenger | W-02; the F3-lite comparator and candidate own method |
-| W-19 | **Ceiling memo for F2b and F2c, typical regime only** (arithmetic from D6 shares, observed D of 26k or more where available, mutation cost, break-even, behavioural allowance); it **states that the large-D corner and AppWorld cannot be closed by arithmetic**; it **measures the effective D per AppWorld arm** (K0 exposes all 469 definitions, about 71k tokens at about 152 per definition [R, R6]; A1, PS and H expose a few). Only if G0b puts swap, shrink or the cascade in scope | L, reviewed by design-challenger | F2b/F2c in the typical regime: either a regime where it can win, or **C−** there; the large-D corner stays open |
+### 2.2 Does a ceiling bound the effects that matter? (the human's question; result)
+The bill is a sum over requests of priced token components. Changing the offering changes it through (T1) the definitions' tokens in each request, (T2) cache breaks, and, because behaviour responds, (T3) the number of requests, (T4) output and reasoning tokens, (T5) completion: failures and capped tasks still cost, and a lower success rate raises the bill per solved task. A ceiling from the definitions' share bounds **T1 and part of T2 on a fixed trajectory**. On the stored AppWorld vectors [F, `scripts/ceiling/decompose.py`; lead's script, not independently reviewed; cells overlap in tasks]:
+- request ratio against A1 differs from 1 by more than 3.7% in 16 of 18 cells (more than 10% in 10), median absolute log 0.133;
+- the same design run twice moves the pooled bill by a median absolute log of 0.158 (0.026 to 0.441) with nothing changed;
+- capped (runaway) tasks carry up to 58% of an arm's bill (PS on D5; 48% on D4 against 8% for A1);
+- bill per success differs from the bill ratio by up to about 33% (MiniMax KS-60: A 1.05, 1.40 per success, accuracy −0.22).
 
-### 3.3 Blocked by a scientific or scope decision (9)
-| Id | Investigation | Owner of the unblocking | Blocked by | Preliminary evidence that unblocks |
+**Conclusion [I]:** a ceiling is **not** a closure criterion for a mechanism. It only says that the direct-token term cannot carry it, which tells an experiment what to measure. **Term-resolved closure criteria replace it:** an investigation of a mechanism is closed scientifically only by (i) a measured net effect on A (failures inside) and on accuracy with their intervals, compared with the smallest effect that would change a consequential decision, or (ii) bounds on **each** term T1 to T5 from experiments or from data that carry behaviour. D6 reached the same limit for repricing (H-C). **Limits:** arms differ in more than exposure; the per-request ratio mixes definitions and history; the first-request size is not in the vectors; the behavioural term of a changing-subset policy is unmeasured [U].
+
+### 2.3 The accuracy standard: routes to a justification (no choice is made)
+"Nearly the same accuracy" is a value judgement with a measurement part. **Routes [I]:** (J1) *Economic:* a loss d at baseline success s is offset by a bill ratio A when s − d ≥ A·s (cost per solved task), i.e. d ≤ s(1 − A); this ties the standard to the saving, so it is a joint reading to report, not a margin to pre-declare (deriving it after seeing A is circular). (J2) *Measurement floor:* the baseline's own run-to-run discordance (about 0.14 pass to pass for an identical design [F, vectors README]); differences below it cannot be distinguished, which is a statement about detectability, not a justification. (J3) *Stakeholder:* the loss in tasks solved that a deployer or user tolerates, in a stated unit; only the supervisors and the human can give it (supervisor question S5). The estimand (risk difference, ratio, partial credit, pass@k), the inference type (estimation, non-inferiority) and the reporting of cost per solved task are methodological and the lead resolves them (Part B of `inputs/supervisors/SUPERVISOR-SCOPE-QUESTIONS-2026-12-06.md`). **Sizes follow from the standard, not the other way round**: on the DeepSeek stand-in, margin 0.05 needs 185 to 350 tasks (k = 3 to 1; 157 at k = infinity), 0.075 needs 82 to 156, 0.10 needs 47 to 88, under the two variance readings, against at most 147 tasks in the pool [F, `scripts/power/reconcile_vw.py`]; a bill half-width of 0.05 in the log needs about 871 tasks for A [R, R4].
+
+### 2.4 Metric names (approved by the human; replaces the bare "B")
+**A** = the pooled bill ratio (total bill of the arm over total bill of the baseline on the same tasks, failures, capped tasks, refused tasks and retries inside; per user turn it is total bill over total user turns). **B(ii) typical-task bill ratio** = the geometric mean of per-task bill ratios (companions: mean and median of per-task ratios, named as such). **B(i) session-mean bill per user turn** = the mean over sessions of bill per user turn (a turn is a user turn, never a request). **B(iii) session-mean definitions share** = the mean over sessions of the definitions' share of the bill; its bill-weighted counterpart is the **pooled definitions share**. Also reported: **bill per solved task** and the term decomposition of 2.2. The register entry is REQ-U1206-07; earlier documents keep their text and are not rewritten.
+
+### 2.5 What follows about the number of experiments (an output)
+The requirements above imply, per object, evidence-bearing runs of these kinds (not authorised, not counted, and combinable only where equivalence is argued): (α) contemporaneous multi-arm paired comparisons on executable tasks (ER2, ER3, ER9; arms in the same run give equivalent evidence for all arms at once and are the efficient form); (β) a population large enough for the justified accuracy standard (ER3); (γ) designed variation of catalogue size and menu structure including large D (ER4, ER5c, ER1); (δ) a results-lever study on a long-result test bed (ER7); (ε) a returning-user study (ER6); (ζ) replications across models, harnesses or benchmarks (ER8). Path P-A needs (α), possibly (β) and (γ); P-B needs a built arm inside (α), (β), (γ); P-C needs (δ); a combination needs the union. **No cap applies** (REQ-U1206-05): the list of experiments is fixed only after G0b, in section 6.
+
+---
+
+## 3. Feasibility, assessed separately (facts; nothing here edits section 2)
+**Infrastructure and resources [F/R]:** the only route open without money is DeepSeek-V4.1-Flash on the university API (open-weight models only; the proxy refuses `allowed_tools`); 21,669 requests remain after A0, observed throughput about 151 per hour (about 144 hours for the remainder) [R, R3 from A0's ledger]; the OpenRouter route for MiniMax and GLM is closed (the pinned provider left); **no money is authorised**; a candidate long-result test bed needs local services or Docker (register 17); AppWorld dev has 57 tasks, the pool is at most 147 (train plus dev), test_normal was used once; the calendar is [U] (the 18 February date and 22-week limit are the student's statements and their meaning is not recorded).
+
+**Dossier skeletons for the experiments the requirements make likely to be expensive** (each is filled and brought to the human **after** G0b names the object; none is a recommendation to run):
+| Experiment | Evidence required | Designs compared | Resources (basis) | Expected value (which decisions change) | Consequence of not conducting it |
+|---|---|---|---|---|---|
+| (α) contemporaneous multi-arm paired study of the mechanism(s) in the claim against A1 (and K0 where the cached price matters) | ER2, ER3, ER9 at the justified standard, term-resolved | (1) the 57 dev tasks, two passes, interleaved (about 3,050 to 3,700 requests for two arms [R, R3]; more per added arm); (2) larger pool with k = 1; (3) replay or repricing of stored trajectories: **not equivalent** for behavioural terms (2.2) | requests as listed; implementation of any built arm unknown [U]; money none | whether a mechanism pays net and at what accuracy; the margin 0.10 is resolvable, 0.075 about half, 0.05 not | the claim stays at "unresolved to ±0.19 (log) in the bill and ±0.08 to 0.19 in accuracy"; any drift-sensitive difference stays unbelievable |
+| (β) a population for the justified accuracy standard | ER3 at the standard of 2.3 | (1) test_normal added (aggregate-only success today; opening is the human's decision); (2) a constructed family (per-pair variance unknown); (3) another benchmark (100 to 200 tasks each, live services); (4) k > 1 runs on the pool (157 to 221 tasks floor at 0.05 even at k = infinity to 3) | about 7,900 to 18,100 requests for 240 to 187 tasks at k = 1 to 3 under reading (a) [R, R3]; more under reading (b) | whether "nearly the same" can be asserted to 0.05 or only to 0.10 | the accuracy claim is limited to the resolvable margin, stated as a deliberate limit with the human's decision |
+| (δ) a results-lever study on long-result tasks | ER7 | (1) MCPMark local services; (2) a stratified SWE-bench Verified subset with the scaffold's result cap fixed and reported; (3) constructed large-output tasks as a mechanism control | not estimated [U]; Docker and local services | whether the largest ceiling (tool results 21%, history 48% of a real bill) is a saving | F4b and F4c stay an identified gap with their ceilings stated, not a result |
+
+---
+
+## 4. The programme ledger (every investigation; two statuses)
+
+**Scientific status** = what is and is not established about the question (hypotheses keep their registered status; none is changed). **Operational status** = what happens to the work, with a **reason category**: *answered*, *no consequential decision depends on it (named)*, *equivalent evidence elsewhere (argued)*, *blocked by a named decision*, *execution route lost (the requirement persists)*. Owners: L lead, D6, H human, S supervisors. Ids W-01 to W-34 as in revision 2 (W-02 is merged into W-18).
+
+### 4.1 Operationally closed
+| Id | Investigation | Scientific status | Operational status and reason | Reopens if |
 |---|---|---|---|---|
-| W-20 | End-to-end test of a built staged policy (implementation, Option C cache probe about 1,000 requests, contemporaneous paired study) | H, S | G0b object; W-16; W-19 | the ceiling memo and the sizing |
-| W-21 | F4b and F4c: storage, recovery, compaction and resumption | H, S | G0b (requirement or illustration); no test bed | W-17 Q3; a read-only check of the benchmark register (17, D6 benchmark searches) for long tool results with executable scoring (AC-3 item v) |
-| W-22 | Seeds with real returning users (HYP-0016, HYP-0017) | H | no real multi-session user data with outcomes; REQ-J22-01 requires memory to be "tested properly", so parking is a **choice against that requirement and the human's** | W-12's adaptive-rule accounting |
-| W-23 | A population for margin 0.05 (test_normal, a constructed family, another benchmark) | H | G0a accuracy standard and the held-out decision | W-16 |
-| W-24 | A0b: contemporaneous re-run of the stand-in and A1 on the 57 dev tasks (at most about 3,700 requests; margin 0.10 at 76 to 85% power; bill unresolved) | H | G0b: whether the stand-in is an object of the claim at all | W-20's framing |
-| W-25 | Option C: cache mutation probe on the university route | H | W-20 | none |
-| W-26 | Supervisor answers Q-J31, Q-J32, S1 to S5 (open since 22 October) | H sends | the human | none |
-| W-33 | Document 19 Option A: full paired study at a chosen margin | H | G0a, G0b; W-16 | W-16 |
-| W-34 | Document 19 Option B: catalogue dose-response (about 7,200 requests) | H | W-18 not settled from existing data | W-18 |
+| W-01 | Cost-side observational programme (D6 rounds 1 to 3d) | Established within the population (free gateway, mostly open-weight, proxy prices): shares, ceilings, mutation; regime map in-sample as a share; large D from one account. **Not established:** the bill, any deferral harness, any behavioural or accuracy effect (logs carry no outcomes) | closed; **answered** (what logs can answer); behaviour and accuracy move to ER2 to ER4 | several accounts at large D, an identified deferral harness, or a flaw in the 5% share |
+| W-03 | University API reading (P0) | HYP-0020: the falsifier did not occur on six models; a discount is unobservable | closed; **answered** | provider documentation of cached prices |
+| W-04 | Probes R1 to R3 (all 469 against subset) | All tools cost 2.2 to 2.6 times the subset on MiniMax, about 1.5 on GLM; accuracy difference not visible in four runs | closed; **answered** | none |
+| W-05 | P3 uninstructed search and stop rule | Models search unprompted; stop rule cut wasted requests 32 to 48% (in-sample); the tools-array form of the stop is untested (V5-R17) | closed; **answered**, with the V5-R17 form carried by ER2 | V5-R17 items a to c authorised |
+| W-06 | P2 and P2b fixed-prefix offering | No difference detected for most arms; gpt-5-mini +0.117 (+0.033 to +0.217); **HYP-0018 stays `proposed` (INT-T-044)** | closed; **answered** for what was run; small effects not excluded | a design that resolves small effects |
+| W-07 | P1 role memory | About one search saved; bill estimates −16%, −5%, +16%, intervals include 0 [R, R6]; falsifier not decided for role memory | closed; **answered** (not decided); the memory claim is ER6 | real returning-user data |
+| W-08 | P4 clearing old tool results | x2.06 on short tasks (x2.66 where it fired); accuracy difference not detected; long results untested | closed for short tasks; **answered**; long results are ER7 | a long-result test bed |
+| W-09 | AppWorld comparative studies (main, DeepSeek, group B complete-case, D4, D5, K0 on GLM) | Designs 0.16 to 0.41 of all tools in reference units; PS, CA and the stand-in against A1 **unresolved**; K0 comparison depends on the cached price | closed as a set of designs; **equivalent evidence will come from contemporaneous arms (ER2)**, argued: the stored baselines gave no precision (R3) | a built staged arm or a changed standard |
+| W-10 | A0 (stand-in H on DeepSeek) | Bill 0.82 (0.69 to 1.01), 0.93 if the refused attempt counts; accuracy +0.061 (+0.009 to +0.123): no loss shown, not "maintained"; exploratory | closed; **answered**; replicated only by ER2 | W-24 authorised |
+| W-11 | Requirements trace, power, estimands, synthesis | Analysis complete; reports R1 to R6 filed; power conflict reconciled as a range | closed; **answered** | none |
+| W-12 | SWE-chat | Not a policy-evaluation environment as it stands; direction B survives as a conditional design (the lead's own response withdrew the blanket rejection); seeding accounting near zero, sign depends on definition size; adaptive seeding not falsified | closed for acquisition and suitability; **answered**; B and D conditional (W-29) | adaptive-rule accounting is extended |
+| W-13 | ReAct re-send assessment | Prefix re-read was 66% of the all-tools bills; the call-count lever never analysed | closed as assessment; **blocked by a named decision** for the scope question (S8) | the scope answer |
+| W-14 | Executor investigation | Closed by the human | closed by the human's decision | the human or supervisor |
+| W-15 | Literature, landscape and benchmark searches | Landscape established; prior art for joint pre-execution selection **not found** at snippet level in 6 searches (not "does not exist") | closed; **answered** for the landscape; novelty claim uncertain | a named gap |
 
-### 3.4 Parked or eliminated (6)
-| Id | Item | Disposition | Trigger |
+### 4.2 One specific remaining step
+| Id | Step | Scientific status now | Owner | Status of the step |
+|---|---|---|---|---|
+| W-16 | Reconcile the stand-in's run-to-run variance | **Reconciled as a range**, 0.027 to 0.061 (readings differ by 0.035, at the edge of the sampling error; PS and CA agree) | L | **done** (`CEILING-CLOSURE-AND-VARIANCE-NOTES`) |
+| W-17 | D6 round 4: Q1 L-predictability, Q2 out-of-sample test of a rule, Q3 recovery turns, Q4 value of further observation, plus the requests R-A to R-C of `D6-ROUND4-APPROVAL-AND-STANDING-PRINCIPLES-2026-12-06.md` | open | D6 (approved by the human; the human passes the file) | waiting for the human to pass it on |
+| W-18 | F3-lite incl. W-02 (break-even economics): the rule in writing; the 10 to 30 tools (P5, GLM, client deferral) against about 63 to 74 tools (pilot extension, oracle-complete catalogues, interpolation with 2 to 5 clusters) difference reconciled on one comparator **from existing data if it allows**; the evaluation plan; HYP-0013 and HYP-0014 | open; the two measurements use different comparators and parameters | L; a design-challenger review only if the human authorises one | **not started** (next); if existing data cannot settle it, document 19 Option B (about 7,200 requests) is the existing design and goes to the human as a dossier |
+| W-19 | **Term-resolved evidence memo for F2b and F2c** (replaces the ceiling memo): for each term T1 to T5, what bounds it, from what, and what is unbounded; the effective D per AppWorld arm measured from first requests | open | L | waits for G0b (dependency stated by the human) |
+
+### 4.3 Blocked by a named decision or by evidence still to be obtained
+| Id | Investigation | Scientific status | Blocked by (reason category) | Evidence requirement it carries |
+|---|---|---|---|---|
+| W-20 | End-to-end test of a built mechanism (Option C probe about 1,000 requests, contemporaneous paired study) | not tested | G0b object; W-19 | ER2, ER3, ER4, ER9 |
+| W-21 | F4b and F4c: storage, recovery, compaction, resumption | not tested; ceilings only | G0b (requirement or illustration); a test bed to be chosen from the register's candidates and piloted | ER7 |
+| W-22 | Seeds with real returning users (HYP-0016, HYP-0017) | not decided; parking is a choice against REQ-J22-01 | G0b; real data (the human's logging accumulates n = 1) | ER6 |
+| W-23 | A population for a tighter accuracy standard | n/a until a standard exists | G0a standard | ER3 (β) |
+| W-24 | A0b contemporaneous re-run of the stand-in and A1 (at most about 3,700 requests) | n/a | G0b: whether the stand-in is an object of the claim | ER2, ER9 |
+| W-25 | Option C cache mutation probe | n/a | W-20 | ER2 (T2) |
+| W-26 | Supervisor answers Q-J31, Q-J32 and the scope questions S1 to S10 | open | the human sends them | G0b |
+| W-33 | Document 19 Option A (full paired study at a chosen margin) | n/a | G0a, G0b | ER2, ER3 |
+| W-34 | Document 19 Option B (catalogue dose-response) and the large-D corner generally | the dose-response is partly measured (group B complete-case, KS-120 above A1); the large-D corner is not run | W-18; G0b | ER4, ER5c, ER1 |
+
+### 4.4 Parked, superseded or eliminated, each with its reason category
+| Id | Item | Scientific status | Operational status and reason |
 |---|---|---|---|
-| W-27 | Group B addendum (33 missing KS-120 tasks) | **X**: the pinned provider left OpenRouter; no decision depends on it | none |
-| W-28 | Behavioural-channel experiment by designed variation of D (D6's LD proposal) | **P**: paid, large-D regime | W-20 on a large-D route |
-| W-29 | SWE-chat direction B (conditional design) and D (staged option); the D-F reconstruction pilot ("remains unauthorized for now ... does not mean that executable reconstruction should be abandoned", INT-T-109) | **P** (not eliminated) | adaptive-rule accounting (W-12) says seeds could matter, or G0b puts F4 in scope |
-| W-30 | Large-catalogue MCP environments (D-E: "keep benchmark selection open"), thinking-level test, cold-start write term, allow-list-only arm, Executor baseline, `17` section 9, workbook items, Q-U15, Q-U25, Q-U27 | **P** | AC-3 item v; G0b |
-| W-31 | Null-semantics outward question; further FreeInference or Copilot reanalysis for its own sake | **P** (null semantics: one outward question); **X** (reanalysis) | a named decision that depends on it |
-| W-32 | The lead's old to-do list (`ops/OPEN-TASKS.md`) | superseded here for research items; housekeeping stays for the human | none |
+| W-27 | Group B addendum (33 missing KS-120 tasks) | cost against catalogue size at 60 and 120 partly measured | **execution route lost** (the pinned provider left); **the requirement persists and is carried by W-34**; the 33 tasks themselves are superseded, not the question |
+| W-28 | Behavioural-channel experiment by designed variation of D (D6's LD proposal) | unresolved: logs bound only above about 50% per tenfold D | **blocked by G0b**; it is evidence requirement ER4 and a dossier item, **not parked for cost** |
+| W-29 | SWE-chat direction B (conditional design), D (staged option), the D-F reconstruction pilot | open (the human: abandonment is not implied) | **blocked by a named decision** (adaptive-rule accounting; G0b) |
+| W-30 | Large-catalogue MCP environments (D-E: keep benchmark selection open), thinking-level test, cold-start write term, allow-list-only arm, Executor baseline, `17` section 9, workbook items, Q-U15, Q-U25, Q-U27 | open | **blocked by G0b**; the large-D corner cannot be closed by arithmetic (2.2) |
+| W-31 | Null-semantics outward question; further FreeInference or Copilot reanalysis for its own sake | answered as far as the data allow | **no consequential decision depends on it** (named: the pooled share varies 4.8 to 5.4% across conventions); null semantics: one outward question to the dataset authors stays optional |
+| W-32 | The lead's old to-do list | n/a | superseded here for research items |
 
-**Not a ledger item but a dated decision:** D-C (local content-free logging of the human's own sessions) was approved by the human on 5 December; it cannot be backfilled, so the open question is **when it starts** (H7). The volunteer-cohort ethics route stays parked.
+**Dated decision, not a ledger item:** the human's local logging (D-C) is approved and cannot be backfilled; its start date is the human's (H5). Notes: `inputs/logging/LOGGING-DESIGN-REVIEW-AND-INSTALL-NOTES-2026-12-06.md`.
 
-### 3.5 The older hypotheses (HYP-0001 to HYP-0014): where they sit [I; from titles and front matter, no result blocks exist; no status change proposed]
-| Hypothesis | Concerns | Where it sits now |
+### 4.5 The older hypotheses (HYP-0001 to HYP-0014): falsifiers read; none has a result block; no status changed
+| Hypothesis | Its falsifier requires | Where it sits |
 |---|---|---|
-| 0001 runtime-observable regime gate | F3-full | untested; W-17 Q1 and Q2 |
-| 0002 single selection step not dominated by a cascade (the null for the staged graph) | F2c | untested; no cascade was run; blocked by G0b |
-| 0003 unused price of an append-only recovery path small | F2a | search overhead measured in P3 and P5; append mechanism untested (W-05 caveat) |
-| 0004, 0010 models search when a needed tool is absent; prompted against unprompted | search | tested by P3 (W-05); successor HYP-0019 |
-| 0005, 0008 fewer tools does not imply lower cost; billed difference follows the hit-rate differential | cost regimes | addressed by W-01, W-02, W-04, W-09 |
-| 0006, 0012 a system-side trigger against model initiation; prevalence break-even | search trigger | left out of V5-R's default (V5-R07); parked |
-| 0007 a stable restricted surface keeps its cache hit rate | cache | consistent with W-03 and W-06 |
-| 0009 add-only exposure adequate | F2a against F2b | open; route-dependent; blocked by G0b |
-| 0011 recovery pays above some prevalence of reference-misses | F2, F4 | parked |
-| 0013 a rule-derived core is not dominated by simple comparators | F3-lite | untested; W-18 |
-| 0014 usage concentrates and transfers to held-out tasks | precondition of F3-lite | D6 recurrence is by person, not task; W-18 and W-17 Q2 |
+| 0001 regime gate | static variables **fully** predict the choice, with no runtime quantity adding power | F3-lite against F3-full; ER5; W-17 Q1 |
+| 0002 cascade not dominated | a specified cascade dominates the best single-stage comparator under one scorer with a pre-registered rule | F2c; ER2; blocked by G0b |
+| 0003 unused price of an append-only recovery path small | a pre-registered margin set by the human | F2a; search overhead measured in P3 and P5, append not run end to end |
+| 0004, 0010 models search when a needed tool is absent | forced-absence strata, per model and interface condition | tested by P3; successor HYP-0019 |
+| 0005, 0008 fewer tools does not imply lower cost; the hit-rate differential decides | an inversion exists in some tested regime | consistent with W-01, W-04, W-09 (inversions measured for deferral against all tools) |
+| 0006, 0012 system-side trigger; prevalence break-even | two separately tested differences each against a human-set margin | left out of V5-R's default (V5-R07); blocked by G0b |
+| 0007 a stable surface keeps its cache hit rate | multi-request replay with one tools array | consistent with W-03 and W-06 |
+| 0009 add-only exposure adequate | some surface-change arm lowers cumulative cost at non-inferior success | F2a against F2b; ER2; **route-dependent** |
+| 0011 recovery pays above some prevalence | population-level net effect with a fixed reference partition | blocked by G0b |
+| 0013 a rule-derived core is not dominated | a complete comparator dominates it in every claimed regime | F3-lite; W-18; ER5 |
+| 0014 usage concentrates and transfers to held-out tasks | held-out coverage no better than a size-matched random subset | W-18; W-17 Q2 (D6 recurrence is by person, not task) |
+
+Most of these falsifiers require a pre-registered, human-set margin: they cannot be read until the accuracy standard exists (section 2.3).
 
 ---
 
-## 4. What stays active now
-
-| | AC-1 Decisions | AC-2 D6 round 4 (optional) | AC-3 Lead's free items |
+## 5. Active now
+| | AC-1 Decisions | AC-2 D6 round 4 (approved) | AC-3 Lead's free items (approved; dependencies as stated) |
 |---|---|---|---|
-| **Owner** | G0a: the human alone. G0b: the human with the supervisors; the lead prepares the questions | D6 (the human decides whether to pass `inputs/d6/D6-ROUND4-BRIEF-2026-12-06.md`; Q1 to Q4) | The lead; design-challenger reviews (ii) and (iv) |
-| **Depends on** | Nothing for G0a; G0b needs the supervisors | Nothing (window ends 2026-12-19) | (i), (ii), (iii) need G0a only; (iv) needs G0b; (v) nothing |
-| **Objective** | Fix the accuracy standard, naming, timeline and ledger now; then which object the thesis claims and what "the graph" is | L-predictability; the out-of-sample test of a rule; recovery turns; ranked value of further observation | (i) the variance convention; (ii) F3-lite rule, threshold and evaluation plan; (iii) older-hypothesis mapping read in full; (iv) F2b/F2c ceiling memo; (v) read-only check for a long-result test bed |
-| **Closure criteria** | Written decisions, each recorded from the human's words as a requirement; supervisor answers if obtained | A report on Q1 to Q4, or a one-page note that no further work would change a decision; either closes D6's workstream | One reconciled (Vp, Vw) with the script; a rule document; a mapping with a proposed disposition each; a ceiling table or "out of scope"; a yes or no with the benchmark named |
-| **Decision it supports** | The path (section 6); which blocked items are released and which end | Whether F3-full per session can exist; whether F3-lite's rule transfers out of sample; whether F4 has an observational anchor | Which margins are feasible on which pool; the rule that is tested; whether F2b/F2c is worth building in the typical regime; whether F4 can be tested at all |
-| **Deliverables** | 12 decisions (section 8) | 4 answers | 5 documents or memos |
-| **Limit** | G0a now; a G0b date set by the human (H11) | Ends 2026-12-19; no API, no money | Two weeks of lead time; no API, no experiment; **the human authorises it (H6)** |
-| **If it comes out the other way** | A different path | Predictable L: F3-full gets a workstream; unpredictable: closed C− | A regime where swap or cascade wins: W-20 is proposed for decision; none in the typical regime: F2b/F2c closed C− there |
-
-[I] AC-2 and AC-3 (i), (ii), (iii) are needed on **every** path, so waiting for the supervisors' answers to G0b loses nothing. Nothing else is active. The lead will not start a new investigation without an authorization and a ledger entry.
+| Owner | G0a: the human alone; G0b: the human with the supervisors (questions prepared in `inputs/supervisors/SUPERVISOR-SCOPE-QUESTIONS-2026-12-06.md`) | D6; the human passes `D6-ROUND4-APPROVAL-AND-STANDING-PRINCIPLES-2026-12-06.md` | The lead |
+| Depends on | nothing for G0a; supervisors for G0b | nothing; window ends 2026-12-19 | (i) none; (ii) none; (iii) none; (iv) G0b; (v) none |
+| Objective | the accuracy-standard route, timeline, ledger, logging start; then object, "the graph", "before the query", limits | L-predictability; out-of-sample rule test; recovery turns; ranked value of further observation; R-A to R-C | (i) variance; (ii) F3-lite and threshold; (iii) older hypotheses; (iv) term-resolved evidence memo for F2b/F2c; (v) test-bed check |
+| Closure criteria | decisions recorded from the human's words | report, or a note that no further work changes a named decision, with reason category | (i) range reported; (ii) a rule document and plan; (iii) mapping; (iv) memo by term; (v) candidates named |
+| Decision supported | the path; which blocked items are released | whether F3-full exists; out-of-sample transfer; an observational anchor for F4 | feasible precision per standard; the rule; whether a mechanism needs ER2 to ER4; whether ER7 has a bed |
+| Status | **open** | **waiting for the human to pass it on** | (i) **done**; (iii) **done** at the level of falsifiers (bodies not re-read in full); (v) **done**: candidates in `17-benchmark-register.md` (MCPMark local services, a stratified SWE-bench Verified subset, constructed large-output tasks), none piloted, AppWorld result sizes unmeasured, no executable long-result test bed confirmed [U]; (ii) **not started**; (iv) **waits for G0b** |
 
 ---
 
-## 5. Decision gates
-
-| Gate | Needs (evidence or decision) | Decided by | Becomes possible |
+## 6. Decision gates (the number of experiments is decided here, one by one)
+| Gate | Needs | Decided by | Becomes possible |
 |---|---|---|---|
-| **G0a Standards and housekeeping** | H1 to H8 of section 8 | The human alone, now | Sizing under one standard; the free items start; D6 is passed the brief |
-| **G0b Object and graph** | H9, H10, H12 and the supervisors' answers to Q-J31, Q-J32 (open since 22 October), or a **default** the human sets for a date they choose (H11) | The human with the supervisors | One path (section 6); release of the blocked items that belong to it; termination of those that do not |
-| **G1 Free feasibility closure** | AC-2 and AC-3 closed (or AC-2 declared not requested); the sizing under G0a's standard (the "resolvable effect size" is undefined until H1 is answered) | The lead proposes; the human accepts | For each candidate mechanism, a best-case saving against the resolvable effect size; closure without a run **only in the typical regime** (never for the large-D corner); one named candidate experiment, or none |
-| **G2 One experiment** | A protocol with predictions, margin or grid, route, budget, analysis and code hash before the first request; the reading grid; explicit authorization. On the open route the remaining quota is 21,669 requests at about 151 per hour (about 144 hours) [R, R3 from A0's ledger] | The human | **At most one** study; the path decides which |
-| **G3 Close and write** | The pre-declared reading applied; every ledger item closed or parked; the contribution statement mapped to its evidence | The human, with the supervisors | Writing. Time: the 18 February date (about 10.5 weeks from today) and the 22-week limit are the student's statements; what they mean is not recorded [U] (H3) |
+| **G0a** | H1 to H5 of section 11 | the human alone | evidence requirements get their precision targets; D6 receives the file |
+| **G0b** | S1 to S10 (scope questions); H6 to H8 | the human with the supervisors | an object, and with it the list of applicable evidence requirements |
+| **G1 Evidence requirements and designs** | section 2 completed for the object; designs compared for each requirement (including cheaper designs, with equivalence argued or refuted); feasibility facts (section 3) | the lead proposes; the human reviews | a list of **necessary** experiments, derived, not capped |
+| **G2 Each necessary experiment** | for each: a dossier (question; evidence required; designs; resources; expected value; consequences of not conducting it; recommendation); a protocol with predictions, grid, route, budget and code hash; the human's explicit authorization | the human, individually | each experiment may start; an expensive necessary experiment is never dropped by the lead |
+| **G3 Close and write** | every requirement met or its limit recorded as a deliberate, labelled limit with the human's decision; the pre-declared reading applied | the human with the supervisors | writing; the calendar [U] enters here, as a decision about limits, not as an edit of section 2 |
 
 ---
 
-## 6. From the gates to a defensible contribution
-
-**Three paths with the same columns; the human decides at G0b, with the supervisors. By D-G the final form of the contribution is left to the research.**
-
-| | **P-A Decomposition and a pre-declared rule** | **P-B A staged policy** (F2b swap or shrink, or F2c cascade) | **P-C The results lever** (F4b tool results; F4c history, compaction, resumption) |
+## 7. Paths (no choice is made; the same columns)
+| | **P-A Decomposition and a pre-declared rule** | **P-B A staged policy** (F2b or F2c) | **P-C The results lever** (F4b, F4c) |
 |---|---|---|---|
-| **Object** | Measured decomposition of when exposing fewer definitions pays, a rule fixed in advance (F3-lite), V5-R's components, honest estimates | The policy the supervisor called "the graph" (read as a cascade with re-add) or a swap policy | The supervisors' 21 October scope: storing tool results, selective recovery, resumption |
-| **Needs** | AC-2, AC-3; at most one confirmation of the rule on units not used to define it; W-18 from existing data **or** Option B (about 7,200 requests, about one third of the quota) | G0b names the object; W-19 finds a typical-regime case or the large-D corner is argued in; W-16; then Option C (about 1,000 requests) and a contemporaneous paired study (up to a few thousand requests) | G0b makes it a requirement; a test bed with long results and executable scoring (none identified [U]); a plain-text store first for memory (REQ-O21-09; tool-result files are REQ-O21-05) |
-| **Main obstacle** | The own-method claim is modest: a threshold from the billing equation is existing practice (O14 L221: evaluating existing methods "doesn't work"); **no accuracy-preservation claim beyond the AppWorld estimates** (D6 round 3: accuracy "not supported") | Narrow best case in the typical regime (about 240 to 290 requests to break even on removal, route-dependent; pooled ceiling 3 to 5%); H's accuracy effect depends on the model; **bill not resolvable below about 15 to 20% at feasible task counts**; the effective D per AppWorld arm is unmeasured, so "AppWorld is the most favourable regime" is not established | No test bed; scope not decided; P4 cost x2.06 on short tasks and clearing multiplies calls; history interacts with the cache |
-| **What failure gives** | The rule loses to a baseline: a bounded decomposition that says where each wins | A negative result in the regimes tested; the large-D corner stays open | An identified gap, stated as such |
-| **Supervisors' words for it** | "What works and what doesn't work ... that is actually the novelty ... you have to just sell it" (O14 L250-252); a negative result is a thesis (O14 L382); "before the query comes", from a dataset (N20 L411-450) | "That's the graph ... that is your novelty" (O14 L423); "don't implement anything" (O14 L427) | Scope "memory and tool calls only" (REQ-O21-01); validate with a plain text file and "don't engineer it" until a large repeated experiment (O21) |
+| Object | measured decomposition, a rule fixed in advance, V5-R's components, honest estimates; by D-G the final form is left to the research (a calculator or regime map is one possible outcome) | the supervisor's graph read as a cascade, or a swap policy | storing tool results, selective recovery, resumption |
+| Evidence requirements that apply | ER1, ER2, ER3, ER5, ER9; ER4 and ER8 as stated | ER1 to ER5, ER9 (a built arm; behavioural response; term-resolved) | ER1, ER2, ER3, ER7, ER9 |
+| Experiments implied (not counted) | (α), possibly (β), (γ) | built arm in (α), (β), (γ) | (δ) |
+| Main obstacle | own-method claim modest (existing practice); no accuracy claim beyond the AppWorld estimates | best case narrow in the typical regime; accuracy effect model-dependent; the effective D per arm unmeasured; the bill resolves only effects above about 15 to 20% at the current pool (a feasibility fact, not a limit on the question) | no test bed piloted; scope undecided; P4 cost x2.06; history interacts with the cache |
+| What failure gives | a bounded decomposition and the regime where each mechanism wins | a negative result in the regimes tested | an identified gap |
+| Supervisors' words | O14 L250-252 ("what works and what doesn't ... the novelty"); L382 (negative result is a thesis); N20 L411-450 | O14 L423 ("that's the graph ... your novelty"); L427 ("don't implement anything") | REQ-O21-01 (memory and tool calls); validate with a plain text file first |
 
-**The lead's reading [I].** The evidence is strongest for the cost decomposition and says almost nothing about accuracy for any mechanism; the supervisors' latest word (N20) points at a pre-deployment policy, which fits P-A; the earlier "your novelty" (O14) points at the cascade, which P-B would have to define first; P-C has the largest ceiling and no test bed. **P-A is the path with the fewest unresolved dependencies, which is not the same as the path the evidence selects, and it is also the cheapest, so the lead flags the risk of choosing it for that reason.** The three active workstreams are needed on all paths, so the choice can wait for the supervisors. **What would make the lead recommend P-B or P-C:** the supervisors state that the staged policy or tool-result handling is the thesis; W-19 finds a typical-regime case where it wins by more than a feasible design can resolve; or AC-3 (v) finds a test bed.
-
----
-
-## 7. Where the lead reconsidered closed work (the reopening rule applied)
-| Item | Reason (kind) | Scope of rework |
-|---|---|---|
-| Stand-in run-to-run variance in R3 (0.027 against 0.061) | A consequential methodological conflict inside a report that sizes every later study | One script run on existing vectors (W-16); no study is re-run |
-| Synthesis and roadmap revision 1 wording of "the staged policy" | A dependency that needed reconsideration (three objects; V5-R append-only; the supervisor's cascade) | Corrections recorded here and in WD-137; a pointer in the synthesis |
-| W-12 and the seed ledger: the lead's own earlier "rejected" wording | New evidence: the lead's own later challenge response withdrew the blanket rejection | The ledger now cites the response |
-| A0 results JSON field `requests_per_task` counts HTTP 429 rows | A minor field flaw, already flagged | A one-line caveat; no re-analysis |
-No other completed investigation is reopened. W-09 and W-10 are **not** re-run to gain precision.
+**The lead's reading [I]:** the evidence is strongest for the cost decomposition and says almost nothing about accuracy for any mechanism; the supervisors' latest word fits P-A, the earlier "your novelty" fits P-B and requires the cascade to be defined first, and P-C carries the largest ceilings with no tested bed. **P-A has the fewest unresolved dependencies, which does not make it the path the evidence selects; it is also the cheapest, which is a reason to doubt a preference for it, not to adopt it.** The principle (REQ-U1206-03) forbids choosing a contribution because it is cheaper.
 
 ---
 
-## 8. Decisions for the human (a recommendation is the lead's reading, not a choice)
-**G0a, the human alone, now**
-1. **H1 The accuracy standard.** Estimation-only (INT-T-022) or a margin; target the AppWorld pool or AppWorld-like tasks in general; whether test_normal may be opened. *Recommendation:* estimation-only with intervals at 0.10 and 0.075; 0.05 is "not reached at the central estimate" (187 to 351 tasks against at most 147), not chosen for convenience.
-2. **H2 The name "B".** Retire the bare letter for three named quantities (R4). *Recommendation:* yes.
-3. **H3 The timeline.** What 18 February and the 22-week limit mean; how many weeks of research remain. Computable facts: today to 18 February is about 10.5 weeks; the quota is about 144 hours of requests at the observed rate. *No recommendation:* only you know.
-4. **H4 D6 round 4.** Pass the brief (Q1 to Q4). *Recommendation:* yes; it is free and ends 2026-12-19; if not passed, F3-full per session is parked.
-5. **H5 The ledger.** Accept the dispositions of section 3 as a set, or name the ones you veto. Annotations proposed, **no status changed**: HYP-0018 stays `proposed` (your INT-T-044); the 14 older hypotheses stay `proposed` and are mapped in 3.5; parking seeds with real users (W-22) is against REQ-J22-01 and is your choice.
-6. **H6 Authorise AC-3** (five free items, no API, no experiment, two weeks). *Recommendation:* yes.
-7. **H7 When local logging of your own sessions starts** (D-C, approved on 5 December; it cannot be backfilled). *Recommendation:* as soon as the design is installed.
-8. **H8 Pushes.** `v5-roadmap` stays local; merge into `v5-audit` only on your word.
+## 8. Where the lead qualifies the principles (stated as asked; the human decides)
+1. **Necessary is not the same as obtainable.** Some necessary evidence may be unobtainable in the thesis (real users at scale; a 26,000-token catalogue benchmark that is not in hand; the whole population). The principle forbids *silent* narrowing; it cannot make the evidence exist. The remedy is a **deliberate, labelled limit with the human's decision** (and the supervisors' view), recorded as such. The roadmap carries a column "what exists now" for this reason.
+2. **Time is listed among the resources not to save, but the thesis has a deadline** whose meaning is not recorded [U]. A programme derived from necessity may exceed it. Then what the thesis claims, not what the lead runs, is a decision for the human and supervisors; the lead's task is to bring the dossiers early and to keep the limits explicit.
+3. **"Consequential decision" must not be circular.** It is defined in `ops/RESEARCH-PRINCIPLES.md` rule 6 (changes the claim, the recommended policy, a stated limit or the choice among mechanisms) so that it cannot be stretched to justify closing on cost.
+4. **Equivalence of cheaper designs is argued case by case.** The ceiling test shows that replay or repricing is *not* equivalent to a live run for behavioural terms; a contemporaneous multi-arm run *is* equivalent to separate runs for the same evidence and is cheaper.
+5. **Convergence and "never terminate" are reconciled by fixing the evidence requirements per version of the claim**: items outside the current claim are *interesting, not necessary* and are closed with the reason "no consequential decision depends on it (named)", never with a resource reason; a change of claim reopens the table.
+6. **The accuracy standard is a value judgement** (2.3); "scientifically justified" cannot mean derived from data alone.
+7. **Estimation-only reporting (INT-T-022) is compatible with the principle**: it is not a weakening of the standard; the evidence requirement of precision is set by the standard, and the reading of "nearly the same" needs one.
+
+## 9. Self-audit: where the lead made resource-fitted choices (corrected)
+(1) Revision 2's recommendation of estimation-only intervals at 0.10 and 0.075 fitted the pool: **withdrawn**, no recommendation. (2) "At most one experiment at G2": **withdrawn**. (3) Ceiling-based closure "for the typical regime": **withdrawn** (2.2). (4) Group B addendum eliminated: **recast** (execution route lost; requirement carried by W-34). (5) The behavioural-channel experiment "parked: paid, large-D regime": **recast** as ER4, blocked by G0b. (6) Seeds with real users parked for lack of data: **recast** as blocked by a decision, with the human's logging as the beginning of data. (7) A0's design (stored baselines plus a 10-task control) was chosen for economy: its limits were reported, and the principle supports reporting them; **contemporaneous baselines are the design for later comparisons** (M5). (8) Document 19 flagged rows as "over quota": informational; the pool as the *target* of a claim remains a change of the target that must be declared.
+
+## 10. Reconsideration of closed work (the reopening rule)
+The variance conflict (done: a range); the wording of "the staged policy" (corrected); the SWE-chat "rejection" (withdrawn by the lead's own response); the ceiling criterion (withdrawn, new evidence 2.2); A0's JSON field counting 429 rows (a caveat). No completed study is re-run.
+
+## 11. Decisions for the human
+**G0a, the human alone**
+1. **H1 The accuracy standard: how to justify it** (routes J1 to J3; the value judgement needs the supervisors, S5). *No recommendation of a number.*
+2. **H2 The timeline:** what 18 February and the 22-week limit mean; computable facts: about 10.5 weeks to 18 February; the quota is about 144 hours of requests.
+3. **H3 The ledger:** provisionally accepted (INT-T-116); name any item to change; no hypothesis status is changed; HYP-0018 stays `proposed`.
+4. **H4 Pass `D6-ROUND4-APPROVAL-AND-STANDING-PRINCIPLES-2026-12-06.md` to D6** (round 4 is approved).
+5. **H5 Local logging:** the start date and directories (it cannot be backfilled), the optional outcome label, the two privacy tightenings (D6 owns the code).
 
 **G0b, with the supervisors**
-9. **H9 The claimed object** (P-A, P-B, P-C or a named combination). The answer to Q-J31 settles it; you decided on 5 December that the contribution stays open (D-G).
-10. **H10 What "the graph" is:** V5-R's append-only graph (F2a), a swap or shrink policy (F2b), or the staged question cascade with re-adding (F2c; HYP-0002 is its null). Whether it survives the narrowed 21 October scope is register N-28.
-11. **H11 What to do if the supervisors do not answer** (open since 22 October): a date after which the lead proceeds under a stated default, or no default.
-12. **H12 Whether reducing the number of model calls and a native code-agent baseline are in scope** (open since 9 November). *No default:* the prefix re-read was 66% of the all-tools bills, so excluding the call-count lever excludes the largest lever in the AppWorld bills; the lead recommends putting the question to the supervisors.
+6. **H6** The supervisors' answers to S1 to S10 (`inputs/supervisors/SUPERVISOR-SCOPE-QUESTIONS-2026-12-06.md`): you send them; the lead does not contact the supervisors.
+7. **H7** If they do not answer: a date after which the lead proceeds under a stated default, or no default.
+8. **H8** The call-count lever and a native code-agent baseline (S8): no default.
 
----
+**Asked of you because of the limits on launches**
+9. **H9 Independent review.** All six launches of amendment 3 are used. Revision 3 has had no independent challenge; do you authorise further fresh-context reviewers (for revision 3 and for the dossiers)?
+10. **H10 Pushes.** `v5-roadmap` has been merged into `v5-audit` locally after a consistency check; nothing is pushed.
 
-## 9. Limits and unknowns
-[U] Whether the supervisors accept P-A's own-method claim; what "the graph" means to them. [U] The meaning of the 18 February date and the 22-week limit. [U] Whether a test bed with long tool results exists in the register (AC-3 v). [U] D6's answers to Q1 to Q4. [U] R3's variance convention. [U] Whether append works as V5-R specifies on any route (the studies did not run it). [I] The dispositions rest on the lead's reading of documents and on reports it did not re-run; the older-hypothesis mapping is from titles and front matter. The F4b and F4c token and bill shares are corpus ceilings, not savings.
+## 12. Limits and unknowns
+[U] The supervisors' answers; the calendar; D6's answers to Q1 to Q4 and R-A to R-C; whether append works as V5-R specifies on any route; the behavioural term of a built policy; the first-request size per arm. The ceiling analysis is the lead's own script on overlapping cells. The older hypotheses were read at the level of their falsifiers. Revision 3 is not independently challenged.
 
----
-
-## 10. Changes against revision 1 (response to the challenge R6)
-| R6 finding | Applied |
-|---|---|
-| 1 "the graph" is a cascade, not F2b | F2 split into F2a, F2b, F2c; correction recorded (1.1, 1.2 B, section 7); H10 added |
-| 2 N20 omitted | Quoted in 1.1 (F3), 1.2 D and section 6 |
-| 3 F2a overstated | Relabelled: append untested end to end, route-dependent (1.1; W-05 caveat) |
-| 4 "no corpus at D 26k" | Corrected in 1.1 and W-01 (48 accounts, 5.6% of requests, caveats) |
-| 5 SWE-chat superseded assessment | W-12 now C0 for seeds; B and D parked, not eliminated (W-29); the unverified −0.4% to +0.1% figure flagged |
-| 6 D-G, D-C, D-E | P-A reframed; D-C a dated decision (H7); D-E parked with a trigger |
-| 7 hypotheses | Older 14 mapped (3.5); HYP-0018 not closed (INT-T-044); parking seeds named as a choice |
-| 8 steering | Three paths with identical columns; P-A's obstacles stated; O14 L250-252 added; "where the evidence is" removed |
-| 9 69% and 82% | Replaced by 21.1% and 39.8% (tool results) and a separate history row (F4c) |
-| 10 ceiling closure | Restricted to the typical regime; the large-D corner is not closable by arithmetic |
-| 11 AppWorld as anchor A | Removed; the effective D per arm is to be measured (W-19) |
-| 12 to 15 W-07, W-02, break-even, O21 | W-07 C0; W-02 merged into W-18; parameters stated; O21 reference corrected to REQ-O21-09 and REQ-O21-05 |
-| 16 H4 (now H12) | No default; the lead's reasoning stated |
-| 17 to 20 wording, G0, AC-3, Q2 | Applied: G0a and G0b; AC-3 authorisation (H6) and its five items listed; Q2 kept |
-| 21 diagram | Edges corrected |
-| 22, 23 "closed", "validated" | 14 closed with caveats; "validated" restated as in-sample share |
-| 24 options A and B | W-33, W-34 added |
-| Minor | Owner column added to 3.3; W-15 C0 for novelty; G1's effect size tied to H1; A0 figures labelled as derived from R3 |
+## 13. Changes against revision 2
+Restructured around evidence requirements (section 2) with feasibility separate (section 3); the cap on experiments withdrawn; ceiling closure withdrawn and replaced by term-resolved criteria, with the test (2.2); two-status ledger; the accuracy-standard recommendation withdrawn, routes added (2.3); metric names (2.4); variance conflict reconciled (range); register check done (candidates); older hypotheses mapped by falsifier; dossier skeletons; self-audit; qualifications of the principles; D6 and supervisor files added; decisions renumbered.
