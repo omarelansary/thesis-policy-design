@@ -1,0 +1,21 @@
+session records 14036; requests (excluding first of each session) 1208163
+
+== (a) user-triggered requests after an idle gap (per 1,000 requests; share of session records with at least one; cached share of the request after the gap) ==
+  gap >= 300 s: 14.88 per 1,000 requests; 41.3% of sessions; mean cached share after the gap 0.61 (n=12432)
+  gap >= 3600 s: 2.54 per 1,000 requests; 13.8% of sessions; mean cached share after the gap 0.19 (n=1880)
+  gap >= 86400 s: 0.07 per 1,000 requests; 0.5% of sessions; mean cached share after the gap 0.08 (n=42)
+
+== (b) difference-in-differences of 5 requests after against 5 before a context-reducing mutation, against matched control windows ==
+  cause compaction: events 268 from 49 accounts
+    tool calls per request: +0.055 (-0.008 to +0.107); n=268
+    share of calls in category Read: +0.101 (+0.026 to +0.143); n=267
+    share of calls to an already-called tool name: -0.012 (-0.054 to +0.015); n=267
+  cause dropped_turns: events 1508 from 57 accounts
+    tool calls per request: +0.119 (+0.042 to +0.242); n=1508
+    share of calls in category Read: +0.030 (+0.004 to +0.081); n=1507
+    share of calls to an already-called tool name: -0.023 (-0.073 to -0.003); n=1507
+  cause tool_result: events 849 from 75 accounts
+    tool calls per request: +0.080 (+0.037 to +0.127); n=849
+    share of calls in category Read: +0.035 (+0.002 to +0.072); n=846
+    share of calls to an already-called tool name: -0.015 (-0.027 to -0.003); n=846
+  control windows: 188111 in 70 strata

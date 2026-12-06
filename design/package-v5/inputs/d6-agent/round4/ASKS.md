@@ -1,0 +1,3 @@
+# ASKS round 4
+- **R4-A1 (not blocking; data from the lead's AppWorld runs):** the discovery overhead constant k that my selection analogue leaves free (0.25 to 4 request-bills per discovered tool). The lead's D-01 inputs (H, E, the discovery request's re-read of history and the search output) could be expressed, for the AppWorld arms with search (KS, PS), as multiples of the session's mean request bill; if the lead has that number, my break-even k\* (0.8 / 1.6 / 2.7 for core size 0 / 5 / 10 tools; 1.8 at D0 of 26k and over) would turn into a sign statement. Cheapest alternative: leave k free (as in the report).
+- No other asks. Not asked: window sizes (R3c-A2, closed), SWE-chat access.
