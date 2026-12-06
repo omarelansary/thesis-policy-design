@@ -133,7 +133,7 @@ def analyze_e0(plan, ledger):
     for f in plan["families"]:
         r = d.get(f["id"], {}); w = r.get(f"warm{plan['warm'] - 1}"); p = r.get("probe"); c = r.get("recheck")
         if not (w and p and w["usage"]["cached"] is not None and p["usage"]["cached"] is not None): continue
-        cw, cp = w["usage"]["cached"], p["usage"]["cached"]; gap = p["t"] - w["t"]
+        cw, cp = w["usage"]["cached"], p["usage"]["cached"]; gap = (p["t"] - p["latency_s"]) - w["t"]
         p2 = r.get("probe2"); row = {"Rw2": (p2["usage"]["cached"] / cw) if (p2 and cw) else None, "Rw": cp / cw if cw else None, "leak": cp / p["usage"]["prompt"], "Rback": (c["usage"]["cached"] / cw) if (c and cw) else None, "gap": gap, "cw": cw, "pos": f["meta"]["pos"], "prompt": p["usage"]["prompt"]}
         cells.setdefault((f["size"], f["variant"], f["gap_s"]), []).append(row)
     out = []
@@ -154,7 +154,7 @@ def validity_e0(plan, ledger):
     d = rows_by_family(ledger); fam = []
     for f in plan["families"]:
         r = d.get(f["id"], {}); w = r.get(f"warm{plan['warm'] - 1}"); p = r.get("probe")
-        if w and p and w["usage"]["cached"] is not None and p["usage"]["cached"] is not None: fam.append((p["t"], f, w["usage"]["cached"], p["usage"]["cached"], p["usage"]["prompt"], p["t"] - w["t"]))
+        if w and p and w["usage"]["cached"] is not None and p["usage"]["cached"] is not None: fam.append((p["t"], f, w["usage"]["cached"], p["usage"]["cached"], p["usage"]["prompt"], (p["t"] - p["latency_s"]) - w["t"]))
     fam.sort(key=lambda x: x[0]); out = {"n_families_complete": len(fam), "n_planned": len(plan["families"])}
     leak = [x[3] / x[4] for x in fam if x[1]["variant"] == "fresh"]; out["V1_leak_median"] = statistics.median(leak) if leak else None; out["V1_pass"] = bool(leak) and statistics.median(leak) < 0.05
     ctrl = [x for x in fam if x[1]["variant"] == "control" and x[1]["gap_s"] <= 60 and x[2] > 0]; out["V2_control_Rw_median"] = statistics.median(x[3] / x[2] for x in ctrl) if ctrl else None; out["V2_pass"] = bool(ctrl) and out["V2_control_Rw_median"] >= 0.9

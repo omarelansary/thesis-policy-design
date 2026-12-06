@@ -190,7 +190,9 @@ def run_families(families, plan, base_url, key, ledger, clock, sleeper=None, max
     Failure policy (fixed before any request): max_tries per step defaults to 1 (no retry unless the plan says so); HTTP 429 is NEVER retried: the run stops at once with exit code 3 and the ledger row
     carries the redacted message and Retry-After if sent; HTTP 400 on a forced tool choice is recorded and the run stops for the lead's decision; three consecutive failures stop the run."""
     rng = random.Random(plan["seed"]); q = []; t0 = clock.now(); consec = 0; last = -1e18; gapmin = plan.get("min_interval_s", 0); max_tries = plan.get("max_tries", 1)
-    for i, f in enumerate(families): heapq.heappush(q, (t0 + (f["t0_s"] if "t0_s" in f else i * plan.get('stagger_s', 2.0) + rng.random()), i, 0))
+    anchor = {}  # packed families: every step is due at its planned absolute time (start + cumulative delays), not at completion of the previous step plus the delay (WD-149)
+    for i, f in enumerate(families):
+        a = t0 + (f["t0_s"] if "t0_s" in f else i * plan.get('stagger_s', 2.0) + rng.random()); anchor[i] = a if "t0_s" in f else None; heapq.heappush(q, (a, i, 0))
     while q:
         due, i, k = heapq.heappop(q); now = clock.now()
         if due > now: clock.sleep(due - now)
@@ -210,4 +212,6 @@ def run_families(families, plan, base_url, key, ledger, clock, sleeper=None, max
             if consec >= max_consec_fail: raise SystemExit("STOP: consecutive failures; run halted (drift or limit or outage); nothing is retried silently.")
             if tries >= max_tries or code not in (0, 500, 502, 503, 504): break
             clock.sleep(20 * tries)
-        if k + 1 < len(f["steps"]): heapq.heappush(q, (clock.now() + f["steps"][k + 1]["delay_s"], i, k + 1))
+        if k + 1 < len(f["steps"]):
+            if anchor[i] is not None: anchor[i] += f["steps"][k + 1]["delay_s"]; heapq.heappush(q, (anchor[i], i, k + 1))
+            else: heapq.heappush(q, (clock.now() + f["steps"][k + 1]["delay_s"], i, k + 1))

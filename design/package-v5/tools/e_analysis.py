@@ -55,7 +55,7 @@ def family_values(plan, fams, rows):
         if not (w and p and w["usage"]["cached"] is not None and p["usage"]["cached"] is not None): out.append({"f": f, "complete": False}); continue
         cw = w["usage"]["cached"]; cp = p["usage"]["cached"]
         out.append({"f": f, "complete": True, "cw": cw, "Rw": cp / cw if cw else None, "Rw2": (p2["usage"]["cached"] / cw) if (p2 and cw) else None, "Rback": (c["usage"]["cached"] / cw) if (c and cw) else None,
-                    "leak": cp / p["usage"]["prompt"], "gap": p["t"] - w["t"], "prompt": p["usage"]["prompt"], "lat": p["latency_s"], "t": p["t"], "pos": f["meta"]["pos"]})
+                    "leak": cp / p["usage"]["prompt"], "gap": (p["t"] - p["latency_s"]) - w["t"], "gap_completion": p["t"] - w["t"], "prompt": p["usage"]["prompt"], "lat": p["latency_s"], "t": p["t"], "pos": f["meta"]["pos"]})
     return out
 
 
