@@ -170,6 +170,7 @@ def run_families(families, plan, base_url, key, ledger, clock, sleeper=None, max
             if code == 200: consec = 0; break
             consec += 1
             if code == 429: stop(3, f"STOP (exit 3): HTTP 429 rate limit on family {f['id']} step {st['name']}; not retried; Retry-After {ra}; the plan is incomplete and is not resumed in this run.")
+            if code in (401, 403, 404): stop(4, f"STOP (exit 4): HTTP {code} on family {f['id']} step {st['name']}: the key has no access to this model or the model name is wrong; nothing further is sent to it.")
             if code == 400: raise SystemExit(f"STOP: HTTP 400 on family {f['id']} step {st['name']} (for example forced tool choice or a size limit); the lead decides before any further request.")
             if consec >= max_consec_fail: raise SystemExit("STOP: consecutive failures; run halted (drift or limit or outage); nothing is retried silently.")
             if tries >= max_tries or code not in (0, 500, 502, 503, 504): break

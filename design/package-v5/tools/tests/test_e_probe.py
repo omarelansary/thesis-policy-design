@@ -104,6 +104,20 @@ def t_keyfile_and_stage0():
     print("ok key file mode check and stage 0 sizing summary")
 
 
+def t_no_access():
+    import http.server, threading
+    class H(http.server.BaseHTTPRequestHandler):
+        def do_POST(self):
+            n = int(self.headers.get("Content-Length", 0)); self.rfile.read(n); b = b'{"error":{"message":"model is blocked"}}'; self.send_response(403); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
+        def log_message(self, *a): pass
+    srv = http.server.HTTPServer(("127.0.0.1", 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start(); url = "http://127.0.0.1:%d/v1" % srv.server_port
+    plan = E.e0_plan(args("e0", variants="control", reps=1, sizes="tiny", gaps="0.01")); E.materialise(plan); led = os.path.join(TMP, "403.jsonl")
+    try: L.run_families(plan["families"], plan, url, "K", L.Ledger(led, 100), L.Clock()); raise AssertionError("must stop on 403")
+    except SystemExit as e: assert e.code == 4, e.code
+    srv.shutdown(); assert sum(1 for _ in open(led)) == 1
+    print("ok 401/403/404 stop the plan after one attempt (no access)")
+
+
 def t_usage():
     assert L.normalise_usage({"prompt_tokens": 10, "prompt_tokens_details": {"cached_tokens": 4, "created_cache_tokens": 6}, "completion_tokens": 2}) == {"prompt": 10, "cached": 4, "created": 6, "completion": 2}
     assert L.normalise_usage({"input_tokens": 9, "input_tokens_details": {"cached_tokens": 3, "cache_write_tokens": 2}})["cached"] == 3
@@ -119,5 +133,5 @@ def t_deterministic():
 
 
 if __name__ == "__main__":
-    for t in (t_keyfile_and_stage0, t_rate_limit, t_usage, t_deterministic, t_gate, t_plain, t_persist_needs_repeat, t_interference, t_random_routing, t_e1a): t()
+    for t in (t_no_access, t_keyfile_and_stage0, t_rate_limit, t_usage, t_deterministic, t_gate, t_plain, t_persist_needs_repeat, t_interference, t_random_routing, t_e1a): t()
     print("ALL OK")
