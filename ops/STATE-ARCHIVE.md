@@ -98,3 +98,6 @@ This is the complete text of `ops/STATE.md` as it stood at head `549fd4a` on bra
 ## Moved out of STATE.md on 2026-12-06 (size limit)
 - **Probes R1-R3, GLM-5.3 on ScaDS** (AUTH-024 to AUTH-027): done, merged, pushed (77357c1).
 - **P3 closed** (AUTH-029; WD-074 to WD-076): models search uninstructed; V5-R17 adds a stop for a missing tool, provisional.
+
+## Moved out of STATE.md on 2026-12-06 (size limit, roadmap line added)
+- **Answers of 2026-11-07** (INT-T-023, INT-T-024): `17` section 9 postponed; research question entered as pointers (`requirements/THESIS_QUESTION.md`; that file and the answers file are on `v5-audit`); Executor closed for now (WD-069). Still open: the workbook (no `openpyxl` on Linux); Q-U15, Q-U25, Q-U27; the supervisor's verdict on V5 (Q-J31, Q-J32; Q-J33 only for an Executor baseline).

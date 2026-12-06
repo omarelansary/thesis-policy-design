@@ -170,3 +170,7 @@ Record WD-135; reconcile R3's variance convention for H on existing data; propos
 | 20, 21 wording | Applied (section 6; D < 5k; R4 medians) |
 | 22 WD-135 | WD-135 is recorded with this revision |
 | Minor items | "Established" population qualifier, 27-cell overlap, the lead's part in the memory narrowing and Subhendu's attribution: applied |
+
+## 13. Correction after the roadmap (2026-12-06; `../../20-research-roadmap.md`, challenge R6)
+Sections 9 (option 2) and 10 (F2 row) above describe "the staged (changing-subset) policy" as a swap or shrink policy and as the object the supervisor called "your novelty". The record does not say that: V5-R's graph is append-only (`04-design.md` section 3), and the supervisor's "graph" (O14 L396-423; REQ-O14F-04 to 06) is a staged question cascade with re-adding of tools, of which V5-R is the reduced form. The shrink break-even evidence applies to a swap or shrink policy only. The roadmap splits F2 into three objects (append-only, swap or shrink, cascade) and F4 into three parts (seeds, tool-result handling, history and resumption), and corrects the "69% and 82%" figure (21.1% of the Copilot bill and 39.8% of FreeInference prompt tokens are tool results). Nothing above was edited.
+

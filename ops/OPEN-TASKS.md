@@ -4,6 +4,8 @@ Started 2026-11-07 by the lead, after the human asked to save the waiting work "
 `ops/STATE.md`. **When an item is finished, delete its line in the same commit as the work**, and say which commit did it in the
 commit message. Nothing here authorizes anything: each item names the AUTH or decision that covers it, or says it waits for one.
 
+**Since 2026-12-06 research items are superseded by `design/package-v5/20-research-roadmap.md` section 3 (a proposal for the human; WD-137); housekeeping items below stay.**
+
 Kept on `v5-p5-break-even`, with the records (WD-082 moved them here from the Linux branch, which now holds only the
 Windows/Linux switch). `ops/STATE.md` section A points here.
 
