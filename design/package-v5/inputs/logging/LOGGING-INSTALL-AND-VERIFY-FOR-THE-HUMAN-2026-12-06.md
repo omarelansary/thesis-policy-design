@@ -75,7 +75,8 @@ wc -l ~/.claude-thesis-log/hooks.jsonl
 head -n 10 ~/.claude-thesis-log/hooks.jsonl
 python3 -I ~/.claude-thesis-bin/d6r3_log_check.py
 ```
-**Check:** the folder is `drwx------`, the files `-rw-------`; the lines contain only event names, 16-character hashes, byte sizes, times and built-in tool names (`Bash`, `Read`, ...); the checker prints `PASS` lines and no `FAIL`. **Read the ten lines yourself** and confirm that you recognise nothing about your work in them. If you see any word of your work, a path, a file name or a command: stop, run step 9, and tell the lead the line number only (do not paste the line).
+**Check:** the folder is `drwx------`, the files `-rw-------`; the lines contain only event names, 16-character hashes, byte sizes, times and built-in tool names (`Bash`, `Read`, ...); the checker prints `PASS` lines and no `FAIL`. **Also check that the two event types the recovery evidence needs appear** (D6's advice: an event whose payload has no working directory is dropped silently): after a session that ran `/compact` (or when one compacts by itself), `grep -c SessionStart ~/.claude-thesis-log/hooks.jsonl` and `grep -c PreCompact ~/.claude-thesis-log/hooks.jsonl` should each be at least 1. If one stays 0 after a full session, tell the lead; the other events still work.
+**Read the ten lines yourself** and confirm that you recognise nothing about your work in them. If you see any word of your work, a path, a file name or a command: stop, run step 9, and tell the lead the line number only (do not paste the line).
 
 ## Step 7. Check that other folders write nothing
 Open Claude Code in a folder that is not on the list (for example `~`), run a harmless command, end it. Run `wc -l ~/.claude-thesis-log/hooks.jsonl` again.

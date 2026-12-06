@@ -39,3 +39,10 @@ The roadmap's ER5 (a), (b) and (c) are reworded: ER5(a) asks whether any of thes
 - F3-lite stays a comparator and candidate method; its object is the **deployment-level rule with a declared review time** (row 1) plus, if round 4 supports it, a session-level refinement (row 2). F3-full (in-execution switching) remains linked to F2b and F2c.
 - The distinction in section 1 goes into the short supervisor discussion as "when policy selection occurs" (a question for their judgement: which row the thesis claims).
 - No hypothesis status is changed. HYP-0001 (static variables fully predict the choice) is not decided; in these data the workload distribution plays the role of the "static variables" at the deployment level.
+
+## Correction after D6 round 4 (2026-12-06; see `D6-ROUND4-INTEGRATION-AND-DISCOVERY-OVERHEAD-2026-12-06.md`)
+1. "Equals the oracle outside a band" holds for the **ordering of regimes** (stable over time and held-out accounts in D6's corpus) and for AppWorld tasks split by scenario; it does **not** hold for the sign of a harness-level decision across accounts near break-even (account-level k\* 0.28 to 1.54, p10 to p90; a per-harness rule lost up to 0.45 points of the whole bill). The shift test across users that section 3 lacked now exists and weakens the claim.
+2. The "1 to 24%" oracle gap is of the **tool-block** bill; on the whole bill D6 finds 0.4 to 1.9 points, of which 0.1 to 0.5 attainable by a start-of-session rule.
+3. Row 2: the one start predictor with value is the deployment's own history at user granularity (row 1 at finer grain); session length is not predictable from start variables (R² +0.13 to +0.16 with history; 80% interval factor 15 to 19). The useful session-level move is waiting (row 3) or history.
+4. Rule R-1 needs a **core set** parameter (always-exposed tools from history) distinct from discovered tools: D6's break-even k\* is 0.8, 1.6, 2.7 for a core of 0, 5, 10 tools.
+
