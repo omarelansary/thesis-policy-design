@@ -75,7 +75,7 @@ ap.add_argument("--funds", action="store_true", help="print the account balance 
 ap.add_argument("--dry-run", action="store_true")
 ap.add_argument("--mock", action="store_true")
 ap.add_argument("--mock-fault", default="none", choices=["none", "cost_missing", "cost_zero", "cost_negative", "cost_string", "usage_missing",
-                                                          "http_402", "http_400", "timeout_always", "other_provider", "no_provider", "ntools"])
+                                                          "http_402", "http_400", "http_400_big", "timeout_always", "other_provider", "no_provider", "ntools"])
 args = ap.parse_args()
 
 # ---- validation before anything is created
@@ -132,6 +132,11 @@ class Stop(BaseException):
 
 class TaskCap(BaseException):
     """Ends the current task only (the per-task safety stop); the task counts as failed with its spend so far."""
+
+
+class TaskRefused(BaseException):
+    """A0 amendment of 2026-12-06 (AUTH-072): ends the current task only when the route refuses a request with HTTP 400 after the task's own prompt had grown to at least 100,000 tokens
+    (a runaway generation loop); the task counts as failed with its spend so far and is labelled `refused_400`. Any other HTTP 400, or a second refused task in a row, still stops the run."""
 
 
 key = os.environ.get(args.key_env, "")
@@ -488,6 +493,10 @@ def _mock_response(ckw):
         e = RuntimeError("bad request")
         e.status_code = 400
         raise e
+    if f == "http_400_big" and st >= 3:           # A0 amendment test: the route refuses after the task's prompt grew to 150,000 tokens
+        e = RuntimeError("bad request (simulated context refusal)")
+        e.status_code = 400
+        raise e
     if f == "http_402" and CUR["calls"] >= 1:
         e = RuntimeError("payment required")
         e.status_code = 402
@@ -502,7 +511,7 @@ def _mock_response(ckw):
                   (some_noncore, {}), (CALL, {"name": "no_such__tool", "arguments": {}}), (CALL, {"name": some_noncore, "arguments": "not json"}),
                   ("supervisor__complete_task", {"status": "fail"})]
     name, a = script[min(st, len(script)) - 1]
-    prompt = (76000 if args.arm == "k0" else 5200) + 300 * st
+    prompt = (76000 if args.arm == "k0" else 150000 if f == "http_400_big" else 5200) + 300 * st
     cached = 0 if st == 1 else prompt - 200
     cost = round(((prompt - cached) * 0.70 + cached * 0.13 + 60 * 2.2) / 1e6, 8)
     usage = {"prompt_tokens": prompt, "completion_tokens": 60, "total_tokens": prompt + 60,
@@ -594,6 +603,8 @@ def _get(*a, **kw):
             rec.update(status="error", error=type(e).__name__, http=code, latency_s=round(now() - t0, 2), prompt=0, cached=0, completion=0)
             with open(RUN / "trace" / "calls.jsonl", "a") as f:
                 f.write(json.dumps(rec) + "\n")
+            if code == 400 and not CUR.get("refused_prev") and (CUR.get("task_prompt") or 0) >= 100000:
+                raise TaskRefused(f"HTTP 400 after the task's prompt had grown to {CUR['task_prompt']} tokens") from None
             if code in (400, 401, 402, 403):
                 raise Stop(f"endpoint refused with HTTP {code}") from None
             CUR["fail_streak"] += 1
@@ -628,6 +639,7 @@ def _get(*a, **kw):
         CUR["run_spend"] += spend
         CUR["calls"] += 1
         CUR["last_prompt"] = max(CUR["last_prompt"] if CUR["calls"] > 1 else 0, prompt) or CUR["last_prompt"]
+        CUR["task_prompt"] = prompt
         ch = (d.get("choices") or [{}])[0]
         msg = ch.get("message") or {}
         names = [((tc.get("function") or {}).get("name") or "") for tc in (msg.get("tool_calls") or [])]
@@ -705,7 +717,7 @@ with AppWorld.initializer(update_defaults=True, experiment_name=exp, **agent.app
                 stats["stopped"] = str(e)
                 code = 3
                 break
-        CUR.update(task=tid, task_spend=0.0, called=[], queries=[], mock_step=0, surface=None, declared=None, declared_names=[], seeds=[], expected=None, predicted_n=None)
+        CUR.update(task_prompt=0, task=tid, task_spend=0.0, called=[], queries=[], mock_step=0, surface=None, declared=None, declared_names=[], seeds=[], expected=None, predicted_n=None)
         t0, c0, s0 = now(), CUR["calls"], CUR["run_spend"]
         rec = {"index": i, "exception": None}
         try:
@@ -720,6 +732,10 @@ with AppWorld.initializer(update_defaults=True, experiment_name=exp, **agent.app
         except TaskCap as e:
             log(f"task {i} ({tid}) ended by the per-task safety stop: {e}")
             rec["exception"] = "TaskCap"
+        except TaskRefused as e:
+            log(f"task {i} ({tid}) ended by a refusal of the route: {e}")
+            rec["exception"] = "TaskCap"          # counted like a cap (a failed task with its spend), labelled below
+            rec["refused_400"] = True
         except Exception as e:
             rec["exception"] = type(e).__name__
             print(traceback.format_exc())
@@ -729,7 +745,8 @@ with AppWorld.initializer(update_defaults=True, experiment_name=exp, **agent.app
         surf = CUR["surface"]
         called = list(CUR["called"])
         completed = "supervisor__complete_task" in called
-        terminated = ("task_cap" if rec["exception"] == "TaskCap" else "exception" if rec["exception"] else "completed_called" if completed
+        CUR["refused_prev"] = bool(rec.get("refused_400"))
+        terminated = ("refused_400" if rec.get("refused_400") else "task_cap" if rec["exception"] == "TaskCap" else "exception" if rec["exception"] else "completed_called" if completed
                       else "step_cap" if agent.step_number >= 50 else "ended_without_complete")
         rec.update(steps=agent.step_number, seconds=round(now() - t0, 1), calls=CUR["calls"] - c0, spend=round(CUR["run_spend"] - s0, 6),
                    declared=CUR["declared"], tool_calls_total=len(called), needed=len(NEED[tid]), terminated=terminated,

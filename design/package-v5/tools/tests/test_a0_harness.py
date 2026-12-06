@@ -59,5 +59,16 @@ check("a global cap above 150 reference units is refused before anything runs", 
 r = subprocess.run([RUNNER, "--tag", "mock-a0-reqcap", "--arm", "h", "--max-requests-total", "2401", "--task-file", TASKS, "--ids", ID, "--model", "deepseek-ai/DeepSeek-V4.1-Flash", "--price", "0.2,0.02,0.6"], capture_output=True, text=True, timeout=60)
 check("a live run with a request ceiling above 2,400 is refused before any request (AUTH-072)", r.returncode != 0 and "2400" in (r.stdout + r.stderr) and not os.path.exists(f"{RUNS}/mock-a0-reqcap"), (r.stdout + r.stderr)[-200:])
 
+# amendment of 2026-12-06: a refusal (HTTP 400) after the task's prompt had grown to 100,000 tokens ends that task as a failed task; a second one in a row, or a 400 at a small prompt, stops the run
+ID2 = json.load(open(TASKS))["tasks"][1]
+r, rows, st = run(fresh("mock-a0-big1"), "h", "--mock-fault", "http_400_big")
+rec = st.get("tasks", {}).get(ID, {})
+check("a 400 after a prompt of 150,000 tokens ends the task as refused_400 (failed, counted, evaluated), the run finishes", r.returncode == 0 and rec.get("terminated") == "refused_400" and rec.get("exception") == "TaskCap" and not st.get("stopped")
+      and os.path.exists(f"{RUNS}/mock-a0-big1/evaluation.json"), f"rc={r.returncode} rec={ {k: rec.get(k) for k in ('terminated','exception')} } stopped={st.get('stopped')}")
+BASE2 = [x if x != ID else ID for x in BASE]
+r2 = subprocess.run([RUNNER, "--tag", fresh("mock-a0-big2"), "--arm", "h", "--mock", "--mock-fault", "http_400_big", *BASE, ID2], capture_output=True, text=True, timeout=300)
+st2 = json.load(open(f"{RUNS}/mock-a0-big2/stats.json"))
+check("a second refused task in a row stops the run", r2.returncode != 0 and bool(st2.get("stopped")) and st2["tasks"][ID].get("terminated") == "refused_400" and st2["tasks"][ID2].get("exception") == "Stop", f"rc={r2.returncode} stopped={st2.get('stopped')}")
+
 print("ALL PASSED" if ok else "SOME FAILED")
 sys.exit(0 if ok else 1)

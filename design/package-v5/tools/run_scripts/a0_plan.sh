@@ -8,7 +8,7 @@ main() {
 PROG=${1:-/tmp/deepseek_plan.progress}; MODE=$2
 cd /home/omar/Documents/thesis-policy-design || exit 2
 RUNNER=${MAIN_RUNNER:-design/package-v5/tools/run_scripts/pilot_run_scads_h.sh}
-HELP=design/package-v5/tools/ext_resume.py
+HELP=design/package-v5/tools/a0_resume.py
 PRE=design/package-v5/tools/plan_preflight.py
 PRE2=design/package-v5/tools/a0_preflight.py
 CTLFILE=design/package-v5/inputs/a0/A0-CONTROL-TASKS.json
@@ -19,7 +19,7 @@ LOCK=${MAIN_LOCK:-/tmp/a0_plan.lock}
 CAP=${MAIN_CAP:-40}
 export MAIN_DIR=${MAIN_DIR:-design/package-v5/inputs/a0} MAIN_HARNESS=v5_pilot_scads_h.py MAIN_RUNS=$RUNS MAIN_LEDGER=${MAIN_LEDGER:-design/package-v5/inputs/pilot/local/ledger-scads-h.jsonl}
 export MAIN_TASKS=${MAIN_TASKS:-$TASKFILE}
-T=design/package-v5/tools; export MAIN_PIN_EXTRA=${MAIN_PIN_EXTRA-a0_preflight.py=$T/a0_preflight.py,a0_plan.sh=$T/run_scripts/a0_plan.sh,pilot_run_scads_h.sh=$T/run_scripts/pilot_run_scads_h.sh,a0_analyze.py=$T/a0_analyze.py,groupb_analyze.py=$T/groupb_analyze.py,plan_preflight.py=$T/plan_preflight.py,A0-CONTROL-TASKS.json=design/package-v5/inputs/a0/A0-CONTROL-TASKS.json,A0-PROTOCOL.md=design/package-v5/inputs/a0/A0-PROTOCOL.md}
+T=design/package-v5/tools; export MAIN_PIN_EXTRA=${MAIN_PIN_EXTRA-a0_preflight.py=$T/a0_preflight.py,a0_resume.py=$T/a0_resume.py,a0_plan.sh=$T/run_scripts/a0_plan.sh,pilot_run_scads_h.sh=$T/run_scripts/pilot_run_scads_h.sh,a0_analyze.py=$T/a0_analyze.py,groupb_analyze.py=$T/groupb_analyze.py,plan_preflight.py=$T/plan_preflight.py,A0-CONTROL-TASKS.json=design/package-v5/inputs/a0/A0-CONTROL-TASKS.json,A0-PROTOCOL.md=design/package-v5/inputs/a0/A0-PROTOCOL.md}
 mkdir -p "$DONE"
 FL="--model deepseek-ai/DeepSeek-V4.1-Flash --price 0.2,0.02,0.6 --min-interval 8 --out-tokens-per-min 7000 --max-requests-total 2400"
 declare -A PT=( [a1]=0.03 [h]=0.03 )   # reference units per task (pilot: 0.02 on average); only a coarse preflight estimate

@@ -126,11 +126,54 @@ def block(D, P, sp, X, Y, px=None, py=None):
     return out
 
 
+def refused_as_capped(D):
+    """Amendment of 2026-12-06: a task ended by the route's refusal (terminated `refused_400`) is a failed task with its spend; it joins the capped set (the analysis without capped tasks drops it too)
+    and is listed. Returns the list; the records are relabelled in memory only (the label is kept in `terminated_original`)."""
+    out = []
+    for (arm, pas), (rows, per, succ, b, ee) in D.items():
+        for t, rec in per.items():
+            if rec.get("terminated") == "refused_400":
+                rec["terminated_original"], rec["terminated"] = "refused_400", "step_cap"
+                out.append(f"{arm}_pass{pas}:{t}")
+    return sorted(out)
+
+
+def first_attempt_sensitivity(P, D):
+    """Protocol amendment of 2026-12-06: the first attempt of a task cut by the route's refusal (the run stopped with HTTP 400 after a prompt of at least 100,000 tokens) is excluded with all its rows and the task rerun
+    (the DeepSeek protocol's rule). Sensitivity: count that first attempt as the task's result (a failed task with its own bill) in its pass and recompute H against A1 on all tasks."""
+    import glob
+    found = []
+    for d in sorted(glob.glob(f"{G.RUNS}/h[12]-ds-h-c[0-9]")):
+        stp = json.load(open(f"{d}/stats.json")).get("stopped") or ""
+        if "HTTP 400" not in stp:
+            continue
+        pas = int(os.path.basename(d)[1])
+        rows = [dict(r, run=os.path.basename(d)) for r in map(json.loads, open(f"{d}/trace/calls.jsonl"))]
+        for t in {r["task"] for r in rows if r.get("status") == "error" and r.get("http") == 400}:
+            rr = [r for r in rows if r["task"] == t]
+            ok = [r for r in rr if r.get("status") == "ok"]
+            found.append((pas, t, rr, G.bills(rr, P).get(t, 0.0), len(ok), max((r.get("prompt") or 0) for r in ok) if ok else 0))
+    if not found:
+        return None
+    D2 = {k: (list(v[0]), dict(v[1]), dict(v[2]), dict(v[3]), v[4]) for k, v in D.items()}
+    for pas, t, rr, bill, nreq, maxp in found:
+        if ("h", pas) in D2:
+            rows, per, succ, b, ee = D2[("h", pas)]
+            per[t] = dict(per.get(t, {}), terminated="step_cap", searches=per.get(t, {}).get("searches", 0))
+            succ[t], b[t] = False, bill
+            rows += [r for r in rr if r.get("status") == "ok"]
+    c = G.compare(D2, P, "h", "a1")
+    return dict(first_attempts=[dict(pass_=p_, task=t, requests=n, max_prompt_tokens=mp, bill=round(bl, 4)) for p_, t, rr, bl, n, mp in found],
+                h_vs_a1_all=c["ratio_all"] if c else None, delta_success_all=paired_delta(D2, "h", "a1"), note="sensitivity: the first attempt counted as the task's result (failed) instead of the rerun")
+
+
 def main():
     P, D = G.load("ds")
+    sens = first_attempt_sensitivity(P, D)
+    refused = refused_as_capped(D)
     sp = G.spreads(D)
     res = {"note": "DeepSeek-V4.1-Flash on ScaDS, one model, never pooled with other models. Exploratory (train/dev). H is a stand-in for the staged policy, not the thesis policy. Estimation only: the margin grid is reported, none is chosen.",
-           "price": G.PRICES["ds"].__dict__ if hasattr(G.PRICES["ds"], "__dict__") else str(G.PRICES["ds"]), "margin_grid": list(MARGINS), "cells": G.cells(D, P), "spread": sp, "comparisons": {}}
+           "price": G.PRICES["ds"].__dict__ if hasattr(G.PRICES["ds"], "__dict__") else str(G.PRICES["ds"]), "margin_grid": list(MARGINS), "cells": G.cells(D, P), "spread": sp, "comparisons": {}, "refused_400_tasks_counted_as_capped": refused, "sensitivity_first_attempt_of_refused_tasks": sens}
     for X, Y in (("h", "a1"), ("h", "k0"), ("h", "ps"), ("h", "ca"), ("k0", "a1")):
         blk = {"pooled": block(D, P, sp, X, Y)}
         if X == "h" and Y in ("a1", "ps", "ca"):

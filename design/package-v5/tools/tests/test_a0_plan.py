@@ -182,5 +182,16 @@ open(p, "w").write("\n".join(json.dumps(x) for x in rows) + "\n")
 r = subprocess.run(["python3", "-I", "design/package-v5/tools/a0_preflight.py", "pass1"], env=env, capture_output=True, text=True)
 check("pass-1 check refuses an H array of more than 36 tools", r.returncode == 1 and "tool-count" in r.stdout, r.stdout[-200:])
 
+# amendment of 2026-12-06: the resume helper counts a refusal (HTTP 400) after a prompt of at least 100,000 tokens as a rerunnable stop; a 400 at a small prompt stays "other"
+def helper(prompt):
+    T = os.path.join(BASE, "a0-tests", "res"); shutil.rmtree(T, ignore_errors=True); os.makedirs(T + "/runs/x/trace")
+    rows = [{"task": "a_1", "status": "ok", "prompt": prompt}, {"task": "a_1", "status": "error", "http": 400}]
+    open(T + "/runs/x/trace/calls.jsonl", "w").write("\n".join(json.dumps(r) for r in rows) + "\n")
+    json.dump({"stopped": "endpoint refused with HTTP 400", "tasks": {"a_1": {"exception": "Stop"}}}, open(T + "/runs/x/stats.json", "w"))
+    r = subprocess.run(["python3", "-I", "design/package-v5/tools/a0_resume.py", "x", "a_1", "b_1"], env=dict(os.environ, MAIN_RUNS=T + "/runs"), capture_output=True, text=True)
+    return r.stdout.strip()
+check("resume helper: a 400 after a 150,000-token prompt is rerunnable (infra) with both tasks unfinished", helper(150000) == "infra a_1 b_1", helper(150000))
+check("resume helper: a 400 at a small prompt stays a hard stop (other)", helper(8000).startswith("other"), helper(8000))
+
 print("ALL PASSED" if ok else "SOME FAILED")
 sys.exit(0 if ok else 1)
