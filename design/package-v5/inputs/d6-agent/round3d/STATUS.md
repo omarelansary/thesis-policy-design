@@ -1,0 +1,2 @@
+# STATUS round 3d (2026-12-06)
+The seven correction items and ASK R3c-A1 are answered in `D6-ROUND3D-REPORT.md`. One disagreement with the audit (4,495 comes from the window of weeks 2 to 16, not from a transition filter; verified). Open: the reproduction's harness rates (recorded, not blocking). No money, API, pilot, push, merge, SWE-chat access or edits outside `round3d/` and `tools/d6r3d_*`. The lead may now merge `v5-d6` into `v5-groupb` (AUTH-071 amendment 1(e)); I do not merge or push. I stop here unless the lead or the human asks for more; the window ends 2026-12-19.

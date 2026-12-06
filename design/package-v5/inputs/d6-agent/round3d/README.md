@@ -1,0 +1,2 @@
+# D6 round 3d (answer to the lead's round-3d request of 2026-12-05)
+Start with `D6-ROUND3D-REPORT.md`. Records: `STATUS.md`, `LOG.md` (every action, with clock times), `ASKS.md`, `LEDGER.md`. Outputs: `d1-events-output.txt`, `d3-aw-percentiles-output.txt`, `d5-looks-output.txt`, `d7-small-items-output.txt`. Code: `design/package-v5/tools/d6r3d_*.py`, run from the repository root with the isolated environment's Python, `-I`. Rounds 3, 3b and 3c are untouched; where this report corrects a sentence of 3c it says so and supersedes it.

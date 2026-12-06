@@ -1,0 +1,41 @@
+estimates parsed: 51; heterogeneity z parsed: 19
+  event study: 16 estimates; |z| >= 1.96: 8; >= 2.3: 7; >= 2.58: 6; >= 2.73: 6
+  strata: 24 estimates; |z| >= 1.96: 12; >= 2.3: 10; >= 2.58: 9; >= 2.73: 8
+  contrast: 8 estimates; |z| >= 1.96: 3; >= 2.3: 3; >= 2.58: 2; >= 2.73: 1
+  dose-response: 3 estimates; |z| >= 1.96: 0; >= 2.3: 0; >= 2.58: 0; >= 2.73: 0
+all 51 estimates: |z| >= 1.96: 23 (a chance count of 2.6 if all were null and independent; they are not independent); >= 2.3: 20 (chance 1.1); >= 2.7: 16
+bonferroni z: over 8 contrasts 2.73; over 51 estimates 3.30
+
+all estimates with |z| >= 2.3 (est / SE):
+  [strata] gap 30-300, tool calls: +0.256 (SE 0.030) z +8.53
+  [event study] all events, tool calls per request: +0.203 (SE 0.029) z +7.00
+  [strata] type same names, other size, tool calls: +0.251 (SE 0.036) z +6.97
+  [event study] small change, tool calls per request: +0.203 (SE 0.031) z +6.55
+  [strata] type remove-only, tool calls: +0.227 (SE 0.041) z +5.54
+  [strata] type remove-only, session ends within 20 requests: +0.375 (SE 0.097) z +3.87
+  [event study] all events, session ends within 20 requests: +0.134 (SE 0.040) z +3.35
+  [strata] gap lt30, tool calls: +0.156 (SE 0.047) z +3.32
+  [strata] type add and remove, tool calls: +0.286 (SE 0.093) z +3.08
+  [strata] gap lt30, session ends within 20 requests: +0.226 (SE 0.074) z +3.05
+  [event study] small change, session ends within 20 requests: +0.127 (SE 0.042) z +3.02
+  [strata] type remove-only, ln(1+completion): +0.163 (SE 0.055) z +2.96
+  [event study] decrease, tool calls per request: +0.239 (SE 0.084) z +2.85
+  [event study] decrease, session ends within 20 requests: +0.354 (SE 0.126) z +2.81
+  [contrast] decrease minus small, ln(1+completion) per request: +0.249 (SE 0.090) z +2.77
+  [contrast] increase minus small, tool-error share of calls: -0.046 (SE 0.017) z -2.71
+  [strata] type same names, other size, ln(1+completion): -0.190 (SE 0.073) z -2.60
+  [strata] gap 30-300, ln(1+completion): -0.109 (SE 0.044) z -2.48
+  [event study] decrease, ln(1+completion) per request: +0.165 (SE 0.067) z +2.46
+  [contrast] increase minus small, session ends within 20 requests: -0.109 (SE 0.047) z -2.32
+
+heterogeneity: 19 z values, max |z| 1.82; |z| >= 1.96: 0; expected by chance 1.0
+
+the contrast family (8) with z:
+  increase minus small, ln(1+completion) per request: -0.009 (SE 0.100) z -0.09
+  increase minus small, tool calls per request: -0.024 (SE 0.098) z -0.24
+  increase minus small, tool-error share of calls: -0.046 (SE 0.017) z -2.71
+  increase minus small, session ends within 20 requests: -0.109 (SE 0.047) z -2.32
+  decrease minus small, ln(1+completion) per request: +0.249 (SE 0.090) z +2.77
+  decrease minus small, tool calls per request: +0.037 (SE 0.101) z +0.37
+  decrease minus small, tool-error share of calls: +0.085 (SE 0.060) z +1.42
+  decrease minus small, session ends within 20 requests: +0.227 (SE 0.127) z +1.79
