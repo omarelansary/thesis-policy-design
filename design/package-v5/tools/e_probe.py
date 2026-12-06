@@ -51,7 +51,8 @@ def e0_plan(a):
         spec = scaled(f["size"], a.scale); base, _ = L.variant(spec, f["nonce"], "control"); var, meta = L.variant(spec, f["nonce"], f["variant"]); f["meta"] = meta
         f["steps"] = [{"name": f"warm{i}", "delay_s": 0 if i == 0 else a.warm_spacing} for i in range(a.warm)] + [{"name": "probe", "delay_s": f["gap_s"]}] + \
             ([{"name": "probe2", "delay_s": a.recheck_delay}] if a.probe_repeat else []) + [{"name": "recheck", "delay_s": a.recheck_delay}]
-    return {"kind": "e0", "route_label": a.route_label, "base_url": a.base_url, "model": a.model, "key_env": a.key_env, "seed": a.seed, "stagger_s": a.stagger, "min_interval_s": a.min_interval, "max_tries": 1, "nonce_mode": a.nonce,
+    dur = pack(fams, a.slot, a.seed) if a.slot else None
+    return {"kind": "e0", "planned_duration_s": dur, "slot_s": a.slot, "route_label": a.route_label, "base_url": a.base_url, "model": a.model, "key_env": a.key_env, "seed": a.seed, "stagger_s": a.stagger, "min_interval_s": a.min_interval, "max_tries": 1, "nonce_mode": a.nonce,
             "warm": a.warm, "families": fams, "n_requests_planned": sum(len(f["steps"]) for f in fams), "sizes": {s: scaled(s, a.scale) for s in sizes}, "max_tokens": 1, "scale": a.scale}
 
 
@@ -65,9 +66,24 @@ def e1a_plan(a):
     for f in fams:
         spec = scaled(f["size"], 1.0); f["steps"] = [{"name": f"warm{i}", "delay_s": 0 if i == 0 else a.warm_spacing} for i in range(a.warm)] + \
             [{"name": n, "delay_s": a.step_delay} for n in (["q1", "q2"] if f["arm"] == "X" else ["q1", "q2", "q3"])]
-    return {"kind": "e1a", "route_label": a.route_label, "base_url": a.base_url, "model": a.model, "key_env": a.key_env, "seed": a.seed, "stagger_s": a.stagger, "min_interval_s": a.min_interval, "max_tries": 1, "nonce_mode": a.nonce,
+    dur = pack(fams, a.slot, a.seed) if a.slot else None
+    return {"kind": "e1a", "planned_duration_s": dur, "slot_s": a.slot, "route_label": a.route_label, "base_url": a.base_url, "model": a.model, "key_env": a.key_env, "seed": a.seed, "stagger_s": a.stagger, "min_interval_s": a.min_interval, "max_tries": 1, "nonce_mode": a.nonce,
             "warm": a.warm, "families": fams, "n_requests_planned": sum(len(f["steps"]) for f in fams), "sizes": {s: scaled(s, a.scale) for s in a.sizes.split(",")}, "max_tokens": 64, "scale": a.scale,
             "forced_tool_choice": a.forced, "result_chars": a.result_chars}
+
+
+def pack(fams, slot_s, seed):
+    """Offline slot packing: every request of a family sits on a multiple of slot_s after the family's start; no two requests share a slot, so the planned gaps are met by construction (the reactive scheduler cannot meet
+    short gaps when many families are active). Families are placed first-fit in the (random) order given. Sets f['t0_s']; returns the planned duration in seconds."""
+    used = set(); last = 0
+    for f in fams:
+        offs = []; t = 0.0
+        for st in f["steps"]: t += st["delay_s"]; offs.append(int(round(t / slot_s)))
+        s = 0
+        while any((s + o) in used for o in offs): s += 1
+        for o in offs: used.add(s + o)
+        f["t0_s"] = s * slot_s; last = max(last, s + offs[-1])
+    return (last + 1) * slot_s
 
 
 def materialise(plan):
@@ -84,14 +100,15 @@ def materialise(plan):
             call = lambda i, n: {"role": "assistant", "content": None, "tool_calls": [{"id": i, "type": "function", "function": {"name": n, "arguments": "{\"note\":\"x\"}"}}]}
             hist = b["messages"]; arm = f["arm"]; core = b["tools"]
             tc = (lambda n: {"tool_choice": {"type": "function", "function": {"name": n}}}) if plan["forced_tool_choice"] else (lambda n: {})
+            ins = (lambda n: "") if plan["forced_tool_choice"] else (lambda n: f" Now call the function {n}.")  # instruction-only fallback when forced choice is refused or ignored; the same text in every arm
             if arm == "X":
-                tools = core + [search, needed]; q = {"q1": (hist + [cont], tools, tc("needed_tool")), "q2": (hist + [cont, call("c2", "needed_tool"), res], tools, {})}
+                tools = core + [search, needed]; contx = {"role": "user", "content": cont["content"] + ins("needed_tool")}; q = {"q1": (hist + [contx], tools, tc("needed_tool")), "q2": (hist + [contx, call("c2", "needed_tool"), res], tools, {})}
                 warm = (hist, tools, {})
             else:
-                tools0 = core + [search] + ([invoke] if arm == "D_msg_append" else []); defs = {"role": "tool", "tool_call_id": "c1", "content": "DISCOVERED " + json.dumps(needed)} if arm == "D_msg_append" else {"role": "tool", "tool_call_id": "c1", "content": "Loaded 1 tool."}
-                tools1 = tools0 + [needed] if arm == "D_tools_append" else tools0; callee = "needed_tool" if arm == "D_tools_append" else "invoke_tool"
-                m2 = hist + [cont, call("c1", "search_tools"), defs]
-                q = {"q1": (hist + [cont], tools0, tc("search_tools")), "q2": (m2, tools1, tc(callee)), "q3": (m2 + [call("c2", callee), res], tools1, {})}; warm = (hist, tools0, {})
+                tools0 = core + [search] + ([invoke] if arm == "D_msg_append" else []); tools1 = tools0 + [needed] if arm == "D_tools_append" else tools0; callee = "needed_tool" if arm == "D_tools_append" else "invoke_tool"
+                defs = {"role": "tool", "tool_call_id": "c1", "content": ("DISCOVERED " + json.dumps(needed) if arm == "D_msg_append" else "Loaded 1 tool.") + ins(callee)}; contx = {"role": "user", "content": cont["content"] + ins("search_tools")}
+                m2 = hist + [contx, call("c1", "search_tools"), defs]
+                q = {"q1": (hist + [contx], tools0, tc("search_tools")), "q2": (m2, tools1, tc(callee)), "q3": (m2 + [call("c2", callee), res], tools1, {})}; warm = (hist, tools0, {})
             for st in f["steps"]:
                 m, t, ex = warm if st["name"].startswith("warm") else q[st["name"]]; st["body"] = body(plan, {"messages": m, "tools": t}, ex)
     return plan
@@ -228,30 +245,65 @@ def main():
     for name in ("e0-plan", "e1a-plan"):
         p = sp.add_parser(name); p.add_argument("--out", required=True); p.add_argument("--route-label", default="UNSET"); p.add_argument("--base-url", default="UNSET"); p.add_argument("--model", default="UNSET")
         p.add_argument("--key-env", default="E_PROBE_API_KEY"); p.add_argument("--seed", type=int, default=20261206); p.add_argument("--reps", type=int, default=5); p.add_argument("--sizes", default="s5k,s20k,s70k")
-        p.add_argument("--warm", type=int, default=3); p.add_argument("--warm-spacing", type=float, default=2.0); p.add_argument("--stagger", type=float, default=2.0); p.add_argument("--min-interval", type=float, default=0.0); p.add_argument("--scale", default="1.0"); p.add_argument("--nonce", choices=["unique", "shared"], default="unique")
+        p.add_argument("--warm", type=int, default=3); p.add_argument("--warm-spacing", type=float, default=2.0); p.add_argument("--stagger", type=float, default=2.0); p.add_argument("--min-interval", type=float, default=0.0); p.add_argument("--scale", default="1.0"); p.add_argument("--slot", type=float, default=0.0, help="seconds per request slot; packs the plan offline (all delays should be multiples of it)"); p.add_argument("--nonce", choices=["unique", "shared"], default="unique")
         if name == "e0-plan": p.add_argument("--variants", default=",".join(L.VARIANTS)); p.add_argument("--gaps", default="2,60,600"); p.add_argument("--recheck-delay", type=float, default=2.0); p.add_argument("--probe-repeat", action="store_true"); p.add_argument("--ascending", action="store_true")
         else: p.add_argument("--step-delay", type=float, default=2.0); p.add_argument("--result-chars", type=int, default=800); p.add_argument("--forced", action="store_true")
     r = sp.add_parser("run"); r.add_argument("plan"); r.add_argument("--ledger", required=True); r.add_argument("--key-file")
-    ck = sp.add_parser("check"); ck.add_argument("plan"); ck.add_argument("--key-file")
+    ck = sp.add_parser("check"); ck.add_argument("plan"); ck.add_argument("--key-file"); ck.add_argument("--ledger")
     s0 = sp.add_parser("stage0"); s0.add_argument("plan"); s0.add_argument("ledger")
     ah = sp.add_parser("authhash"); ah.add_argument("plan")
-    an = sp.add_parser("analyze"); an.add_argument("plan"); an.add_argument("ledger")
+    rs = sp.add_parser("resume"); rs.add_argument("plan"); rs.add_argument("ledger"); rs.add_argument("--out", required=True); rs.add_argument("--min-interval", type=float)
+    an = sp.add_parser("analyze"); an.add_argument("plan"); an.add_argument("ledger"); an.add_argument("--more", nargs="*", default=[], help="further PLAN:LEDGER pairs (resumed or extension plans) merged into the analysis")
     a = ap.parse_args()
     if a.cmd in ("e0-plan", "e1a-plan"):
         plan = e0_plan(a) if a.cmd == "e0-plan" else e1a_plan(a); json.dump(plan, open(a.out, "w")); print(f"plan written: {plan['n_requests_planned']} requests planned in {len(plan['families'])} families; authorisation hash (protocol_sha256) {L.protocol_sha(plan_for_auth(plan))}")
     elif a.cmd == "run":
-        plan = json.load(open(a.plan)); ceiling = L.authorise(plan_for_auth(plan)); key = read_key(plan, a.key_file)
-        materialise(plan); led = L.Ledger(a.ledger, ceiling); L.run_families(plan["families"], plan, plan["base_url"], key, led, L.Clock()); print("done; requests attempted:", led.n)
+        plan = json.load(open(a.plan)); g = L.authorise_any(plan_for_auth(plan), a.ledger); key = read_key(plan, a.key_file)
+        materialise(plan); led = L.Ledger(a.ledger, g["ceiling"], g["phase_dir"]); L.run_families(plan["families"], plan, plan["base_url"], key, led, L.Clock()); print("done; requests attempted:", led.n)
     elif a.cmd == "check":  # sends nothing: verifies the authorisation file, the key and the plan
-        plan = json.load(open(a.plan)); ceiling = L.authorise(plan_for_auth(plan)); read_key(plan, a.key_file); print(f"CHECK OK (no request sent): route {plan['route_label']}, model {plan['model']}, planned {plan['n_requests_planned']}, authorised ceiling {ceiling}, pacing {plan.get('min_interval_s', 0)} s")
+        plan = json.load(open(a.plan)); g = L.authorise_any(plan_for_auth(plan), a.ledger or os.path.join(os.environ.get("E_PROBE_PHASE_DIR", "."), "x.jsonl")); read_key(plan, a.key_file)
+        print(f"CHECK OK (no request sent): route {plan['route_label']}, model {plan['model']}, kind {plan['kind']}, planned {plan['n_requests_planned']}, ceiling {g['ceiling']}{' (phase, counts all ledgers in ' + g['phase_dir'] + ')' if g['phase_dir'] else ''}, pacing {plan.get('min_interval_s', 0)} s")
     elif a.cmd == "stage0":
         plan = json.load(open(a.plan)); print(json.dumps(stage0(plan, a.ledger), indent=1))
+    elif a.cmd == "resume":
+        plan = json.load(open(a.plan)); new = resume_plan(plan, a.ledger, a.min_interval); json.dump(new, open(a.out, "w")); print(f"resume plan written: {len(new['families'])} families, {new['n_requests_planned']} requests; interrupted families re-planned with new nonces: {new['n_interrupted']}; hash {L.protocol_sha(plan_for_auth(new))}")
     elif a.cmd == "authhash":
         plan = json.load(open(a.plan)); print(json.dumps({"auth": "AUTH-<id>", "protocol_sha256": L.protocol_sha(plan_for_auth(plan)), "request_ceiling": int(plan["n_requests_planned"] * 1.1) + 5, "route_label": plan["route_label"], "expires": "YYYY-MM-DD"}, indent=1))
     else:
         plan = json.load(open(a.plan))
+        if a.more: plan, a.ledger = merge_runs(plan, a.ledger, a.more)
         print("VALIDITY", json.dumps(validity_e0(plan, a.ledger) if plan["kind"] == "e0" else validity_e1a(plan, a.ledger)))
         for row in (analyze_e0(plan, a.ledger) if plan["kind"] == "e0" else analyze_e1a(plan, a.ledger)): print(json.dumps(row))
+
+
+def resume_plan(plan, ledger, min_interval=None):
+    """After a stop (429, outage): families whose every step has an HTTP 200 row are done; every other family (never started or interrupted) is re-planned whole with a NEW nonce and a new id (an interrupted family has a broken gap
+    and may have written cache entries under its old nonce, so it is not continued). The interrupted ones are counted and reported."""
+    done = rows_by_family(ledger); rem = []; n_int = 0; started = set(json.loads(l)["family"] for l in open(ledger))
+    for f in plan["families"]:
+        if all(st["name"] in done.get(f["id"], {}) for st in f["steps"]): continue
+        g = json.loads(json.dumps(f)); g.pop("steps", None)
+        if f["id"] in started: n_int += 1; g["id"] = f["id"] + "-x" + secrets.token_hex(2)
+        if plan.get("nonce_mode") != "shared": g["nonce"] = secrets.token_hex(6)
+        spec = plan["sizes"][f["size"]]
+        if plan["kind"] == "e0":
+            base, _ = L.variant(spec, g["nonce"], "control"); var, meta = L.variant(spec, g["nonce"], f["variant"]); g["meta"] = meta
+        g["steps"] = [{"name": st["name"], "delay_s": st["delay_s"]} for st in f["steps"]]; rem.append(g)
+    new = {k: v for k, v in plan.items() if k != "families"}; new["families"] = rem; new["n_requests_planned"] = sum(len(f["steps"]) for f in rem); new["n_interrupted"] = n_int
+    new["resumes"] = L.protocol_sha(plan_for_auth(plan))
+    if min_interval: new["min_interval_s"] = max(min_interval, plan.get("min_interval_s", 0))
+    return new
+
+
+def merge_runs(plan, ledger, more):
+    """Merge an original plan and its resumed or extension plans (same kind, model, sizes) into one plan and one temporary ledger for analysis. Families with the same id are not duplicated."""
+    import tempfile
+    fams = {f["id"]: f for f in plan["families"]}; tmp = tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False); tmp.write(open(ledger).read())
+    for pair in more:
+        pp, ll = pair.split(":"); q = json.load(open(pp)); assert q["kind"] == plan["kind"] and q["model"] == plan["model"]
+        for f in q["families"]: fams.setdefault(f["id"], f)
+        tmp.write(open(ll).read())
+    tmp.close(); m = dict(plan); m["families"] = list(fams.values()); m["n_requests_planned"] = sum(len(f["steps"]) for f in m["families"]); return m, tmp.name
 
 
 def plan_for_auth(plan):

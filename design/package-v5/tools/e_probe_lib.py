@@ -104,9 +104,36 @@ def authorise(plan, env=os.environ):
     return int(a["request_ceiling"])
 
 
+def authorise_any(plan, ledger_path, env=os.environ):
+    """Gate for both kinds of human-made authorisation file. Returns {"ceiling", "phase_dir"}.
+    Per-plan file: as authorise(). PHASE file ({"phase": true, auth, expires, base_url, model, kinds, phase_request_ceiling, per_plan_max, min_interval_floor_s, phase_dir}): any plan that matches its model, base URL, kind,
+    size cap and pacing floor may run; the ceiling counts EVERY attempt in every ledger inside phase_dir (all plans together, failures included); the ledger must lie inside phase_dir."""
+    p = env.get("E_PROBE_AUTH_FILE")
+    if not p or not os.path.exists(p): raise SystemExit("REFUSED: no authorisation file (E_PROBE_AUTH_FILE). Model execution is not authorised by default.")
+    a = json.load(open(p))
+    if not a.get("phase"): return {"ceiling": authorise(plan, env), "phase_dir": None}
+    if time.strftime("%Y-%m-%d") > a.get("expires", "0000-00-00"): raise SystemExit("REFUSED: authorisation expired.")
+    for k, want in (("base_url", plan.get("base_url")), ("model", plan.get("model"))):
+        if a.get(k) != want: raise SystemExit(f"REFUSED: {k} differs from the phase authorisation.")
+    if plan.get("kind") not in a.get("kinds", []): raise SystemExit("REFUSED: plan kind is not covered by the phase authorisation.")
+    if plan["n_requests_planned"] > a["per_plan_max"]: raise SystemExit("REFUSED: plan larger than the per-plan maximum of the phase authorisation.")
+    if plan.get("min_interval_s", 0) < a["min_interval_floor_s"]: raise SystemExit("REFUSED: pacing faster than the floor of the phase authorisation.")
+    if plan.get("max_tries", 1) > a.get("max_tries", 1): raise SystemExit("REFUSED: retries not covered by the phase authorisation.")
+    d = os.path.realpath(a["phase_dir"]); lp = os.path.realpath(ledger_path)
+    if os.path.dirname(lp) != d: raise SystemExit("REFUSED: the ledger must lie directly in the phase directory.")
+    return {"ceiling": int(a["phase_request_ceiling"]), "phase_dir": d}
+
+
 class Ledger:
-    def __init__(self, path, ceiling): self.path = path; self.ceiling = ceiling; self.n = sum(1 for _ in open(path)) if os.path.exists(path) else 0
+    def __init__(self, path, ceiling, phase_dir=None):
+        self.path = path; self.ceiling = ceiling; self.phase_dir = phase_dir; self.n = self._count()
+    def _count(self):
+        if self.phase_dir:
+            import glob
+            return sum(sum(1 for _ in open(f)) for f in glob.glob(os.path.join(self.phase_dir, "*.jsonl")))
+        return sum(1 for _ in open(self.path)) if os.path.exists(self.path) else 0
     def add(self, row):
+        self.n = self._count()  # phase mode: other processes (the other model) write to their own phase directories; this counts all ledgers of this phase directory
         if self.n >= self.ceiling: raise SystemExit(f"STOP: request ceiling {self.ceiling} reached (every attempt, retries included, counts).")
         self.n += 1
         with open(self.path, "a") as f: f.write(json.dumps(row, separators=(",", ":")) + "\n")
@@ -155,7 +182,7 @@ def run_families(families, plan, base_url, key, ledger, clock, sleeper=None, max
     Failure policy (fixed before any request): max_tries per step defaults to 1 (no retry unless the plan says so); HTTP 429 is NEVER retried: the run stops at once with exit code 3 and the ledger row
     carries the redacted message and Retry-After if sent; HTTP 400 on a forced tool choice is recorded and the run stops for the lead's decision; three consecutive failures stop the run."""
     rng = random.Random(plan["seed"]); q = []; t0 = clock.now(); consec = 0; last = -1e18; gapmin = plan.get("min_interval_s", 0); max_tries = plan.get("max_tries", 1)
-    for i, f in enumerate(families): heapq.heappush(q, (t0 + i * plan.get('stagger_s', 2.0) + rng.random(), i, 0))
+    for i, f in enumerate(families): heapq.heappush(q, (t0 + (f["t0_s"] if "t0_s" in f else i * plan.get('stagger_s', 2.0) + rng.random()), i, 0))
     while q:
         due, i, k = heapq.heappop(q); now = clock.now()
         if due > now: clock.sleep(due - now)

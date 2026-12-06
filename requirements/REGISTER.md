@@ -240,5 +240,13 @@ Relations recorded: REQ-U1206-03 and REQ-U1206-08 sit beside INT-T-022 (estimati
 | REQ-U1206-40 | INT-T-122 par. 5 | user-decision | Stage B dossiers (scientific value of distinct cache architectures, expected expenditure) may be prepared; spending is not authorised. |
 | REQ-U1206-41 | INT-T-122 par. 6-7 | user-decision | After Stage 0 the lead decides whether evidence and safeguards justify proceeding to Stage A and presents execution boundaries; routine preparatory decisions need no approval; Stage A and commercial API execution remain unauthorised; standing principles apply. |
 
+### H.11 The human's decisions of 2026-12-06 after Stage 0 (INT-T-123, AUTH-073 amendment 1; class user-decision; pointers are paragraphs of `requirements/intake/2026-12-06-user-stage-a-two-models-phase-boundaries.md`)
+| Id | Source | Class | Requirement |
+|---|---|---|---|
+| REQ-U1206-42 | INT-T-123 par. 1 | user-fact | Only DeepSeek-V4.1-Flash and GPT-OSS-120B are available on the university route until 2026-12-11; later availability unknown. |
+| REQ-U1206-43 | INT-T-123 par. 2-3 | user-decision | Stage A is prepared around these two models without waiting for MiniMax or GLM; the lead owns coverage, order, calibration, replication and ceiling; the two grids need not be identical but neither is narrowed without scientific justification. |
+| REQ-U1206-44 | INT-T-123 par. 4-5 | user-decision | The human intends to authorise E0 and E1a as one experimental phase; the lead proposes boundaries giving autonomy to adapt and resolve routine problems while preserving validity and the standing principles, and reports boundaries and aggregate request needs only (no comprehensive report). |
+| REQ-U1206-45 | INT-T-123 par. 6 | user-decision | Commercial expenditure and experiments beyond this phase remain unauthorised. |
+
 ## Read this before using sections B-D
 The 2026-10-02 transcript is automatic speech recognition with garbled names; two records disagree on whether "each step saves tokens" is per step or collective; the brief and the candidate records mark illustrative examples (tier sizes, 100 to 60, 27B model, 50%) as examples, not requirements. See `evidence/CAVEATS.md` rows 5, 6, 13.

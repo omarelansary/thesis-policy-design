@@ -8,7 +8,7 @@ TMP = tempfile.mkdtemp()
 
 
 def args(kind, **kw):
-    d = dict(ascending=False, scale=1.0, min_interval=0.0, out="x", route_label="MOCK", base_url="", model="m", key_env="E_PROBE_API_KEY", seed=7, reps=4, sizes="tiny", warm=3, warm_spacing=0.005, stagger=0.01, nonce="unique",
+    d = dict(slot=0.0, ascending=False, scale=1.0, min_interval=0.0, out="x", route_label="MOCK", base_url="", model="m", key_env="E_PROBE_API_KEY", seed=7, reps=4, sizes="tiny", warm=3, warm_spacing=0.005, stagger=0.01, nonce="unique",
              variants="control,append_tool,edit_first,edit_mid,append_turn,fresh", gaps="0.05", recheck_delay=0.005, probe_repeat=False, step_delay=0.005, result_chars=300, forced=False)
     d.update(kw); return argparse.Namespace(**d)
 
@@ -118,6 +118,35 @@ def t_no_access():
     print("ok 401/403/404 stop the plan after one attempt (no access)")
 
 
+def t_phase_resume_instruction():
+    pd = os.path.join(TMP, "phase"); os.makedirs(pd, exist_ok=True)
+    for f in os.listdir(pd): os.remove(os.path.join(pd, f))
+    plan = E.e0_plan(args("e0", variants="control,append_tool", reps=2, sizes="tiny", gaps="0.01", model="m1", base_url="http://x/v1")); plan["route_label"] = "R"; plan["min_interval_s"] = 5.0
+    af = os.path.join(TMP, "phase-auth.json"); a = {"auth": "T", "phase": True, "expires": "2999-01-01", "base_url": "http://x/v1", "model": "m1", "kinds": ["e0"], "phase_request_ceiling": 20, "per_plan_max": 100, "min_interval_floor_s": 5.0, "phase_dir": pd}
+    def go(a2, pl=plan, led=None):
+        json.dump(a2, open(af, "w")); return L.authorise_any(E.plan_for_auth(pl), led or os.path.join(pd, "l.jsonl"), {"E_PROBE_AUTH_FILE": af})
+    assert go(a)["ceiling"] == 20
+    for bad, why in (({**a, "model": "other"}, "model"), ({**a, "kinds": ["e1a"]}, "kind"), ({**a, "per_plan_max": 3}, "size"), ({**a, "min_interval_floor_s": 9.0}, "pacing"), ({**a, "expires": "2000-01-01"}, "expiry"), ({**a, "base_url": "http://y/v1"}, "url")):
+        try: go(bad); raise AssertionError("must refuse " + why)
+        except SystemExit as e: assert "REFUSED" in str(e), why
+    try: go(a, led=os.path.join(TMP, "outside.jsonl")); raise AssertionError("ledger outside phase dir must be refused")
+    except SystemExit as e: assert "REFUSED" in str(e)
+    open(os.path.join(pd, "other.jsonl"), "w").write("{}\n" * 19); led = L.Ledger(os.path.join(pd, "l.jsonl"), 20, pd); led.add({"x": 1})
+    try: led.add({"x": 2}); raise AssertionError("phase ceiling must stop")
+    except SystemExit as e: assert "ceiling" in str(e)
+    os.remove(os.path.join(pd, "other.jsonl")); plan2 = E.e0_plan(args("e0", variants="control", reps=3, sizes="tiny", gaps="0.01")); E.materialise(plan2)
+    cache = M.Cache("plain", "tools_first"); cache.rate_limit_after = 9; srv, url = M.make_server(cache); plan2["base_url"] = url; lp = os.path.join(TMP, "res.jsonl")
+    if os.path.exists(lp): os.remove(lp)
+    try: L.run_families(plan2["families"], plan2, url, "K", L.Ledger(lp, 100), L.Clock())
+    except SystemExit as e: assert e.code == 3
+    srv.shutdown(); new = E.resume_plan(plan2, lp)
+    assert new["n_requests_planned"] > 0 and new["n_interrupted"] >= 1 and all(f["nonce"] not in [g["nonce"] for g in plan2["families"]] for f in new["families"]), new["n_interrupted"]
+    p1 = E.e1a_plan(args("e1a", reps=1, sizes="tiny", forced=False)); E.materialise(p1)
+    for f in p1["families"]:
+        st = [x for x in f["steps"] if x["name"] == "q1"][0]; assert "tool_choice" not in st["body"] and "Now call the function" in st["body"]["messages"][-1]["content"]
+    print("ok phase gate (model, url, kind, size, pacing, expiry, ledger location, shared ceiling), resume with new nonces, instruction-only fallback")
+
+
 def t_usage():
     assert L.normalise_usage({"prompt_tokens": 10, "prompt_tokens_details": {"cached_tokens": 4, "created_cache_tokens": 6}, "completion_tokens": 2}) == {"prompt": 10, "cached": 4, "created": 6, "completion": 2}
     assert L.normalise_usage({"input_tokens": 9, "input_tokens_details": {"cached_tokens": 3, "cache_write_tokens": 2}})["cached"] == 3
@@ -133,5 +162,5 @@ def t_deterministic():
 
 
 if __name__ == "__main__":
-    for t in (t_no_access, t_keyfile_and_stage0, t_rate_limit, t_usage, t_deterministic, t_gate, t_plain, t_persist_needs_repeat, t_interference, t_random_routing, t_e1a): t()
+    for t in (t_phase_resume_instruction, t_no_access, t_keyfile_and_stage0, t_rate_limit, t_usage, t_deterministic, t_gate, t_plain, t_persist_needs_repeat, t_interference, t_random_routing, t_e1a): t()
     print("ALL OK")
