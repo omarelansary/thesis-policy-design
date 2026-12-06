@@ -111,6 +111,17 @@ def info(D, arm, passes, tasks):
                 mean_tools_declared_per_request=round(sum(r.get("n_tools") or 0 for r in rows) / len(rows), 2))
 
 
+def ctl_bill_ratio(D, ctl, B=2000, seed=0):
+    """Bug fix of 2026-12-06 (protocol amendment): the 10 control tasks come from 10 different scenarios, so the scenario bootstrap of the generic comparison refuses them (every task its own cluster).
+    The tasks are independent scenarios: ratio of totals (control over the stored A1, mean of its two passes, same tasks) with a percentile bootstrap over TASKS (2,000 resamples, seed 0); success counts and requests are reported elsewhere."""
+    num = {t: D[("ctl", 1)][3].get(t, 0.0) for t in ctl}
+    den = {t: sum(D[("a1", p)][3].get(t, 0.0) for p in (1, 2)) / 2 for t in ctl}
+    tot = lambda ts: sum(num[t] for t in ts) / sum(den[t] for t in ts)
+    rng = random.Random(seed)
+    xs = sorted(tot([rng.choice(ctl) for _ in ctl]) for _ in range(B))
+    return dict(tasks=len(ctl), point=round(tot(ctl), 4), low=round(xs[int(0.025 * B)], 4), high=round(xs[int(0.975 * B) - 1], 4), bootstrap="over tasks (independent scenarios)")
+
+
 def block(D, P, sp, X, Y, px=None, py=None):
     cmp = G.compare(D, P, X, Y, px, py)
     if not cmp:
@@ -185,7 +196,7 @@ def main():
     if ("ctl", 1) in D and ("a1", 1) in D:
         ctl = sorted(set(D[("ctl", 1)][1]))
         res["drift_control"] = dict(tasks=len(ctl), note="A1 re-run in this period on the 10 control tasks against the stored A1 (mean of its two passes) on the same tasks: a gross-drift alarm, not a precise estimate",
-                                    bill_ratio_ctl_over_stored_a1=G.compare(D, P, "ctl", "a1", None, None, only=ctl),
+                                    bill_ratio_ctl_over_stored_a1=ctl_bill_ratio(D, ctl),
                                     request_ratio=request_ratio(D, "ctl", "a1", None, None, only=ctl),
                                     successes=dict(control=sum(D[("ctl", 1)][2].get(t, False) for t in ctl), stored_a1_pass1=sum(D[("a1", 1)][2].get(t, False) for t in ctl), stored_a1_pass2=sum(D[("a1", 2)][2].get(t, False) for t in ctl), of=len(ctl)),
                                     information=dict(control=info(D, "ctl", (1,), set(ctl)), stored_a1=info(D, "a1", (1, 2), set(ctl))))
