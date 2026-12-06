@@ -110,3 +110,7 @@ This is the complete text of `ops/STATE.md` as it stood at head `549fd4a` on bra
 
 ## Moved from STATE.md on 2026-12-06 (WD-140)
 - **INT-T-114 synthesis** (AUTH-071 am. 3, WD-135): researcher reports and `inputs/synthesis/SYNTHESIS-2026-12-06.md` (rev 2, challenged); proposals only, nothing decided.
+
+
+## Moved from STATE.md on 2026-12-06 (WD-143)
+- **P1 and P4 done by the lead while the human was away** (AUTH-033, WD-086): P1 ($11.39): role memory saves about one search per session; no bill effect shown; per-user memory loses on gold. P4 ($5.39, short tasks): clearing old tool results cost x2.06 (x2.66 where it fired); accuracy difference not detected. HYP-0017 and HYP-0021 stay `proposed`.
