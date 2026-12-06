@@ -248,5 +248,15 @@ Relations recorded: REQ-U1206-03 and REQ-U1206-08 sit beside INT-T-022 (estimati
 | REQ-U1206-44 | INT-T-123 par. 4-5 | user-decision | The human intends to authorise E0 and E1a as one experimental phase; the lead proposes boundaries giving autonomy to adapt and resolve routine problems while preserving validity and the standing principles, and reports boundaries and aggregate request needs only (no comprehensive report). |
 | REQ-U1206-45 | INT-T-123 par. 6 | user-decision | Commercial expenditure and experiments beyond this phase remain unauthorised. |
 
+### H.12 The human's approval of the Stage A phase (INT-T-124, AUTH-074; class user-decision; pointers are paragraphs of `requirements/intake/2026-12-06-user-approve-auth074-stage-a-phase.md`)
+| Id | Source | Class | Requirement |
+|---|---|---|---|
+| REQ-U1206-46 | INT-T-124 par. 1-2 | user-decision | Stage A phase approved under AUTH-074 with the proposed boundaries and an aggregate ceiling of 5,900 attempts through 2026-12-11. |
+| REQ-U1206-47 | INT-T-124 par. 3 | user-decision | The lead owns E0 and E1a within the boundaries: execution, calibration, replication, scheduling, implementation adjustments, failure handling, analysis, scientific interpretation. |
+| REQ-U1206-48 | INT-T-124 par. 4 | user-decision | Assess independently and resolve: reliability of precision estimates with few families; shared-infrastructure interference when both models run concurrently. |
+| REQ-U1206-49 | INT-T-124 par. 5 | user-decision | The ceiling is not a target or a reason to end a scientifically necessary investigation; if resources prove insufficient, remaining evidence requirements are reported separately. |
+| REQ-U1206-50 | INT-T-124 par. 6 | user-decision | Apply the declared validity criteria throughout; preserve unsuccessful and inconclusive results; document consequential methodological changes before relying on later evidence. |
+| REQ-U1206-51 | INT-T-124 par. 7-8 | user-decision | No approval is needed for routine decisions inside the phase; escalate only consequential issues or decisions outside it; commercial expenditure and experiments outside E0 and E1a stay unauthorised. |
+
 ## Read this before using sections B-D
 The 2026-10-02 transcript is automatic speech recognition with garbled names; two records disagree on whether "each step saves tokens" is per step or collective; the brief and the candidate records mark illustrative examples (tier sizes, 100 to 60, 27B model, 50%) as examples, not requirements. See `evidence/CAVEATS.md` rows 5, 6, 13.

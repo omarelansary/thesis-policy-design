@@ -8,7 +8,7 @@ TMP = tempfile.mkdtemp()
 
 
 def args(kind, **kw):
-    d = dict(slot=0.0, ascending=False, scale=1.0, min_interval=0.0, out="x", route_label="MOCK", base_url="", model="m", key_env="E_PROBE_API_KEY", seed=7, reps=4, sizes="tiny", warm=3, warm_spacing=0.005, stagger=0.01, nonce="unique",
+    d = dict(instruct=False, max_tokens=64, extra_json='{}', slot=0.0, ascending=False, scale=1.0, min_interval=0.0, out="x", route_label="MOCK", base_url="", model="m", key_env="E_PROBE_API_KEY", seed=7, reps=4, sizes="tiny", warm=3, warm_spacing=0.005, stagger=0.01, nonce="unique",
              variants="control,append_tool,edit_first,edit_mid,append_turn,fresh", gaps="0.05", recheck_delay=0.005, probe_repeat=False, step_delay=0.005, result_chars=300, forced=False)
     d.update(kw); return argparse.Namespace(**d)
 
@@ -147,12 +147,23 @@ def t_phase_resume_instruction():
     print("ok phase gate (model, url, kind, size, pacing, expiry, ledger location, shared ceiling), resume with new nonces, instruction-only fallback")
 
 
+def t_analysis_small_sample():
+    import e_analysis as A
+    assert A.clopper_pearson(0, 3) == (0.0, 0.708) and A.clopper_pearson(5, 5)[0] == 0.478 and A.clopper_pearson(27, 27)[0] == 0.872
+    assert A.label([1.0, 0.99, 1.0]) == "preserved" and A.label([0.0, 0.0]) == "broken" and A.label([0.6, 0.62, 0.65]) == "partial-consistent" and A.label([1.0, 0.0, 0.5]) == "mixed"
+    plan = E.e0_plan(args("e0", variants="control,append_tool,fresh", reps=3, sizes="tiny", gaps="0.01", warm=3)); led = run(plan, M.Cache("plain", "tools_first"), "an"); json.dump(plan, open(os.path.join(TMP, "an.json"), "w"))
+    rows = A.cells([os.path.join(TMP, "an.json") + ":" + led]); byv = {r["variant"]: r for r in rows}
+    assert byv["control"]["label"] == "preserved" and byv["fresh"]["label"] == "broken" and byv["append_tool"]["label"] in ("partial-consistent", "broken") and byv["control"]["median_interval_coverage"] == 0.75
+    print("ok small-sample analysis: exact intervals, unanimity labels, interval coverage stated (75% at n = 3)")
+
+
 def t_usage():
-    assert L.normalise_usage({"prompt_tokens": 10, "prompt_tokens_details": {"cached_tokens": 4, "created_cache_tokens": 6}, "completion_tokens": 2}) == {"prompt": 10, "cached": 4, "created": 6, "completion": 2}
-    assert L.normalise_usage({"input_tokens": 9, "input_tokens_details": {"cached_tokens": 3, "cache_write_tokens": 2}})["cached"] == 3
-    assert L.normalise_usage({"prompt_cache_hit_tokens": 5, "prompt_cache_miss_tokens": 7, "completion_tokens": 1})["prompt"] == 12
-    assert L.normalise_usage({"input_tokens": 8, "cache_read_input_tokens": 6, "cache_creation_input_tokens": 1})["created"] == 1
-    assert L.normalise_usage({"prompt_tokens": 3})["cached"] is None; print("ok usage shapes (OpenAI/ScaDS, Responses-style, DeepSeek, Anthropic-style, missing)")
+    nu = lambda u: {k: v for k, v in L.normalise_usage(u).items() if k != 'reasoning'}
+    assert nu({"prompt_tokens": 10, "prompt_tokens_details": {"cached_tokens": 4, "created_cache_tokens": 6}, "completion_tokens": 2}) == {"prompt": 10, "cached": 4, "created": 6, "completion": 2}
+    assert nu({"input_tokens": 9, "input_tokens_details": {"cached_tokens": 3, "cache_write_tokens": 2}})["cached"] == 3
+    assert nu({"prompt_cache_hit_tokens": 5, "prompt_cache_miss_tokens": 7, "completion_tokens": 1})["prompt"] == 12
+    assert nu({"input_tokens": 8, "cache_read_input_tokens": 6, "cache_creation_input_tokens": 1})["created"] == 1
+    assert nu({"prompt_tokens": 3})["cached"] is None; print("ok usage shapes (OpenAI/ScaDS, Responses-style, DeepSeek, Anthropic-style, missing)")
 
 
 def t_deterministic():
@@ -162,5 +173,5 @@ def t_deterministic():
 
 
 if __name__ == "__main__":
-    for t in (t_phase_resume_instruction, t_no_access, t_keyfile_and_stage0, t_rate_limit, t_usage, t_deterministic, t_gate, t_plain, t_persist_needs_repeat, t_interference, t_random_routing, t_e1a): t()
+    for t in (t_analysis_small_sample, t_phase_resume_instruction, t_no_access, t_keyfile_and_stage0, t_rate_limit, t_usage, t_deterministic, t_gate, t_plain, t_persist_needs_repeat, t_interference, t_random_routing, t_e1a): t()
     print("ALL OK")

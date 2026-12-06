@@ -77,7 +77,8 @@ def normalise_usage(u):
     created = d.get("created_cache_tokens", d.get("cache_write_tokens", u.get("cache_creation_input_tokens")))
     if "prompt_cache_hit_tokens" in u and prompt is None: prompt = u["prompt_cache_hit_tokens"] + u.get("prompt_cache_miss_tokens", 0)
     comp = u.get("completion_tokens", u.get("output_tokens"))
-    return {"prompt": prompt, "cached": cached, "created": created, "completion": comp}
+    reas = (u.get("completion_tokens_details") or u.get("output_tokens_details") or {}).get("reasoning_tokens")
+    return {"prompt": prompt, "cached": cached, "created": created, "completion": comp, "reasoning": reas}
 
 
 class Clock:
@@ -168,6 +169,13 @@ def _called(j):
     except Exception: return None
 
 
+def _out_chars(j):
+    """Lengths only (never the text): visible content and reasoning content, to tell a reasoning model that ran out of tokens from one that wrote text."""
+    try:
+        m = j["choices"][0]["message"]; return [len(m.get("content") or ""), len(m.get("reasoning_content") or m.get("reasoning") or "")]
+    except Exception: return None
+
+
 def _finish(j):
     try: return j["choices"][0].get("finish_reason")
     except Exception: return None
@@ -191,7 +199,7 @@ def run_families(families, plan, base_url, key, ledger, clock, sleeper=None, max
             if clock.now() - last < gapmin: clock.sleep(gapmin - (clock.now() - last))  # route pacing
             last = clock.now(); code, j, lat, ra = send(base_url, key, st["body"]); tries += 1
             row = {"t": clock.now(), "family": f["id"], "step": st["name"], "http": code, "latency_s": round(lat, 3), "usage": normalise_usage(j.get("usage")) if code == 200 else None, "try": tries,
-                   "called": _called(j) if code == 200 else None, "finish": _finish(j) if code == 200 else None}
+                   "called": _called(j) if code == 200 else None, "finish": _finish(j) if code == 200 else None, "out_chars": _out_chars(j) if code == 200 else None}
             if code != 200: row["error"] = (j.get("error") or "")[:200]; row["retry_after_s"] = ra
             ledger.add(row)
             if code == 200: consec = 0; break

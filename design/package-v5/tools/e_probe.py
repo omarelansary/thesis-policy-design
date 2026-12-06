@@ -34,7 +34,7 @@ def new_nonce(mode, k):
 
 def body(plan, req, extra=None):
     b = {"model": plan["model"], "messages": req["messages"], "tools": req["tools"], "max_tokens": plan.get("max_tokens", 1), "temperature": 0}
-    b.update(extra or {}); return b
+    b.update(plan.get("extra_body") or {}); b.update(extra or {}); return b
 
 
 def e0_plan(a):
@@ -68,8 +68,8 @@ def e1a_plan(a):
             [{"name": n, "delay_s": a.step_delay} for n in (["q1", "q2"] if f["arm"] == "X" else ["q1", "q2", "q3"])]
     dur = pack(fams, a.slot, a.seed) if a.slot else None
     return {"kind": "e1a", "planned_duration_s": dur, "slot_s": a.slot, "route_label": a.route_label, "base_url": a.base_url, "model": a.model, "key_env": a.key_env, "seed": a.seed, "stagger_s": a.stagger, "min_interval_s": a.min_interval, "max_tries": 1, "nonce_mode": a.nonce,
-            "warm": a.warm, "families": fams, "n_requests_planned": sum(len(f["steps"]) for f in fams), "sizes": {s: scaled(s, a.scale) for s in a.sizes.split(",")}, "max_tokens": 64, "scale": a.scale,
-            "forced_tool_choice": a.forced, "result_chars": a.result_chars}
+            "warm": a.warm, "families": fams, "n_requests_planned": sum(len(f["steps"]) for f in fams), "sizes": {s: scaled(s, a.scale) for s in a.sizes.split(",")}, "max_tokens": a.max_tokens, "extra_body": json.loads(a.extra_json), "scale": a.scale,
+            "forced_tool_choice": a.forced, "instruct": a.instruct, "result_chars": a.result_chars}
 
 
 def pack(fams, slot_s, seed):
@@ -100,7 +100,7 @@ def materialise(plan):
             call = lambda i, n: {"role": "assistant", "content": None, "tool_calls": [{"id": i, "type": "function", "function": {"name": n, "arguments": "{\"note\":\"x\"}"}}]}
             hist = b["messages"]; arm = f["arm"]; core = b["tools"]
             tc = (lambda n: {"tool_choice": {"type": "function", "function": {"name": n}}}) if plan["forced_tool_choice"] else (lambda n: {})
-            ins = (lambda n: "") if plan["forced_tool_choice"] else (lambda n: f" Now call the function {n}.")  # instruction-only fallback when forced choice is refused or ignored; the same text in every arm
+            ins = (lambda n: "") if (plan["forced_tool_choice"] and not plan.get("instruct")) else (lambda n: f" Now call the function {n}.")  # instruction-only fallback when forced choice is refused or ignored; the same text in every arm
             if arm == "X":
                 tools = core + [search, needed]; contx = {"role": "user", "content": cont["content"] + ins("needed_tool")}; q = {"q1": (hist + [contx], tools, tc("needed_tool")), "q2": (hist + [contx, call("c2", "needed_tool"), res], tools, {})}
                 warm = (hist, tools, {})
@@ -110,7 +110,7 @@ def materialise(plan):
                 m2 = hist + [contx, call("c1", "search_tools"), defs]
                 q = {"q1": (hist + [contx], tools0, tc("search_tools")), "q2": (m2, tools1, tc(callee)), "q3": (m2 + [call("c2", callee), res], tools1, {})}; warm = (hist, tools0, {})
             for st in f["steps"]:
-                m, t, ex = warm if st["name"].startswith("warm") else q[st["name"]]; st["body"] = body(plan, {"messages": m, "tools": t}, ex)
+                m, t, ex = warm if st["name"].startswith("warm") else q[st["name"]]; st["body"] = body(plan, {"messages": m, "tools": t}, dict(ex, max_tokens=1) if st["name"].startswith("warm") else ex)  # warm sends only prime the cache
     return plan
 
 
@@ -247,7 +247,7 @@ def main():
         p.add_argument("--key-env", default="E_PROBE_API_KEY"); p.add_argument("--seed", type=int, default=20261206); p.add_argument("--reps", type=int, default=5); p.add_argument("--sizes", default="s5k,s20k,s70k")
         p.add_argument("--warm", type=int, default=3); p.add_argument("--warm-spacing", type=float, default=2.0); p.add_argument("--stagger", type=float, default=2.0); p.add_argument("--min-interval", type=float, default=0.0); p.add_argument("--scale", default="1.0"); p.add_argument("--slot", type=float, default=0.0, help="seconds per request slot; packs the plan offline (all delays should be multiples of it)"); p.add_argument("--nonce", choices=["unique", "shared"], default="unique")
         if name == "e0-plan": p.add_argument("--variants", default=",".join(L.VARIANTS)); p.add_argument("--gaps", default="2,60,600"); p.add_argument("--recheck-delay", type=float, default=2.0); p.add_argument("--probe-repeat", action="store_true"); p.add_argument("--ascending", action="store_true")
-        else: p.add_argument("--step-delay", type=float, default=2.0); p.add_argument("--result-chars", type=int, default=800); p.add_argument("--forced", action="store_true")
+        else: p.add_argument("--max-tokens", type=int, default=64); p.add_argument("--extra-json", default="{}", help="model-specific extra request fields, for example reasoning effort"); p.add_argument("--step-delay", type=float, default=2.0); p.add_argument("--result-chars", type=int, default=800); p.add_argument("--forced", action="store_true"); p.add_argument("--instruct", action="store_true", help="add the instruction text even when forced choice is requested")
     r = sp.add_parser("run"); r.add_argument("plan"); r.add_argument("--ledger", required=True); r.add_argument("--key-file")
     ck = sp.add_parser("check"); ck.add_argument("plan"); ck.add_argument("--key-file"); ck.add_argument("--ledger")
     s0 = sp.add_parser("stage0"); s0.add_argument("plan"); s0.add_argument("ledger")
