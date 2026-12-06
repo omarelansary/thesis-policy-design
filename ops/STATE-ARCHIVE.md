@@ -94,3 +94,7 @@ This is the complete text of `ops/STATE.md` as it stood at head `549fd4a` on bra
 
     ## Next action for any session
     Read this file, run `python tools/verify_workspace.py --quick` (expect `fail=0` on this branch), check `ops/AUTHORIZATIONS.md`, and work only inside an AUTH.
+
+## Moved out of STATE.md on 2026-12-06 (size limit)
+- **Probes R1-R3, GLM-5.3 on ScaDS** (AUTH-024 to AUTH-027): done, merged, pushed (77357c1).
+- **P3 closed** (AUTH-029; WD-074 to WD-076): models search uninstructed; V5-R17 adds a stop for a missing tool, provisional.
