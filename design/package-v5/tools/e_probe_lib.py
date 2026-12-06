@@ -1,0 +1,155 @@
+"""Shared library of the E0 (cache retention) and E1a (discovery overhead) probes (lead, 2026-12-06; stdlib only).
+Preparation code: it makes NO request unless run with an authorisation file made by the human (see authorise()); the self-tests use a local mock server only.
+Design: synthetic, deterministic prompts; every FAMILY (one sequence of requests) lives in its own cache namespace (a random nonce at the start of the first system message AND at the start of the first tool
+description, because templates differ in whether tools or system text come first); families are scheduled serially in randomised order; every attempted request (including failures) is written to a ledger and
+counted against a ceiling; the key is read from an environment variable and never written anywhere."""
+import hashlib, json, math, os, random, time, urllib.request, urllib.error, secrets, sys, heapq
+
+SYL = ["ka", "to", "mi", "ra", "ne", "lo", "pu", "se", "vi", "da", "ho", "gu", "fe", "bo", "ta", "ri", "no", "ma", "zi", "le"]
+
+
+def words(seed, n_chars):
+    r = random.Random(seed); out = []; n = 0
+    while n < n_chars:
+        w = "".join(r.choice(SYL) for _ in range(r.randint(1, 4))); out.append(w); n += len(w) + 1
+    return " ".join(out)[:n_chars]
+
+
+def make_tool(i, seed, desc_chars):
+    return {"type": "function", "function": {"name": f"tool_{i:03d}", "description": words(seed * 1000 + i, desc_chars),
+            "parameters": {"type": "object", "properties": {"note": {"type": "string", "description": "free text"}}, "required": ["note"]}}}
+
+
+def base_request(spec, nonce):
+    """spec: n_tools, desc_chars, system_chars, n_turns, turn_chars, seed. The nonce opens the first system message and the first tool description."""
+    s = spec["seed"]
+    tools = [make_tool(i, s, spec["desc_chars"]) for i in range(spec["n_tools"])]
+    tools[0]["function"]["description"] = f"[ns:{nonce}] " + tools[0]["function"]["description"]
+    msgs = [{"role": "system", "content": f"[ns:{nonce}] " + words(s + 1, spec["system_chars"])}]
+    for t in range(spec["n_turns"]):
+        msgs.append({"role": "user" if t % 2 == 0 else "assistant", "content": words(s * 7 + t + 10, spec["turn_chars"])})
+    if msgs[-1]["role"] == "assistant":
+        msgs.append({"role": "user", "content": words(s + 99, 60)})
+    return {"tools": tools, "messages": msgs}
+
+
+VARIANTS = ["control", "append_tool", "edit_first", "edit_mid", "edit_last", "remove_last", "reorder", "append_turn", "append_defs_msg", "edit_last_msg", "fresh"]
+
+
+def variant(spec, nonce, name):
+    """Return (request, meta). meta['pos'] = fraction (of serialised characters) before the first changed character, in tools-first and system-first orders."""
+    b = base_request(spec, nonce); r = json.loads(json.dumps(b)); s = spec["seed"]
+    if name == "control": pass
+    elif name == "append_tool": r["tools"].append(make_tool(spec["n_tools"], s, spec["desc_chars"]))
+    elif name == "edit_first": r["tools"][0]["function"]["description"] += " edited"
+    elif name == "edit_mid": r["tools"][len(r["tools"]) // 2]["function"]["description"] += " edited"
+    elif name == "edit_last": r["tools"][-1]["function"]["description"] += " edited"
+    elif name == "remove_last": r["tools"] = r["tools"][:-1]
+    elif name == "reorder": r["tools"][-1], r["tools"][-2] = r["tools"][-2], r["tools"][-1]
+    elif name == "append_turn": r["messages"].append({"role": "user", "content": words(s + 5, 200)})
+    elif name == "append_defs_msg": r["messages"].append({"role": "user", "content": "DISCOVERED " + json.dumps(make_tool(spec["n_tools"], s, spec["desc_chars"]))})
+    elif name == "edit_last_msg": r["messages"][-1]["content"] += " edited"
+    elif name == "fresh": return variant(spec, secrets.token_hex(6), "control")[0], {"pos": {"tools_first": 0.0, "system_first": 0.0}}
+    else: raise ValueError(name)
+    return r, {"pos": {"tools_first": _pos(b, r, ("tools", "messages")), "system_first": _pos(b, r, ("system", "tools", "rest"))}}
+
+
+def _ser(req, order):
+    sysm = [m for m in req["messages"][:1] if m["role"] == "system"]; rest = [m for m in req["messages"] if m not in sysm]
+    parts = {"tools": req["tools"], "messages": req["messages"], "system": sysm, "rest": rest}
+    return "".join(json.dumps(e, sort_keys=True) for k in order for e in parts[k])
+
+
+def _pos(a, b, order):
+    x, y = _ser(a, order), _ser(b, order); n = 0
+    for c, d in zip(x, y):
+        if c != d: break
+        n += 1
+    return n / max(1, len(y))
+
+
+def normalise_usage(u):
+    """Map the usage object of the common shapes to prompt, cached, created, completion tokens (None when the route does not report a field)."""
+    u = u or {}
+    d = u.get("prompt_tokens_details") or u.get("input_tokens_details") or {}
+    prompt = u.get("prompt_tokens", u.get("input_tokens"))
+    cached = d.get("cached_tokens", u.get("prompt_cache_hit_tokens", u.get("cache_read_input_tokens")))
+    created = d.get("created_cache_tokens", d.get("cache_write_tokens", u.get("cache_creation_input_tokens")))
+    if "prompt_cache_hit_tokens" in u and prompt is None: prompt = u["prompt_cache_hit_tokens"] + u.get("prompt_cache_miss_tokens", 0)
+    comp = u.get("completion_tokens", u.get("output_tokens"))
+    return {"prompt": prompt, "cached": cached, "created": created, "completion": comp}
+
+
+class Clock:
+    def __init__(self, fake=False): self.fake = fake; self.t = 0.0
+    def now(self): return self.t if self.fake else time.time()
+    def sleep(self, s):
+        if self.fake: self.t += s
+        else: time.sleep(max(0, s))
+
+
+def protocol_sha(plan):
+    return hashlib.sha256(json.dumps(plan, sort_keys=True).encode()).hexdigest()
+
+
+def authorise(plan, env=os.environ):
+    """The human's gate. Refuses unless E_PROBE_AUTH_FILE names a JSON file {auth, protocol_sha256, request_ceiling, route_label, expires} that matches this plan. Returns the ceiling."""
+    p = env.get("E_PROBE_AUTH_FILE")
+    if not p or not os.path.exists(p): raise SystemExit("REFUSED: no authorisation file (E_PROBE_AUTH_FILE). Model execution is not authorised by default.")
+    a = json.load(open(p))
+    if a.get("protocol_sha256") != protocol_sha(plan): raise SystemExit("REFUSED: the plan differs from the one authorised (hash mismatch).")
+    if a.get("route_label") != plan["route_label"]: raise SystemExit("REFUSED: route label differs from the authorised one.")
+    if time.strftime("%Y-%m-%d") > a.get("expires", "0000-00-00"): raise SystemExit("REFUSED: authorisation expired.")
+    if plan["n_requests_planned"] > a["request_ceiling"]: raise SystemExit("REFUSED: planned requests exceed the authorised ceiling.")
+    return int(a["request_ceiling"])
+
+
+class Ledger:
+    def __init__(self, path, ceiling): self.path = path; self.ceiling = ceiling; self.n = sum(1 for _ in open(path)) if os.path.exists(path) else 0
+    def add(self, row):
+        if self.n >= self.ceiling: raise SystemExit(f"STOP: request ceiling {self.ceiling} reached (every attempt, retries included, counts).")
+        self.n += 1
+        with open(self.path, "a") as f: f.write(json.dumps(row, separators=(",", ":")) + "\n")
+
+
+def send(base_url, key, body, timeout=300):
+    req = urllib.request.Request(base_url.rstrip("/") + "/chat/completions", data=json.dumps(body).encode(), headers={"Content-Type": "application/json", "Authorization": "Bearer " + key})
+    t0 = time.time()
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r: j = json.loads(r.read()); return 200, j, time.time() - t0
+    except urllib.error.HTTPError as e:
+        return e.code, {"error": e.read()[:300].decode("utf8", "replace")}, time.time() - t0
+    except Exception as e:
+        return 0, {"error": str(e)[:200]}, time.time() - t0
+
+
+def _called(j):
+    try: tc = j["choices"][0]["message"].get("tool_calls") or []; return tc[0]["function"]["name"] if tc else None
+    except Exception: return None
+
+
+def _finish(j):
+    try: return j["choices"][0].get("finish_reason")
+    except Exception: return None
+
+
+def run_families(families, plan, base_url, key, ledger, clock, sleeper=None, max_consec_fail=3):
+    """families: list of dicts {id, steps:[{name, delay_s, body}]}. Serial sends; each family's next step is due delay_s after its previous send. Earliest due first; order of ties randomised by plan seed."""
+    rng = random.Random(plan["seed"]); q = []; t0 = clock.now(); consec = 0; last = -1e18; gapmin = plan.get("min_interval_s", 0)
+    for i, f in enumerate(families): heapq.heappush(q, (t0 + i * plan.get('stagger_s', 2.0) + rng.random(), i, 0))
+    while q:
+        due, i, k = heapq.heappop(q); now = clock.now()
+        if due > now: clock.sleep(due - now)
+        f = families[i]; st = f["steps"][k]; tries = 0
+        while True:
+            if clock.now() - last < gapmin: clock.sleep(gapmin - (clock.now() - last))  # route pacing (e.g. the university proxy's limits)
+            last = clock.now(); code, j, lat = send(base_url, key, st["body"]); tries += 1
+            row = {"t": clock.now(), "family": f["id"], "step": st["name"], "http": code, "latency_s": round(lat, 3), "usage": normalise_usage(j.get("usage")) if code == 200 else None, "try": tries,
+                   "called": _called(j) if code == 200 else None, "finish": _finish(j) if code == 200 else None}
+            ledger.add(row)
+            if code == 200: consec = 0; break
+            consec += 1
+            if consec >= max_consec_fail: raise SystemExit("STOP: consecutive failures; run halted (drift or limit); nothing is retried silently.")
+            if tries >= 3 or code not in (0, 429, 500, 502, 503, 504): break
+            clock.sleep(20 * tries)
+        if k + 1 < len(f["steps"]): heapq.heappush(q, (clock.now() + f["steps"][k + 1]["delay_s"], i, k + 1))

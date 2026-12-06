@@ -1,0 +1,98 @@
+"""Offline validation of the E0/E1a harness against the local mock cache server (no external request). Run: python3 -I design/package-v5/tools/tests/test_e_probe.py"""
+import argparse, json, os, statistics, sys, tempfile
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir))
+import e_probe as E, e_probe_lib as L, e_mock_cache_server as M
+
+E.SIZES["tiny"] = dict(n_tools=8, desc_chars=300, system_chars=800, n_turns=4, turn_chars=600, seed=2)
+TMP = tempfile.mkdtemp()
+
+
+def args(kind, **kw):
+    d = dict(scale=1.0, min_interval=0.0, out="x", route_label="MOCK", base_url="", model="m", key_env="E_PROBE_API_KEY", seed=7, reps=4, sizes="tiny", warm=3, warm_spacing=0.005, stagger=0.01, nonce="unique",
+             variants="control,append_tool,edit_first,edit_mid,append_turn,fresh", gaps="0.05", recheck_delay=0.005, probe_repeat=False, step_delay=0.005, result_chars=300, forced=False)
+    d.update(kw); return argparse.Namespace(**d)
+
+
+def run(plan, cache, name):
+    srv, url = M.make_server(cache); plan["base_url"] = url; E.materialise(plan); led = os.path.join(TMP, name + ".jsonl"); L.run_families(plan["families"], plan, url, "SECRETKEY123", L.Ledger(led, 10000), L.Clock()); srv.shutdown(); return led
+
+
+def cell(rows, variant, key="Rw_median"):
+    return next(r for r in rows if r["variant"] == variant)[key]
+
+
+def t_plain():
+    plan = E.e0_plan(args("e0")); led = run(plan, M.Cache("plain", "tools_first"), "plain"); rows = E.analyze_e0(plan, led)
+    assert cell(rows, "control") >= 0.9 and cell(rows, "append_turn") >= 0.9, rows
+    assert cell(rows, "edit_first") < 0.35 and cell(rows, "append_tool") < 0.6, [(r["variant"], r["Rw_median"]) for r in rows]
+    assert abs(cell(rows, "edit_mid", "Rw_minus_position")) < 0.2, cell(rows, "edit_mid", "Rw_minus_position")
+    assert cell(rows, "fresh", "leak_median") < 0.05
+    v = E.validity_e0(plan, led); assert v["V1_pass"] and v["V2_pass"] and v["V3_pass"], v
+    assert "SECRETKEY123" not in open(led).read(); print("ok plain: control/append_turn retained, tool edits break the prefix by position, negative control clean, key not in ledger")
+
+
+def t_persist_needs_repeat():
+    plan = E.e0_plan(args("e0", variants="control,edit_mid", probe_repeat=True)); led = run(plan, M.Cache("persist", "tools_first"), "persist"); rows = E.analyze_e0(plan, led)
+    r1, r2 = cell(rows, "edit_mid"), cell(rows, "edit_mid", "Rw2_median")
+    assert r2 > r1 + 0.2, (r1, r2); print(f"ok persist-style cache: first probe {r1:.2f}, repeat probe {r2:.2f} (repeat step is needed to read such caches)")
+
+
+def t_interference():
+    out = {}
+    for mode in ("shared", "unique"):
+        plan = E.e0_plan(args("e0", variants="edit_first", nonce=mode, reps=3)); led = run(plan, M.Cache("plain", "tools_first"), "int" + mode); out[mode] = E.analyze_e0(plan, led)[0]
+    assert out["shared"]["Rw_median"] > 0.8 and out["unique"]["Rw_median"] < 0.35, out
+    assert out["shared"]["Rw_minus_position"] > 0.5 and out["unique"]["Rw_minus_position"] < 0.2
+    print(f"ok interference: shared namespace inflates edit_first retention to {out['shared']['Rw_median']:.2f} (excess over position {out['shared']['Rw_minus_position']:.2f}); unique nonces {out['unique']['Rw_median']:.2f}")
+
+
+def t_random_routing():
+    plan = E.e0_plan(args("e0", variants="control", reps=40)); led = run(plan, M.Cache("random", "tools_first", p_cold=0.3, seed=3), "rand"); rows = E.analyze_e0(plan, led)
+    d = E.rows_by_family(led); fam = [d[f["id"]] for f in plan["families"]]
+    warm_failed = sum(x["warm2"]["usage"]["cached"] == 0 for x in fam) / len(fam); ok = [x for x in fam if x["warm2"]["usage"]["cached"] > 0]
+    cold_probe = sum(x["probe"]["usage"]["cached"] < 0.1 * x["warm2"]["usage"]["cached"] for x in ok) / len(ok)
+    assert 0.1 < warm_failed < 0.6 and 0.05 < cold_probe < 0.6, (warm_failed, cold_probe); assert rows[0]["n_warm_failed"] > 0
+    print(f"ok routing noise visible: {warm_failed:.2f} of families failed to establish a warm baseline and {cold_probe:.2f} of established ones met a cold probe (both are reported, not averaged away)")
+
+
+def t_e1a():
+    plan = E.e1a_plan(args("e1a", reps=6)); led = run(plan, M.Cache("plain", "tools_first"), "e1a"); rows = [r for r in E.analyze_e1a(plan, led) if r["prices"] == "ref_cached"]
+    ta = next(r for r in rows if r["arm"] == "D_tools_append"); ma = next(r for r in rows if r["arm"] == "D_msg_append")
+    assert ta["overhead_net_in_request_bills"] > ma["overhead_net_in_request_bills"], (ta, ma)
+    assert ta["definition_tokens_saved_on_q1"] > 0
+    print(f"ok E1a: net overhead (request-bills) tools-array append {ta['overhead_net_in_request_bills']:.2f} vs message append {ma['overhead_net_in_request_bills']:.2f} on a tools-first plain cache")
+
+
+def t_gate():
+    plan = E.e0_plan(args("e0")); pa = E.plan_for_auth(plan)
+    for env, why in (({}, "no file"),):
+        try: L.authorise(pa, env); raise AssertionError("must refuse")
+        except SystemExit as e: assert "REFUSED" in str(e)
+    f = os.path.join(TMP, "auth.json"); good = {"auth": "AUTH-TEST", "protocol_sha256": L.protocol_sha(pa), "request_ceiling": plan["n_requests_planned"], "route_label": "MOCK", "expires": "2999-01-01"}
+    for mod, must in (({}, True), ({"protocol_sha256": "0" * 64}, False), ({"request_ceiling": 5}, False), ({"route_label": "OTHER"}, False), ({"expires": "2000-01-01"}, False)):
+        json.dump({**good, **mod}, open(f, "w"))
+        try: c = L.authorise(pa, {"E_PROBE_AUTH_FILE": f}); assert must and c == plan["n_requests_planned"]
+        except SystemExit: assert not must, mod
+    led = L.Ledger(os.path.join(TMP, "cap.jsonl"), 2); led.add({}); led.add({})
+    try: led.add({}); raise AssertionError("ceiling must stop")
+    except SystemExit as e: assert "STOP" in str(e)
+    print("ok gate: refuses without file, on plan change, over ceiling, wrong route, expired; ledger ceiling stops")
+
+
+def t_usage():
+    assert L.normalise_usage({"prompt_tokens": 10, "prompt_tokens_details": {"cached_tokens": 4, "created_cache_tokens": 6}, "completion_tokens": 2}) == {"prompt": 10, "cached": 4, "created": 6, "completion": 2}
+    assert L.normalise_usage({"input_tokens": 9, "input_tokens_details": {"cached_tokens": 3, "cache_write_tokens": 2}})["cached"] == 3
+    assert L.normalise_usage({"prompt_cache_hit_tokens": 5, "prompt_cache_miss_tokens": 7, "completion_tokens": 1})["prompt"] == 12
+    assert L.normalise_usage({"input_tokens": 8, "cache_read_input_tokens": 6, "cache_creation_input_tokens": 1})["created"] == 1
+    assert L.normalise_usage({"prompt_tokens": 3})["cached"] is None; print("ok usage shapes (OpenAI/ScaDS, Responses-style, DeepSeek, Anthropic-style, missing)")
+
+
+def t_deterministic():
+    a, b = E.e0_plan(args("e0")), E.e0_plan(args("e0"))
+    assert [f["id"] for f in a["families"]] == [f["id"] for f in b["families"]] and L.protocol_sha(E.plan_for_auth(a)) != "" and L.variant(E.SIZES["tiny"], "n", "append_tool")[0] == L.variant(E.SIZES["tiny"], "n", "append_tool")[0]
+    print("ok deterministic prompts and family order from the seed (nonces differ per plan, so the authorised hash covers them)")
+
+
+if __name__ == "__main__":
+    for t in (t_usage, t_deterministic, t_gate, t_plain, t_persist_needs_repeat, t_interference, t_random_routing, t_e1a): t()
+    print("ALL OK")

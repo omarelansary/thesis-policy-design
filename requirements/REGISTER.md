@@ -222,5 +222,14 @@ Relations recorded: REQ-U1206-03 and REQ-U1206-08 sit beside INT-T-022 (estimati
 | REQ-U1206-30 | INT-T-120 par. 8-10 | user-decision | Accuracy preservation is the primary constraint with economic trade-offs complementary; the margin is unresolved. No general roadmap reopening or broad review. Keep scientific necessity distinct from resource feasibility; do not suppress necessary tests or overclaim existing evidence. |
 | REQ-U1206-31 | INT-T-120 par. 11-12 | user-decision | Provide updated logging installation instructions incorporating D6's refinements, verified in the integrated implementation before the human installs. No model execution, expenditure or push is authorised. |
 
+### H.9 The human's decisions of 2026-12-06 after document 21 (INT-T-121, AUTH-071 amendment 10; class user-decision; pointers are paragraphs of the body of `requirements/intake/2026-12-06-user-prepare-e0-e1a-methodology-ownership.md`)
+| Id | Source | Class | Requirement |
+|---|---|---|---|
+| REQ-U1206-32 | INT-T-121 par. 1-2 | user-decision | Document 21 is accepted as the direction; prepare E0 and E1a for execution; the lead owns the methodology, implementation, controls, measurements, route investigation and interpretation criteria. |
+| REQ-U1206-33 | INT-T-121 par. 3 | user-decision | The university API is a candidate; investigate other suitable routes where they give meaningful scientific evidence; do not select or exclude routes solely for convenience or cost. |
+| REQ-U1206-34 | INT-T-121 par. 4-5 | user-decision | Independently assess (a) whether E0 isolates and measures cache retention, including interference between arms, and (b) whether E1b distinguishes discovery-induced behavioural effects from other differences between its arms; challenge or revise the proposals where justified. |
+| REQ-U1206-35 | INT-T-121 par. 6-8 | user-decision | Routine preparatory work needs no further approval; bring forward executable protocols with the supporting evidence and proposed execution boundaries; greater experimental autonomy is intended after the protocols and safeguards are established as sound. |
+| REQ-U1206-36 | INT-T-121 par. 9 | user-decision | Preparation is authorised; model execution and new expenditure are not yet authorised. Standing principles hold. |
+
 ## Read this before using sections B-D
 The 2026-10-02 transcript is automatic speech recognition with garbled names; two records disagree on whether "each step saves tokens" is per step or collective; the brief and the candidate records mark illustrative examples (tier sizes, 100 to 60, 27B model, 50%) as examples, not requirements. See `evidence/CAVEATS.md` rows 5, 6, 13.
