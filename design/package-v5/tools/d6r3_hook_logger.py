@@ -77,13 +77,15 @@ def write_row(out, sf, payload, roots):
     """Drop the event unless its working directory is inside an allowed root (before any hashing); otherwise write one whitelisted line with owner-only permissions."""
     if not in_roots(payload.get("cwd"), roots):
         return False
-    out.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-    os.chmod(out.parent, 0o700)
+    if not out.parent.exists():  # tighten only a directory this script creates; never chmod a directory the human already had (round 4 change)
+        out.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        os.chmod(out.parent, 0o700)  # mkdir mode is masked by the umask
     if not sf.exists():
         fd = os.open(sf, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         with os.fdopen(fd, "w") as f:
             f.write(secrets.token_hex(16))
     fd = os.open(out, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+    os.fchmod(fd, 0o600)  # also tightens a log file that already existed with wider modes (round 4 change)
     with os.fdopen(fd, "a") as f:
         f.write(json.dumps(line(payload, sf.read_text().strip()), separators=(",", ":")) + "\n")
     return True
@@ -120,6 +122,16 @@ def selftest():
         assert not write_row(out, salt, {"hook_event_name": "SessionEnd", "session_id": "S2", "cwd": str(other)}, [str(root)])
         assert len(out.read_text().splitlines()) == n, "an event outside the roots must write nothing"
         assert "S1" not in out.read_text() and str(root) not in out.read_text()
+        # round 4: a pre-existing directory keeps its mode; a pre-existing wide log file is tightened
+        pre = pathlib.Path(td) / "existing"
+        pre.mkdir()
+        os.chmod(pre, 0o755)
+        out2 = pre / "hooks.jsonl"
+        out2.write_text("")
+        os.chmod(out2, 0o644)
+        assert write_row(out2, pre / "salt.txt", {"hook_event_name": "SessionEnd", "session_id": "S3", "cwd": str(root)}, [str(root)])
+        assert (pre.stat().st_mode & 0o777) == 0o755, "an existing directory must not be chmod-ed"
+        assert (out2.stat().st_mode & 0o777) == 0o600, "an existing log file must be tightened to 0600"
     print("selftest ok:", s)
 
 

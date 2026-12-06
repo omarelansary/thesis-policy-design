@@ -1,0 +1,165 @@
+CORE of the account's 5 most used earlier tools (same harness) always exposed; overhead only for called tools outside it
+top-level sessions with a bill: 11906; accounts 266
+pooled (all sessions): hindsight static-subset saving 3.40% of the bill; deferral saving before overhead 3.49%; overhead per unit k 2.14% of the bill; break-even k* (pooled) 1.63
+
+== break-even k* = sum S_append / sum(Ue bbar) by harness (harnesses with >= 300 sessions): first 12 weeks | last 4 weeks | train accounts | held-out accounts ==
+  hermes: 0.89 (n=1534) | 1.10 (n=2405) | 0.84 (n=2134) | 1.20 (n=1805)
+  opencode: 1.30 (n=751) | 1.35 (n=967) | 1.33 (n=1135) | 1.33 (n=583)
+  pi: 2.09 (n=530) | 2.61 (n=944) | 3.17 (n=290) | 2.08 (n=1184)
+  eval:swe-bench: 0.02 (n=1013) | 0.10 (n=10) | 0.05 (n=258) | 0.02 (n=765)
+  kilo: 1.98 (n=576) | 3.65 (n=205) | 2.85 (n=555) | 0.98 (n=226)
+  codex: 3.15 (n=345) | 1.67 (n=417) | 3.53 (n=119) | 2.02 (n=643)
+  oh-my-pi: 2.06 (n=412) | 1.27 (n=302) | 1.52 (n=439) | 1.88 (n=275)
+  claude-code: 3.61 (n=412) | 3.84 (n=224) | 4.84 (n=400) | 2.32 (n=236)
+  correlation of ln k* across harnesses (8): early vs late weeks 0.95; train vs held-out accounts 0.95
+
+== dispersion of k* across accounts (accounts with >= 20 sessions) ==
+  accounts 109: k* p10 0.63, p25 0.96, median 1.46, p75 2.05, p90 3.28; share of these accounts' bill held by accounts with k* above 0.5: 0.97, above 1: 0.77, above 2: 0.32
+
+== k* and saving share by first-request definition tokens D0 (all sessions | first 12 weeks | last 4 | train accounts | held-out accounts) ==
+  D0 0-5000: k* 1.23, saving 0.7% (n=2984, 106 acc) | k* 1.22, saving 0.9% (n=1882, 64 acc) | k* 1.24, saving 0.5% (n=1102, 67 acc) | k* 1.93, saving 1.4% (n=617, 54 acc) | k* 1.08, saving 0.5% (n=2367, 52 acc)
+  D0 5000-10000: k* 1.12, saving 1.6% (n=2457, 158 acc) | k* 1.01, saving 2.0% (n=1220, 96 acc) | k* 1.21, saving 1.3% (n=1237, 106 acc) | k* 1.08, saving 1.5% (n=1528, 87 acc) | k* 1.20, saving 1.7% (n=929, 71 acc)
+  D0 10000-20000: k* 1.28, saving 4.2% (n=4903, 158 acc) | k* 1.32, saving 4.7% (n=2135, 87 acc) | k* 1.25, saving 4.0% (n=2768, 114 acc) | k* 1.26, saving 4.2% (n=2792, 77 acc) | k* 1.29, saving 4.3% (n=2111, 81 acc)
+  D0 20000-26000: k* 2.71, saving 9.2% (n=696, 60 acc) | k* 3.17, saving 10.0% (n=350, 31 acc) | k* 2.49, saving 8.7% (n=346, 39 acc) | k* 4.01, saving 10.1% (n=340, 27 acc) | k* 2.06, saving 8.4% (n=356, 33 acc)
+  D0 26000-inf: k* 3.47, saving 16.2% (n=866, 45 acc) | k* 3.27, saving 18.7% (n=436, 25 acc) | k* 3.67, saving 14.5% (n=430, 25 acc) | k* 4.15, saving 18.4% (n=489, 24 acc) | k* 2.80, saving 13.8% (n=377, 21 acc)
+
+===== split TIME: train 6023 sessions (166 accounts), test 5883 (198 accounts); test sessions' bill 2.264e+10 =====
+  k = 0.25: sessions where DEFER is cheaper in hindsight 86%; hindsight oracle saving 2.68% of the test bill; best fixed arm (ALWAYS-DEFER) 2.65%
+     ALWAYS-DEFER: saving +2.65%; share of sessions deferred 100%; minus best fixed +0.00 (+0.00 to +0.00); minus always-expose +2.65 (+1.86 to +3.55); regret to oracle 0.03 points
+     DIST-GLOBAL: saving +2.65%; share of sessions deferred 100%; minus best fixed +0.00 (+0.00 to +0.00); minus always-expose +2.65 (+1.86 to +3.55); regret to oracle 0.03 points
+     DIST-HARNESS: saving +2.65%; share of sessions deferred 100%; minus best fixed +0.00 (+0.00 to +0.00); minus always-expose +2.65 (+1.86 to +3.55); regret to oracle 0.03 points
+     DIST-HARNESS-CAUTIOUS: saving +2.65%; share of sessions deferred 100%; minus best fixed -0.00 (-0.00 to +0.00); minus always-expose +2.65 (+1.86 to +3.55); regret to oracle 0.03 points
+     ACCOUNT-HISTORY: saving +2.64%; share of sessions deferred 93%; minus best fixed -0.01 (-0.02 to -0.00); minus always-expose +2.64 (+1.85 to +3.55); regret to oracle 0.04 points
+     THRESHOLD-D0 (tau from train) tau=0: saving +2.65%; share of sessions deferred 100%; minus best fixed +0.00 (+0.00 to +0.00); minus always-expose +2.65 (+1.86 to +3.55); regret to oracle 0.03 points
+     SESSION-PREDICT (M3): saving +2.55%; share of sessions deferred 87%; minus best fixed -0.10 (-0.17 to -0.05); minus always-expose +2.55 (+1.75 to +3.48); regret to oracle 0.13 points
+     SESSION-PREDICT (M5): saving +2.54%; share of sessions deferred 86%; minus best fixed -0.11 (-0.17 to -0.05); minus always-expose +2.54 (+1.74 to +3.48); regret to oracle 0.14 points
+  k = 0.5: sessions where DEFER is cheaper in hindsight 75%; hindsight oracle saving 2.31% of the test bill; best fixed arm (ALWAYS-DEFER) 2.16%
+     ALWAYS-DEFER: saving +2.16%; share of sessions deferred 100%; minus best fixed +0.00 (+0.00 to +0.00); minus always-expose +2.16 (+1.49 to +2.94); regret to oracle 0.14 points
+     DIST-GLOBAL: saving +2.16%; share of sessions deferred 100%; minus best fixed +0.00 (+0.00 to +0.00); minus always-expose +2.16 (+1.49 to +2.94); regret to oracle 0.14 points
+     DIST-HARNESS: saving +2.16%; share of sessions deferred 100%; minus best fixed +0.00 (+0.00 to +0.00); minus always-expose +2.16 (+1.49 to +2.94); regret to oracle 0.14 points
+     DIST-HARNESS-CAUTIOUS: saving +2.16%; share of sessions deferred 100%; minus best fixed +0.00 (+0.00 to +0.00); minus always-expose +2.16 (+1.49 to +2.94); regret to oracle 0.14 points
+     ACCOUNT-HISTORY: saving +2.14%; share of sessions deferred 91%; minus best fixed -0.02 (-0.06 to -0.01); minus always-expose +2.14 (+1.47 to +2.92); regret to oracle 0.17 points
+     THRESHOLD-D0 (tau from train) tau=0: saving +2.16%; share of sessions deferred 100%; minus best fixed +0.00 (+0.00 to +0.00); minus always-expose +2.16 (+1.49 to +2.94); regret to oracle 0.14 points
+     SESSION-PREDICT (M3): saving +2.03%; share of sessions deferred 82%; minus best fixed -0.13 (-0.20 to -0.07); minus always-expose +2.03 (+1.36 to +2.80); regret to oracle 0.27 points
+     SESSION-PREDICT (M5): saving +2.04%; share of sessions deferred 79%; minus best fixed -0.12 (-0.19 to -0.05); minus always-expose +2.04 (+1.37 to +2.81); regret to oracle 0.26 points
+  k = 1.0: sessions where DEFER is cheaper in hindsight 58%; hindsight oracle saving 1.79% of the test bill; best fixed arm (ALWAYS-DEFER) 1.19%
+     ALWAYS-DEFER: saving +1.19%; share of sessions deferred 100%; minus best fixed +0.00 (+0.00 to +0.00); minus always-expose +1.19 (+0.65 to +1.79); regret to oracle 0.61 points
+     DIST-GLOBAL: saving +1.19%; share of sessions deferred 100%; minus best fixed +0.00 (+0.00 to +0.00); minus always-expose +1.19 (+0.65 to +1.79); regret to oracle 0.61 points
+     DIST-HARNESS: saving +1.08%; share of sessions deferred 59%; minus best fixed -0.10 (-0.42 to +0.22); minus always-expose +1.08 (+0.62 to +1.67); regret to oracle 0.71 points
+     DIST-HARNESS-CAUTIOUS: saving +0.83%; share of sessions deferred 38%; minus best fixed -0.36 (-0.83 to +0.04); minus always-expose +0.83 (+0.46 to +1.37); regret to oracle 0.96 points
+     ACCOUNT-HISTORY: saving +1.32%; share of sessions deferred 62%; minus best fixed +0.13 (+0.02 to +0.29); minus always-expose +1.32 (+0.80 to +1.92); regret to oracle 0.47 points
+     THRESHOLD-D0 (tau from train) tau=2000: saving +1.16%; share of sessions deferred 91%; minus best fixed -0.03 (-0.10 to +0.01); minus always-expose +1.16 (+0.65 to +1.76); regret to oracle 0.64 points
+     SESSION-PREDICT (M3): saving +1.13%; share of sessions deferred 55%; minus best fixed -0.06 (-0.25 to +0.18); minus always-expose +1.13 (+0.64 to +1.72); regret to oracle 0.67 points
+     SESSION-PREDICT (M5): saving +1.16%; share of sessions deferred 55%; minus best fixed -0.03 (-0.25 to +0.24); minus always-expose +1.16 (+0.67 to +1.73); regret to oracle 0.63 points
+  k = 2.0: sessions where DEFER is cheaper in hindsight 38%; hindsight oracle saving 1.23% of the test bill; best fixed arm (ALWAYS-EXPOSE) 0.00%
+     ALWAYS-DEFER: saving -0.76%; share of sessions deferred 100%; minus best fixed -0.76 (-1.60 to -0.09); minus always-expose -0.76 (-1.60 to -0.09); regret to oracle 1.99 points
+     DIST-GLOBAL: saving +0.00%; share of sessions deferred 0%; minus best fixed +0.00 (+0.00 to +0.00); minus always-expose +0.00 (+0.00 to +0.00); regret to oracle 1.23 points
+     DIST-HARNESS: saving +0.21%; share of sessions deferred 35%; minus best fixed +0.21 (-0.07 to +0.58); minus always-expose +0.21 (-0.07 to +0.58); regret to oracle 1.02 points
+     DIST-HARNESS-CAUTIOUS: saving -0.01%; share of sessions deferred 10%; minus best fixed -0.01 (-0.14 to +0.08); minus always-expose -0.01 (-0.14 to +0.08); regret to oracle 1.24 points
+     ACCOUNT-HISTORY: saving +0.43%; share of sessions deferred 27%; minus best fixed +0.43 (+0.13 to +0.80); minus always-expose +0.43 (+0.13 to +0.80); regret to oracle 0.79 points
+     THRESHOLD-D0 (tau from train) tau=20000: saving +0.42%; share of sessions deferred 13%; minus best fixed +0.42 (+0.13 to +0.86); minus always-expose +0.42 (+0.13 to +0.86); regret to oracle 0.80 points
+     SESSION-PREDICT (M3): saving +0.26%; share of sessions deferred 21%; minus best fixed +0.26 (+0.04 to +0.55); minus always-expose +0.26 (+0.04 to +0.55); regret to oracle 0.97 points
+     SESSION-PREDICT (M5): saving +0.30%; share of sessions deferred 29%; minus best fixed +0.30 (+0.05 to +0.63); minus always-expose +0.30 (+0.05 to +0.63); regret to oracle 0.93 points
+  k = 4.0: sessions where DEFER is cheaper in hindsight 25%; hindsight oracle saving 0.74% of the test bill; best fixed arm (ALWAYS-EXPOSE) 0.00%
+     ALWAYS-DEFER: saving -4.66%; share of sessions deferred 100%; minus best fixed -4.66 (-6.73 to -3.12); minus always-expose -4.66 (-6.73 to -3.12); regret to oracle 5.39 points
+     DIST-GLOBAL: saving +0.00%; share of sessions deferred 0%; minus best fixed +0.00 (+0.00 to +0.00); minus always-expose +0.00 (+0.00 to +0.00); regret to oracle 0.74 points
+     DIST-HARNESS: saving -0.00%; share of sessions deferred 0%; minus best fixed -0.00 (-0.00 to +0.00); minus always-expose -0.00 (-0.00 to +0.00); regret to oracle 0.74 points
+     DIST-HARNESS-CAUTIOUS: saving -0.00%; share of sessions deferred 0%; minus best fixed -0.00 (-0.00 to +0.00); minus always-expose -0.00 (-0.00 to +0.00); regret to oracle 0.74 points
+     ACCOUNT-HISTORY: saving -0.01%; share of sessions deferred 6%; minus best fixed -0.01 (-0.18 to +0.14); minus always-expose -0.01 (-0.18 to +0.14); regret to oracle 0.74 points
+     THRESHOLD-D0 (tau from train) tau=40000: saving +0.06%; share of sessions deferred 2%; minus best fixed +0.06 (-0.03 to +0.20); minus always-expose +0.06 (-0.03 to +0.20); regret to oracle 0.68 points
+     SESSION-PREDICT (M3): saving -0.17%; share of sessions deferred 6%; minus best fixed -0.17 (-0.24 to -0.09); minus always-expose -0.17 (-0.24 to -0.09); regret to oracle 0.90 points
+     SESSION-PREDICT (M5): saving -0.33%; share of sessions deferred 16%; minus best fixed -0.33 (-0.50 to -0.16); minus always-expose -0.33 (-0.50 to -0.16); regret to oracle 1.07 points
+
+===== split ACCOUNT: train 5766 sessions (139 accounts), test 6140 (127 accounts); test sessions' bill 1.942e+10 =====
+  k = 0.25: sessions where DEFER is cheaper in hindsight 73%; hindsight oracle saving 2.45% of the test bill; best fixed arm (ALWAYS-DEFER) 2.42%
+     ALWAYS-DEFER: saving +2.42%; share of sessions deferred 100%; minus best fixed +0.00 (+0.00 to +0.00); minus always-expose +2.42 (+1.58 to +3.90); regret to oracle 0.03 points
+     DIST-GLOBAL: saving +2.42%; share of sessions deferred 100%; minus best fixed +0.00 (+0.00 to +0.00); minus always-expose +2.42 (+1.58 to +3.90); regret to oracle 0.03 points
+     DIST-HARNESS: saving +2.41%; share of sessions deferred 86%; minus best fixed -0.01 (-0.05 to +0.00); minus always-expose +2.41 (+1.56 to +3.86); regret to oracle 0.04 points
+     DIST-HARNESS-CAUTIOUS: saving +2.40%; share of sessions deferred 85%; minus best fixed -0.02 (-0.06 to +0.00); minus always-expose +2.40 (+1.55 to +3.85); regret to oracle 0.05 points
+     ACCOUNT-HISTORY: saving +2.41%; share of sessions deferred 84%; minus best fixed -0.01 (-0.03 to -0.00); minus always-expose +2.41 (+1.57 to +3.87); regret to oracle 0.04 points
+     THRESHOLD-D0 (tau from train) tau=0: saving +2.42%; share of sessions deferred 100%; minus best fixed +0.00 (+0.00 to +0.00); minus always-expose +2.42 (+1.58 to +3.90); regret to oracle 0.03 points
+     SESSION-PREDICT (M3): saving +2.32%; share of sessions deferred 85%; minus best fixed -0.10 (-0.14 to -0.06); minus always-expose +2.32 (+1.48 to +3.82); regret to oracle 0.13 points
+     SESSION-PREDICT (M5): saving +2.28%; share of sessions deferred 83%; minus best fixed -0.14 (-0.18 to -0.07); minus always-expose +2.28 (+1.42 to +3.80); regret to oracle 0.17 points
+  k = 0.5: sessions where DEFER is cheaper in hindsight 63%; hindsight oracle saving 2.09% of the test bill; best fixed arm (ALWAYS-DEFER) 1.95%
+     ALWAYS-DEFER: saving +1.95%; share of sessions deferred 100%; minus best fixed +0.00 (+0.00 to +0.00); minus always-expose +1.95 (+1.22 to +3.18); regret to oracle 0.14 points
+     DIST-GLOBAL: saving +1.95%; share of sessions deferred 100%; minus best fixed +0.00 (+0.00 to +0.00); minus always-expose +1.95 (+1.22 to +3.18); regret to oracle 0.14 points
+     DIST-HARNESS: saving +1.94%; share of sessions deferred 86%; minus best fixed -0.01 (-0.03 to +0.00); minus always-expose +1.94 (+1.22 to +3.16); regret to oracle 0.15 points
+     DIST-HARNESS-CAUTIOUS: saving +1.93%; share of sessions deferred 85%; minus best fixed -0.01 (-0.05 to +0.00); minus always-expose +1.93 (+1.21 to +3.16); regret to oracle 0.15 points
+     ACCOUNT-HISTORY: saving +1.93%; share of sessions deferred 76%; minus best fixed -0.02 (-0.05 to -0.00); minus always-expose +1.93 (+1.21 to +3.15); regret to oracle 0.16 points
+     THRESHOLD-D0 (tau from train) tau=0: saving +1.95%; share of sessions deferred 100%; minus best fixed +0.00 (+0.00 to +0.00); minus always-expose +1.95 (+1.22 to +3.18); regret to oracle 0.14 points
+     SESSION-PREDICT (M3): saving +1.82%; share of sessions deferred 81%; minus best fixed -0.13 (-0.20 to -0.06); minus always-expose +1.82 (+1.11 to +3.06); regret to oracle 0.27 points
+     SESSION-PREDICT (M5): saving +1.81%; share of sessions deferred 78%; minus best fixed -0.13 (-0.21 to -0.05); minus always-expose +1.81 (+1.10 to +3.02); regret to oracle 0.27 points
+  k = 1.0: sessions where DEFER is cheaper in hindsight 48%; hindsight oracle saving 1.58% of the test bill; best fixed arm (ALWAYS-DEFER) 1.00%
+     ALWAYS-DEFER: saving +1.00%; share of sessions deferred 100%; minus best fixed +0.00 (+0.00 to +0.00); minus always-expose +1.00 (+0.51 to +1.77); regret to oracle 0.58 points
+     DIST-GLOBAL: saving +1.00%; share of sessions deferred 100%; minus best fixed +0.00 (+0.00 to +0.00); minus always-expose +1.00 (+0.51 to +1.77); regret to oracle 0.58 points
+     DIST-HARNESS: saving +0.80%; share of sessions deferred 57%; minus best fixed -0.20 (-0.62 to +0.08); minus always-expose +0.80 (+0.41 to +1.52); regret to oracle 0.78 points
+     DIST-HARNESS-CAUTIOUS: saving +0.79%; share of sessions deferred 56%; minus best fixed -0.21 (-0.62 to +0.07); minus always-expose +0.79 (+0.41 to +1.52); regret to oracle 0.78 points
+     ACCOUNT-HISTORY: saving +1.09%; share of sessions deferred 57%; minus best fixed +0.09 (+0.00 to +0.24); minus always-expose +1.09 (+0.59 to +1.88); regret to oracle 0.49 points
+     THRESHOLD-D0 (tau from train) tau=0: saving +1.00%; share of sessions deferred 100%; minus best fixed +0.00 (+0.00 to +0.00); minus always-expose +1.00 (+0.51 to +1.77); regret to oracle 0.58 points
+     SESSION-PREDICT (M3): saving +1.00%; share of sessions deferred 63%; minus best fixed -0.00 (-0.19 to +0.16); minus always-expose +1.00 (+0.54 to +1.77); regret to oracle 0.58 points
+     SESSION-PREDICT (M5): saving +1.03%; share of sessions deferred 62%; minus best fixed +0.03 (-0.16 to +0.21); minus always-expose +1.03 (+0.58 to +1.83); regret to oracle 0.54 points
+  k = 2.0: sessions where DEFER is cheaper in hindsight 33%; hindsight oracle saving 1.02% of the test bill; best fixed arm (ALWAYS-EXPOSE) 0.00%
+     ALWAYS-DEFER: saving -0.89%; share of sessions deferred 100%; minus best fixed -0.89 (-1.66 to -0.35); minus always-expose -0.89 (-1.66 to -0.35); regret to oracle 1.92 points
+     DIST-GLOBAL: saving +0.00%; share of sessions deferred 0%; minus best fixed +0.00 (+0.00 to +0.00); minus always-expose +0.00 (+0.00 to +0.00); regret to oracle 1.02 points
+     DIST-HARNESS: saving -0.00%; share of sessions deferred 41%; minus best fixed -0.00 (-0.24 to +0.43); minus always-expose -0.00 (-0.24 to +0.43); regret to oracle 1.03 points
+     DIST-HARNESS-CAUTIOUS: saving +0.01%; share of sessions deferred 7%; minus best fixed +0.01 (-0.17 to +0.20); minus always-expose +0.01 (-0.17 to +0.20); regret to oracle 1.02 points
+     ACCOUNT-HISTORY: saving +0.16%; share of sessions deferred 22%; minus best fixed +0.16 (-0.01 to +0.45); minus always-expose +0.16 (-0.01 to +0.45); regret to oracle 0.86 points
+     THRESHOLD-D0 (tau from train) tau=15000: saving +0.10%; share of sessions deferred 24%; minus best fixed +0.10 (-0.31 to +0.49); minus always-expose +0.10 (-0.31 to +0.49); regret to oracle 0.92 points
+     SESSION-PREDICT (M3): saving +0.21%; share of sessions deferred 30%; minus best fixed +0.21 (+0.00 to +0.54); minus always-expose +0.21 (+0.00 to +0.54); regret to oracle 0.81 points
+     SESSION-PREDICT (M5): saving +0.22%; share of sessions deferred 33%; minus best fixed +0.22 (+0.01 to +0.57); minus always-expose +0.22 (+0.01 to +0.57); regret to oracle 0.81 points
+  k = 4.0: sessions where DEFER is cheaper in hindsight 22%; hindsight oracle saving 0.58% of the test bill; best fixed arm (ALWAYS-EXPOSE) 0.00%
+     ALWAYS-DEFER: saving -4.68%; share of sessions deferred 100%; minus best fixed -4.68 (-7.47 to -3.07); minus always-expose -4.68 (-7.47 to -3.07); regret to oracle 5.26 points
+     DIST-GLOBAL: saving +0.00%; share of sessions deferred 0%; minus best fixed +0.00 (+0.00 to +0.00); minus always-expose +0.00 (+0.00 to +0.00); regret to oracle 0.58 points
+     DIST-HARNESS: saving -0.20%; share of sessions deferred 4%; minus best fixed -0.20 (-0.45 to -0.04); minus always-expose -0.20 (-0.45 to -0.04); regret to oracle 0.77 points
+     DIST-HARNESS-CAUTIOUS: saving +0.00%; share of sessions deferred 0%; minus best fixed +0.00 (+0.00 to +0.00); minus always-expose +0.00 (+0.00 to +0.00); regret to oracle 0.58 points
+     ACCOUNT-HISTORY: saving -0.01%; share of sessions deferred 2%; minus best fixed -0.01 (-0.04 to +0.02); minus always-expose -0.01 (-0.04 to +0.02); regret to oracle 0.58 points
+     THRESHOLD-D0 (tau from train) tau=40000: saving +0.01%; share of sessions deferred 1%; minus best fixed +0.01 (-0.03 to +0.05); minus always-expose +0.01 (-0.03 to +0.05); regret to oracle 0.57 points
+     SESSION-PREDICT (M3): saving -0.11%; share of sessions deferred 14%; minus best fixed -0.11 (-0.27 to -0.01); minus always-expose -0.11 (-0.27 to -0.01); regret to oracle 0.68 points
+     SESSION-PREDICT (M5): saving -0.08%; share of sessions deferred 17%; minus best fixed -0.08 (-0.20 to -0.01); minus always-expose -0.08 (-0.20 to -0.01); regret to oracle 0.66 points
+
+===== split BOTH: train 3219 sessions (82 accounts), test 3336 (97 accounts); test sessions' bill 1.338e+10 =====
+  k = 0.25: sessions where DEFER is cheaper in hindsight 81%; hindsight oracle saving 2.44% of the test bill; best fixed arm (ALWAYS-DEFER) 2.41%
+     ALWAYS-DEFER: saving +2.41%; share of sessions deferred 100%; minus best fixed +0.00 (+0.00 to +0.00); minus always-expose +2.41 (+1.56 to +3.81); regret to oracle 0.03 points
+     DIST-GLOBAL: saving +2.41%; share of sessions deferred 100%; minus best fixed +0.00 (+0.00 to +0.00); minus always-expose +2.41 (+1.56 to +3.81); regret to oracle 0.03 points
+     DIST-HARNESS: saving +2.41%; share of sessions deferred 100%; minus best fixed -0.00 (-0.00 to +0.00); minus always-expose +2.41 (+1.56 to +3.81); regret to oracle 0.03 points
+     DIST-HARNESS-CAUTIOUS: saving +2.40%; share of sessions deferred 99%; minus best fixed -0.01 (-0.03 to +0.00); minus always-expose +2.40 (+1.55 to +3.79); regret to oracle 0.04 points
+     ACCOUNT-HISTORY: saving +2.40%; share of sessions deferred 88%; minus best fixed -0.01 (-0.02 to -0.00); minus always-expose +2.40 (+1.55 to +3.80); regret to oracle 0.04 points
+     THRESHOLD-D0 (tau from train) tau=0: saving +2.41%; share of sessions deferred 100%; minus best fixed +0.00 (+0.00 to +0.00); minus always-expose +2.41 (+1.56 to +3.81); regret to oracle 0.03 points
+     SESSION-PREDICT (M3): saving +2.31%; share of sessions deferred 81%; minus best fixed -0.10 (-0.14 to -0.04); minus always-expose +2.31 (+1.44 to +3.73); regret to oracle 0.13 points
+     SESSION-PREDICT (M5): saving +2.27%; share of sessions deferred 78%; minus best fixed -0.14 (-0.23 to -0.05); minus always-expose +2.27 (+1.38 to +3.72); regret to oracle 0.17 points
+  k = 0.5: sessions where DEFER is cheaper in hindsight 72%; hindsight oracle saving 2.10% of the test bill; best fixed arm (ALWAYS-DEFER) 1.97%
+     ALWAYS-DEFER: saving +1.97%; share of sessions deferred 100%; minus best fixed +0.00 (+0.00 to +0.00); minus always-expose +1.97 (+1.24 to +3.16); regret to oracle 0.13 points
+     DIST-GLOBAL: saving +1.97%; share of sessions deferred 100%; minus best fixed +0.00 (+0.00 to +0.00); minus always-expose +1.97 (+1.24 to +3.16); regret to oracle 0.13 points
+     DIST-HARNESS: saving +1.97%; share of sessions deferred 100%; minus best fixed +0.00 (+0.00 to +0.00); minus always-expose +1.97 (+1.24 to +3.16); regret to oracle 0.13 points
+     DIST-HARNESS-CAUTIOUS: saving +1.96%; share of sessions deferred 99%; minus best fixed -0.01 (-0.03 to +0.00); minus always-expose +1.96 (+1.23 to +3.15); regret to oracle 0.14 points
+     ACCOUNT-HISTORY: saving +1.96%; share of sessions deferred 87%; minus best fixed -0.01 (-0.03 to +0.01); minus always-expose +1.96 (+1.23 to +3.14); regret to oracle 0.14 points
+     THRESHOLD-D0 (tau from train) tau=0: saving +1.97%; share of sessions deferred 100%; minus best fixed +0.00 (+0.00 to +0.00); minus always-expose +1.97 (+1.24 to +3.16); regret to oracle 0.13 points
+     SESSION-PREDICT (M3): saving +1.85%; share of sessions deferred 77%; minus best fixed -0.11 (-0.18 to -0.05); minus always-expose +1.85 (+1.12 to +3.04); regret to oracle 0.25 points
+     SESSION-PREDICT (M5): saving +1.77%; share of sessions deferred 72%; minus best fixed -0.20 (-0.30 to -0.11); minus always-expose +1.77 (+1.05 to +2.94); regret to oracle 0.33 points
+  k = 1.0: sessions where DEFER is cheaper in hindsight 56%; hindsight oracle saving 1.61% of the test bill; best fixed arm (ALWAYS-DEFER) 1.08%
+     ALWAYS-DEFER: saving +1.08%; share of sessions deferred 100%; minus best fixed +0.00 (+0.00 to +0.00); minus always-expose +1.08 (+0.54 to +1.89); regret to oracle 0.53 points
+     DIST-GLOBAL: saving +1.08%; share of sessions deferred 100%; minus best fixed +0.00 (+0.00 to +0.00); minus always-expose +1.08 (+0.54 to +1.89); regret to oracle 0.53 points
+     DIST-HARNESS: saving +0.78%; share of sessions deferred 64%; minus best fixed -0.30 (-0.78 to +0.12); minus always-expose +0.78 (+0.35 to +1.56); regret to oracle 0.83 points
+     DIST-HARNESS-CAUTIOUS: saving +0.72%; share of sessions deferred 49%; minus best fixed -0.36 (-0.85 to +0.03); minus always-expose +0.72 (+0.32 to +1.51); regret to oracle 0.89 points
+     ACCOUNT-HISTORY: saving +1.17%; share of sessions deferred 69%; minus best fixed +0.09 (+0.00 to +0.25); minus always-expose +1.17 (+0.63 to +2.01); regret to oracle 0.44 points
+     THRESHOLD-D0 (tau from train) tau=2000: saving +1.07%; share of sessions deferred 85%; minus best fixed -0.01 (-0.07 to +0.01); minus always-expose +1.07 (+0.54 to +1.84); regret to oracle 0.54 points
+     SESSION-PREDICT (M3): saving +0.95%; share of sessions deferred 53%; minus best fixed -0.13 (-0.31 to +0.03); minus always-expose +0.95 (+0.47 to +1.71); regret to oracle 0.66 points
+     SESSION-PREDICT (M5): saving +0.91%; share of sessions deferred 48%; minus best fixed -0.17 (-0.43 to +0.09); minus always-expose +0.91 (+0.45 to +1.67); regret to oracle 0.70 points
+  k = 2.0: sessions where DEFER is cheaper in hindsight 38%; hindsight oracle saving 1.06% of the test bill; best fixed arm (ALWAYS-EXPOSE) 0.00%
+     ALWAYS-DEFER: saving -0.69%; share of sessions deferred 100%; minus best fixed -0.69 (-1.53 to -0.17); minus always-expose -0.69 (-1.53 to -0.17); regret to oracle 1.75 points
+     DIST-GLOBAL: saving +0.00%; share of sessions deferred 0%; minus best fixed +0.00 (+0.00 to +0.00); minus always-expose +0.00 (+0.00 to +0.00); regret to oracle 1.06 points
+     DIST-HARNESS: saving +0.07%; share of sessions deferred 45%; minus best fixed +0.07 (-0.36 to +0.52); minus always-expose +0.07 (-0.36 to +0.52); regret to oracle 0.98 points
+     DIST-HARNESS-CAUTIOUS: saving -0.05%; share of sessions deferred 3%; minus best fixed -0.05 (-0.31 to +0.06); minus always-expose -0.05 (-0.31 to +0.06); regret to oracle 1.11 points
+     ACCOUNT-HISTORY: saving +0.20%; share of sessions deferred 29%; minus best fixed +0.20 (+0.00 to +0.55); minus always-expose +0.20 (+0.00 to +0.55); regret to oracle 0.85 points
+     THRESHOLD-D0 (tau from train) tau=15000: saving +0.18%; share of sessions deferred 31%; minus best fixed +0.18 (-0.26 to +0.64); minus always-expose +0.18 (-0.26 to +0.64); regret to oracle 0.88 points
+     SESSION-PREDICT (M3): saving +0.03%; share of sessions deferred 12%; minus best fixed +0.03 (-0.23 to +0.25); minus always-expose +0.03 (-0.23 to +0.25); regret to oracle 1.02 points
+     SESSION-PREDICT (M5): saving +0.14%; share of sessions deferred 20%; minus best fixed +0.14 (-0.17 to +0.49); minus always-expose +0.14 (-0.17 to +0.49); regret to oracle 0.92 points
+  k = 4.0: sessions where DEFER is cheaper in hindsight 25%; hindsight oracle saving 0.59% of the test bill; best fixed arm (ALWAYS-EXPOSE) 0.00%
+     ALWAYS-DEFER: saving -4.24%; share of sessions deferred 100%; minus best fixed -4.24 (-7.21 to -2.74); minus always-expose -4.24 (-7.21 to -2.74); regret to oracle 4.83 points
+     DIST-GLOBAL: saving +0.00%; share of sessions deferred 0%; minus best fixed +0.00 (+0.00 to +0.00); minus always-expose +0.00 (+0.00 to +0.00); regret to oracle 0.59 points
+     DIST-HARNESS: saving -0.60%; share of sessions deferred 19%; minus best fixed -0.60 (-1.47 to -0.18); minus always-expose -0.60 (-1.47 to -0.18); regret to oracle 1.19 points
+     DIST-HARNESS-CAUTIOUS: saving +0.00%; share of sessions deferred 0%; minus best fixed +0.00 (+0.00 to +0.00); minus always-expose +0.00 (+0.00 to +0.00); regret to oracle 0.59 points
+     ACCOUNT-HISTORY: saving -0.02%; share of sessions deferred 2%; minus best fixed -0.02 (-0.05 to +0.01); minus always-expose -0.02 (-0.05 to +0.01); regret to oracle 0.60 points
+     THRESHOLD-D0 (tau from train) tau=40000: saving -0.01%; share of sessions deferred 1%; minus best fixed -0.01 (-0.03 to +0.00); minus always-expose -0.01 (-0.03 to +0.00); regret to oracle 0.59 points
+     SESSION-PREDICT (M3): saving -0.13%; share of sessions deferred 4%; minus best fixed -0.13 (-0.28 to -0.04); minus always-expose -0.13 (-0.28 to -0.04); regret to oracle 0.71 points
+     SESSION-PREDICT (M5): saving -0.40%; share of sessions deferred 11%; minus best fixed -0.40 (-0.94 to -0.14); minus always-expose -0.40 (-0.94 to -0.14); regret to oracle 0.99 points

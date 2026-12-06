@@ -1,4 +1,6 @@
-# Local session logging: exact installation and verification, for you to run (lead, 2026-12-06; INT-T-118 item 7; D-C of INT-T-109)
+# Local session logging: exact installation and verification, for you to run (lead, 2026-12-06; revision 2 after INT-T-120: D6's two refinements are integrated and verified; INT-T-118 item 7; D-C of INT-T-109)
+
+**What changed in revision 2.** The logger and receiver are now D6's round-4 versions merged into this branch (`v5-roadmap`): a log directory that **already exists** keeps its permissions (only a directory the script creates is set to 0700) and the log file is always set to 0600, also when it existed before. The logger hash in step 1 changed accordingly. Step 3 now tests all five event types. Verified by the lead in scratch on 2026-12-06: both self-tests and the checker's self-test pass; five fake events (one of each type, carrying secret text in every field) wrote five lines with no secret in them; events outside the folder list, events without a working directory and runs without `D6R3_ROOTS` wrote nothing; a new directory came out `drwx------`, files `-rw-------`; a pre-existing 0755 directory stayed 0755.
 
 **What this does.** A small Python script runs after each tool use (and at session start, instructions load, compaction and session end) in Claude Code, **only for sessions whose working directory is inside the folders you list**. It writes one line of event name, salted hashes, byte sizes and times. It never writes prompts, answers, commands, file contents, file names, folder names or tool names of MCP servers. The log stays on your machine, outside every repository, readable only by you. The lead has **not** touched your settings or started anything; every step below is yours. Each step has a check; stop at the first check that does not match and tell the lead what you saw.
 
@@ -23,26 +25,30 @@ cp /home/omar/Documents/thesis-policy-design/design/package-v5/tools/d6r3_log_ch
 chmod 500 ~/.claude-thesis-bin/*.py
 sha256sum ~/.claude-thesis-bin/*.py
 ```
-**Check:** the two hashes begin `8f817f5c7c02f3cd...` (logger) and `4a228d7d2cd59e18...` (checker) if D6 has not changed the files since this note. If the first characters differ, someone changed the file: do not continue; ask the lead to read the diff.
+**Check:** the two hashes begin `34f21a72336562fe...` (logger, revision 2) and `4a228d7d2cd59e18...` (checker). (Revision 1 of this text had `8f817f5c...` for the logger: that was the lead's earlier version, not D6's.) If the first characters differ, someone changed the file: do not continue; ask the lead to read the diff.
 
 ## Step 2. Self-tests (nothing is written to your home)
 ```
 python3 -I ~/.claude-thesis-bin/d6r3_hook_logger.py --selftest
 python3 -I ~/.claude-thesis-bin/d6r3_log_check.py --selftest
+ls -d ~/.claude-thesis-log
 ```
+(The `ls` should say **No such file or directory**: the script then creates the folder with owner-only permissions. If it exists already, run `chmod 700 ~/.claude-thesis-log`.)
 **Check:** the first prints `selftest ok:` followed by one JSON line; the second prints `selftest ok`.
 
 ## Step 3. Dry run with a fake event (writes to a throw-away folder)
 ```
 mkdir -p /tmp/lg-dry/root
-echo '{"hook_event_name":"PostToolUse","session_id":"S1","cwd":"/tmp/lg-dry/root","tool_name":"Read","tool_input":{"file_path":"/secret/file"},"tool_response":"TOPSECRET"}' | D6R3_ROOTS=/tmp/lg-dry/root D6R3_LOG=/tmp/lg-dry/out/hooks.jsonl python3 -I ~/.claude-thesis-bin/d6r3_hook_logger.py
+for ev in SessionStart InstructionsLoaded PostToolUse PreCompact SessionEnd; do echo '{"hook_event_name":"'$ev'","session_id":"SECRETSESSION","cwd":"/tmp/lg-dry/root","tool_name":"Read","tool_input":{"file_path":"/secret/file"},"tool_response":"TOPSECRET","prompt":"PRIVATE"}' | D6R3_ROOTS=/tmp/lg-dry/root D6R3_LOG=/tmp/lg-dry/out/hooks.jsonl python3 -I ~/.claude-thesis-bin/d6r3_hook_logger.py; done
 echo '{"hook_event_name":"PostToolUse","session_id":"S2","cwd":"/tmp","tool_name":"Read"}' | D6R3_ROOTS=/tmp/lg-dry/root D6R3_LOG=/tmp/lg-dry/out/hooks.jsonl python3 -I ~/.claude-thesis-bin/d6r3_hook_logger.py
-cat /tmp/lg-dry/out/hooks.jsonl
+echo '{"hook_event_name":"PreCompact","session_id":"S3"}' | D6R3_ROOTS=/tmp/lg-dry/root D6R3_LOG=/tmp/lg-dry/out/hooks.jsonl python3 -I ~/.claude-thesis-bin/d6r3_hook_logger.py
+wc -l < /tmp/lg-dry/out/hooks.jsonl
+cut -c1-160 /tmp/lg-dry/out/hooks.jsonl
 python3 -I ~/.claude-thesis-bin/d6r3_log_check.py /tmp/lg-dry/out/hooks.jsonl
-grep -c TOPSECRET /tmp/lg-dry/out/hooks.jsonl
+grep -cE "SECRET|PRIVATE|secret" /tmp/lg-dry/out/hooks.jsonl
 ls -ld /tmp/lg-dry/out /tmp/lg-dry/out/*
 ```
-**Check:** exactly **one** line in the log (the event outside the folder is dropped), with `"tool":"Read"`, byte sizes and hashes, and no `S1`, `/secret` or `TOPSECRET`; the checker prints three `PASS` lines; `grep -c` prints `0`; the folder shows `drwx------` and the files `-rw-------`. Then `rm -r /tmp/lg-dry`.
+**Check:** `wc -l` prints **5** (the event outside the folder and the one without a working directory are dropped): one line each for `SessionStart`, `InstructionsLoaded`, `PostToolUse`, `PreCompact`, `SessionEnd`, with hashes, byte sizes and the built-in tool name `Read`, and none of `SECRETSESSION`, `/secret`, `TOPSECRET`, `PRIVATE`; the checker prints three `PASS` lines; `grep -c` prints `0`; the folder shows `drwx------` and the files `-rw-------`. Then `rm -r /tmp/lg-dry`.
 
 ## Step 4. Add the hooks to your user settings
 First back up and look at what is there:

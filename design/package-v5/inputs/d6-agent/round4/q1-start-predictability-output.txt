@@ -1,0 +1,154 @@
+top-level sessions 12002; accounts 267; train weeks < 12
+D0 against the session's own definition tokens: share of sessions whose definition tokens never change (Dmin = Dmax): 0.851; share with at least one definition-change event: 0.192; median ln(Dmax/Dmin): 0.000; correlation of ln D0 with ln session-median D: 0.992
+
+== target: ln L (requests per session) ==
+  split TIME: train sessions 6023 (166 accounts), test sessions 5883 (198 accounts)
+    M0 mean: R2 -0.000 (-0.000 to +0.000); 80% interval coverage 0.77; median width 23.5x
+    M1 harness: R2 -0.039 (-0.123 to +0.042); 80% interval coverage 0.74; median width 20.0x
+    M2 +model,prov: R2 -0.042 (-0.138 to +0.039); 80% interval coverage 0.73; median width 19.5x
+    M3 +first request: R2 -0.032 (-0.126 to +0.051); 80% interval coverage 0.72; median width 18.9x
+    M4 +clock,idle: R2 -0.029 (-0.121 to +0.047); 80% interval coverage 0.72; median width 18.7x
+    M5 +account history: R2 +0.131 (+0.064 to +0.210); 80% interval coverage 0.73; median width 15.4x
+  split ACCOUNT: train sessions 5766 (139 accounts), test sessions 6140 (127 accounts)
+    M0 mean: R2 +0.000 (+0.000 to +0.000); 80% interval coverage 0.82; median width 26.9x
+    M1 harness: R2 -0.049 (-0.111 to +0.004); 80% interval coverage 0.78; median width 23.1x
+    M2 +model,prov: R2 -0.060 (-0.125 to -0.003); 80% interval coverage 0.77; median width 22.5x
+    M3 +first request: R2 -0.040 (-0.104 to +0.025); 80% interval coverage 0.77; median width 21.6x
+    M4 +clock,idle: R2 -0.036 (-0.095 to +0.020); 80% interval coverage 0.78; median width 22.0x
+    M5 +account history: R2 +0.160 (+0.060 to +0.257); 80% interval coverage 0.80; median width 19.1x
+  split BOTH: train sessions 3219 (82 accounts), test sessions 3336 (97 accounts)
+    M0 mean: R2 +0.000 (+0.000 to +0.000); 80% interval coverage 0.78; median width 23.1x
+    M1 harness: R2 -0.088 (-0.170 to -0.017); 80% interval coverage 0.72; median width 21.2x
+    M2 +model,prov: R2 -0.059 (-0.137 to +0.015); 80% interval coverage 0.72; median width 20.2x
+    M3 +first request: R2 -0.034 (-0.091 to +0.034); 80% interval coverage 0.73; median width 19.4x
+    M4 +clock,idle: R2 -0.030 (-0.105 to +0.035); 80% interval coverage 0.73; median width 19.1x
+    M5 +account history: R2 +0.159 (+0.051 to +0.277); 80% interval coverage 0.74; median width 16.5x
+
+== target: ln(1+U) (distinct tools called) ==
+  split TIME: train sessions 6023 (166 accounts), test sessions 5883 (198 accounts)
+    M0 mean: R2 -0.000 (-0.000 to +0.000); 80% interval coverage 0.91; median width 5.5x
+    M1 harness: R2 +0.059 (-0.073 to +0.189); 80% interval coverage 0.76; median width 3.7x
+    M2 +model,prov: R2 +0.074 (-0.040 to +0.208); 80% interval coverage 0.72; median width 3.5x
+    M3 +first request: R2 +0.241 (+0.158 to +0.335); 80% interval coverage 0.77; median width 3.3x
+    M4 +clock,idle: R2 +0.240 (+0.153 to +0.324); 80% interval coverage 0.76; median width 3.2x
+    M5 +account history: R2 +0.334 (+0.226 to +0.465); 80% interval coverage 0.80; median width 3.1x
+  split ACCOUNT: train sessions 5766 (139 accounts), test sessions 6140 (127 accounts)
+    M0 mean: R2 +0.000 (-0.000 to +0.000); 80% interval coverage 0.74; median width 3.7x
+    M1 harness: R2 +0.255 (+0.009 to +0.488); 80% interval coverage 0.77; median width 3.7x
+    M2 +model,prov: R2 +0.269 (+0.009 to +0.507); 80% interval coverage 0.75; median width 3.6x
+    M3 +first request: R2 +0.413 (+0.132 to +0.602); 80% interval coverage 0.80; median width 3.5x
+    M4 +clock,idle: R2 +0.411 (+0.131 to +0.608); 80% interval coverage 0.80; median width 3.5x
+    M5 +account history: R2 +0.496 (+0.237 to +0.656); 80% interval coverage 0.82; median width 3.3x
+  split BOTH: train sessions 3219 (82 accounts), test sessions 3336 (97 accounts)
+    M0 mean: R2 -0.000 (-0.000 to +0.000); 80% interval coverage 0.91; median width 5.5x
+    M1 harness: R2 -0.104 (-0.188 to +0.021); 80% interval coverage 0.64; median width 3.7x
+    M2 +model,prov: R2 -0.073 (-0.197 to +0.084); 80% interval coverage 0.67; median width 3.6x
+    M3 +first request: R2 +0.228 (+0.090 to +0.335); 80% interval coverage 0.72; median width 3.6x
+    M4 +clock,idle: R2 +0.228 (+0.078 to +0.347); 80% interval coverage 0.73; median width 3.5x
+    M5 +account history: R2 +0.364 (+0.199 to +0.494); 80% interval coverage 0.79; median width 3.3x
+
+== target: unused share of exposed names ==
+  split TIME: train sessions 5994 (162 accounts), test sessions 5881 (198 accounts)
+    M0 mean: R2 +0.000 (+0.000 to +0.000); 80% interval coverage 0.90; median width 0.93
+    M1 harness: R2 +0.289 (+0.178 to +0.448); 80% interval coverage 0.77; median width 0.47
+    M2 +model,prov: R2 +0.302 (+0.214 to +0.435); 80% interval coverage 0.73; median width 0.45
+    M3 +first request: R2 +0.659 (+0.538 to +0.746); 80% interval coverage 0.76; median width 0.35
+    M4 +clock,idle: R2 +0.657 (+0.536 to +0.742); 80% interval coverage 0.77; median width 0.35
+    M5 +account history: R2 +0.681 (+0.569 to +0.752); 80% interval coverage 0.76; median width 0.33
+  split ACCOUNT: train sessions 5751 (138 accounts), test sessions 6124 (125 accounts)
+    M0 mean: R2 +0.000 (-0.000 to +0.000); 80% interval coverage 0.68; median width 0.58
+    M1 harness: R2 +0.457 (-0.017 to +0.750); 80% interval coverage 0.76; median width 0.44
+    M2 +model,prov: R2 +0.465 (-0.015 to +0.751); 80% interval coverage 0.75; median width 0.43
+    M3 +first request: R2 +0.695 (+0.417 to +0.837); 80% interval coverage 0.74; median width 0.36
+    M4 +clock,idle: R2 +0.695 (+0.423 to +0.821); 80% interval coverage 0.74; median width 0.36
+    M5 +account history: R2 +0.757 (+0.549 to +0.853); 80% interval coverage 0.75; median width 0.34
+  split BOTH: train sessions 3204 (80 accounts), test sessions 3334 (97 accounts)
+    M0 mean: R2 +0.000 (+0.000 to +0.000); 80% interval coverage 0.79; median width 0.67
+    M1 harness: R2 -0.045 (-0.187 to +0.258); 80% interval coverage 0.75; median width 0.47
+    M2 +model,prov: R2 +0.035 (-0.078 to +0.255); 80% interval coverage 0.70; median width 0.47
+    M3 +first request: R2 +0.617 (+0.449 to +0.674); 80% interval coverage 0.69; median width 0.35
+    M4 +clock,idle: R2 +0.616 (+0.426 to +0.673); 80% interval coverage 0.70; median width 0.35
+    M5 +account history: R2 +0.687 (+0.501 to +0.746); 80% interval coverage 0.71; median width 0.35
+
+== target: definitions share of the session bill ==
+  split TIME: train sessions 6023 (166 accounts), test sessions 5883 (198 accounts)
+    M0 mean: R2 +0.000 (-0.000 to +0.000); 80% interval coverage 0.86; median width 0.29
+    M1 harness: R2 +0.080 (-0.024 to +0.173); 80% interval coverage 0.79; median width 0.25
+    M2 +model,prov: R2 +0.082 (-0.020 to +0.153); 80% interval coverage 0.78; median width 0.24
+    M3 +first request: R2 +0.401 (+0.322 to +0.469); 80% interval coverage 0.80; median width 0.20
+    M4 +clock,idle: R2 +0.398 (+0.323 to +0.473); 80% interval coverage 0.79; median width 0.20
+    M5 +account history: R2 +0.455 (+0.383 to +0.522); 80% interval coverage 0.82; median width 0.19
+  split ACCOUNT: train sessions 5766 (139 accounts), test sessions 6140 (127 accounts)
+    M0 mean: R2 +0.000 (+0.000 to +0.000); 80% interval coverage 0.69; median width 0.29
+    M1 harness: R2 +0.205 (+0.019 to +0.395); 80% interval coverage 0.77; median width 0.26
+    M2 +model,prov: R2 +0.219 (+0.021 to +0.403); 80% interval coverage 0.76; median width 0.25
+    M3 +first request: R2 +0.483 (+0.350 to +0.586); 80% interval coverage 0.83; median width 0.21
+    M4 +clock,idle: R2 +0.481 (+0.338 to +0.600); 80% interval coverage 0.83; median width 0.21
+    M5 +account history: R2 +0.519 (+0.403 to +0.617); 80% interval coverage 0.84; median width 0.20
+  split BOTH: train sessions 3219 (82 accounts), test sessions 3336 (97 accounts)
+    M0 mean: R2 +0.000 (+0.000 to +0.000); 80% interval coverage 0.78; median width 0.33
+    M1 harness: R2 +0.063 (-0.079 to +0.257); 80% interval coverage 0.76; median width 0.29
+    M2 +model,prov: R2 +0.099 (-0.003 to +0.262); 80% interval coverage 0.74; median width 0.28
+    M3 +first request: R2 +0.415 (+0.263 to +0.540); 80% interval coverage 0.81; median width 0.23
+    M4 +clock,idle: R2 +0.411 (+0.262 to +0.527); 80% interval coverage 0.81; median width 0.23
+    M5 +account history: R2 +0.474 (+0.338 to +0.587); 80% interval coverage 0.84; median width 0.22
+
+== target: hindsight static-subset saving, share of session bill ==
+  split TIME: train sessions 6023 (166 accounts), test sessions 5883 (198 accounts)
+    M0 mean: R2 +0.000 (+0.000 to +0.000); 80% interval coverage 0.93; median width 0.26
+    M1 harness: R2 +0.079 (-0.020 to +0.162); 80% interval coverage 0.84; median width 0.23
+    M2 +model,prov: R2 +0.097 (+0.013 to +0.160); 80% interval coverage 0.85; median width 0.22
+    M3 +first request: R2 +0.375 (+0.303 to +0.444); 80% interval coverage 0.81; median width 0.18
+    M4 +clock,idle: R2 +0.373 (+0.296 to +0.442); 80% interval coverage 0.82; median width 0.18
+    M5 +account history: R2 +0.416 (+0.347 to +0.483); 80% interval coverage 0.84; median width 0.18
+  split ACCOUNT: train sessions 5766 (139 accounts), test sessions 6140 (127 accounts)
+    M0 mean: R2 +0.000 (-0.000 to +0.000); 80% interval coverage 0.67; median width 0.27
+    M1 harness: R2 +0.171 (-0.007 to +0.369); 80% interval coverage 0.77; median width 0.24
+    M2 +model,prov: R2 +0.180 (-0.014 to +0.366); 80% interval coverage 0.75; median width 0.23
+    M3 +first request: R2 +0.422 (+0.291 to +0.526); 80% interval coverage 0.82; median width 0.19
+    M4 +clock,idle: R2 +0.421 (+0.291 to +0.549); 80% interval coverage 0.82; median width 0.19
+    M5 +account history: R2 +0.467 (+0.359 to +0.565); 80% interval coverage 0.84; median width 0.19
+  split BOTH: train sessions 3219 (82 accounts), test sessions 3336 (97 accounts)
+    M0 mean: R2 -0.000 (-0.000 to +0.000); 80% interval coverage 0.79; median width 0.30
+    M1 harness: R2 +0.028 (-0.129 to +0.212); 80% interval coverage 0.77; median width 0.27
+    M2 +model,prov: R2 +0.099 (+0.004 to +0.246); 80% interval coverage 0.76; median width 0.26
+    M3 +first request: R2 +0.360 (+0.231 to +0.472); 80% interval coverage 0.82; median width 0.22
+    M4 +clock,idle: R2 +0.358 (+0.234 to +0.474); 80% interval coverage 0.82; median width 0.22
+    M5 +account history: R2 +0.420 (+0.306 to +0.523); 80% interval coverage 0.85; median width 0.21
+
+== target: ln(1+definition-change events) ==
+  split TIME: train sessions 6023 (166 accounts), test sessions 5883 (198 accounts)
+    M0 mean: R2 +0.000 (-0.000 to +0.000); 80% interval coverage 0.94; median width 2.0x
+    M1 harness: R2 -0.057 (-0.207 to +0.072); 80% interval coverage 0.84; median width 2.0x
+    M2 +model,prov: R2 -0.045 (-0.171 to +0.084); 80% interval coverage 0.80; median width 2.1x
+    M3 +first request: R2 -0.027 (-0.145 to +0.092); 80% interval coverage 0.77; median width 2.1x
+    M4 +clock,idle: R2 -0.027 (-0.148 to +0.124); 80% interval coverage 0.77; median width 2.1x
+    M5 +account history: R2 -0.031 (-0.178 to +0.099); 80% interval coverage 0.74; median width 2.1x
+  split ACCOUNT: train sessions 5766 (139 accounts), test sessions 6140 (127 accounts)
+    M0 mean: R2 +0.000 (+0.000 to +0.000); 80% interval coverage 0.92; median width 2.0x
+    M1 harness: R2 +0.024 (-0.057 to +0.098); 80% interval coverage 0.81; median width 2.1x
+    M2 +model,prov: R2 -0.038 (-0.160 to +0.082); 80% interval coverage 0.71; median width 2.1x
+    M3 +first request: R2 -0.002 (-0.110 to +0.106); 80% interval coverage 0.71; median width 2.1x
+    M4 +clock,idle: R2 -0.001 (-0.107 to +0.098); 80% interval coverage 0.70; median width 2.1x
+    M5 +account history: R2 -0.014 (-0.164 to +0.110); 80% interval coverage 0.73; median width 2.1x
+  split BOTH: train sessions 3219 (82 accounts), test sessions 3336 (97 accounts)
+    M0 mean: R2 +0.000 (-0.000 to +0.000); 80% interval coverage 0.93; median width 2.0x
+    M1 harness: R2 -0.018 (-0.068 to +0.037); 80% interval coverage 0.78; median width 2.0x
+    M2 +model,prov: R2 -0.131 (-0.272 to -0.014); 80% interval coverage 0.74; median width 2.0x
+    M3 +first request: R2 -0.079 (-0.187 to +0.037); 80% interval coverage 0.71; median width 2.0x
+    M4 +clock,idle: R2 -0.081 (-0.187 to +0.023); 80% interval coverage 0.71; median width 2.1x
+    M5 +account history: R2 -0.084 (-0.199 to +0.028); 80% interval coverage 0.72; median width 2.1x
+
+== in-sample: share of the variance of each target that lies between accounts, and between harness x account cells (one-way ANOVA R2, all top-level sessions) ==
+  ln L (requests per session) | account: 266 groups; R2 0.239, adjusted 0.222
+  ln L (requests per session) | account x harness: 400 groups; R2 0.281, adjusted 0.256
+  ln(1+U) (distinct tools called) | account: 266 groups; R2 0.422, adjusted 0.409
+  ln(1+U) (distinct tools called) | account x harness: 400 groups; R2 0.467, adjusted 0.448
+  unused share of exposed names | account: 263 groups; R2 0.727, adjusted 0.721
+  unused share of exposed names | account x harness: 395 groups; R2 0.766, adjusted 0.758
+  definitions share of the session bill | account: 266 groups; R2 0.403, adjusted 0.390
+  definitions share of the session bill | account x harness: 400 groups; R2 0.464, adjusted 0.446
+  hindsight static-subset saving, share of session bill | account: 266 groups; R2 0.388, adjusted 0.374
+  hindsight static-subset saving, share of session bill | account x harness: 400 groups; R2 0.453, adjusted 0.434
+  ln(1+definition-change events) | account: 266 groups; R2 0.257, adjusted 0.240
+  ln(1+definition-change events) | account x harness: 400 groups; R2 0.291, adjusted 0.266

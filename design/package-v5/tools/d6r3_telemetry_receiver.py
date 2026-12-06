@@ -71,6 +71,7 @@ class H(BaseHTTPRequestHandler):
         except Exception:
             rows = []
         fd = os.open(self.out, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)  # owner-only (2026-12-06 tightening)
+        os.fchmod(fd, 0o600)  # also for a file that already existed (round 4 change)
         with os.fdopen(fd, "a") as f:
             for r in rows:
                 f.write(json.dumps(r, separators=(",", ":")) + "\n")
@@ -112,8 +113,9 @@ if __name__ == "__main__":
         selftest()
         sys.exit(0)
     sf = pathlib.Path(a.salt_file)
-    pathlib.Path(a.out).parent.mkdir(parents=True, exist_ok=True, mode=0o700)  # owner-only directory (2026-12-06 tightening)
-    os.chmod(pathlib.Path(a.out).parent, 0o700)
+    if not pathlib.Path(a.out).parent.exists():  # tighten only a directory this script creates (round 4 change)
+        pathlib.Path(a.out).parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        os.chmod(pathlib.Path(a.out).parent, 0o700)
     if not sf.exists():
         fd = os.open(sf, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         with os.fdopen(fd, "w") as f:
