@@ -1,0 +1,47 @@
+# F3-lite: the selection rule written in advance, and the reconciliation of the two break-even figures (lead, 2026-12-06; ledger W-18; INT-T-117, AUTH-071 amendment 6; existing data only, no model request)
+
+**Status.** A proposal and an analysis, not a policy: **no threshold, margin or tie-break value is chosen here** (`CLAUDE.md`; the human decides any final policy). The script is the lead's own and has not been independently reviewed: `scripts/f3lite/threshold_reconcile.py`, output `threshold_reconcile.stdout.txt`. Labels: [F] computed from a named committed file, [R] reported by a study file and not recomputed, [I] interpretation, [U] unknown.
+
+## 1. The two figures and the question
+- P5 (GLM-5.3 on the university API, client deferral, stub tools of about 230 tokens, three-turn sessions, one search per session): deferral against exposing all N tools breaks even between **10 and 30 tools** [R, `inputs/p5/RESULTS-P5-A.md`]. Recomputed from the session logs in the same units: a line through the expose-all bills gives **N\* = 11 (cold start) and 14 (warm)** [F].
+- Pilot extension (AppWorld, 15 tasks, catalogues of N declared tools that always contain the needed APIs, against A1): the bill crosses A1 at about **63 (GLM) and 74 (MiniMax)** by log-linear interpolation between sizes, with 2 to 5 scenario clusters [R, `inputs/pilot/EXTENSION-RESULTS.md`].
+- The pilot file says "not reconciled". Question: one break-even under one equation with different parameters, or a contradiction?
+
+## 2. Result: one equation, different parameters; not a contradiction [I]
+Both figures are the point where the bill of exposing N definitions equals the bill of deferral. For an expose-all arm the bill is linear in N, so the break-even is **N\* = E / b**: b is the bill per exposed definition per session (about d · (w + (R − 1) · r): tokens per definition, written once, read on the other R − 1 requests at the cache-read ratio r) and E is what deferral costs beyond the expose-all arm's non-tool bill (the core prefix, each discovery's extra request that re-reads the history, the search output, the appended definitions). D-01 (`calc/regime_bill.py`) is this equation with E built from the number of discoveries D, the history re-read H, the core size and the requests T.
+
+**Measured inputs differ by regime [F]:**
+| | P5 | AppWorld, GLM | AppWorld, MiniMax |
+|---|---|---|---|
+| discoveries per session D | 1 | 3.3 (A1, group B) | 4.3 (A1, group B) |
+| requests per session T | 5 | 7 (expose arms), 12.5 (A1) | 10.5 to 11.5, 11.7 (A1) |
+| tokens per definition d | 229 to 236 (expose-all calibration) | 152 | 156 |
+| cache-read ratio r | 0.186 | 0.186 | 0.20 |
+| deferral prefix | 1,439 tokens, cached | A1's core: **not measured in the stored vectors** [U] | same [U] |
+
+D-01 with these inputs gives **N\* of 13 for P5** (measured 11 to 14) and **42 (GLM) and 55 (MiniMax) for AppWorld** with a cached core of 3,000 tokens (core size assumed, not measured). The observed AppWorld bracket is: pilot, KS-30 below A1 and KS-120 above on both models; group B, KS-60 over A1 = **1.10 (0.90 to 1.38) on MiniMax and 1.25 (1.04 to 1.60) on GLM**, KS-120 1.55 and 2.19. The pilot's "63 to 74" and group B's "at or below 60" are the same function observed twice with a 15-task and a 39-to-42-task sample (the KS-60 ratio differs between them: 0.89 against 1.10 and 0.96 against 1.25, which is the size of the noise the pilot itself reports). **Sensitivity [F]:** with d = 150, T = 9, N\* runs from 17 to 31 at D = 1 and 3 and from 40 to 65 at D = 4.4 to 6 depending on the core size (1,500 or 3,000); each additional discovery moves N\* by about 7 to 12 tools. So the two measurements are two points of one function whose dominant input is **D**, then core size and T.
+
+**Honest limits of this reconciliation [I]:**
+1. It is a **consistency check, not a prediction test**: D and T are measured in the same runs the figures come from, and the AppWorld core size is assumed. D-01 has no fitted parameter, which is its strength, but agreement is within a factor of about 1.3 and the AppWorld region (30 to 75) is wide.
+2. Sign check over the cells (existing data): P5 4 of 4 sizes (cold and warm); group B 6 of 6; pilot 7 of 9 (the misses are KS-60 on both models, where the predicted N\* is 42 to 55 and the observed ratios are 0.89 and 0.96, inside the noise of 15 tasks). Because the core size is a free assumption, this count is not evidence of accuracy of the rule; it shows that no cell contradicts the structure.
+3. **Linearity in N is not safe over the whole range:** the slope between 60 and 120 differs from the slope between 120 and 469 by 2 to 4.5 times in group B, because K0 and KS arms differ in behaviour (GLM makes 7 requests under KS and 12.5 under A1). A straight-line crossing would extrapolate outside the data; the bracket is used instead.
+4. The comparison is of **bill only**. In group B pass-1 success was 0.74 (KS-60), 0.81 (KS-120), 0.90 (K0), 0.92 (A1) on MiniMax and 0.82, 0.74, 0.74, 0.82 on GLM: the arms differ in accuracy, so the cheapest arm is not shown to be the best.
+5. P5-B (OpenAI hosted search) is a different mode (D-01h); the 2.2 to 7.9 times miss of client D-01 there is already recorded. Nothing here says the vendor-hosted threshold is the client threshold.
+
+## 3. The rule, written in advance (candidate, nothing chosen)
+**Inputs available before the first request of a deployment** (static or estimated from earlier logs of the same deployment): catalogue size N and definition tokens d; model and route prices (fresh, cache write, cache read, output) and whether the route caches a small prefix; typical session length T and typical discoveries D, **estimated from the deployment's own history**; the deferral implementation (client or vendor-hosted) and its core size.
+**Rule R-1 [P]:** compute the predicted tool-block bill of each candidate (expose all; client deferral; vendor-hosted deferral where available) from D-01 (or D-01h) with those inputs and choose the lower. Where the two predicted bills differ by less than the equation's own error (the error is estimated from the cells above, about 30 percent of N\*, and must be re-estimated on data not used to set it), the rule says "indifferent" and reports it as such; **what to do in the indifferent region (a default arm, or a further measurement) is a declared choice of the human or the supervisors and is not made here** because the arms differ in accuracy and behaviour, which the bill equation does not contain.
+**What R-1 does not do:** it does not predict accuracy, request counts or loops (T3 to T5 of the ceiling note); it ignores swap or shrink (F2b) and the cascade (F2c); D is a behavioural quantity that depends on the model and the deferral interface (P5 stubs: 1; AppWorld 3.3 to 4.3), so the rule is only as good as the estimate of D, which is exactly D6 round 4 Q1.
+**Why it is a candidate own method and also existing practice:** a vendor ships a threshold of the same kind (`04-design.md` S2); what would be new is a stated equation with measured inputs, an error estimate and an out-of-sample test. That is the supervisors' question S7.
+
+## 4. Evaluation plan (pre-declared, to be fixed before any new data; no value chosen)
+1. **In-sample consistency (done, section 2).**
+2. **Out-of-sample on existing observations:** D6 round 4 Q2 (a rule defined from realised behaviour tested on sessions not used to define it) and the share accounting in the FreeInference and Copilot corpora give an observational check of the predicted components, not of the bill.
+3. **A new regime is required for a real test** (the rule predicts a break-even for a combination of D, T, d, core size and route that no run has covered; for example a deployment with N between 30 and 75 at a stated D, or the large-N corner). That is a dose-response experiment in the sense of document 19 Option B; it is an **expensive necessary experiment if F3-lite is part of the claim** and goes to the human as a dossier at G1/G2. It is not run.
+4. Comparators: the best constant threshold (a single N\* for all regimes), "always expose", "always defer", and the hindsight-best arm per cell; the criterion is the cost of regret in bill units across cells, reported with its interval, accuracy reported beside it.
+5. **Falsifiers (as registered):** HYP-0013 (a rule-derived core is not dominated) is falsified if a complete comparator dominates it in every claimed regime; HYP-0014 (usage concentrates and transfers) if held-out coverage is no better than a size-matched random subset; HYP-0001 (regime gate) if static variables fully predict the choice **without** needing D (here D is not static, so the present evidence leans towards a runtime or history-estimated input; unresolved).
+
+## 5. Consequences for the ledger (proposals)
+- W-18: the **reconciliation is done** (this file); the **rule is written**; the **evaluation of the rule beyond consistency is an open evidence requirement** (ER5b), blocked by the object decision G0b and, for a real test, by a dossier. The 10-to-30 and 63-to-74 figures are no longer in conflict; any text that quotes one as "the break-even" should say "at D = ... and T = ...".
+- W-34 (Option B) gains a sharper purpose: measure N\* at several D and T on one route, so that the function, not a number, is tested.
+- D6 round 4 Q1 and Q2 are now directly the inputs of R-1 (predictability of D and T; out-of-sample behaviour).

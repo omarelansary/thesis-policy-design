@@ -28,3 +28,16 @@ Can: this setup's cache lifetime (idle gaps against cached share), per-request b
 
 ## 5. Open for the human
 When to start (the log cannot be backfilled); which directories; whether to add the outcome label (gap 3); whether to ask the university about ethics for a cohort (a question for the supervisors or the human, not for an agent).
+
+## 6. Update after INT-T-117: the two privacy tightenings are applied to the scripts (lead; code only, nothing installed)
+The human said "Apply the proposed privacy tightenings". Applied in `tools/d6r3_hook_logger.py` and `tools/d6r3_telemetry_receiver.py` (D6's files; D6 is told in `inputs/d6/D6-ROUND4-APPROVAL-AND-STANDING-PRINCIPLES-2026-12-06.md` and may change them again; if its copy differs, its branch must take these two edits):
+1. **Allowlist of roots (hook logger).** `D6R3_ROOTS` (directories separated by the OS path separator) is now **required**: an event whose working directory is not inside a listed root (paths resolved, so symlinks and parent-directory references cannot escape) is dropped **before any hashing and nothing is written**; unset or empty means log nothing. The self-test checks inside, outside, parent-directory, symlink and empty-list cases. The receiver gets no working directory in OpenTelemetry events, so **the allowlist cannot be applied there**: keep the receiver off unless per-request cache numbers are wanted, and know that it sees every session on the machine.
+2. **Permissions.** The log directory is created 0700 and chmod-ed 0700; the log file and the salt file are created with mode 0600 (`os.open`, not changed afterwards). Self-test checks the modes. Receiver: output file 0600, directory 0700, salt created 0600.
+Both self-tests pass (`python3 -I design/package-v5/tools/d6r3_hook_logger.py --selftest`, same for the receiver); a payload with no `D6R3_ROOTS` writes nothing (checked end to end). Not applied (optional, the human's choice): the outcome label, log rotation.
+
+**Text for the human to install (the lead does not edit settings or hooks).** In the **project-level** settings file of each thesis directory (or in the user-level file if the allowlist is trusted to do the scoping), add for each of the events `PostToolUse`, `SessionStart`, `InstructionsLoaded`, `PreCompact`, `SessionEnd`:
+```
+{"hooks": {"PostToolUse": [{"matcher": "*", "hooks": [{"type": "command", "async": true,
+  "command": "D6R3_ROOTS=/home/omar/Documents/thesis-policy-design:/home/omar/Documents/thesis-d6:/home/omar/r3-work D6R3_LOG=/home/omar/.claude-thesis-log/hooks.jsonl python3 -I /home/omar/Documents/thesis-policy-design/design/package-v5/tools/d6r3_hook_logger.py"}]}]}}
+```
+(repeat the block for the other four events; the directory list is an example, the human chooses it; the script path changes if another worktree is used). Then run one short session and read the first ten lines of `~/.claude-thesis-log/hooks.jsonl`: expect event names, hashes and byte sizes only; check that `ls -ld ~/.claude-thesis-log` shows `drwx------` and the log `-rw-------`. The log is outside every repository and cannot be backfilled, so the start date is the human's decision (H5).

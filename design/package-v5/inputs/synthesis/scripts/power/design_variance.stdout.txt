@@ -1,0 +1,21 @@
+cell | n G | pass means A1 (p1,p2) / X (p1,p2) | wA | Cluster-aware: V1  C(=Vp_c)  Vw_c=V1-C  V2obs  V2pred=C+Vw_c/2 | iid: V1_iid  Vp-hat  reading a  reading b
+d4       glm_scads ca  | 57 19 | 0.93,0.89 / 0.95,0.98 | 0.070 | 0.173 -0.097 0.270 0.038 0.038 | 0.103 -0.019 0.122 0.088
+d4       glm_scads ps  | 57 19 | 0.93,0.89 / 0.93,0.91 | 0.070 | 0.157 0.037 0.120 0.097 0.097 | 0.134 0.000 0.134 0.114
+deepseek ds_scads  ca  | 57 19 | 0.82,0.86 / 0.96,0.96 | 0.035 | 0.155 0.101 0.054 0.128 0.128 | 0.145 0.110 0.035 0.035
+deepseek ds_scads  ps  | 57 19 | 0.82,0.86 / 0.91,0.89 | 0.035 | 0.106 0.046 0.060 0.076 0.076 | 0.129 0.086 0.043 0.044
+main_gro glm       ca  | 57 19 | 0.79,0.81 / 0.93,0.89 | 0.096 | 0.336 0.220 0.116 0.278 0.278 | 0.209 0.077 0.133 0.132
+main_gro glm       h   | 57 19 | 0.79,0.81 / 0.81,0.81 | 0.096 | 0.472 0.222 0.250 0.347 0.347 | 0.277 0.071 0.205 0.184
+main_gro glm       ps  | 57 19 | 0.79,0.81 / 0.86,0.79 | 0.096 | 0.390 0.096 0.293 0.243 0.243 | 0.256 0.001 0.255 0.219
+main_gro mm        ca  | 57 19 | 0.88,0.89 / 0.93,0.79 | 0.061 | 0.247 0.055 0.192 0.151 0.151 | 0.180 -0.012 0.193 0.202
+main_gro mm        h   | 57 19 | 0.88,0.89 / 0.74,0.72 | 0.061 | 0.290 0.089 0.202 0.190 0.190 | 0.206 0.029 0.178 0.211
+main_gro mm        ps  | 57 19 | 0.88,0.89 / 0.82,0.86 | 0.061 | 0.170 0.031 0.138 0.100 0.100 | 0.132 0.016 0.116 0.149
+deepseek ds_scads  h   | 57 19 | 0.82,0.86 / 0.89,0.91 | 0.035 | 0.071 0.044 0.027 0.058 0.058 | 0.076 0.050 0.027 0.061
+
+POOLED over 11 cells (627 task-cells): cluster-aware V1 0.233, Vp_c 0.077, Vw_c 0.157, V2obs 0.155, V2pred 0.155 | iid V1 0.168 Vp 0.037 reading a 0.131 reading b 0.131
+(cells overlap in tasks and models; pooled values are descriptive, not independent)
+
+A0 cell, scenario bootstrap of the DESIGN quantities: Vp_c 0.081 (2.5% 0.000, 97.5% 0.214); Vw_c 0.048 (2.5% 0.000, 97.5% 0.148)
+A0 cell cluster-aware Vp_c=0.044 Vw_c=0.027: m=0.05 k=1: 224; m=0.05 k=2: 181; m=0.05 k=3: 167; m=0.075 k=1: 100; m=0.075 k=2: 81; m=0.075 k=3: 74; m=0.1 k=1: 56; m=0.1 k=2: 46; m=0.1 k=3: 42
+pooled cells cluster-aware Vp_c=0.077 Vw_c=0.157: m=0.05 k=1: 733; m=0.05 k=2: 487; m=0.05 k=3: 405; m=0.075 k=1: 326; m=0.075 k=2: 217; m=0.075 k=3: 180; m=0.1 k=1: 184; m=0.1 k=2: 122; m=0.1 k=3: 102
+pooled cells, Vw floor = 0.5*Vw (if arms share nothing) Vp_c=0.077 Vw_c=0.157: m=0.05 k=1: 733; m=0.05 k=2: 487; m=0.05 k=3: 405; m=0.075 k=1: 326; m=0.075 k=2: 217; m=0.075 k=3: 180; m=0.1 k=1: 184; m=0.1 k=2: 122; m=0.1 k=3: 102
+fixed-task inference (the claim is about these tasks only; Vp drops out): tasks irrelevant; variance of Dhat = Vw_c/(k N). Pooled Vw_c=0.157: se at N=57,k=1: 0.052; k=2: 0.037

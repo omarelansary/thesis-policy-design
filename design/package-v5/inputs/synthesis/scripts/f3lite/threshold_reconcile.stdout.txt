@@ -1,0 +1,25 @@
+PART 1  P5 (GLM-5.3 on ScaDS, client deferral, stub tools d ~ 230 tokens, 3 user turns)
+arms in file: ['deferral', 'expose_all']
+  cold: expose-all bill by n [(10, 5666), (30, 13449), (100, 41283), (300, 120856)]; fit a=1591 b=397.5 per tool; deferral c=5946; N*=(c-a)/b=11.0; E=c-a=4355 (11.0 tool-equivalents); requests expose 5.0, defer 6.0; searches per session 1.0
+  warm: expose-all bill by n [(10, 3651), (30, 8381), (100, 22838), (300, 65121)]; fit a=1766 b=211.2 per tool; deferral c=4725; N*=(c-a)/b=14.0; E=c-a=2959 (14.0 tool-equivalents); requests expose 5.0, defer 6.0; searches per session 1.0
+
+PART 2  AppWorld group B (57 dev tasks; reference prices; tasks complete in all four arms): KS-N bill over A1 bill (ratio of totals), scenario bootstrap
+  (a straight line through N = 60, 120, 469 is NOT used: the slopes differ by 2 to 4.5 times between segments because the arms differ in behaviour, so a crossing by OLS would be an extrapolation outside the data)
+  mm (42 tasks; 14 scenarios): bill ratio to A1: ks60 (N=60) 1.10 (0.90 to 1.38); ks120 (N=120) 1.55 (1.11 to 2.40); k0 (N=469) 2.75 (2.09 to 3.93)
+      requests/task: a1 11.7, ks60 10.5, ks120 11.2, k0 11.5; searches/task in a1 4.25; tokens per extra declared tool per request 156; success (pass 1) ks60 0.74, ks120 0.81, k0 0.90, a1 0.92
+  glm (39 tasks; 13 scenarios): bill ratio to A1: ks60 (N=60) 1.25 (1.04 to 1.60); ks120 (N=120) 2.19 (1.94 to 2.40); k0 (N=469) 3.40 (2.49 to 5.08)
+      requests/task: a1 12.5, ks60 7.1, ks120 7.4, k0 6.9; searches/task in a1 3.32; tokens per extra declared tool per request 152; success (pass 1) ks60 0.82, ks120 0.74, k0 0.74, a1 0.82
+  Pilot extension (15 tasks, oracle-complete; EXTENSION-RESULTS.md, reported): KS-30/60/120/250 over A1: MiniMax 0.95, 0.89, 1.26, 1.85 (crossing 73.5 by log-linear interpolation); GLM 0.82, 0.96, 1.58 (crossing 62.6).
+
+PART 3  D-01 (calc/regime_bill.py structure) evaluated with each experiment's own measured D and T (tool block only; w=1 as AppWorld bills cache write as fresh)
+  P5 (GLM, stubs): D=1, T=5, core ~1.4k tokens: N* cached core 13; uncached core 28
+  AppWorld GLM: D~2.9, T~9, d~150, core ~ prompt of A1 first request (about 3k): N* cached core 42; uncached core 113
+  AppWorld MiniMax: D~4.4, T~9, d~150, core 3k: N* cached core 55; uncached core 131
+
+  Sensitivity of D-01 N* (cached core) to discoveries D, requests T and core size, d = 150 (AppWorld) and 230 (P5), r = 0.186, o = 3.14:
+   d=150 T= 5: core 1500: D=1: 19, D=2: 28, D=3: 37, D=4.4: 50, D=6: 64  core 3000: D=1: 31, D=2: 41, D=3: 51, D=4.4: 65, D=6: 81
+   d=150 T= 9: core 1500: D=1: 17, D=2: 24, D=3: 31, D=4.4: 40, D=6: 51  core 3000: D=1: 28, D=2: 35, D=3: 43, D=4.4: 53, D=6: 65
+   d=150 T=12: core 1500: D=1: 16, D=2: 22, D=3: 28, D=4.4: 36, D=6: 45  core 3000: D=1: 27, D=2: 33, D=3: 40, D=4.4: 49, D=6: 59
+   d=230 T= 5: core 1500: D=1: 14, D=2: 20, D=3: 27, D=4.4: 37, D=6: 47  core 3000: D=1: 21, D=2: 28, D=3: 36, D=4.4: 46, D=6: 58
+   d=230 T= 9: core 1500: D=1: 12, D=2: 17, D=3: 22, D=4.4: 30, D=6: 38  core 3000: D=1: 19, D=2: 25, D=3: 30, D=4.4: 38, D=6: 47
+   d=230 T=12: core 1500: D=1: 12, D=2: 16, D=3: 20, D=4.4: 27, D=6: 34  core 3000: D=1: 18, D=2: 23, D=3: 28, D=4.4: 35, D=6: 43
