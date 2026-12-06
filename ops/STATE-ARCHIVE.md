@@ -106,3 +106,7 @@ This is the complete text of `ops/STATE.md` as it stood at head `549fd4a` on bra
 ## Moved from STATE.md on 2026-12-06 (WD-138)
 - **AUTH-067 done, audited, pushed in `v5-audit` (da9856b):** K0 on GLM, D6 pilot, D5 pass 2 (`inputs/d4`, `d6`, `d5`: `*-RESULTS.md`).
 - **Answers of 2026-11-07, Q-U15/25/27, workbook, Q-J31/32: see `ops/STATE-ARCHIVE.md`.**
+
+
+## Moved from STATE.md on 2026-12-06 (WD-140)
+- **INT-T-114 synthesis** (AUTH-071 am. 3, WD-135): researcher reports and `inputs/synthesis/SYNTHESIS-2026-12-06.md` (rev 2, challenged); proposals only, nothing decided.
