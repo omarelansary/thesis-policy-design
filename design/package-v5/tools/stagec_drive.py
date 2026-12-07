@@ -105,7 +105,10 @@ def status(mt):
         for tag in variants(s["tag"]):
             f = RUNS / tag / "trace/calls.jsonl"
             if not f.exists(): continue
-            L = [json.loads(l) for l in open(f)]; att += len(L); unplanned += len(L) if "-r" in tag[-4:] else sum(1 for x in L if x.get("status") != "ok")
+            L = [json.loads(l) for l in open(f)]; att += len(L)
+            try: stopped = {t for t, r in json.load(open(RUNS / tag / "stats.json"))["tasks"].items() if r.get("exception") == "Stop"}
+            except Exception: stopped = set()
+            unplanned += sum(1 for x in L if x.get("status") != "ok" or x.get("task") in stopped)      # failures and attempts of tasks cut by a stop (they are redone); a rerun's completed tasks are planned work
             d = done_ids(tag); a = per.setdefault(s["arm"], {"tp": 0, "req": 0, "c1": 0}); a["req"] += len(L); a["tp"] += len(d)
             times += [x["ts"] for x in L]
     rows = []; remaining = 0.0
