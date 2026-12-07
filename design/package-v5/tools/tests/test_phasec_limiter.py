@@ -21,7 +21,7 @@ class H(BaseHTTPRequestHandler):
             b = b'{"error": {"message": "boom"}}'; self.send_response(500); self.send_header("content-length", str(len(b))); self.end_headers(); self.wfile.write(b); return
         call = {"id": f"c{n}", "type": "function", "function": {"name": "supervisor__show_profile", "arguments": "{}"}}
         d = {"id": f"m{n}", "object": "chat.completion", "created": 0, "model": "m", "choices": [{"index": 0, "finish_reason": "tool_calls", "message": {"role": "assistant", "content": "", "tool_calls": [call]}}],
-             "usage": {"prompt_tokens": 5000, "completion_tokens": 20, "total_tokens": 5020, "prompt_tokens_details": {"cached_tokens": 4900}, "completion_tokens_details": {"reasoning_tokens": 0}}}
+             "usage": {"prompt_tokens": 5000, "completion_tokens": S.get("comp", 20), "total_tokens": 5020, "prompt_tokens_details": {"cached_tokens": 4900}, "completion_tokens_details": {"reasoning_tokens": 0}}}
         b = json.dumps(d).encode(); self.send_response(200)
         for k, v in S.get("hdr", {}).items(): self.send_header("x-ratelimit-model_per_key-" + k, str(v))
         self.send_response(200) if False else None; self.send_header("content-type", "application/json"); self.send_header("content-length", str(len(b))); self.end_headers(); self.wfile.write(b)
@@ -69,4 +69,8 @@ shutil.rmtree(SC + "/phase", ignore_errors=True); S.update(n=0, t=[], fail_at=No
 ps = [launch(f"lim-ad{i}", IDS[3 * i], pf) for i in range(2)]; [p.communicate(timeout=600) for p in ps]
 ts = sorted(S["t"]); gaps = [b - a for a, b in zip(ts, ts[1:])]
 check("after the first responses the limiter follows the route's lower limits: gap at least 3.1 s and one request in flight", len(ts) == 9 and min(gaps[1:]) >= 3.1 and S["max_inflight"] <= 2, f"n {len(ts)} gaps {[round(g, 1) for g in gaps]} max inflight {S['max_inflight']}")
+# a reply larger than the token window: the next request waits about a minute after its completion (token accounting by completion time)
+shutil.rmtree(SC + "/phase", ignore_errors=True); S.update(n=0, t=[], max_inflight=0, comp=5000, hdr={"limit-requests": 60, "limit-tokens": 4000, "limit-max_parallel_requests": 3}); pf = phase(request_ceiling=2, max_requests_per_min=60, max_parallel=3, aggregate_min_interval_s=0.5, out_tokens_per_min=4000)
+p = launch("lim-tok", IDS[0], pf); p.communicate(timeout=300); ts = sorted(S["t"])
+check("a 5,000-token reply makes the next send wait about a minute (token window by completion time)", len(ts) == 2 and ts[1] - ts[0] >= 55, f"{[round(x - ts[0], 1) for x in ts]}")
 print("ALL OK" if ok else "FAILURES"); sys.exit(0 if ok else 1)

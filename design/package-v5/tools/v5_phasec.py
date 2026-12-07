@@ -296,7 +296,7 @@ class PhaseLimiter:
         try:
             return json.load(open(self.statep))
         except Exception:
-            return {"issued": 0, "sends": [], "inflight": {}, "mean_out": 600.0}
+            return {"issued": 0, "sends": [], "outs": [], "inflight": {}, "mean_out": 600.0}
 
     def _save(self, st):
         tmp = self.statep.with_suffix(".tmp")
@@ -312,6 +312,7 @@ class PhaseLimiter:
                 t = now()
                 st["issued"] = max(st["issued"], ledger_requests())            # never trust a smaller counter than the ledgers
                 st["sends"] = [x for x in st["sends"] if t - x[0] < 60]
+                st["outs"] = [x for x in st.get("outs", []) if t - x[0] < 60]      # output tokens by COMPLETION time: the route counts a response when it arrives (2026-12-07: one 5,000-token reply exhausted a 4,000-token minute)
                 st["inflight"] = {k: v for k, v in st["inflight"].items() if t - v < args.timeout + 30}     # a crashed process frees its slot after the timeout
                 ceil = self.cfg["request_ceiling"]
                 if any(PHASE_STOP.parent.glob("STOP-*")):
@@ -330,8 +331,9 @@ class PhaseLimiter:
                     wait = max(wait, 60 - (t - st["sends"][0][0]) + 0.5)
                 if len(st["inflight"]) >= par:
                     wait = max(wait, 1.0)
-                if sum(x[1] for x in st["sends"]) + est_out > tok and st["sends"]:
-                    wait = max(wait, 60 - (t - st["sends"][0][0]) + 0.5)
+                used = sum(x[1] for x in st["outs"]) + est_out * len(st["inflight"])
+                if used + est_out > tok and (st["outs"] or st["inflight"]):
+                    wait = max(wait, (60 - (t - st["outs"][0][0]) + 0.5) if st["outs"] else 2.0)
                 if st["sends"]:      # gap: the configured spacing (times the resume multiplier) and 1.05 x 60/rpm, so that no sliding minute holds more than rpm sends
                     wait = max(wait, max(self.cfg["aggregate_min_interval_s"] * mult, 63.0 / rpm) - (t - max(x[0] for x in st["sends"])))
                 if wait <= 0:
@@ -354,9 +356,7 @@ class PhaseLimiter:
             st = self._load()
             st["inflight"].pop(rid, None)
             if completion is not None:
-                for x in st["sends"]:
-                    if x[2] == rid:
-                        x[1] = completion
+                st.setdefault("outs", []).append([now(), completion])
                 st["mean_out"] = 0.9 * st["mean_out"] + 0.1 * max(1, completion)
             self._save(st)
         finally:
