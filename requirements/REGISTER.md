@@ -258,5 +258,19 @@ Relations recorded: REQ-U1206-03 and REQ-U1206-08 sit beside INT-T-022 (estimati
 | REQ-U1206-50 | INT-T-124 par. 6 | user-decision | Apply the declared validity criteria throughout; preserve unsuccessful and inconclusive results; document consequential methodological changes before relying on later evidence. |
 | REQ-U1206-51 | INT-T-124 par. 7-8 | user-decision | No approval is needed for routine decisions inside the phase; escalate only consequential issues or decisions outside it; commercial expenditure and experiments outside E0 and E1a stay unauthorised. |
 
+### H.13 The human's decisions of 2026-12-07 after the Stage A results (INT-T-125, AUTH-075; class user-decision; pointers are paragraphs of `requirements/intake/2026-12-07-user-accept-stage-a-closure-next-phase-e4-e1b-challenge.md`)
+| id | source | class | requirement |
+|---|---|---|---|
+| REQ-U1207-01 | INT-T-125 par. 2 | user-decision | Operational closure of E0 and E1a accepted within their tested scope; the remaining scientific uncertainties are preserved and reopened only where they become consequential. |
+| REQ-U1207-02 | INT-T-125 par. 3 | user-decision | Next objective: whether the experimentally supported cache-preserving exposure architecture translates into a useful end-to-end agent mechanism with reduced total resource consumption and maintained task accuracy. |
+| REQ-U1207-03 | INT-T-125 par. 4 | user-decision | The human's hypothesis is that E4 and E1b (possibly with relevant parts of E2) come next; the lead challenges the ordering independently and determines the appropriate progression. |
+| REQ-U1207-04 | INT-T-125 par. 5 | user-decision | Establish how the message-based exposure differs from the A1 baseline and the other mechanisms already investigated, and what genuinely remains to be implemented, tested or contributed; do not assume novelty. |
+| REQ-U1207-05 | INT-T-125 par. 6 | user-decision | The lead owns the next design, implementation preparation, dependencies, comparators and evidence requirements; investigate jointly valid evidence across experiments. |
+| REQ-U1207-06 | INT-T-125 par. 7 | user-decision | Do not wait for supervisors where meaningful exploratory work can proceed; separate it from confirmatory work that needs a finalised accuracy standard or scope decision. |
+| REQ-U1207-07 | INT-T-125 par. 8 | user-decision | Plan around uncertain ScaDS availability after 2026-12-11 without weakening the scientific requirements. |
+| REQ-U1207-08 | INT-T-125 par. 9 | user-decision | Retrieve D6's commit f2481aa independently and reconcile it with Stage A; not a prerequisite. |
+| REQ-U1207-09 | INT-T-125 par. 10 | user-decision | Update the short supervisor discussion with the consequential Stage A findings and the proposed direction; do not reopen the roadmap. |
+| REQ-U1207-10 | INT-T-125 par. 11 | user-decision | Bring forward the next executable phase with proposed authorisation boundaries; preparation and implementation are authorised; further API execution and commercial expenditure are not. |
+
 ## Read this before using sections B-D
 The 2026-10-02 transcript is automatic speech recognition with garbled names; two records disagree on whether "each step saves tokens" is per step or collective; the brief and the candidate records mark illustrative examples (tier sizes, 100 to 60, 27B model, 50%) as examples, not requirements. See `evidence/CAVEATS.md` rows 5, 6, 13.

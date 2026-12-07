@@ -1,0 +1,35 @@
+Verbatim console output of the supplementary ScaDS requests (2026-12-06). Model and route names are public; the key and the key-identifier string that the 429 message contained are not reproduced (replaced by <redacted>). Only token counts were read from responses.
+
+== connectivity probe, run 1 (candidates: names containing GLM-5.3, DeepSeek-V4.1-Flash or MiniMax-M3) ==
+GET /models: 200 0.1s 15 models
+candidates: ['deepseek-ai/DeepSeek-V4.1-Flash']
+deepseek-ai/DeepSeek-V4.1-Flash: 200 0.4s prompt 36 completion 13
+
+== connectivity probe, run 2 (names containing GLM or MiniMax; GET /models only, no chat request sent) ==
+GET /models: 200 0.1s 15 models
+models: ['alias-vision', 'alias-image-generation', 'alias-stt', 'google/embeddinggemma-2', 'OmniVoice', 'tts-1-hd', 'openai/whisper-large-v3-turbo', 'black-forest-labs/FLUX.2-klein-4B', 'Qwen/Qwen3-Embedding-4B', 'Qwen/Qwen3-Reranker-4B', 'google/gemma-4-26B-A4B-it', 'alias-reasoning', 'openai/gpt-oss-120b', 'deepseek-ai/DeepSeek-V4.1-Flash', 'alias-ha']
+candidates: []
+
+== connectivity probe, run 3 (candidates: gpt-oss-120b, gemma-4-26B-A4B-it, alias-reasoning) ==
+GET /models: 200 0.1s 15 models
+candidates: ['openai/gpt-oss-120b', 'google/gemma-4-26B-A4B-it', 'alias-reasoning']
+openai/gpt-oss-120b: 200 0.2s prompt 73 completion 16
+google/gemma-4-26B-A4B-it: 200 0.2s prompt 19 completion 2
+alias-reasoning: 200 0.4s prompt 22 completion 16
+
+== cache test of tool-list edits, deepseek-ai/DeepSeek-V4.1-Flash (d6r4_scads_f2a_probe.py) ==
+--- replicate 1
+1 base (cold): status 200 prompt 4159 cached 0 miss None
+2 base again: status 200 prompt 4159 cached 4096 miss None
+3 append tool 21 at end: status 200 prompt 4316 cached 4096 miss None
+4 append again (same as 3): status 200 prompt 4316 cached 4288 miss None
+5 insert new tool at front: status 200 prompt 4316 cached 960 miss None
+6 edit tool 10 in place (middle): status 200 prompt 4160 cached 2560 miss None
+--- replicate 2
+1 base (cold): status 429 (litellm.RateLimitError: Rate limit exceeded for model_per_key: <redacted>)
+2 base again: status 429 (same message)
+3 append tool 21 at end: status 429 (same message)
+4 append again (same as 3): status 429 (same message)
+5 insert new tool at front: status 429 (same message)
+6 edit tool 10 in place (middle): status 429 (same message)
+(the message continued with a truncated limit description that the script cut at 150 characters; the limit headers were not read in this run)
