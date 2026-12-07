@@ -22,7 +22,9 @@ class H(BaseHTTPRequestHandler):
         call = {"id": f"c{n}", "type": "function", "function": {"name": "supervisor__show_profile", "arguments": "{}"}}
         d = {"id": f"m{n}", "object": "chat.completion", "created": 0, "model": "m", "choices": [{"index": 0, "finish_reason": "tool_calls", "message": {"role": "assistant", "content": "", "tool_calls": [call]}}],
              "usage": {"prompt_tokens": 5000, "completion_tokens": 20, "total_tokens": 5020, "prompt_tokens_details": {"cached_tokens": 4900}, "completion_tokens_details": {"reasoning_tokens": 0}}}
-        b = json.dumps(d).encode(); self.send_response(200); self.send_header("content-type", "application/json"); self.send_header("content-length", str(len(b))); self.end_headers(); self.wfile.write(b)
+        b = json.dumps(d).encode(); self.send_response(200)
+        for k, v in S.get("hdr", {}).items(): self.send_header("x-ratelimit-model_per_key-" + k, str(v))
+        self.send_response(200) if False else None; self.send_header("content-type", "application/json"); self.send_header("content-length", str(len(b))); self.end_headers(); self.wfile.write(b)
 
 
 srv = ThreadingHTTPServer(("127.0.0.1", 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start(); BASE = f"http://127.0.0.1:{srv.server_port}/v1"
@@ -62,4 +64,9 @@ p = launch("lim-retry", IDS[0], pf); o = p.communicate(timeout=300)
 led = [json.loads(l) for f in sorted(os.listdir(SC + "/phase")) if f.startswith("ledger-") for l in open(SC + "/phase/" + f)]; done = [x for x in led if x.get("kind") == "done"]
 st = json.load(open(SC + "/phase/limiter-state.json"))
 check("an HTTP 500 and AppWorld's retry are both counted: ledger done lines, server requests and the shared counter agree", len(done) == S["n"] == st["issued"] and any(x.get("http") == 500 for x in done), f"ledger {len(done)} server {S['n']} issued {st['issued']} {o[0][-200:]}")
+# adaptation: the route reports a lower limit than the phase file (limit-requests 20, parallel 1): the gap becomes 63/20 = 3.15 s and one request in flight, whatever the file says
+shutil.rmtree(SC + "/phase", ignore_errors=True); S.update(n=0, t=[], fail_at=None, max_inflight=0, hdr={"limit-requests": 20, "limit-tokens": 4000, "limit-max_parallel_requests": 1}); pf = phase(request_ceiling=9, max_requests_per_min=60, max_parallel=3, aggregate_min_interval_s=0.5)
+ps = [launch(f"lim-ad{i}", IDS[3 * i], pf) for i in range(2)]; [p.communicate(timeout=600) for p in ps]
+ts = sorted(S["t"]); gaps = [b - a for a, b in zip(ts, ts[1:])]
+check("after the first responses the limiter follows the route's lower limits: gap at least 3.1 s and one request in flight", len(ts) == 9 and min(gaps[1:]) >= 3.1 and S["max_inflight"] <= 2, f"n {len(ts)} gaps {[round(g, 1) for g in gaps]} max inflight {S['max_inflight']}")
 print("ALL OK" if ok else "FAILURES"); sys.exit(0 if ok else 1)

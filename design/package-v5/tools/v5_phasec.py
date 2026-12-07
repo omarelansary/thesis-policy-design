@@ -319,16 +319,21 @@ class PhaseLimiter:
                 if st["issued"] >= ceil:
                     raise Stop(f"the shared counter holds {st['issued']} attempts; the human's ceiling is {ceil}")
                 mult = float(st.get("spacing_mult", 1.0))
-                est_out = min(st["mean_out"], self.cfg["out_tokens_per_min"] / 2)
+                rpm, par, tok = float(self.cfg["max_requests_per_min"]), float(self.cfg["max_parallel"]), float(self.cfg["out_tokens_per_min"])
+                try:      # the route's own latest limits (response headers) can only tighten the human's phase file
+                    ob = json.load(open(self.statep.parent / "observed-limits.json")); rpm, par, tok = min(rpm, ob["limit_requests"]), min(par, ob["limit_parallel"]), min(tok, 0.9 * ob["limit_tokens"])
+                except Exception:
+                    pass
+                est_out = min(st["mean_out"], tok / 2)
                 wait = 0.0
-                if len(st["sends"]) >= self.cfg["max_requests_per_min"]:
+                if len(st["sends"]) >= rpm:
                     wait = max(wait, 60 - (t - st["sends"][0][0]) + 0.5)
-                if len(st["inflight"]) >= self.cfg["max_parallel"]:
+                if len(st["inflight"]) >= par:
                     wait = max(wait, 1.0)
-                if sum(x[1] for x in st["sends"]) + est_out > self.cfg["out_tokens_per_min"] and st["sends"]:
+                if sum(x[1] for x in st["sends"]) + est_out > tok and st["sends"]:
                     wait = max(wait, 60 - (t - st["sends"][0][0]) + 0.5)
-                if st["sends"]:
-                    wait = max(wait, self.cfg["aggregate_min_interval_s"] * mult - (t - max(x[0] for x in st["sends"])))
+                if st["sends"]:      # gap: the configured spacing (times the resume multiplier) and 1.05 x 60/rpm, so that no sliding minute holds more than rpm sends
+                    wait = max(wait, max(self.cfg["aggregate_min_interval_s"] * mult, 63.0 / rpm) - (t - max(x[0] for x in st["sends"])))
                 if wait <= 0:
                     st["issued"] += 1
                     st["sends"].append([t, est_out, rid])
@@ -630,6 +635,14 @@ if PHASE:      # record the rate-limit headers of the first responses (no extra 
             h = {k: v for k, v in resp.headers.items() if k.lower().startswith(("x-ratelimit", "retry-after", "x-litellm", "ratelimit"))}
             with open(PHASE_STOP.parent / f"headers-{args.tag}.jsonl", "a") as f:
                 f.write(json.dumps({"ts": utc(), "status": resp.status_code, "headers": h}) + "\n")
+        try:      # the route's own limits are dynamic (2026-12-07: 2 requests/min and 1 parallel for DeepSeek, 10 and 2 for gpt-oss, against 60 and 6, 20 and 4 on 2026-11-16): the limiter follows the latest observed values, never above the phase file
+            g = lambda k: float(resp.headers.get("x-ratelimit-model_per_key-" + k, "nan"))
+            o = {"limit_requests": g("limit-requests"), "limit_tokens": g("limit-tokens"), "limit_parallel": g("limit-max_parallel_requests"), "ts": utc()}
+            if all(v == v for k, v in o.items() if k != "ts"):
+                tmp = PHASE_STOP.parent / f"observed-limits.{os.getpid()}.tmp"
+                tmp.write_text(json.dumps(o)); os.replace(tmp, PHASE_STOP.parent / "observed-limits.json")
+        except Exception:
+            pass
     lmm.OpenAI = lambda **kw: _OpenAI(timeout=args.timeout, max_retries=0, http_client=httpx.Client(timeout=args.timeout, event_hooks={"response": [_hook]}), **kw)
 else:
     lmm.OpenAI = lambda **kw: _OpenAI(timeout=args.timeout, max_retries=0, **kw)     # no hidden SDK retries

@@ -31,10 +31,26 @@ def specs(mt):
 
 def cmd(mt, s, tag, ids):
     a = "ks" if s["arm"] == "x0" else s["arm"]
-    c = ["bash", os.environ.get("STAGEC_RUNNER") or str(PK / "tools/run_scripts/phasec_run.sh"), mt, "--tag", tag, "--arm", a, "--task-file", str(TASKS), "--min-interval", "8", "--ids", *ids]
+    c = ["bash", os.environ.get("STAGEC_RUNNER") or str(PK / "tools/run_scripts/phasec_run.sh"), mt, "--tag", tag, "--arm", a, "--task-file", str(TASKS), "--min-interval", os.environ.get("STAGEC_MIN_INTERVAL", "8"), "--ids", *ids]
     if s["arm"] == "x0": c += ["--size", "20"]
     if s["arm"] == "a1sp": c += ["--pad-file", str(WS / PAD)]
     return c
+
+
+def variants(tag): return [tag] + [f"{tag}-r{k}" for k in range(2, 7)]
+
+
+def done_all(tag):
+    out = set()
+    for v in variants(tag): out |= done_ids(v)
+    return out
+
+
+def next_tag(tag):
+    """The harness refuses an existing run folder, so every (re)start of a run uses the first unused tag: tag, tag-r2, tag-r3, ..."""
+    for v in variants(tag):
+        if not (RUNS / v).exists(): return v
+    return None
 
 
 def done_ids(tag):
@@ -56,7 +72,7 @@ def pdir(mt):
 
 def run(mt, which):
     cfg = phase_cfg(mt); n = int(cfg.get("max_processes", 3)); stop = pdir(mt) / ("STOP-" + "".join(ch if ch.isalnum() else "-" for ch in MODELS[mt][1]).replace("--", "-"))
-    q = [s for s in specs(mt) if which == "all" or (which == "c0") == (s["phase"] == "c0")]; lock = threading.Lock(); halt = {"why": None}; log = open(pdir(mt) / "driver.log", "a")
+    q = [s for s in specs(mt) if which == "all" or (which == "c0") == (s["phase"] == "c0")]; lock = threading.Lock(); halt = {"why": None}; pdir(mt).mkdir(parents=True, exist_ok=True); log = open(pdir(mt) / "driver.log", "a")
     def note(x):
         with lock: log.write(f"{datetime.datetime.utcnow().isoformat()}Z {x}\n"); log.flush(); print(x, flush=True)
     def worker():
@@ -64,9 +80,11 @@ def run(mt, which):
             with lock:
                 if halt["why"] or not q: return
                 s = q.pop(0)
-            for attempt, tag in enumerate((s["tag"], s["tag"] + "-r2")):
-                ids = [t for t in s["ids"] if t not in done_ids(s["tag"]) | done_ids(s["tag"] + "-r2")]
+            for attempt in range(2):
+                ids = [t for t in s["ids"] if t not in done_all(s["tag"])]
+                tag = next_tag(s["tag"])
                 if not ids: break
+                if tag is None: halt["why"] = f"{s['tag']}: no unused rerun tag left"; return
                 if halt["why"] or any(pdir(mt).glob("STOP-*")): halt["why"] = halt["why"] or "stop flag"; return
                 note(f"start {tag} arm {s['arm']} tasks {len(ids)}")
                 rc = subprocess.run(cmd(mt, s, tag, ids), capture_output=True, text=True).returncode
@@ -84,15 +102,15 @@ def status(mt):
     except Exception: pass
     ceil = cfg["request_ceiling"] if cfg else {"dsflash": 10700, "gptoss": 11200}[mt]; tot = {}; per = {}; att = 0; unplanned = 0; times = []
     for s in sp:
-        for tag in (s["tag"], s["tag"] + "-r2"):
+        for tag in variants(s["tag"]):
             f = RUNS / tag / "trace/calls.jsonl"
             if not f.exists(): continue
-            L = [json.loads(l) for l in open(f)]; att += len(L); unplanned += len(L) if tag.endswith("-r2") else sum(1 for x in L if x.get("status") != "ok")
+            L = [json.loads(l) for l in open(f)]; att += len(L); unplanned += len(L) if "-r" in tag[-4:] else sum(1 for x in L if x.get("status") != "ok")
             d = done_ids(tag); a = per.setdefault(s["arm"], {"tp": 0, "req": 0, "c1": 0}); a["req"] += len(L); a["tp"] += len(d)
             times += [x["ts"] for x in L]
     rows = []; remaining = 0.0
     for s in sp:
-        have = len(done_ids(s["tag"]) | done_ids(s["tag"] + "-r2")); miss = len(s["ids"]) - have
+        have = len(done_all(s["tag"])); miss = len(s["ids"]) - have
         r = per.get(s["arm"], {}); rate = (r["req"] / r["tp"]) if r.get("tp") else EST[s["arm"]]; remaining += max(0, miss) * rate
     planned = sum(len(s["ids"]) * EST[s["arm"]] for s in sp)
     print(f"{mt}: attempts so far {att}; planned base (estimates) {planned:.0f}; projected remaining {remaining:.0f}; projected total {att + remaining:.0f}; ceiling {ceil}; reserve {RESERVE[mt]}; unplanned attempts {unplanned} (stop rule: above {RESERVE[mt] // 2})")

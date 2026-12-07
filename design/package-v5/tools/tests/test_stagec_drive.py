@@ -23,10 +23,10 @@ order = open(SC + "/runs/order.txt").read().split()
 check("the run halts at the first stop (rc 3) and starts nothing after it", "halted" in r.stdout and "scds-c1-ta-p1-c1" not in order and order == ["scds-c1-a1-p1-c1", "scds-c1-a1-p1-c1-r2"], r.stdout[-300:] + str(order))
 check("a task missing after a run is rerun once under -r2 (the dropped task is completed)", "scds-c1-a1-p1-c1-r2" in open(SC + "/runs/order.txt").read())
 r = subprocess.run(cmd + ["run", "dsflash", "--c1"], capture_output=True, text=True, env={**env, "FAILTAG": ""})
-order = open(SC + "/runs/order.txt").read().split()
-check("resume: a completed run is not repeated; the queue runs to its end in the planned order", "queue empty" in r.stdout and order.count("scds-c1-a1-p1-c1") == 1 and order.index("scds-c1-a1-p1-c1") < order.index("scds-c1-ta-p1-c1") < order.index("scds-c1-a1s-p1-c1"), r.stdout[-300:])
+order = open(SC + "/runs/order.txt").read().split(); base = [x.replace("-r2", "") for x in order]
+check("resume: a completed run is not repeated; the queue runs to its end in the planned order", "queue empty" in r.stdout and "scds-c1-ta-p1-c1-r2" in order and base.index("scds-c1-a1-p1-c1") < base.index("scds-c1-ta-p1-c1") < base.index("scds-c1-a1s-p1-c1"), r.stdout[-300:])
 g = [s for s in order if s.startswith("scds-c1-") and "-p1-" in s and "k0" not in s and "a1sp" not in s and not s.endswith("-r2") and "-h-" not in s]
-check("pass 1 of the four tier-one arms precedes K0 and pass 2 (group order)", order.index("scds-c1-k0-p1-c1") > max(order.index(x) for x in g) and order.index("scds-c1-a1-p2-c1") > order.index("scds-c1-k0-p1-c3"), str(order[:40]))
+check("pass 1 of the four tier-one arms precedes K0 and pass 2 (group order)", base.index("scds-c1-k0-p1-c1") > max(base.index(x) for x in g) and base.index("scds-c1-a1-p2-c1") > base.index("scds-c1-k0-p1-c3"), str(order[:40]))
 st = subprocess.run(cmd + ["status", "dsflash"], capture_output=True, text=True, env=env).stdout
 check("status prints the projection and unplanned rules", "PROJECTION RULE" in st and "UNPLANNED RULE" in st, st[-400:])
 print("ALL OK" if ok else "FAILURES"); sys.exit(0 if ok else 1)

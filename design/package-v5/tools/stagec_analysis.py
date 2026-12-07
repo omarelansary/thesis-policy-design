@@ -18,7 +18,7 @@ def tags(m, arm, phase):
     out = []
     for p in (1, 2):
         for c in (0, 1, 2, 3):
-            for sfx in ("", "-r2"):
+            for sfx in ("", "-r2", "-r3", "-r4", "-r5", "-r6"):
                 t = f"sc{m}-{phase}-{arm}-p{p}-c{c}{sfx}"
                 if os.path.isdir(f"{RUNS}/{t}"): out.append((p, t))
     return out
