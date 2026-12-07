@@ -30,7 +30,7 @@ def check(name, cond, detail=""):
 
 
 def phase(**kw):
-    c = {"phase": True, "stage": "C", "model": "deepseek-ai/DeepSeek-V4.1-Flash", "base_url": BASE, "arms": ["a1", "ta"], "request_ceiling": 50, "min_interval_floor_s": 1, "max_processes": 3, "max_requests_per_min": 30, "max_parallel": 3, "out_tokens_per_min": 6000, "aggregate_min_interval_s": 0.5,
+    c = {"auth": "AUTH-076", "phase": True, "stage": "C", "model": "deepseek-ai/DeepSeek-V4.1-Flash", "base_url": BASE, "arms": ["a1", "ta"], "request_ceiling": 50, "min_interval_floor_s": 1, "max_processes": 3, "max_requests_per_min": 30, "max_parallel": 3, "out_tokens_per_min": 6000, "aggregate_min_interval_s": 0.5,
          "phase_dir": SC + "/phase", "expires": (datetime.date.today() + datetime.timedelta(days=3)).isoformat()}; c.update(kw)
     p = SC + "/phase.json"; json.dump(c, open(p, "w")); return p
 
@@ -64,4 +64,6 @@ n_after = STATE["n"]
 check("an HTTP 429 writes the stop flag, is not retried (exactly one request after the first success)", len(flags) == 1 and n_after == 2 and r.returncode != 0, f"flags {flags} n {n_after} rc {r.returncode} {r.stdout[-300:]}")
 STATE["mode"] = "ok"; r = run("gate-429b", "a1", phase())
 check("while the flag exists no request is sent", STATE["n"] == n_after and r.returncode != 0 and "stop flag" in (r.stdout + r.stderr), f"n {STATE['n']} {r.stdout[-300:]}")
+shutil.rmtree(SC + "/phase", ignore_errors=True); os.makedirs(SC + "/phase"); open(SC + "/phase/STOP-manual", "w").write("x"); STATE.update(n=0, mode="ok"); r = run("gate-manual", "a1", phase())
+check("a manual STOP-* file in the phase directory stops the run before any request", STATE["n"] == 0 and r.returncode != 0, f"n {STATE['n']} {r.stdout[-200:]}")
 print("ALL OK" if ok else "FAILURES"); sys.exit(0 if ok else 1)

@@ -106,7 +106,7 @@ if live:      # Stage C: a live run needs the human's phase authorisation file; 
         sys.exit(f"the phase authorisation file cannot be read ({type(e).__name__}); nothing was run")
     _c = PHASE_CFG
     _bad = []
-    if _c.get("phase") is not True or _c.get("stage") != "C": _bad.append("phase/stage")
+    if _c.get("phase") is not True or _c.get("stage") != "C" or _c.get("auth") != "AUTH-076": _bad.append("phase/stage/auth")
     if _c.get("model") != args.model: _bad.append("model")
     if not args.base or _c.get("base_url", "").rstrip("/") != args.base.rstrip("/"): _bad.append("base_url")
     if args.arm not in (_c.get("arms") or []): _bad.append("arm")
@@ -314,7 +314,7 @@ class PhaseLimiter:
                 st["sends"] = [x for x in st["sends"] if t - x[0] < 60]
                 st["inflight"] = {k: v for k, v in st["inflight"].items() if t - v < args.timeout + 30}     # a crashed process frees its slot after the timeout
                 ceil = self.cfg["request_ceiling"]
-                if PHASE_STOP.exists():
+                if any(PHASE_STOP.parent.glob("STOP-*")):
                     raise Stop(f"stop flag {PHASE_STOP.name} exists (a 429 on this model)")
                 if st["issued"] >= ceil:
                     raise Stop(f"the shared counter holds {st['issued']} attempts; the human's ceiling is {ceil}")
@@ -703,7 +703,7 @@ def _get(*a, **kw):
 
     def wrapped(**ckw):
         if PHASE:
-            if PHASE_STOP.exists():
+            if any(PHASE_STOP.parent.glob("STOP-*")):
                 raise Stop(f"stop flag {PHASE_STOP.name} exists (a 429 on this model): wait, then the lead removes the flag and resumes with doubled spacing")
             if ledger_requests() >= PHASE_CFG["request_ceiling"]:
                 raise Stop(f"the phase ledgers hold {ledger_requests()} requests; the human's ceiling is {PHASE_CFG['request_ceiling']}")

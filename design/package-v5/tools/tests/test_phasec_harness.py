@@ -12,9 +12,9 @@ def check(name, cond, detail=""):
 
 
 def run(tag, arm, *extra):
-    shutil.rmtree(f"{RUNS}/{tag}", ignore_errors=True)
+    shutil.rmtree(f"{RUNS}/{tag}", ignore_errors=True); LD = f"/tmp/claude-1000/s/323883559803/scratchpad/mockled-{tag}"; shutil.rmtree(LD, ignore_errors=True); LED = LD + "/ledger.jsonl"
     r = subprocess.run(["env", "-i", "PATH=" + os.environ["PATH"], "HOME=" + HOME, "SCADS_API_KEY=dummy", "SCADS_BASE_URL=http://mock.invalid", PY, "design/package-v5/tools/v5_phasec.py", "--tag", tag, "--arm", arm, "--mock",
-                        "--model", "deepseek-ai/DeepSeek-V4.1-Flash", "--price", "0.2,0.02,0.6", "--task-file", TASKS, "--ids", ID, *extra], capture_output=True, text=True, timeout=300)
+                        "--model", "deepseek-ai/DeepSeek-V4.1-Flash", "--price", "0.2,0.02,0.6", "--task-file", TASKS, "--ids", ID, "--ledger", LED, *extra], capture_output=True, text=True, timeout=300)
     d = f"{RUNS}/{tag}"; rows = [json.loads(l) for l in open(f"{d}/trace/calls.jsonl")] if os.path.exists(f"{d}/trace/calls.jsonl") else []
     st = json.load(open(f"{d}/stats.json")) if os.path.exists(f"{d}/stats.json") else {}
     ev = [json.loads(l) for l in open(f"{d}/events.jsonl")] if os.path.exists(f"{d}/events.jsonl") else []

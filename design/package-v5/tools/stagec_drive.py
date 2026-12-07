@@ -113,5 +113,19 @@ if __name__ == "__main__":
         for s in sp:
             e = len(s["ids"]) * EST[s["arm"]]; tot += e; print(f"group {s['group']} {s['tag']:28s} arm {s['arm']:5s} tasks {len(s['ids']):2d} est requests {e:6.0f}")
         c0 = sum(len(s["ids"]) * EST[s["arm"]] for s in sp if s["phase"] == "c0"); print(f"C0 {c0:.0f}; C1 {tot - c0:.0f}; base total {tot:.0f}; reserve {RESERVE[mt]}; ceiling {tot + RESERVE[mt]:.0f}")
+    elif c == "check":            # validates the human's two files without sending anything
+        bad = []; kf = os.path.expanduser("~/.e-probe/scads.key")
+        try: cfg = phase_cfg(mt)
+        except Exception as e: sys.exit(f"REFUSED: the phase file cannot be read ({type(e).__name__}); nothing was sent")
+        if not os.path.isfile(kf): bad.append("key file missing")
+        elif oct(os.stat(kf).st_mode & 0o777) not in ("0o600", "0o400"): bad.append("key file mode must be 600 or 400")
+        want = {"auth": "AUTH-076", "stage": "C", "phase": True, "model": MODELS[mt][1], "base_url": "https://llm.scads.ai/v1"}
+        bad += [f"{k} must be {v!r}" for k, v in want.items() if cfg.get(k) != v]
+        bad += [k for k in ("request_ceiling", "min_interval_floor_s", "max_processes", "max_requests_per_min", "max_parallel", "out_tokens_per_min", "aggregate_min_interval_s") if not isinstance(cfg.get(k), (int, float)) or cfg[k] <= 0]
+        bad += [f"arm {a} missing" for a in ("a1", "ta", "a1s", "a1sp", "ks", "k0", "h") if a not in cfg.get("arms", [])]
+        if str(cfg.get("expires", "")) < datetime.date.today().isoformat(): bad.append("expired")
+        if cfg.get("max_processes", 9) > 3: bad.append("max_processes above 3")
+        if bad: sys.exit("REFUSED: " + "; ".join(bad) + "; nothing was sent")
+        print(f"CHECK OK (no request sent): {MODELS[mt][1]}, ceiling {cfg['request_ceiling']}, {cfg['max_requests_per_min']}/min, parallel {cfg['max_parallel']}, {cfg['out_tokens_per_min']} output tokens/min, floor {cfg['min_interval_floor_s']} s, processes {cfg['max_processes']}, expires {cfg['expires']}")
     elif c == "run": run(mt, "all" if "--all" in sys.argv else "c0" if "--c0" in sys.argv else "c1")
     elif c == "status": status(mt)
