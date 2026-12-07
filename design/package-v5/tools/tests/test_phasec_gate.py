@@ -30,7 +30,7 @@ def check(name, cond, detail=""):
 
 
 def phase(**kw):
-    c = {"phase": True, "stage": "C", "model": "deepseek-ai/DeepSeek-V4.1-Flash", "base_url": BASE, "arms": ["a1", "ta"], "request_ceiling": 50, "min_interval_floor_s": 1, "max_processes": 3,
+    c = {"phase": True, "stage": "C", "model": "deepseek-ai/DeepSeek-V4.1-Flash", "base_url": BASE, "arms": ["a1", "ta"], "request_ceiling": 50, "min_interval_floor_s": 1, "max_processes": 3, "max_requests_per_min": 30, "max_parallel": 3, "out_tokens_per_min": 6000, "aggregate_min_interval_s": 0.5,
          "phase_dir": SC + "/phase", "expires": (datetime.date.today() + datetime.timedelta(days=3)).isoformat()}; c.update(kw)
     p = SC + "/phase.json"; json.dump(c, open(p, "w")); return p
 

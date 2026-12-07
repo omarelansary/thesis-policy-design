@@ -272,5 +272,16 @@ Relations recorded: REQ-U1206-03 and REQ-U1206-08 sit beside INT-T-022 (estimati
 | REQ-U1207-09 | INT-T-125 par. 10 | user-decision | Update the short supervisor discussion with the consequential Stage A findings and the proposed direction; do not reopen the roadmap. |
 | REQ-U1207-10 | INT-T-125 par. 11 | user-decision | Bring forward the next executable phase with proposed authorisation boundaries; preparation and implementation are authorised; further API execution and commercial expenditure are not. |
 
+### H.14 The human's approval of Stage C and the four considerations (INT-T-126, AUTH-076; class user-decision; pointers are paragraphs of `requirements/intake/2026-12-07-user-approve-stage-c-envelope-assess-four-considerations.md`)
+| id | source | class | requirement |
+|---|---|---|---|
+| REQ-U1207-11 | INT-T-126 par. 1 | user-decision | The scientific direction, the experimental coverage and the 21,900-attempt envelope of Stage C are approved, subject to verification of the available ScaDS quota. |
+| REQ-U1207-12 | INT-T-126 par. 2 | user-decision | The lead owns the remaining offline preparation, the execution safeguards, the experimental ordering and the interpretation. |
+| REQ-U1207-13 | INT-T-126 par. 3 | user-decision | Assess independently: (a) X0 does not isolate catalogue size alone; (b) subtracting predicted mechanical overhead does not isolate a purely behavioural effect; (c) six C0 tasks are weak evidence for excluding a model on accuracy; (d) verify aggregate request and rate-limit enforcement across concurrent processes, including internal retries, and reconcile the escalation threshold with the base grid. |
+| REQ-U1207-14 | INT-T-126 par. 4 | user-decision | The ultimate objective is an adaptive policy that selects or combines mechanisms by their strengths; Stage C must inform it and not only rank architectures by average performance; remaining investigations are preserved where their evidence is necessary. |
+| REQ-U1207-15 | INT-T-126 par. 5 | user-decision | Automatic progression from C0 to C1 when the independently justified validity, operational and resource requirements hold; if the quota cannot support the programme, bring forward the decision instead of silently narrowing the requirements. |
+| REQ-U1207-16 | INT-T-126 par. 6 | user-decision | Finalise the implementation and give the phase authorisation instructions; once the files exist, proceed autonomously within the boundaries. |
+| REQ-U1207-17 | INT-T-126 par. 7 | user-decision | Do not reopen the general roadmap or commission another broad review; commercial expenditure, confirmatory experiments and execution outside Stage C remain unauthorised. |
+
 ## Read this before using sections B-D
 The 2026-10-02 transcript is automatic speech recognition with garbled names; two records disagree on whether "each step saves tokens" is per step or collective; the brief and the candidate records mark illustrative examples (tier sizes, 100 to 60, 27B model, 50%) as examples, not requirements. See `evidence/CAVEATS.md` rows 5, 6, 13.

@@ -114,6 +114,8 @@ if live:      # Stage C: a live run needs the human's phase authorisation file; 
     if args.min_interval < float(_c.get("min_interval_floor_s", 1e9)): _bad.append("min_interval below the floor")
     if str(_c.get("expires", "")) < datetime.date.today().isoformat(): _bad.append("expired")
     if not _c.get("phase_dir"): _bad.append("phase_dir")
+    for _k in ("max_requests_per_min", "max_parallel", "out_tokens_per_min", "aggregate_min_interval_s"):
+        if not isinstance(_c.get(_k), (int, float)) or _c[_k] <= 0: _bad.append(_k)
     if args.max_calls > 800 or args.max_tokens > 16384: _bad.append("max_calls/max_tokens")
     if _bad:
         sys.exit("REFUSED by the phase gate: " + ", ".join(_bad) + "; nothing was run")
@@ -273,6 +275,91 @@ def _append(rec):
         f.write(json.dumps(rec) + "\n")
         f.flush()
         os.fsync(f.fileno())
+
+
+import fcntl
+
+
+class PhaseLimiter:
+    """Aggregate limiter shared by every process of one model (Stage C, AUTH-076): ceiling reservation, requests per minute, output tokens per minute, requests in flight and the minimum gap between any two sends, all under one file lock in the phase directory. Every attempt that reaches the wrapper (including AppWorld's own retries of a failed call) acquires first. Times are the harness clock now() (os.times based; shared by all processes of the machine; AppWorld freezes the wall clock inside a task)."""
+
+    def __init__(self, d, cfg):
+        self.lockp, self.statep, self.cfg = d / "limiter.lock", d / "limiter-state.json", cfg
+        self.held = None
+
+    def _locked(self):
+        f = open(self.lockp, "a+")
+        fcntl.flock(f, fcntl.LOCK_EX)
+        return f
+
+    def _load(self):
+        try:
+            return json.load(open(self.statep))
+        except Exception:
+            return {"issued": 0, "sends": [], "inflight": {}, "mean_out": 600.0}
+
+    def _save(self, st):
+        tmp = self.statep.with_suffix(".tmp")
+        tmp.write_text(json.dumps(st))
+        os.replace(tmp, self.statep)
+
+    def acquire(self, rid):
+        t_start = now()
+        while True:
+            f = self._locked()
+            try:
+                st = self._load()
+                t = now()
+                st["issued"] = max(st["issued"], ledger_requests())            # never trust a smaller counter than the ledgers
+                st["sends"] = [x for x in st["sends"] if t - x[0] < 60]
+                st["inflight"] = {k: v for k, v in st["inflight"].items() if t - v < args.timeout + 30}     # a crashed process frees its slot after the timeout
+                ceil = self.cfg["request_ceiling"]
+                if PHASE_STOP.exists():
+                    raise Stop(f"stop flag {PHASE_STOP.name} exists (a 429 on this model)")
+                if st["issued"] >= ceil:
+                    raise Stop(f"the shared counter holds {st['issued']} attempts; the human's ceiling is {ceil}")
+                mult = float(st.get("spacing_mult", 1.0))
+                est_out = min(st["mean_out"], self.cfg["out_tokens_per_min"] / 2)
+                wait = 0.0
+                if len(st["sends"]) >= self.cfg["max_requests_per_min"]:
+                    wait = max(wait, 60 - (t - st["sends"][0][0]) + 0.5)
+                if len(st["inflight"]) >= self.cfg["max_parallel"]:
+                    wait = max(wait, 1.0)
+                if sum(x[1] for x in st["sends"]) + est_out > self.cfg["out_tokens_per_min"] and st["sends"]:
+                    wait = max(wait, 60 - (t - st["sends"][0][0]) + 0.5)
+                if st["sends"]:
+                    wait = max(wait, self.cfg["aggregate_min_interval_s"] * mult - (t - max(x[0] for x in st["sends"])))
+                if wait <= 0:
+                    st["issued"] += 1
+                    st["sends"].append([t, est_out, rid])
+                    st["inflight"][rid] = t
+                    self._save(st)
+                    self.held = rid
+                    return
+                self._save(st)
+            finally:
+                f.close()
+            if now() - t_start > 1800:
+                raise Stop("the limiter could not admit a request within 30 minutes")
+            time.sleep(min(max(wait, 0.2), 5.0))
+
+    def release(self, rid, completion=None):
+        f = self._locked()
+        try:
+            st = self._load()
+            st["inflight"].pop(rid, None)
+            if completion is not None:
+                for x in st["sends"]:
+                    if x[2] == rid:
+                        x[1] = completion
+                st["mean_out"] = 0.9 * st["mean_out"] + 0.1 * max(1, completion)
+            self._save(st)
+        finally:
+            f.close()
+            self.held = None
+
+
+LIMITER = PhaseLimiter(PHASE_STOP.parent, PHASE_CFG) if PHASE else None
 
 
 def ledger_total():
@@ -533,7 +620,19 @@ class PilotReactAgent(SimplifiedReActCodeAgent):  # type: ignore[misc]
 
 
 _OpenAI = lmm.OpenAI
-lmm.OpenAI = lambda **kw: _OpenAI(timeout=args.timeout, max_retries=0, **kw)     # no hidden SDK retries
+if PHASE:      # record the rate-limit headers of the first responses (no extra request): C0's quota check
+    import httpx
+    _HDR = {"n": 0}
+
+    def _hook(resp):
+        if _HDR["n"] < 3:
+            _HDR["n"] += 1
+            h = {k: v for k, v in resp.headers.items() if k.lower().startswith(("x-ratelimit", "retry-after", "x-litellm", "ratelimit"))}
+            with open(PHASE_STOP.parent / f"headers-{args.tag}.jsonl", "a") as f:
+                f.write(json.dumps({"ts": utc(), "status": resp.status_code, "headers": h}) + "\n")
+    lmm.OpenAI = lambda **kw: _OpenAI(timeout=args.timeout, max_retries=0, http_client=httpx.Client(timeout=args.timeout, event_hooks={"response": [_hook]}), **kw)
+else:
+    lmm.OpenAI = lambda **kw: _OpenAI(timeout=args.timeout, max_retries=0, **kw)     # no hidden SDK retries
 _orig_get = lmm.get_raw_lm_caller
 
 
@@ -614,7 +713,7 @@ def _get(*a, **kw):
                 raise Stop(f"ledger ${total:.4f} plus reserve ${args.reserve} would pass the global cap ${args.global_cap}")
             if ledger_requests() >= args.max_requests_total:
                 raise Stop(f"the ScaDS ledger holds {ledger_requests()} requests; the cap is {args.max_requests_total} (AUTH-042)")
-        if not args.mock:                                   # pacing: at most one request every --min-interval seconds
+        if not args.mock and not PHASE:                     # pacing: at most one request every --min-interval seconds
             # AppWorld freezes the wall clock inside a task, so all pacing uses the harness clock now() (os.times based, not frozen); a frozen clock stalled the first attempt
             wait = args.min_interval - (now() - _LAST_SENT[0])
             if wait > 0 and _LAST_SENT[0] > 0:
@@ -661,10 +760,18 @@ def _get(*a, **kw):
         rec = {"task": CUR["task"], "run": args.tag, "arm": args.arm, "id": rid, "n_tools": ntools, "n_items": len(ckw.get("messages") or []),
                "tools_sha": hashlib.sha256(json.dumps(ckw.get("tools") or [], sort_keys=True).encode()).hexdigest()[:12],
                "prefix_sha": CUR.get("prefix_sha"), "ts": utc()}
+        if PHASE:                                       # the shared limiter: ceiling, requests/min, output tokens/min, parallel, spacing; per-process spacing as well
+            wait_ = args.min_interval - (now() - _LAST_SENT[0])
+            if wait_ > 0 and _LAST_SENT[0] > 0:
+                time.sleep(min(wait_, args.min_interval))
+            LIMITER.acquire(rid)
+            _LAST_SENT[0] = now()
         t0 = now()
         try:
             r = _mock_response(ckw) if args.mock else caller(**ckw)
         except Exception as e:
+            if PHASE:
+                LIMITER.release(rid, 0)
             code = getattr(e, "status_code", None)
             if code == 429 and PHASE:
                 ra = None
@@ -712,6 +819,8 @@ def _get(*a, **kw):
             spend = max(spend, est)
         _append({"kind": "done", "id": rid, "spend": round(spend, 8), "billed": billed if isinstance(billed, (int, float)) else None,
                  "computed": round(computed, 8), "anomaly": anomaly, "provider": prov, "gen": d.get("id"), "ts": utc()})
+        if PHASE:
+            LIMITER.release(rid, completion)
         CUR["task_spend"] += spend
         CUR["run_spend"] += spend
         CUR["calls"] += 1
