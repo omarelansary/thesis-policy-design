@@ -39,9 +39,11 @@ SURFACE_NOTE = ("Tool access in this session: the tools you can call directly ar
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--tag")
-ap.add_argument("--arm", choices=["k0", "a1", "ks", "ps", "a1m", "ca", "h", "ta"], help="h the staged hybrid (predictor, then A1's surface plus the predicted tools; AUTH-047); ca the benchmark's ReAct code agent (no tools declared); k0 all declared; a1 fixed surface; ks catalogue of --size (core + required + random distractors); ps benchmark predicted subset; a1m a1 + seeds from --memory-file")
+ap.add_argument("--arm", choices=["k0", "a1", "ks", "ps", "a1m", "ca", "h", "ta", "a1s", "a1sp"], help="h the staged hybrid (predictor, then A1's surface plus the predicted tools; AUTH-047); ca the benchmark's ReAct code agent (no tools declared); k0 all declared; a1 fixed surface; ks catalogue of --size (core + required + random distractors); ps benchmark predicted subset; a1m a1 + seeds from --memory-file")
 ap.add_argument("--size", type=int, default=0, help="ks only: declared tools in total")
 ap.add_argument("--dist-seed", type=int, default=20261111, help="ks only: constant of the per-task distractor permutation")
+ap.add_argument("--phase-auth", default=os.environ.get("E_PHASE_AUTH_FILE", ""), help="Stage C live runs: the human's phase authorisation file (JSON; see inputs/stagec/)")
+ap.add_argument("--pad-file", default="", help="a1sp only: JSON {task id: total number of declared non-core tools (needed plus distractors), at most 12}")
 ap.add_argument("--memory-file", default="", help="a1m only: JSON {task id: [seed tool names]} built by build_memory_seeds.py")
 ap.add_argument("--model")
 ap.add_argument("--base", default=os.environ.get("SCADS_BASE_URL", ""))
@@ -88,9 +90,40 @@ if args.surface_note and args.arm != "a1":
     sys.exit("--surface-note applies to a1 only; nothing was run")
 if args.arm == "ks" and args.size < 20:
     sys.exit("--size (at least 20) is required for ks; nothing was run")
+if args.arm == "a1sp" and not args.pad_file:
+    sys.exit("--pad-file is required for a1sp; nothing was run")
 if args.arm == "a1m" and not args.memory_file:
     sys.exit("--memory-file is required for a1m; nothing was run")
-if live:
+PHASE = False
+PHASE_CFG = {}
+PHASE_STOP = None
+if live:      # Stage C: a live run needs the human's phase authorisation file; the legacy caps of AUTH-042/044/072 (reference units, OpenRouter credit, a 2,400 request cap) do not apply to this copy
+    if not args.phase_auth:
+        sys.exit("a live run of the Phase C harness needs --phase-auth (or E_PHASE_AUTH_FILE): the human's phase authorisation file; nothing was run")
+    try:
+        PHASE_CFG = json.load(open(args.phase_auth))
+    except Exception as e:
+        sys.exit(f"the phase authorisation file cannot be read ({type(e).__name__}); nothing was run")
+    _c = PHASE_CFG
+    _bad = []
+    if _c.get("phase") is not True or _c.get("stage") != "C": _bad.append("phase/stage")
+    if _c.get("model") != args.model: _bad.append("model")
+    if not args.base or _c.get("base_url", "").rstrip("/") != args.base.rstrip("/"): _bad.append("base_url")
+    if args.arm not in (_c.get("arms") or []): _bad.append("arm")
+    if not isinstance(_c.get("request_ceiling"), int) or _c["request_ceiling"] < 1: _bad.append("request_ceiling")
+    if args.min_interval < float(_c.get("min_interval_floor_s", 1e9)): _bad.append("min_interval below the floor")
+    if str(_c.get("expires", "")) < datetime.date.today().isoformat(): _bad.append("expired")
+    if not _c.get("phase_dir"): _bad.append("phase_dir")
+    if args.max_calls > 800 or args.max_tokens > 16384: _bad.append("max_calls/max_tokens")
+    if _bad:
+        sys.exit("REFUSED by the phase gate: " + ", ".join(_bad) + "; nothing was run")
+    PHASE = True
+    _pd = pathlib.Path(_c["phase_dir"])
+    _pd = _pd if _pd.is_absolute() else WS / _pd
+    _pd.mkdir(parents=True, exist_ok=True)
+    args.ledger = str(_pd / f"ledger-{args.tag}.jsonl")
+    PHASE_STOP = _pd / ("STOP-" + re.sub(r"[^A-Za-z0-9]+", "-", args.model))      # a 429 on this model writes this flag; every process of the model refuses to send while it exists
+if live and False:
     if args.key_headroom < 0.10:
         sys.exit("--key-headroom must be at least 0.10; nothing was run")
     if args.min_interval < 6.0 or args.max_requests_total > 2400 or args.out_tokens_per_min > 8000:
@@ -111,6 +144,8 @@ if args.mock or args.dry_run:
     args.ledger = str(pathlib.Path(args.ledger).with_name("ledger-mock.jsonl"))
 LEDGER = pathlib.Path(args.ledger)
 LEDGER.parent.mkdir(parents=True, exist_ok=True)
+if PHASE and not LEDGER.exists():
+    LEDGER.write_text(json.dumps({"kind": "init", "note": "Stage C phase ledger"}) + "\n")
 if (args.mock or args.dry_run) and not LEDGER.exists():
     LEDGER.write_text(json.dumps({"kind": "init", "note": "mock ledger (offline runs only)"}) + "\n")
 
@@ -260,7 +295,7 @@ def ledger_total():
         except Exception:
             raise Stop(f"ledger line {n} is unreadable; stopping rather than guessing the spend") from None
     total = sum(done.values()) + sum(e for i, e in pend.items() if i not in done)
-    if live:      # cross-check against the traces of live runs: never trust a smaller ledger
+    if live and not PHASE:      # cross-check against the traces of live runs: never trust a smaller ledger
         tr = 0.0
         for p in (PILOT / RUNS_DIR).glob("*/trace/calls.jsonl"):
             meta = p.parent.parent / "run-meta.json"
@@ -280,9 +315,10 @@ def ledger_total():
 
 
 def ledger_requests():
-    """Number of requests recorded in the ScaDS ledger (done lines): the request cap of AUTH-042 counts them."""
+    """Number of requests recorded in the ScaDS ledger (done lines): the request cap of AUTH-042 counts them. In phase mode: every ledger in the phase directory (the human's ceiling counts all processes of the model)."""
     n = 0
-    for l in open(LEDGER):
+    files = sorted(pathlib.Path(LEDGER).parent.glob("ledger-*.jsonl")) if PHASE else [LEDGER]
+    for l in (l for f in files for l in open(f)):
         try:
             if json.loads(l).get("kind") == "done":
                 n += 1
@@ -295,10 +331,12 @@ _LAST_SENT = [0.0]
 _OUT_WIN = []                                              # (time, completion tokens) of the last minute
 CUR = {"task": None, "task_spend": 0.0, "run_spend": 0.0, "calls": 0, "fail_streak": 0, "surface": None, "called": [], "queries": [],
        "declared": None, "appended": [], "mock_step": 0, "last_prompt": 80000, "events": 0, "gaps": []}
-BASE_USAGE = json.load(open(BASELINE))["usage"] if live else None
+BASE_USAGE = json.load(open(BASELINE))["usage"] if (live and not PHASE) else None
 
 
 def provider_check(label):
+    if PHASE:
+        return None
     c = credit()
     spent = c["usage"] - BASE_USAGE
     if spent + args.reserve > args.global_cap:
@@ -327,6 +365,7 @@ def event(rec):
 
 
 MEMORY = json.load(open(args.memory_file)) if args.arm == "a1m" else {}
+PAD = json.load(open(args.pad_file)) if args.arm == "a1sp" else {}
 
 
 @Agent.register("v5_pilot_function_calling")
@@ -385,7 +424,14 @@ class PilotAgent(SimplifiedFunctionCallingAgent):  # type: ignore[misc]
             return [], usage, status
         else:
             self._cleaned_by_name = {d["function"]["name"]: d for d in cleaned}
-            seeds = [n for n in (MEMORY.get(CUR["task"], []) if args.arm == "a1m" else []) if n in names and n not in core][:12]
+            if args.arm in ("a1s", "a1sp"):      # Stage C factorial: A1's surface plus the task's NEEDED non-core tools declared up front (a1s); a1sp pads them with distractors (per-task permutation as in ks) to the padded size
+                need = sorted(n for n in NEED[CUR["task"]] if n in names and n not in core)
+                total = max(len(need), min(12, int(PAD[CUR["task"]]))) if args.arm == "a1sp" else len(need)
+                rest = sorted(n for n in names if n not in core and n not in need)
+                random.Random(hashlib.sha256(f"{args.dist_seed}|{CUR['task']}".encode()).hexdigest()).shuffle(rest)
+                seeds = (need + rest)[:min(12, total)] if args.arm == "a1sp" else need[:12]
+            else:
+                seeds = [n for n in (MEMORY.get(CUR["task"], []) if args.arm == "a1m" else []) if n in names and n not in core][:12]
             self.surface = FS.FixedSurface(cleaned, core + seeds, None, k=args.k, search_name=SEARCH, call_name=CALL)
             self.functions = self.surface.tools()
             self.surface.assert_request_tools(self.functions)
@@ -557,11 +603,17 @@ def _get(*a, **kw):
     caller = _orig_get(*a, **kw)
 
     def wrapped(**ckw):
-        total = ledger_total()
-        if total + args.reserve > args.global_cap:
-            raise Stop(f"ledger ${total:.4f} plus reserve ${args.reserve} would pass the global cap ${args.global_cap}")
-        if ledger_requests() >= args.max_requests_total:
-            raise Stop(f"the ScaDS ledger holds {ledger_requests()} requests; the cap is {args.max_requests_total} (AUTH-042)")
+        if PHASE:
+            if PHASE_STOP.exists():
+                raise Stop(f"stop flag {PHASE_STOP.name} exists (a 429 on this model): wait, then the lead removes the flag and resumes with doubled spacing")
+            if ledger_requests() >= PHASE_CFG["request_ceiling"]:
+                raise Stop(f"the phase ledgers hold {ledger_requests()} requests; the human's ceiling is {PHASE_CFG['request_ceiling']}")
+        else:
+            total = ledger_total()
+            if total + args.reserve > args.global_cap:
+                raise Stop(f"ledger ${total:.4f} plus reserve ${args.reserve} would pass the global cap ${args.global_cap}")
+            if ledger_requests() >= args.max_requests_total:
+                raise Stop(f"the ScaDS ledger holds {ledger_requests()} requests; the cap is {args.max_requests_total} (AUTH-042)")
         if not args.mock:                                   # pacing: at most one request every --min-interval seconds
             # AppWorld freezes the wall clock inside a task, so all pacing uses the harness clock now() (os.times based, not frozen); a frozen clock stalled the first attempt
             wait = args.min_interval - (now() - _LAST_SENT[0])
@@ -586,7 +638,7 @@ def _get(*a, **kw):
             want = 0                              # no tool block at all: the agent writes code
         elif args.arm == "ta":
             want = 17 + len(CUR["appended"])
-        elif args.arm == "a1m":
+        elif args.arm in ("a1m", "a1s", "a1sp"):
             want = 17 + len(CUR["seeds"]) if CUR["declared"] is not None else 17
         elif args.arm == "h":                    # the predictor call carries no tools; the agent's calls carry core + predicted + the two wrappers
             want = 0 if CUR["declared"] is None else 17 + len(CUR["seeds"])
@@ -614,6 +666,13 @@ def _get(*a, **kw):
             r = _mock_response(ckw) if args.mock else caller(**ckw)
         except Exception as e:
             code = getattr(e, "status_code", None)
+            if code == 429 and PHASE:
+                ra = None
+                try: ra = e.response.headers.get("retry-after")
+                except Exception: pass
+                PHASE_STOP.write_text(json.dumps({"ts": utc(), "task": CUR["task"], "retry_after": ra}) + "\n")
+                _append({"kind": "done", "id": rid, "spend": 0.0, "failed": type(e).__name__, "http": 429, "retry_after": ra, "ts": utc()})
+                raise Stop(f"HTTP 429 on {args.model}: stop flag written; no retry (AUTH rule: wait at least max(Retry-After, 120 s), resume once at doubled spacing)") from None
             if code == 429 and not args.mock:
                 time.sleep(70)                              # the rate-limit window is one minute
             _append({"kind": "done", "id": rid, "spend": round(est if code not in (400, 401, 402, 403) else 0.0, 6), "failed": type(e).__name__,
@@ -769,7 +828,7 @@ with AppWorld.initializer(update_defaults=True, experiment_name=exp, **agent.app
         rec.update(steps=agent.step_number, seconds=round(now() - t0, 1), calls=CUR["calls"] - c0, spend=round(CUR["run_spend"] - s0, 6),
                    declared=CUR["declared"], tool_calls_total=len(called), needed=len(NEED[tid]), terminated=terminated,
                    called_names=sorted(set(called)), needed_names=sorted(NEED[tid]))
-        if args.arm in ("ks", "ps", "a1m", "h"):
+        if args.arm in ("ks", "ps", "a1m", "h", "a1s", "a1sp"):
             dn = set(CUR["declared_names"])
             rec.update(declared_needed=len(NEED[tid] & dn), declared_non_core=len([n for n in dn if not is_core(n)]), seeds=list(CUR["seeds"]),
                        seeds_called=len(set(CUR["seeds"]) & set(called)), seeds_needed=len(set(CUR["seeds"]) & NEED[tid]))
@@ -810,7 +869,7 @@ for t_ in done:
 (RUN / "evaluation.json").write_text(json.dumps(ev, indent=1, default=str))
 stats["finished"] = utc()
 stats["spend"] = round(CUR["run_spend"], 6)
-if live:
+if live and not PHASE:
     try:
         c = credit()
         stats["provider_usage_at_end"] = c["usage"]

@@ -11,10 +11,10 @@ def check(name, cond, detail=""):
     print(("PASS " if cond else "FAIL ") + name + ("" if cond else "  " + detail)); ok = ok and cond
 
 
-def run(tag, arm):
+def run(tag, arm, *extra):
     shutil.rmtree(f"{RUNS}/{tag}", ignore_errors=True)
     r = subprocess.run(["env", "-i", "PATH=" + os.environ["PATH"], "HOME=" + HOME, "SCADS_API_KEY=dummy", "SCADS_BASE_URL=http://mock.invalid", PY, "design/package-v5/tools/v5_phasec.py", "--tag", tag, "--arm", arm, "--mock",
-                        "--model", "deepseek-ai/DeepSeek-V4.1-Flash", "--price", "0.2,0.02,0.6", "--task-file", TASKS, "--ids", ID], capture_output=True, text=True, timeout=300)
+                        "--model", "deepseek-ai/DeepSeek-V4.1-Flash", "--price", "0.2,0.02,0.6", "--task-file", TASKS, "--ids", ID, *extra], capture_output=True, text=True, timeout=300)
     d = f"{RUNS}/{tag}"; rows = [json.loads(l) for l in open(f"{d}/trace/calls.jsonl")] if os.path.exists(f"{d}/trace/calls.jsonl") else []
     st = json.load(open(f"{d}/stats.json")) if os.path.exists(f"{d}/stats.json") else {}
     ev = [json.loads(l) for l in open(f"{d}/events.jsonl")] if os.path.exists(f"{d}/events.jsonl") else []
@@ -28,4 +28,14 @@ check("ta: three definitions appended, and a native call of an appended tool is 
 check("ta: the array changed exactly once, after the search (two distinct tools hashes), as intended", len({x["tools_sha"] for x in rows}) == 2, str([x["tools_sha"] for x in rows]))
 r, rows, st, ev = run("mock-c-a1", "a1"); nt = [x["n_tools"] for x in rows]
 check("a1 in the copy is unchanged: a constant array of 17 tools", r.returncode == 0 and set(nt) == {17}, str(nt))
+
+r, rows, st, ev = run("mock-c-a1s", "a1s"); nt = [x["n_tools"] for x in rows]; rec = next(iter(st.get("tasks", {}).values()), {})
+check("a1s: A1's surface plus exactly the needed non-core tools declared (seeds all needed), constant array", r.returncode == 0 and len(set(nt)) == 1 and nt[0] == 17 + len(rec.get("seeds", [])) and rec.get("seeds_needed") == len(rec.get("seeds", [])) > 0, f"{nt} {rec.get('seeds')} {r.stderr[-200:]}")
+json.dump({ID: 9}, open("/tmp/claude-1000/s/323883559803/scratchpad/pad-test.json", "w"))
+r, rows, st, ev = run("mock-c-a1sp", "a1sp", "--pad-file", "/tmp/claude-1000/s/323883559803/scratchpad/pad-test.json"); nt = [x["n_tools"] for x in rows]; rec = next(iter(st.get("tasks", {}).values()), {})
+check("a1sp: padded to 9 non-core tools declared (needed first, then distractors), constant array", r.returncode == 0 and len(set(nt)) == 1 and nt[0] == 17 + 9 and len(rec.get("seeds", [])) == 9 and rec.get("seeds_needed", 0) >= 1, f"{nt} {len(rec.get('seeds', []))} {r.stderr[-200:]}")
+r, rows, st, ev = run("mock-c-x0", "ks", "--size", "20"); nt = [x["n_tools"] for x in rows]
+check("x0 = ks size 20: 20 tools declared on every request, no search tool", r.returncode == 0 and set(nt) == {20}, f"{nt} {r.stderr[-200:]}")
+r, rows, st, ev = run("mock-c-k0", "k0"); nt = [x["n_tools"] for x in rows]
+check("k0 in the copy: 469 tools declared on every request", r.returncode == 0 and set(nt) == {469}, f"{nt} {r.stderr[-200:]}")
 print("ALL OK" if ok else "FAILURES"); sys.exit(0 if ok else 1)
