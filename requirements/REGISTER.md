@@ -283,5 +283,12 @@ Relations recorded: REQ-U1206-03 and REQ-U1206-08 sit beside INT-T-022 (estimati
 | REQ-U1207-16 | INT-T-126 par. 6 | user-decision | Finalise the implementation and give the phase authorisation instructions; once the files exist, proceed autonomously within the boundaries. |
 | REQ-U1207-17 | INT-T-126 par. 7 | user-decision | Do not reopen the general roadmap or commission another broad review; commercial expenditure, confirmatory experiments and execution outside Stage C remain unauthorised. |
 
+### H.15 The human's go for Stage C (INT-T-127, AUTH-076; class user-decision)
+| id | source | class | requirement |
+|---|---|---|---|
+| REQ-U1207-18 | INT-T-127 par. 1-2 | user-decision | The phase files are made and checked; proceed with Stage C; the lead owns execution, analysis and routine scientific decisions within the approved boundaries. |
+| REQ-U1207-19 | INT-T-127 par. 3 | user-decision | Resolve independently: M2 formula versus implementation; observable versus oracle features in the adaptive-policy headroom; K0 context refusals versus the C0 gate. |
+| REQ-U1207-20 | INT-T-127 par. 4-5 | user-decision | No further general review or approval cycle; apply the standing principles; escalate only consequential scientific, resource or authorization decisions. |
+
 ## Read this before using sections B-D
 The 2026-10-02 transcript is automatic speech recognition with garbled names; two records disagree on whether "each step saves tokens" is per step or collective; the brief and the candidate records mark illustrative examples (tier sizes, 100 to 60, 27B model, 50%) as examples, not requirements. See `evidence/CAVEATS.md` rows 5, 6, 13.

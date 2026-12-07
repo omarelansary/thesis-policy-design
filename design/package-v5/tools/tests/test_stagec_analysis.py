@@ -1,7 +1,7 @@
 """Offline test of tools/stagec_analysis.py on SYNTHETIC run folders (no real data, no request): the two-way decomposition multiplies back to the observed ratio, labels are attached, the C0 report runs."""
 import json, os, shutil, subprocess, sys
 SC = "/tmp/claude-1000/s/323883559803/scratchpad/ana-test"; shutil.rmtree(SC, ignore_errors=True); RUNS = SC + "/runs"; os.makedirs(RUNS)
-tasks = [f"s{s}_{i}" for s in range(3) for i in (1, 2)]
+tasks = json.load(open("design/package-v5/inputs/main/MAIN-TASKS.json"))["tasks"][:9]
 
 
 def mk(tag, arm, grow, n_extra=0, ok=True):
@@ -36,8 +36,9 @@ for v in o2.values(): p2 *= v
 check("order 1 factors multiply back to the observed TA/A1 ratio", abs(p1 - ob) < 0.01, f"{p1} vs {ob}")
 check("order 2 factors multiply back to the observed TA/A1 ratio", abs(p2 - ob) < 0.01, f"{p2} vs {ob}")
 check("the layout contrast carries its label and the size contrast is the only one marked as such", any(c["contrast"] == "ta vs a1" and "layout" in c["label"] for c in o["contrasts"]), str([c["contrast"] for c in o["contrasts"]]))
-check("TA append events observed (two per task-pass) and cached share after an append below 0.05 here", dec["TA_append_events"]["n"] == 24 and dec["TA_append_events"]["share_below_0.05"] == 1.0, str(dec.get("TA_append_events")))
+check("TA append events observed (two per task-pass) and cached share after an append below 0.05 here", dec["TA_append_events"]["n"] == 36 and dec["TA_append_events"]["share_below_0.05"] == 1.0, str(dec.get("TA_append_events")))
 check("P2 is scored for gpt-oss", "P2_cached_share_after_append_below_0.05" in o["predictions_scored"])
 r = subprocess.run([sys.executable, "-I", "design/package-v5/tools/stagec_analysis.py", "c0", "gptoss"], capture_output=True, text=True, env=env)
 check("c0 report runs and evaluates the gate", "C0 gate" in r.stdout and "PASS" in r.stdout, r.stdout[-500:] + r.stderr[-300:])
+check("the deployable selector check exists, uses observable features only and carries the oracle-derived warning", "selector_deployable_check_leave_one_scenario_out" in o and "ORACLE-derived" in o["selector_deployable_check_leave_one_scenario_out"]["note"], str(list(o)))
 print("ALL OK" if ok else "FAILURES"); sys.exit(0 if ok else 1)

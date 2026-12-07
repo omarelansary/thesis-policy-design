@@ -77,7 +77,7 @@ ap.add_argument("--funds", action="store_true", help="print the account balance 
 ap.add_argument("--dry-run", action="store_true")
 ap.add_argument("--mock", action="store_true")
 ap.add_argument("--mock-fault", default="none", choices=["none", "cost_missing", "cost_zero", "cost_negative", "cost_string", "usage_missing",
-                                                          "http_402", "http_400", "http_400_big", "timeout_always", "other_provider", "no_provider", "ntools"])
+                                                          "http_402", "http_400", "http_400_big", "http_400_ctx", "timeout_always", "other_provider", "no_provider", "ntools"])
 args = ap.parse_args()
 
 # ---- validation before anything is created
@@ -652,6 +652,10 @@ def _mock_response(ckw):
         e = RuntimeError("bad request")
         e.status_code = 400
         raise e
+    if f == "http_400_ctx":                      # Stage C: a context-length refusal at the first request of every task (expected for K0 on gpt-oss)
+        e = RuntimeError("Error code: 400 - This model's maximum context length is 131072 tokens. However, your request has 140000 input tokens. Please reduce the length of the input")
+        e.status_code = 400
+        raise e
     if f == "http_400_big" and st >= 3:           # A0 amendment test: the route refuses after the task's prompt grew to 150,000 tokens
         e = RuntimeError("bad request (simulated context refusal)")
         e.status_code = 400
@@ -787,8 +791,10 @@ def _get(*a, **kw):
             rec.update(status="error", error=type(e).__name__, http=code, latency_s=round(now() - t0, 2), prompt=0, cached=0, completion=0)
             with open(RUN / "trace" / "calls.jsonl", "a") as f:
                 f.write(json.dumps(rec) + "\n")
-            if code == 400 and not CUR.get("refused_prev") and (CUR.get("task_prompt") or 0) >= 100000:
-                raise TaskRefused(f"HTTP 400 after the task's prompt had grown to {CUR['task_prompt']} tokens") from None
+            _msg = (str(e) + " " + str(getattr(e, "body", ""))).lower()
+            _ctx = code == 400 and any(k in _msg for k in ("context length", "context_length", "maximum context", "too many tokens", "input is too long", "prompt is too long", "reduce the length"))
+            if code == 400 and (_ctx or (not CUR.get("refused_prev") and (CUR.get("task_prompt") or 0) >= 100000)):      # a context-length refusal is a result of the arm (counted as a failed task), never a stop of the model
+                raise TaskRefused(f"HTTP 400 ({'context-length message' if _ctx else 'after the prompt had grown'}), task prompt {CUR['task_prompt']} tokens") from None
             if code in (400, 401, 402, 403):
                 raise Stop(f"endpoint refused with HTTP {code}") from None
             CUR["fail_streak"] += 1

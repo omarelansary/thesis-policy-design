@@ -38,4 +38,8 @@ r, rows, st, ev = run("mock-c-x0", "ks", "--size", "20"); nt = [x["n_tools"] for
 check("x0 = ks size 20: 20 tools declared on every request, no search tool", r.returncode == 0 and set(nt) == {20}, f"{nt} {r.stderr[-200:]}")
 r, rows, st, ev = run("mock-c-k0", "k0"); nt = [x["n_tools"] for x in rows]
 check("k0 in the copy: 469 tools declared on every request", r.returncode == 0 and set(nt) == {469}, f"{nt} {r.stderr[-200:]}")
+shutil.rmtree(f"{RUNS}/mock-c-ctx", ignore_errors=True)
+r, rows, st, ev = run("mock-c-ctx", "a1", "--mock-fault", "http_400_ctx", "--ids", *json.load(open(TASKS))["tasks"][:3])
+tk = st.get("tasks", {})
+check("a context-length 400 on three consecutive tasks is counted as three refused tasks, not a stop of the run", r.returncode == 0 and len(tk) == 3 and all(x.get("terminated") == "refused_400" for x in tk.values()) and not st.get("stopped"), f"rc {r.returncode} {list(tk.values())[:1]} {r.stdout[-200:]}")
 print("ALL OK" if ok else "FAILURES"); sys.exit(0 if ok else 1)

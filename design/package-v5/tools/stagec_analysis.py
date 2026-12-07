@@ -107,7 +107,7 @@ def summ(d, mt):
     return {"task_passes": n, "success": f"{sum(x['success'] for x in rs)}/{n}", "requests_per_tp": round(req / n, 2), "cached_share": round(C / P, 3) if P else None, "bill_ref_per_tp": round(sum(bill(x["ok"]) for x in rs) / n, 0),
             "searches_per_tp": round(sum(x["rec"].get("searches", 0) or 0 for x in rs) / n, 2), "steps_per_tp": round(sum(x["rec"].get("steps", 0) or 0 for x in rs) / n, 2),
             "friction_per_tp": round(sum(sum((x["rec"].get("surface") or {}).get(k, 0) for k in ("unknown_calls", "bad_args", "executor_errors", "undiscovered_calls")) for x in rs) / n, 2),
-            "harness_exceptions": sum(1 for x in rs if x["rec"].get("exception")), "refused_or_capped": sum(1 for x in rs if str(x["rec"].get("terminated", "")) not in ("completed_called", "completed", "")),
+            "harness_exceptions": sum(1 for x in rs if x["rec"].get("exception") and not x["rec"].get("refused_400")), "context_refusals": sum(1 for x in rs if x["rec"].get("refused_400")), "refused_or_capped": sum(1 for x in rs if str(x["rec"].get("terminated", "")) not in ("completed_called", "completed", "")),
             "out_tokens_per_tp": round(sum(y["completion"] for x in rs for y in x["ok"]) / n, 0)}
 
 
@@ -117,9 +117,9 @@ def c0(mt):
     for arm in ARMS:
         d = load(mt, arm, "c0"); s = summ(d, mt)
         if not s: print(f"  {arm}: no data"); allok = False; continue
-        ex = s["harness_exceptions"]; done = s["task_passes"] - ex
+        ex = s["harness_exceptions"] + (0 if arm == "k0" else s["context_refusals"]); done = s["task_passes"] - ex      # a context refusal is a result for K0 and an operational problem for every other arm
         gate = done >= 4
-        print(f"  {arm}: {json.dumps(s)}  | completed without harness exception {done}/{s['task_passes']} -> {'ok' if gate else 'FAILS (needs at least 4 of 6)'}")
+        print(f"  {arm}: {json.dumps(s)}  | completed without harness exception{'' if arm == 'k0' else ' or refusal'} {done}/{s['task_passes']} -> {('not gated: context refusals are a result of K0 (M3)' if arm == 'k0' else ('ok' if gate else 'FAILS (needs at least 4 of 6)'))}")
         if arm not in ("k0",): allok = allok and gate
     hp = f"{RUNS}/../../../inputs/stagec"; print("  K0 on gpt-oss: context refusals are a result, not a gate (M3)")
     print("  rate-limit headers: see phase directory headers-*.jsonl (absent = unknown)")
@@ -137,6 +137,11 @@ def c1(mt, out=None):
         e = {"contrast": f"{x} vs {y}", "label": lab, "bill": {}, "accuracy": acc_pair(A, Bm)}
         for r in SWEEP: e["bill"][f"r={r}"] = pair_stats(A, Bm, lambda t, r=r: bill(t["ok"], r))
         e["bill"]["ref_cold_first"] = pair_stats(A, Bm, lambda t: bill(t["ok"], R_REF, cold_first=True)); rep["contrasts"].append(e)
+        if "k0" in (x, y):       # K0 refusals (context length) count as failed tasks in the headline above; this second view keeps only the tasks K0 completed without a refusal, so a model comparison is not driven by refusals alone
+            K = A if x == "k0" else Bm; keep = {k for k, v in K.items() if not v["rec"].get("refused_400")}
+            A2 = {k: v for k, v in A.items() if k in keep}; B2 = {k: v for k, v in Bm.items() if k in keep}
+            rep["contrasts"].append({"contrast": f"{x} vs {y} (K0 tasks completed without a context refusal only)", "label": lab + " [subset: selection by K0's own refusals; report beside the full contrast, never instead]", "k0_refusals": len(K) - len(keep), "k0_task_passes": len(K),
+                                     "bill": {f"r={r}": pair_stats(A2, B2, lambda t, r=r: bill(t["ok"], r)) for r in SWEEP}, "accuracy": acc_pair(A2, B2)})
     # S and F per arm: pass-to-pass bill spread and flips
     sf = {}
     for a in ARMS:
@@ -170,6 +175,12 @@ def c1(mt, out=None):
         if o: pr["P1_TA_over_A1_at_reference_weights_(predicted 1.19 to 1.22; 1.00 at equal prices)"] = {"ref": o["bill"]["r=0.08"]["ratio"] if o["bill"].get("r=0.08") else None, "equal": o["bill"]["r=1.0"]["ratio"] if o["bill"].get("r=1.0") else None}
     if mt == "gptoss" and T and rep.get("decomposition_TA_vs_A1", {}).get("TA_append_events"): pr["P2_cached_share_after_append_below_0.05"] = rep["decomposition_TA_vs_A1"]["TA_append_events"]["share_below_0.05"]
     rep["predictions_scored"] = pr
+    # decision-time features (observable from the task text before any request) versus oracle-derived ones (M6; REQ INT-T-127)
+    APPS = ("spotify", "venmo", "amazon", "gmail", "phone", "simple note", "simplenote", "splitwise", "todoist", "file system", "file_system")
+    def feats(tid):
+        try: ins = json.load(open(os.path.expanduser("~/r3-work/aw-root/data/tasks/" + tid + "/specs.json")))["instruction"].lower()
+        except Exception: return None
+        return {"n_words": len(ins.split()), "n_apps_named": sum(1 for a in set(x.replace(" ", "").replace("_", "") for x in APPS) if a in ins.replace(" ", "").replace("_", "")) or 0}
     # selector headroom (oracle upper bound, exploratory; M6)
     arms_present = [a for a in ARMS if data[a] and a != "k0"]; per = collections.defaultdict(dict)
     for a in arms_present:
@@ -181,6 +192,23 @@ def c1(mt, out=None):
         orc_b = orc_s = 0.0; single = {a: [sum(per[t][a][1] for t in tasks), sum(per[t][a][0] for t in tasks)] for a in arms_present}
         for t in tasks:
             best = max(per[t][a][0] for a in arms_present); a = min((a for a in arms_present if per[t][a][0] == best), key=lambda a: per[t][a][1]); orc_b += per[t][a][1]; orc_s += per[t][a][0]
+        grp = {t: feats(t) for t in tasks}
+        if all(grp.values()):
+            g = lambda t: "apps>=2" if grp[t]["n_apps_named"] >= 2 else "apps<=1"; scen = lambda t: t.split("_")[0]
+            def pick(train, key):
+                best = None
+                for a in arms_present:
+                    ss = sum(per[t][a][0] for t in train) / len(train); bb = sum(per[t][a][1] for t in train) / len(train)
+                    best = (ss, -bb, a) if best is None or (round(ss, 6), -bb) > (round(best[0], 6), best[1]) else best
+                return best[2]
+            lo = {"bill": 0.0, "succ": 0.0}; lo_single = {"bill": 0.0, "succ": 0.0}; picks = collections.Counter()
+            for sc_ in sorted({scen(t) for t in tasks}):
+                test = [t for t in tasks if scen(t) == sc_]; train = [t for t in tasks if scen(t) != sc_]; one = pick(train, None)
+                for t in test:
+                    tr = [u for u in train if g(u) == g(t)] or train; a = pick(tr, None); picks[(g(t), a)] += 1
+                    lo["bill"] += per[t][a][1]; lo["succ"] += per[t][a][0]; lo_single["bill"] += per[t][one][1]; lo_single["succ"] += per[t][one][0]
+            rep["selector_deployable_check_leave_one_scenario_out"] = {"features_used (observable before any request)": ["instruction mentions two or more apps (keyword count)"], "tasks": len(tasks), "selector": {k: round(v, 2) for k, v in lo.items()}, "single_best_arm_chosen_the_same_way": {k: round(v, 2) for k, v in lo_single.items()}, "arm_picks_by_group": {f"{k[0]}:{k[1]}": v for k, v in picks.items()},
+                "note": "decision-time features only; the needed-tool count, needed apps and the outcomes are ORACLE-derived and are never used here; 57 tasks, 19 scenarios: hypothesis generation, no policy"}
         rep["selector_headroom_ORACLE_UPPER_BOUND_not_achievable"] = {"tasks": len(tasks), "oracle_bill": round(orc_b, 0), "oracle_successes": round(orc_s, 2), "single_arm_bill_and_successes": {a: [round(v[0], 0), round(v[1], 2)] for a, v in single.items()}, "note": "uses outcomes; hypothesis generation only; no policy, threshold or margin is chosen"}
     open(out or "/dev/stdout", "w").write(json.dumps(rep, indent=1) + "\n")
 
