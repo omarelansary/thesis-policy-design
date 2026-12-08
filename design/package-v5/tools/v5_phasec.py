@@ -323,6 +323,9 @@ class PhaseLimiter:
                 rpm, par, tok = float(self.cfg["max_requests_per_min"]), float(self.cfg["max_parallel"]), float(self.cfg["out_tokens_per_min"])
                 try:      # the route's own latest limits (response headers) can only tighten the human's phase file
                     ob = json.load(open(self.statep.parent / "observed-limits.json")); rpm, par, tok = min(rpm, ob["limit_requests"]), min(par, ob["limit_parallel"]), min(tok, 0.9 * ob["limit_tokens"])
+                    # 2026-12-08: a third 429 (retry-after 5 s, not 60 s) came at below the counted request limit with the shared key: keep headroom below the observed limits (tightening only)
+                    if rpm >= 4: rpm = 0.7 * rpm
+                    par = max(1.0, par - 1.0)
                 except Exception:
                     pass
                 est_out = min(st["mean_out"], tok / 2)
