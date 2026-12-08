@@ -1,0 +1,5 @@
+# 2026-12-08 ~17:35 UTC: liveness probe ordered by the human ("go make a probe and test them", INT-T-128)
+- One request per model through `tools/stagec_probe.py` (outside the harness; key file and phase file only; ledgers `phase-*/ledger-probe-*.jsonl`, counted against the ceilings: 2 attempts). **No stop flag was cleared; the driver was not restarted.**
+- DeepSeek-V4.1-Flash: HTTP 200, reply "OK", 0.32 s. gpt-oss-120b: HTTP 200, reply "OK", 0.37 s. Both models are served.
+- Observed limits [O]: **DeepSeek 2 requests/min, 1 parallel, 20,000 tokens/min** (it was 6, 2, 40,000 at 22:57 yesterday and 2, 1, 20,000 at the first minute: the limit moves). gpt-oss 10 requests/min, 2 parallel, 4,000 tokens/min.
+- [I] At 2 requests/min and one process, the remaining DeepSeek base (about 6,600 requests) takes about 55 h against about 78 h to the end of 2026-12-11 (margin 23 h minus 6 h required, if the limit does not fall again); the limiter already follows the observed limit. gpt-oss about 26 to 30 h at 5 to 6 requests/min.
