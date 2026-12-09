@@ -349,8 +349,8 @@ class PhaseLimiter:
                 self._save(st)
             finally:
                 f.close()
-            if now() - t_start > 1800:
-                raise Stop("the limiter could not admit a request within 30 minutes")
+            if now() - t_start > 6 * 3600:      # 2026-12-09: with one request in flight (observed parallel limit 2, minus one) a waiting process can be passed over for 30+ minutes by the others; this is an operational wait, not a stop reason
+                raise Stop("the limiter could not admit a request within 6 hours")
             time.sleep(min(max(wait, 0.2), 5.0))
 
     def release(self, rid, completion=None):

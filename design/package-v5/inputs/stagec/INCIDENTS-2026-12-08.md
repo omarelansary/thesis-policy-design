@@ -12,3 +12,10 @@
 - [O] Observed limits at the stop: 6 requests/min, 2 parallel, 40,000 tokens/min; our sends in the 60 s before: about 5 (limiter allows about 5.7). [I] Both 429s since the 22:57 one carry `retry-after` 5, the first-minute one 60: these look like a concurrency or burst limit on the shared key rather than the per-minute count; other users' load is invisible from here [U].
 - Tightening made (AUTH-076 allows tightening only; tests pass: limiter, gate, harness, driver): the limiter keeps 70% of the observed request limit when it is at least 4/min and one fewer than the observed parallel limit (at least 1). At 6 and 2: 4.2/min, 1 in flight. Remaining about 6,150 requests: about 24 to 29 h against about 69 h to the end of 2026-12-11.
 - Attempts so far 1,320 of 10,700; projection and unplanned rules ok (48 of 900).
+
+## 2026-12-08 21:27 UTC: DeepSeek resumed again on the human's word ("can you resume ... continue deepseek")
+- Flag removed; driver restarted with the new headroom (70% of observed requests/min, parallel minus one). gpt-oss stays held.
+
+## 2026-12-09 05:52 UTC: A1-S process timed out in the limiter (operational defect, not a quota event); driver restarted
+- 21:27 to 05:47: 984 attempts (2,304 counted), no 429, no stop flag. At 02:41 `scds-c1-a1s-p1-c3` stopped at task 10 ("the limiter could not admit a request within 30 minutes"): with one request in flight (observed parallel limit 2 minus one) the other two arm processes were served first for 30 minutes. The driver halted only when the others finished (05:47). Chunk 2 pass 1 of A1, TA, A1-S, X0 done; A1-S chunk 3 has 9 of 18 tasks.
+- Fix: the admission wait limit is 6 hours (was 30 minutes); limiter tests ALL OK. Driver restarted 05:53 (A1-S 9 remaining tasks, A1 and X0 chunk 3). Throughput was 2.0 requests/min (latency-bound at one in flight): about 5,750 requests remain, about 48 h at 2/min against about 66 h to the end of 2026-12-11 (margin 18 h, 6 h required). If it falls under 6 h the lead reports (options then: parallel 2 again, or a narrower pass 2; the decision would be the human's).
