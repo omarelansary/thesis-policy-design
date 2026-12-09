@@ -638,6 +638,12 @@ if PHASE:      # record the rate-limit headers of the first responses (no extra 
             h = {k: v for k, v in resp.headers.items() if k.lower().startswith(("x-ratelimit", "retry-after", "x-litellm", "ratelimit"))}
             with open(PHASE_STOP.parent / f"headers-{args.tag}.jsonl", "a") as f:
                 f.write(json.dumps({"ts": utc(), "status": resp.status_code, "headers": h}) + "\n")
+        try:      # one compact line per response (2026-12-09): is the limit lower in working hours? limits and remaining counters with the time, every response, 429s included
+            hh = resp.headers; pre = "x-ratelimit-model_per_key-"
+            with open(PHASE_STOP.parent / "limits-series.jsonl", "a") as f:
+                f.write(json.dumps({"ts": utc(), "st": resp.status_code, "lim": [hh.get(pre + "limit-requests"), hh.get(pre + "limit-max_parallel_requests"), hh.get(pre + "limit-tokens")], "rem": [hh.get(pre + "remaining-requests"), hh.get(pre + "remaining-max_parallel_requests"), hh.get(pre + "remaining-tokens")], "ra": hh.get("retry-after")}) + "\n")
+        except Exception:
+            pass
         try:      # the route's own limits are dynamic (2026-12-07: 2 requests/min and 1 parallel for DeepSeek, 10 and 2 for gpt-oss, against 60 and 6, 20 and 4 on 2026-11-16): the limiter follows the latest observed values, never above the phase file
             g = lambda k: float(resp.headers.get("x-ratelimit-model_per_key-" + k, "nan"))
             o = {"limit_requests": g("limit-requests"), "limit_tokens": g("limit-tokens"), "limit_parallel": g("limit-max_parallel_requests"), "ts": utc()}
