@@ -40,3 +40,6 @@
 
 ## 2026-12-09 16:32 and 16:35 UTC: two single-request probes of DeepSeek, both HTTP 429 (human: "we may try now")
 - Probe 1 at 16:32, probe 2 at 16:34 (after the 60 s `retry-after`): both `Rate limit exceeded for model_per_key ... Limit type: requests`, no limit headers. Ledgers `phase-dsflash/ledger-probe-dsflash-*.jsonl` (2 attempts counted). Nothing else of ours had been sent for 5 hours. [I] The key's DeepSeek request window is exhausted by other traffic, or the limit is currently very low; not under our control. Driver not restarted (three processes would only add refused attempts); stop flag still in place.
+
+## 2026-12-09 18:11 UTC: gpt-oss probe (human: "check gpt oss"): HTTP 200
+- One request, reply "OK", 0.39 s; limits 10 requests/min, 2 parallel, 4,000 tokens/min (unchanged since 12-07). Ledger `phase-gptoss/ledger-probe-gptoss-*.jsonl` (1 attempt). gpt-oss stop flag still in place; not restarted (needs "resume gpt-oss").
