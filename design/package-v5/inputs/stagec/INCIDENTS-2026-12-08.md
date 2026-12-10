@@ -54,3 +54,7 @@
 
 ## 2026-12-10 13:56 UTC: DeepSeek probe (human: "try probing deepseek"): HTTP 429
 - One request, `Rate limit exceeded for model_per_key ... Limit type: requests`, `retry-after` 60, no limit headers; 1 attempt counted. DeepSeek stays held (stop flag in place); driver not restarted. gpt-oss phase file edited by the human (20 requests/min, 8,000 output tokens/min, aggregate 2.5 s); `check gptoss` CHECK OK (the human's command needed the model argument); applies at the next process start.
+
+## 2026-12-10 14:00 UTC: gpt-oss C1 progress and the binding constraint
+- Attempts 2,137 of 11,200 after 5.5 h (4.2 requests/min). The route's gpt-oss limits were 40 requests, 6 parallel, 16,000 tokens at 05:44 UTC and are back to 10, 2, 4,000 at 13:56 UTC (`limits-series.jsonl`): two samples, same direction as the working-hours report. Measured C1 requests per task-pass: A1 25.2, A1-S 20.9, TA 19.9, X0 13.4 (C0: K0 19.3, H 13.2, A1-SP 12.7).
+- [I] Time, not the ceiling, now binds: about 34 h remain to the end of 2026-12-11; at 4.2/min that is about 8,600 requests. Value order needs about 8,700 more for pass 1 of A1/TA/A1-S/X0 (about 3,050 left), K0 (about 1,100) and pass 2 of the four (about 4,500): total about 10,800, inside the ceiling but at the edge of the time. **A1-SP and H (pass 1 and 2, about 2,200 requests) will not fit on gpt-oss and are reported as unmet evidence requirements unless the route's limits rise again.** Recommendation: do not raise the ceiling (it would not help); no change to the order.
