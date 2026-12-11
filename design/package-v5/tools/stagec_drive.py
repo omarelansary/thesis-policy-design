@@ -37,7 +37,7 @@ def cmd(mt, s, tag, ids):
     return c
 
 
-def variants(tag): return [tag] + [f"{tag}-r{k}" for k in range(2, 7)]
+def variants(tag): return [tag] + [f"{tag}-r{k}" for k in range(2, 31)]
 
 
 def done_all(tag):
