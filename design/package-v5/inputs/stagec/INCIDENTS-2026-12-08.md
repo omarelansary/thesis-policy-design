@@ -70,3 +70,8 @@
 
 ## 2026-12-11 08:04 UTC: DeepSeek probe after the human's status-page report ("DeepSeek: 1 request at a time and 2 per minute per key")
 - One request: HTTP 429 (`model_per_key`, requests, `retry-after` 60). Two probes in 10 minutes (07:55, 08:04) both refused with nothing else of ours sent. [I] A published limit of 2 requests/min and 1 in flight per key (the lowest values seen, 12-07 and 12-08 afternoon) on a key that other users share leaves a window that is mostly occupied: our single request is admitted only when nobody else sent in the minute. Even a full share would allow about 1,900 requests in the 16 hours left (plan: about 5,800 remaining): DeepSeek's C1 cannot be completed in the window under that limit; the completed part is reported and the rest listed as unmet evidence requirements (per arm and pass in the results note). The stop flag remains.
+
+## 2026-12-11 08:05 UTC: gpt-oss resumed on the human's word ("resume gpt-oss")
+- Flag removed; driver restarted (`run gptoss --c1`) in value order (pass 1 remainder of A1 and TA, K0, then pass 2). Ceiling unchanged at 11,200 for now (the +2,300 question is open, needed after about 5,000 more attempts). The phase file's higher caps (20/min, 8,000 tokens/min) apply; the limiter follows the observed 10/min, 2 parallel, 4,000 tokens/min with headroom. DeepSeek stays held.
+
+## 2026-12-11 08:34 UTC: DeepSeek probe (human order): HTTP 429 again (third refusal today: 07:55, 08:04, 08:34); flag stays; 1 attempt counted.
