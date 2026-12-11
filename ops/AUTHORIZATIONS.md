@@ -1095,3 +1095,6 @@ Lead's record (not the human's words): preparation and implementation only; exec
 
 Lead's record (not the human's words): the limits in the row are the lead's reading; the human may widen or narrow them.
 
+
+## AUTH-076 amendment 1 (2026-12-11, INT-T-130, human's typed message)
+The human (a) allows the lead to raise the gpt-oss request ceiling without paying from DeepSeek's allocation (no amount stated; the lead set **14,000**, from 11,200, in the human's phase file; the aggregate of the two ceilings is then 24,700 against the 21,900 first approved, by this grant); (b) asks for an automated watcher: probe DeepSeek every 30 minutes, save the probes to a file, restart the work by itself when a probe passes and report it, for both models. Implemented as `tools/stagec_watch.py` (guards: no restart of a finished model, within 20 attempts of the ceiling, after three quick failures without a stop flag, or after the expiry; every probe and restart is counted through the ledgers). Everything else in AUTH-076 stands (two models, the route, no expenditure, expiry end of 2026-12-11, no push). Verbatim: `requirements/intake/2026-12-11-user-raise-gptoss-ceiling-automate-probing-and-restart.md`.
