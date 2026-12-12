@@ -1,0 +1,1022 @@
+{
+ "model": "gptoss",
+ "arms": {
+  "a1": {
+   "task_passes": 70,
+   "success": "23/70",
+   "requests_per_tp": 27.79,
+   "cached_share": 0.933,
+   "bill_ref_per_tp": 62563.0,
+   "searches_per_tp": 4.59,
+   "steps_per_tp": 28.79,
+   "friction_per_tp": 0.21,
+   "harness_exceptions": 0,
+   "context_refusals": 0,
+   "refused_or_capped": 11,
+   "out_tokens_per_tp": 4889.0
+  },
+  "ta": {
+   "task_passes": 78,
+   "success": "27/78",
+   "requests_per_tp": 24.64,
+   "cached_share": 0.864,
+   "bill_ref_per_tp": 72549.0,
+   "searches_per_tp": 4.29,
+   "steps_per_tp": 25.64,
+   "friction_per_tp": 0.65,
+   "harness_exceptions": 0,
+   "context_refusals": 0,
+   "refused_or_capped": 12,
+   "out_tokens_per_tp": 4661.0
+  },
+  "a1s": {
+   "task_passes": 96,
+   "success": "48/96",
+   "requests_per_tp": 22.27,
+   "cached_share": 0.936,
+   "bill_ref_per_tp": 49154.0,
+   "searches_per_tp": 0.16,
+   "steps_per_tp": 23.27,
+   "friction_per_tp": 0.01,
+   "harness_exceptions": 0,
+   "context_refusals": 0,
+   "refused_or_capped": 15,
+   "out_tokens_per_tp": 4046.0
+  },
+  "x0": {
+   "task_passes": 96,
+   "success": "46/96",
+   "requests_per_tp": 22.88,
+   "cached_share": 0.937,
+   "bill_ref_per_tp": 52112.0,
+   "searches_per_tp": 0.0,
+   "steps_per_tp": 23.88,
+   "friction_per_tp": 0.0,
+   "harness_exceptions": 0,
+   "context_refusals": 0,
+   "refused_or_capped": 17,
+   "out_tokens_per_tp": 4531.0
+  },
+  "k0": {
+   "task_passes": 57,
+   "success": "24/57",
+   "requests_per_tp": 25.12,
+   "cached_share": 0.972,
+   "bill_ref_per_tp": 154336.0,
+   "searches_per_tp": 0.0,
+   "steps_per_tp": 26.12,
+   "friction_per_tp": 0.0,
+   "harness_exceptions": 0,
+   "context_refusals": 0,
+   "refused_or_capped": 11,
+   "out_tokens_per_tp": 4945.0
+  }
+ },
+ "contrasts": [
+  {
+   "contrast": "ta vs a1",
+   "label": "layout only (QC1, QC2)",
+   "bill": {
+    "r=0.025": {
+     "n_matched": 70,
+     "ratio": 1.295,
+     "boot95": [
+      1.042,
+      1.598
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      0.476,
+      2.735
+     ]
+    },
+    "r=0.05": {
+     "n_matched": 70,
+     "ratio": 1.237,
+     "boot95": [
+      1.001,
+      1.518
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      0.435,
+      2.489
+     ]
+    },
+    "r=0.08": {
+     "n_matched": 70,
+     "ratio": 1.185,
+     "boot95": [
+      0.962,
+      1.453
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      0.398,
+      2.269
+     ]
+    },
+    "r=0.1": {
+     "n_matched": 70,
+     "ratio": 1.157,
+     "boot95": [
+      0.937,
+      1.412
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      0.377,
+      2.155
+     ]
+    },
+    "r=0.25": {
+     "n_matched": 70,
+     "ratio": 1.041,
+     "boot95": [
+      0.839,
+      1.271
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      0.287,
+      2.058
+     ]
+    },
+    "r=0.5": {
+     "n_matched": 70,
+     "ratio": 0.967,
+     "boot95": [
+      0.767,
+      1.195
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      0.227,
+      2.035
+     ]
+    },
+    "r=1.0": {
+     "n_matched": 70,
+     "ratio": 0.917,
+     "boot95": [
+      0.715,
+      1.144
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      0.185,
+      2.02
+     ]
+    },
+    "ref_cold_first": {
+     "n_matched": 70,
+     "ratio": 1.187,
+     "boot95": [
+      0.969,
+      1.449
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      0.401,
+      2.253
+     ]
+    }
+   },
+   "accuracy": {
+    "n": 70,
+    "acc_a": 0.343,
+    "acc_b": 0.329,
+    "diff": 0.014,
+    "boot95": [
+     -0.121,
+     0.157
+    ],
+    "vs_margins": {
+     "0.05": "diff above -margin",
+     "0.075": "diff above -margin",
+     "0.1": "diff above -margin"
+    }
+   }
+  },
+  {
+   "contrast": "a1s vs a1",
+   "label": "information: needed tools declared, discovery unnecessary, search present",
+   "bill": {
+    "r=0.025": {
+     "n_matched": 70,
+     "ratio": 0.824,
+     "boot95": [
+      0.701,
+      0.967
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      0.359,
+      1.861
+     ]
+    },
+    "r=0.05": {
+     "n_matched": 70,
+     "ratio": 0.823,
+     "boot95": [
+      0.696,
+      0.965
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      0.354,
+      1.879
+     ]
+    },
+    "r=0.08": {
+     "n_matched": 70,
+     "ratio": 0.822,
+     "boot95": [
+      0.694,
+      0.963
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      0.35,
+      1.894
+     ]
+    },
+    "r=0.1": {
+     "n_matched": 70,
+     "ratio": 0.822,
+     "boot95": [
+      0.693,
+      0.965
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      0.348,
+      1.902
+     ]
+    },
+    "r=0.25": {
+     "n_matched": 70,
+     "ratio": 0.82,
+     "boot95": [
+      0.68,
+      0.969
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      0.338,
+      1.932
+     ]
+    },
+    "r=0.5": {
+     "n_matched": 70,
+     "ratio": 0.819,
+     "boot95": [
+      0.67,
+      0.975
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      0.33,
+      1.949
+     ]
+    },
+    "r=1.0": {
+     "n_matched": 70,
+     "ratio": 0.818,
+     "boot95": [
+      0.662,
+      0.976
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      0.325,
+      1.96
+     ]
+    },
+    "ref_cold_first": {
+     "n_matched": 70,
+     "ratio": 0.816,
+     "boot95": [
+      0.69,
+      0.954
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      0.353,
+      1.872
+     ]
+    }
+   },
+   "accuracy": {
+    "n": 70,
+    "acc_a": 0.5,
+    "acc_b": 0.329,
+    "diff": 0.171,
+    "boot95": [
+     0.032,
+     0.31
+    ],
+    "vs_margins": {
+     "0.05": "diff above -margin",
+     "0.075": "diff above -margin",
+     "0.1": "diff above -margin"
+    }
+   }
+  },
+  {
+   "contrast": "x0 vs a1",
+   "label": "CEILING REFERENCE (oracle-informed small surface; mixed; not a size contrast, not a target)",
+   "bill": {
+    "r=0.025": {
+     "n_matched": 70,
+     "ratio": 0.872,
+     "boot95": [
+      0.759,
+      0.981
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      0.391,
+      1.536
+     ]
+    },
+    "r=0.05": {
+     "n_matched": 70,
+     "ratio": 0.871,
+     "boot95": [
+      0.756,
+      0.992
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      0.384,
+      1.67
+     ]
+    },
+    "r=0.08": {
+     "n_matched": 70,
+     "ratio": 0.871,
+     "boot95": [
+      0.747,
+      1.003
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      0.377,
+      1.783
+     ]
+    },
+    "r=0.1": {
+     "n_matched": 70,
+     "ratio": 0.87,
+     "boot95": [
+      0.742,
+      1.008
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      0.373,
+      1.84
+     ]
+    },
+    "r=0.25": {
+     "n_matched": 70,
+     "ratio": 0.868,
+     "boot95": [
+      0.717,
+      1.036
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      0.355,
+      2.064
+     ]
+    },
+    "r=0.5": {
+     "n_matched": 70,
+     "ratio": 0.867,
+     "boot95": [
+      0.694,
+      1.055
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      0.342,
+      2.191
+     ]
+    },
+    "r=1.0": {
+     "n_matched": 70,
+     "ratio": 0.866,
+     "boot95": [
+      0.678,
+      1.069
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      0.333,
+      2.273
+     ]
+    },
+    "ref_cold_first": {
+     "n_matched": 70,
+     "ratio": 0.864,
+     "boot95": [
+      0.741,
+      0.995
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      0.378,
+      1.79
+     ]
+    }
+   },
+   "accuracy": {
+    "n": 70,
+    "acc_a": 0.5,
+    "acc_b": 0.329,
+    "diff": 0.171,
+    "boot95": [
+     0.059,
+     0.282
+    ],
+    "vs_margins": {
+     "0.05": "diff above -margin",
+     "0.075": "diff above -margin",
+     "0.1": "diff above -margin"
+    }
+   }
+  },
+  {
+   "contrast": "k0 vs a1",
+   "label": "price-region contrast (size, information and discovery together; pass 1 only)",
+   "bill": {
+    "r=0.025": {
+     "n_matched": 57,
+     "ratio": 1.779,
+     "boot95": [
+      1.513,
+      2.083
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      0.812,
+      3.263
+     ]
+    },
+    "r=0.05": {
+     "n_matched": 57,
+     "ratio": 2.094,
+     "boot95": [
+      1.788,
+      2.427
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      1.027,
+      3.762
+     ]
+    },
+    "r=0.08": {
+     "n_matched": 57,
+     "ratio": 2.377,
+     "boot95": [
+      2.043,
+      2.729
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      1.221,
+      4.184
+     ]
+    },
+    "r=0.1": {
+     "n_matched": 57,
+     "ratio": 2.526,
+     "boot95": [
+      2.18,
+      2.891
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      1.323,
+      4.397
+     ]
+    },
+    "r=0.25": {
+     "n_matched": 57,
+     "ratio": 3.153,
+     "boot95": [
+      2.772,
+      3.559
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      1.758,
+      5.233
+     ]
+    },
+    "r=0.5": {
+     "n_matched": 57,
+     "ratio": 3.544,
+     "boot95": [
+      3.155,
+      3.969
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      2.032,
+      5.707
+     ]
+    },
+    "r=1.0": {
+     "n_matched": 57,
+     "ratio": 3.81,
+     "boot95": [
+      3.415,
+      4.26
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      2.22,
+      6.254
+     ]
+    },
+    "ref_cold_first": {
+     "n_matched": 57,
+     "ratio": 2.728,
+     "boot95": [
+      2.419,
+      3.092
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      1.786,
+      4.597
+     ]
+    }
+   },
+   "accuracy": {
+    "n": 57,
+    "acc_a": 0.421,
+    "acc_b": 0.404,
+    "diff": 0.018,
+    "boot95": [
+     -0.123,
+     0.158
+    ],
+    "vs_margins": {
+     "0.05": "diff above -margin",
+     "0.075": "diff above -margin",
+     "0.1": "diff above -margin"
+    }
+   }
+  },
+  {
+   "contrast": "k0 vs a1 (K0 tasks completed without a context refusal only)",
+   "label": "price-region contrast (size, information and discovery together; pass 1 only) [subset: selection by K0's own refusals; report beside the full contrast, never instead]",
+   "k0_refusals": 0,
+   "k0_task_passes": 57,
+   "bill": {
+    "r=0.025": {
+     "n_matched": 57,
+     "ratio": 1.779,
+     "boot95": [
+      1.513,
+      2.083
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      0.812,
+      3.263
+     ]
+    },
+    "r=0.05": {
+     "n_matched": 57,
+     "ratio": 2.094,
+     "boot95": [
+      1.788,
+      2.427
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      1.027,
+      3.762
+     ]
+    },
+    "r=0.08": {
+     "n_matched": 57,
+     "ratio": 2.377,
+     "boot95": [
+      2.043,
+      2.729
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      1.221,
+      4.184
+     ]
+    },
+    "r=0.1": {
+     "n_matched": 57,
+     "ratio": 2.526,
+     "boot95": [
+      2.18,
+      2.891
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      1.323,
+      4.397
+     ]
+    },
+    "r=0.25": {
+     "n_matched": 57,
+     "ratio": 3.153,
+     "boot95": [
+      2.772,
+      3.559
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      1.758,
+      5.233
+     ]
+    },
+    "r=0.5": {
+     "n_matched": 57,
+     "ratio": 3.544,
+     "boot95": [
+      3.155,
+      3.969
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      2.032,
+      5.707
+     ]
+    },
+    "r=1.0": {
+     "n_matched": 57,
+     "ratio": 3.81,
+     "boot95": [
+      3.415,
+      4.26
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      2.22,
+      6.254
+     ]
+    }
+   },
+   "accuracy": {
+    "n": 57,
+    "acc_a": 0.421,
+    "acc_b": 0.404,
+    "diff": 0.018,
+    "boot95": [
+     -0.123,
+     0.158
+    ],
+    "vs_margins": {
+     "0.05": "diff above -margin",
+     "0.075": "diff above -margin",
+     "0.1": "diff above -margin"
+    }
+   }
+  },
+  {
+   "contrast": "k0 vs x0",
+   "label": "MIXED (size and information)",
+   "bill": {
+    "r=0.025": {
+     "n_matched": 57,
+     "ratio": 2.074,
+     "boot95": [
+      1.801,
+      2.413
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      1.311,
+      4.434
+     ]
+    },
+    "r=0.05": {
+     "n_matched": 57,
+     "ratio": 2.426,
+     "boot95": [
+      2.125,
+      2.818
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      1.585,
+      4.863
+     ]
+    },
+    "r=0.08": {
+     "n_matched": 57,
+     "ratio": 2.739,
+     "boot95": [
+      2.402,
+      3.198
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      1.788,
+      5.678
+     ]
+    },
+    "r=0.1": {
+     "n_matched": 57,
+     "ratio": 2.903,
+     "boot95": [
+      2.545,
+      3.407
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      1.9,
+      6.19
+     ]
+    },
+    "r=0.25": {
+     "n_matched": 57,
+     "ratio": 3.582,
+     "boot95": [
+      3.115,
+      4.29
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      2.48,
+      8.509
+     ]
+    },
+    "r=0.5": {
+     "n_matched": 57,
+     "ratio": 3.997,
+     "boot95": [
+      3.425,
+      4.912
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      2.604,
+      10.1
+     ]
+    },
+    "r=1.0": {
+     "n_matched": 57,
+     "ratio": 4.276,
+     "boot95": [
+      3.61,
+      5.361
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      2.645,
+      11.26
+     ]
+    },
+    "ref_cold_first": {
+     "n_matched": 57,
+     "ratio": 3.165,
+     "boot95": [
+      2.772,
+      3.743
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      1.983,
+      7.182
+     ]
+    }
+   },
+   "accuracy": {
+    "n": 57,
+    "acc_a": 0.421,
+    "acc_b": 0.474,
+    "diff": -0.053,
+    "boot95": [
+     -0.228,
+     0.123
+    ],
+    "vs_margins": {
+     "0.05": "diff at or below -margin",
+     "0.075": "diff above -margin",
+     "0.1": "diff above -margin"
+    }
+   }
+  },
+  {
+   "contrast": "k0 vs x0 (K0 tasks completed without a context refusal only)",
+   "label": "MIXED (size and information) [subset: selection by K0's own refusals; report beside the full contrast, never instead]",
+   "k0_refusals": 0,
+   "k0_task_passes": 57,
+   "bill": {
+    "r=0.025": {
+     "n_matched": 57,
+     "ratio": 2.074,
+     "boot95": [
+      1.801,
+      2.413
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      1.311,
+      4.434
+     ]
+    },
+    "r=0.05": {
+     "n_matched": 57,
+     "ratio": 2.426,
+     "boot95": [
+      2.125,
+      2.818
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      1.585,
+      4.863
+     ]
+    },
+    "r=0.08": {
+     "n_matched": 57,
+     "ratio": 2.739,
+     "boot95": [
+      2.402,
+      3.198
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      1.788,
+      5.678
+     ]
+    },
+    "r=0.1": {
+     "n_matched": 57,
+     "ratio": 2.903,
+     "boot95": [
+      2.545,
+      3.407
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      1.9,
+      6.19
+     ]
+    },
+    "r=0.25": {
+     "n_matched": 57,
+     "ratio": 3.582,
+     "boot95": [
+      3.115,
+      4.29
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      2.48,
+      8.509
+     ]
+    },
+    "r=0.5": {
+     "n_matched": 57,
+     "ratio": 3.997,
+     "boot95": [
+      3.425,
+      4.912
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      2.604,
+      10.1
+     ]
+    },
+    "r=1.0": {
+     "n_matched": 57,
+     "ratio": 4.276,
+     "boot95": [
+      3.61,
+      5.361
+     ],
+     "clusters": 19,
+     "cluster_min_max": [
+      2.645,
+      11.26
+     ]
+    }
+   },
+   "accuracy": {
+    "n": 57,
+    "acc_a": 0.421,
+    "acc_b": 0.474,
+    "diff": -0.053,
+    "boot95": [
+     -0.228,
+     0.123
+    ],
+    "vs_margins": {
+     "0.05": "diff at or below -margin",
+     "0.075": "diff above -margin",
+     "0.1": "diff above -margin"
+    }
+   }
+  }
+ ],
+ "notes": [],
+ "pass_to_pass": {
+  "a1": {
+   "tasks_with_two_passes": 13,
+   "flips": 7,
+   "S_bill": 0.071
+  },
+  "ta": {
+   "tasks_with_two_passes": 21,
+   "flips": 1,
+   "S_bill": 0.119
+  },
+  "a1s": {
+   "tasks_with_two_passes": 39,
+   "flips": 8,
+   "S_bill": 0.163
+  },
+  "x0": {
+   "tasks_with_two_passes": 39,
+   "flips": 9,
+   "S_bill": 0.097
+  }
+ },
+ "decomposition_TA_vs_A1": {
+  "n_matched": 70,
+  "observed_ratio_TA_over_A1": 1.185,
+  "order1 [misfit x mechanical_at_TA x trajectory]": {
+   "misfit_obs_over_rule(TA traj)": 0.957,
+   "mechanical_at_TA (rule vs message layout on TA's trajectory)": 1.318,
+   "trajectory (TA traj in message layout vs A1 observed)": 0.94
+  },
+  "order2 [mechanical_at_A1 x trajectory_in_array_layout x misfit]": {
+   "mechanical_at_A1 = P1 definition": 1.355,
+   "trajectory (TA obs rule vs A1 rule)": 0.914,
+   "misfit": 0.957
+  },
+  "TA_append_events": {
+   "n": 261,
+   "cached_share_of_previous_prompt_median": 0.198,
+   "share_below_0.05": 0.046,
+   "observed_cached_median": 944,
+   "rule_median": 80
+  }
+ },
+ "predictions_scored": {
+  "P4_A1_cached_share_ge_0.9": 0.933,
+  "P2_cached_share_after_append_below_0.05": 0.046
+ },
+ "selector_deployable_check_leave_one_scenario_out": {
+  "features_used (observable before any request)": [
+   "instruction mentions two or more apps (keyword count)"
+  ],
+  "tasks": 57,
+  "selector": {
+   "bill": 3064561.28,
+   "succ": 26.0
+  },
+  "single_best_arm_chosen_the_same_way": {
+   "bill": 2962847.84,
+   "succ": 23.5
+  },
+  "arm_picks_by_group": {
+   "apps>=2:a1s": 3,
+   "apps<=1:a1s": 48,
+   "apps>=2:x0": 6
+  },
+  "note": "decision-time features only; the needed-tool count, needed apps and the outcomes are ORACLE-derived and are never used here; 57 tasks, 19 scenarios: hypothesis generation, no policy"
+ },
+ "selector_headroom_ORACLE_UPPER_BOUND_not_achievable": {
+  "tasks": 57,
+  "oracle_bill": 2610470.0,
+  "oracle_successes": 33.5,
+  "single_arm_bill_and_successes": {
+   "a1": [
+    3676425.0,
+    19.5
+   ],
+   "ta": [
+    4351981.0,
+    18.5
+   ],
+   "a1s": [
+    2972815.0,
+    27.0
+   ],
+   "x0": [
+    3120160.0,
+    26.5
+   ]
+  },
+  "note": "uses outcomes; hypothesis generation only; no policy, threshold or margin is chosen"
+ }
+}
