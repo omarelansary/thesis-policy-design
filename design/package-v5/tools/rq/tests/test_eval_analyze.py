@@ -120,6 +120,11 @@ def main():
         assert a["vs_margins"]["0.05"]["point_above_-m"] is False and a["vs_margins"]["0.1"]["point_above_-m"] is False
         # CLI
         out = os.path.join(root, "o.json"); E.main(["analyze", "--runs", r, "--prefix", "syn", "--arms", "a1,pol", "--boot", "100", "--out", out]); assert "pol/a1" in json.load(open(out))["contrasts"]
+        # 7. lead 2026-12-13: an arm from another prefix (ablation phase label) via ARM@PREFIX; matched to the base arm by task-pass
+        shutil.copytree(os.path.join(r, "syn-pol-p1-c0"), os.path.join(r, "synx-pol-p1-c0"))
+        rep2 = E.analyze(r, "syn", ["a1", "pol@synx"], [("pol@synx", "a1")], boot=100, passes=(1,)); c2 = rep2["contrasts"]["pol@synx/a1"]
+        rep3 = E.analyze(r, "syn", ["a1", "pol"], [("pol", "a1")], boot=100, passes=(1,))
+        assert abs(c2["headline_bill_ratio_ref"]["ratio"] - rep3["contrasts"]["pol/a1"]["headline_bill_ratio_ref"]["ratio"]) < 1e-12
         print("ALL OK")
     finally:
         shutil.rmtree(root, ignore_errors=True)

@@ -299,7 +299,10 @@ def contemporaneity(data):
 
 
 def analyze(runs, prefix, arms, contrasts, passes=(1, 2), boot=2000, seed=20261213):
-    data = {a: load_arm(runs, prefix, a, passes) for a in arms}
+    def _load(tok):      # lead 2026-12-13: "ARM@PREFIX" loads ARM from PREFIX (ablation arms run under their own phase label, e.g. pol_noexp@scds-c1x); the label is the token
+        arm, _, pfx = tok.partition("@")
+        return load_arm(runs, pfx or prefix, arm, passes)
+    data = {a: _load(a) for a in arms}
     rep = {"prefix": prefix, "arms": {a: arm_summary(d) for a, d in data.items()}, "pass_to_pass": {a: pass_noise(d) for a, d in data.items()},
            "contemporaneity": contemporaneity({a: d for a, d in data.items() if d}), "contrasts": {}, "estimation_only": True, "margins_reported_against": list(MARGINS)}
     for x, y in contrasts:
