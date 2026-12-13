@@ -1,0 +1,2025 @@
+{
+ "note": "development evidence (57 dev tasks, designer-seen); expected bill from a cost model, not a measurement; see README for what only a live pilot can measure",
+ "dsflash": {
+  "typical_tasks": 45,
+  "task_passes": 90,
+  "predictor_model": "deepseek-v4.1-flash/h",
+  "c_def_evidence": {
+   "extra_definitions_in_A1SP": 5.16,
+   "r=0.08": {
+    "SP/S": 1.076,
+    "per_definition_share": 0.0148,
+    "ci95": [
+     0.004,
+     0.0273
+    ]
+   },
+   "r=0.25": {
+    "SP/S": 1.073,
+    "per_definition_share": 0.0141,
+    "ci95": [
+     0.0024,
+     0.0293
+    ]
+   },
+   "r=1.0": {
+    "SP/S": 1.066,
+    "per_definition_share": 0.0127,
+    "ci95": [
+     -0.0037,
+     0.0369
+    ]
+   }
+  },
+  "token_cost_of_a_definition": {
+   "tokens_per_definition": 155.0,
+   "requests_per_task_pass_A1S": 8.67,
+   "share_of_S_at_r=0.08": 0.0041,
+   "share_of_S_at_r=0.25": 0.0059,
+   "share_of_S_at_r=1.0": 0.0093
+  },
+  "by_r": {
+   "r=0.08": {
+    "A1/S": 1.178,
+    "rho": 0.178,
+    "H_observed/A1": 0.97,
+    "S/A1": 0.849,
+    "variants": {
+     "core_m2": {
+      "V/A1_central": 1.0,
+      "bootstrap95_central_params": [
+       0.891,
+       1.083
+      ],
+      "V/A1_cold_predictor_central": null,
+      "envelope_over_cost_parameters": [
+       0.981,
+       1.023
+      ],
+      "fraction_of_oracle_gap_captured": 0.002,
+      "mean_recall": 0.144,
+      "mean_over": 1.42,
+      "mean_missed_share": 0.856,
+      "task_miss_rate": 1.0,
+      "mean_declared": 2,
+      "uses_predictor": false
+     },
+     "hist_p0.4": {
+      "V/A1_central": 0.963,
+      "bootstrap95_central_params": [
+       0.862,
+       1.036
+      ],
+      "V/A1_cold_predictor_central": null,
+      "envelope_over_cost_parameters": [
+       0.918,
+       1.013
+      ],
+      "fraction_of_oracle_gap_captured": 0.245,
+      "mean_recall": 0.474,
+      "mean_over": 1.73,
+      "mean_missed_share": 0.526,
+      "task_miss_rate": 0.889,
+      "mean_declared": 3.51,
+      "uses_predictor": false
+     },
+     "retrieve_k12": {
+      "V/A1_central": 0.967,
+      "bootstrap95_central_params": [
+       0.883,
+       1.031
+      ],
+      "V/A1_cold_predictor_central": null,
+      "envelope_over_cost_parameters": [
+       0.898,
+       1.065
+      ],
+      "fraction_of_oracle_gap_captured": 0.22,
+      "mean_recall": 0.786,
+      "mean_over": 9.07,
+      "mean_missed_share": 0.214,
+      "task_miss_rate": 0.667,
+      "mean_declared": 12,
+      "uses_predictor": false
+     },
+     "retrieve_k16": {
+      "V/A1_central": 0.979,
+      "bootstrap95_central_params": [
+       0.887,
+       1.049
+      ],
+      "V/A1_cold_predictor_central": null,
+      "envelope_over_cost_parameters": [
+       0.902,
+       1.097
+      ],
+      "fraction_of_oracle_gap_captured": 0.142,
+      "mean_recall": 0.883,
+      "mean_over": 12.78,
+      "mean_missed_share": 0.117,
+      "task_miss_rate": 0.378,
+      "mean_declared": 16,
+      "uses_predictor": false
+     },
+     "retrieve_k20": {
+      "V/A1_central": 1.012,
+      "bootstrap95_central_params": [
+       0.917,
+       1.086
+      ],
+      "V/A1_cold_predictor_central": null,
+      "envelope_over_cost_parameters": [
+       0.915,
+       1.165
+      ],
+      "fraction_of_oracle_gap_captured": -0.08,
+      "mean_recall": 0.887,
+      "mean_over": 16.76,
+      "mean_missed_share": 0.113,
+      "task_miss_rate": 0.378,
+      "mean_declared": 20,
+      "uses_predictor": false
+     },
+     "model": {
+      "V/A1_central": 0.923,
+      "bootstrap95_central_params": [
+       0.835,
+       0.998
+      ],
+      "V/A1_cold_predictor_central": 1.02,
+      "envelope_over_cost_parameters": [
+       0.905,
+       1.048
+      ],
+      "fraction_of_oracle_gap_captured": 0.508,
+      "mean_recall": 0.96,
+      "mean_over": 2.61,
+      "mean_missed_share": 0.04,
+      "task_miss_rate": 0.14,
+      "mean_declared": 6.17,
+      "uses_predictor": true
+     },
+     "model_plus_p0.5": {
+      "V/A1_central": 0.928,
+      "bootstrap95_central_params": [
+       0.841,
+       1.001
+      ],
+      "V/A1_cold_predictor_central": 1.024,
+      "envelope_over_cost_parameters": [
+       0.907,
+       1.058
+      ],
+      "fraction_of_oracle_gap_captured": 0.479,
+      "mean_recall": 0.971,
+      "mean_over": 3.55,
+      "mean_missed_share": 0.029,
+      "task_miss_rate": 0.096,
+      "mean_declared": 7.16,
+      "uses_predictor": true
+     },
+     "model_plus_p0.3": {
+      "V/A1_central": 0.932,
+      "bootstrap95_central_params": [
+       0.848,
+       1.004
+      ],
+      "V/A1_cold_predictor_central": 1.028,
+      "envelope_over_cost_parameters": [
+       0.908,
+       1.066
+      ],
+      "fraction_of_oracle_gap_captured": 0.452,
+      "mean_recall": 0.971,
+      "mean_over": 4.41,
+      "mean_missed_share": 0.029,
+      "task_miss_rate": 0.096,
+      "mean_declared": 8.01,
+      "uses_predictor": true
+     },
+     "model_plus_p0.2": {
+      "V/A1_central": 0.933,
+      "bootstrap95_central_params": [
+       0.847,
+       1.005
+      ],
+      "V/A1_cold_predictor_central": 1.03,
+      "envelope_over_cost_parameters": [
+       0.909,
+       1.069
+      ],
+      "fraction_of_oracle_gap_captured": 0.444,
+      "mean_recall": 0.98,
+      "mean_over": 4.84,
+      "mean_missed_share": 0.02,
+      "task_miss_rate": 0.051,
+      "mean_declared": 8.49,
+      "uses_predictor": true
+     },
+     "retrieve_plus_k4": {
+      "V/A1_central": 0.94,
+      "bootstrap95_central_params": [
+       0.85,
+       1.016
+      ],
+      "V/A1_cold_predictor_central": 1.036,
+      "envelope_over_cost_parameters": [
+       0.912,
+       1.081
+      ],
+      "fraction_of_oracle_gap_captured": 0.4,
+      "mean_recall": 0.964,
+      "mean_over": 4.72,
+      "mean_missed_share": 0.036,
+      "task_miss_rate": 0.118,
+      "mean_declared": 8.3,
+      "uses_predictor": true
+     },
+     "model_core2": {
+      "V/A1_central": 0.93,
+      "bootstrap95_central_params": [
+       0.84,
+       1.006
+      ],
+      "V/A1_cold_predictor_central": 1.027,
+      "envelope_over_cost_parameters": [
+       0.908,
+       1.063
+      ],
+      "fraction_of_oracle_gap_captured": 0.46,
+      "mean_recall": 0.976,
+      "mean_over": 3.7,
+      "mean_missed_share": 0.024,
+      "task_miss_rate": 0.068,
+      "mean_declared": 7.34,
+      "uses_predictor": true
+     },
+     "oracle_A1S": {
+      "V/A1_central": 0.849,
+      "bootstrap95_central_params": [
+       0.756,
+       0.923
+      ],
+      "V/A1_cold_predictor_central": null,
+      "envelope_over_cost_parameters": [
+       0.849,
+       0.849
+      ],
+      "fraction_of_oracle_gap_captured": 1.0,
+      "mean_recall": 1.0,
+      "mean_over": 0,
+      "mean_missed_share": 0.0,
+      "task_miss_rate": 0.0,
+      "mean_declared": 3.71,
+      "uses_predictor": false
+     }
+    },
+    "predictor_call_warm": {
+     "cost": 3131,
+     "tokens": {
+      "prompt": 7837,
+      "cached": 7604,
+      "completion": 572
+     },
+     "share_of_S_per_task_pass": 0.051
+    },
+    "predictor_call_cold": {
+     "cost": 10126,
+     "tokens": {
+      "prompt": 7837,
+      "cached": 0,
+      "completion": 572
+     },
+     "share_of_S_per_task_pass": 0.165
+    },
+    "oof_selection": {
+     "model_based": {
+      "oof_V/A1": 0.923,
+      "picks_by_held_out_scenario": {
+       "model": 17
+      },
+      "best_fixed_in_sample": [
+       "model",
+       0.923
+      ],
+      "fixed_in_sample": {
+       "model": 0.923,
+       "model_plus_p0.5": 0.928,
+       "model_plus_p0.3": 0.932,
+       "model_plus_p0.2": 0.933,
+       "model_core2": 0.93,
+       "retrieve_plus_k4": 0.94
+      }
+     },
+     "no_model": {
+      "oof_V/A1": 0.972,
+      "picks_by_held_out_scenario": {
+       "hist_p0.4": 15,
+       "retrieve_k12": 2
+      },
+      "best_fixed_in_sample": [
+       "hist_p0.4",
+       0.963
+      ],
+      "fixed_in_sample": {
+       "core_m2": 1.0,
+       "hist_p0.4": 0.963,
+       "retrieve_k12": 0.967,
+       "retrieve_k16": 0.979,
+       "retrieve_k20": 1.012
+      }
+     },
+     "all_deployable_incl_A1": {
+      "oof_V/A1": 0.923,
+      "picks_by_held_out_scenario": {
+       "model": 17
+      },
+      "best_fixed_in_sample": [
+       "model",
+       0.923
+      ],
+      "fixed_in_sample": {
+       "none_A1": 1.0,
+       "core_m2": 1.0,
+       "hist_p0.4": 0.963,
+       "retrieve_k12": 0.967,
+       "retrieve_k16": 0.979,
+       "model": 0.923,
+       "model_plus_p0.5": 0.928,
+       "model_plus_p0.3": 0.932,
+       "model_core2": 0.93,
+       "retrieve_plus_k4": 0.94
+      }
+     }
+    }
+   },
+   "r=0.25": {
+    "A1/S": 1.217,
+    "rho": 0.217,
+    "H_observed/A1": 0.916,
+    "S/A1": 0.821,
+    "variants": {
+     "core_m2": {
+      "V/A1_central": 0.997,
+      "bootstrap95_central_params": [
+       0.877,
+       1.083
+      ],
+      "V/A1_cold_predictor_central": null,
+      "envelope_over_cost_parameters": [
+       0.977,
+       1.022
+      ],
+      "fraction_of_oracle_gap_captured": 0.014,
+      "mean_recall": 0.144,
+      "mean_over": 1.42,
+      "mean_missed_share": 0.856,
+      "task_miss_rate": 1.0,
+      "mean_declared": 2,
+      "uses_predictor": false
+     },
+     "hist_p0.4": {
+      "V/A1_central": 0.955,
+      "bootstrap95_central_params": [
+       0.846,
+       1.037
+      ],
+      "V/A1_cold_predictor_central": null,
+      "envelope_over_cost_parameters": [
+       0.903,
+       1.011
+      ],
+      "fraction_of_oracle_gap_captured": 0.253,
+      "mean_recall": 0.474,
+      "mean_over": 1.73,
+      "mean_missed_share": 0.526,
+      "task_miss_rate": 0.889,
+      "mean_declared": 3.51,
+      "uses_predictor": false
+     },
+     "retrieve_k12": {
+      "V/A1_central": 0.946,
+      "bootstrap95_central_params": [
+       0.862,
+       1.008
+      ],
+      "V/A1_cold_predictor_central": null,
+      "envelope_over_cost_parameters": [
+       0.874,
+       1.046
+      ],
+      "fraction_of_oracle_gap_captured": 0.304,
+      "mean_recall": 0.786,
+      "mean_over": 9.07,
+      "mean_missed_share": 0.214,
+      "task_miss_rate": 0.667,
+      "mean_declared": 12,
+      "uses_predictor": false
+     },
+     "retrieve_k16": {
+      "V/A1_central": 0.953,
+      "bootstrap95_central_params": [
+       0.858,
+       1.023
+      ],
+      "V/A1_cold_predictor_central": null,
+      "envelope_over_cost_parameters": [
+       0.876,
+       1.072
+      ],
+      "fraction_of_oracle_gap_captured": 0.261,
+      "mean_recall": 0.883,
+      "mean_over": 12.78,
+      "mean_missed_share": 0.117,
+      "task_miss_rate": 0.378,
+      "mean_declared": 16,
+      "uses_predictor": false
+     },
+     "retrieve_k20": {
+      "V/A1_central": 0.986,
+      "bootstrap95_central_params": [
+       0.887,
+       1.059
+      ],
+      "V/A1_cold_predictor_central": null,
+      "envelope_over_cost_parameters": [
+       0.889,
+       1.137
+      ],
+      "fraction_of_oracle_gap_captured": 0.079,
+      "mean_recall": 0.887,
+      "mean_over": 16.76,
+      "mean_missed_share": 0.113,
+      "task_miss_rate": 0.378,
+      "mean_declared": 20,
+      "uses_predictor": false
+     },
+     "model": {
+      "V/A1_central": 0.901,
+      "bootstrap95_central_params": [
+       0.812,
+       0.977
+      ],
+      "V/A1_cold_predictor_central": 0.962,
+      "envelope_over_cost_parameters": [
+       0.882,
+       0.99
+      ],
+      "fraction_of_oracle_gap_captured": 0.554,
+      "mean_recall": 0.96,
+      "mean_over": 2.61,
+      "mean_missed_share": 0.04,
+      "task_miss_rate": 0.14,
+      "mean_declared": 6.17,
+      "uses_predictor": true
+     },
+     "model_plus_p0.5": {
+      "V/A1_central": 0.905,
+      "bootstrap95_central_params": [
+       0.815,
+       0.98
+      ],
+      "V/A1_cold_predictor_central": 0.966,
+      "envelope_over_cost_parameters": [
+       0.884,
+       0.999
+      ],
+      "fraction_of_oracle_gap_captured": 0.534,
+      "mean_recall": 0.971,
+      "mean_over": 3.55,
+      "mean_missed_share": 0.029,
+      "task_miss_rate": 0.096,
+      "mean_declared": 7.16,
+      "uses_predictor": true
+     },
+     "model_plus_p0.3": {
+      "V/A1_central": 0.909,
+      "bootstrap95_central_params": [
+       0.821,
+       0.984
+      ],
+      "V/A1_cold_predictor_central": 0.97,
+      "envelope_over_cost_parameters": [
+       0.885,
+       1.007
+      ],
+      "fraction_of_oracle_gap_captured": 0.511,
+      "mean_recall": 0.971,
+      "mean_over": 4.41,
+      "mean_missed_share": 0.029,
+      "task_miss_rate": 0.096,
+      "mean_declared": 8.01,
+      "uses_predictor": true
+     },
+     "model_plus_p0.2": {
+      "V/A1_central": 0.91,
+      "bootstrap95_central_params": [
+       0.821,
+       0.986
+      ],
+      "V/A1_cold_predictor_central": 0.97,
+      "envelope_over_cost_parameters": [
+       0.886,
+       1.009
+      ],
+      "fraction_of_oracle_gap_captured": 0.506,
+      "mean_recall": 0.98,
+      "mean_over": 4.84,
+      "mean_missed_share": 0.02,
+      "task_miss_rate": 0.051,
+      "mean_declared": 8.49,
+      "uses_predictor": true
+     },
+     "retrieve_plus_k4": {
+      "V/A1_central": 0.917,
+      "bootstrap95_central_params": [
+       0.826,
+       0.997
+      ],
+      "V/A1_cold_predictor_central": 0.978,
+      "envelope_over_cost_parameters": [
+       0.889,
+       1.022
+      ],
+      "fraction_of_oracle_gap_captured": 0.467,
+      "mean_recall": 0.964,
+      "mean_over": 4.72,
+      "mean_missed_share": 0.036,
+      "task_miss_rate": 0.118,
+      "mean_declared": 8.3,
+      "uses_predictor": true
+     },
+     "model_core2": {
+      "V/A1_central": 0.907,
+      "bootstrap95_central_params": [
+       0.813,
+       0.986
+      ],
+      "V/A1_cold_predictor_central": 0.968,
+      "envelope_over_cost_parameters": [
+       0.885,
+       1.004
+      ],
+      "fraction_of_oracle_gap_captured": 0.52,
+      "mean_recall": 0.976,
+      "mean_over": 3.7,
+      "mean_missed_share": 0.024,
+      "task_miss_rate": 0.068,
+      "mean_declared": 7.34,
+      "uses_predictor": true
+     },
+     "oracle_A1S": {
+      "V/A1_central": 0.821,
+      "bootstrap95_central_params": [
+       0.726,
+       0.894
+      ],
+      "V/A1_cold_predictor_central": null,
+      "envelope_over_cost_parameters": [
+       0.821,
+       0.821
+      ],
+      "fraction_of_oracle_gap_captured": 1.0,
+      "mean_recall": 1.0,
+      "mean_over": 0,
+      "mean_missed_share": 0.0,
+      "task_miss_rate": 0.0,
+      "mean_declared": 3.71,
+      "uses_predictor": false
+     }
+    },
+    "predictor_call_warm": {
+     "cost": 4424,
+     "tokens": {
+      "prompt": 7837,
+      "cached": 7604,
+      "completion": 572
+     },
+     "share_of_S_per_task_pass": 0.058
+    },
+    "predictor_call_cold": {
+     "cost": 10126,
+     "tokens": {
+      "prompt": 7837,
+      "cached": 0,
+      "completion": 572
+     },
+     "share_of_S_per_task_pass": 0.132
+    },
+    "oof_selection": {
+     "model_based": {
+      "oof_V/A1": 0.901,
+      "picks_by_held_out_scenario": {
+       "model": 17
+      },
+      "best_fixed_in_sample": [
+       "model",
+       0.901
+      ],
+      "fixed_in_sample": {
+       "model": 0.901,
+       "model_plus_p0.5": 0.905,
+       "model_plus_p0.3": 0.909,
+       "model_plus_p0.2": 0.91,
+       "model_core2": 0.907,
+       "retrieve_plus_k4": 0.917
+      }
+     },
+     "no_model": {
+      "oof_V/A1": 0.967,
+      "picks_by_held_out_scenario": {
+       "retrieve_k12": 15,
+       "hist_p0.4": 2
+      },
+      "best_fixed_in_sample": [
+       "retrieve_k12",
+       0.946
+      ],
+      "fixed_in_sample": {
+       "core_m2": 0.997,
+       "hist_p0.4": 0.955,
+       "retrieve_k12": 0.946,
+       "retrieve_k16": 0.953,
+       "retrieve_k20": 0.986
+      }
+     },
+     "all_deployable_incl_A1": {
+      "oof_V/A1": 0.901,
+      "picks_by_held_out_scenario": {
+       "model": 17
+      },
+      "best_fixed_in_sample": [
+       "model",
+       0.901
+      ],
+      "fixed_in_sample": {
+       "none_A1": 1.0,
+       "core_m2": 0.997,
+       "hist_p0.4": 0.955,
+       "retrieve_k12": 0.946,
+       "retrieve_k16": 0.953,
+       "model": 0.901,
+       "model_plus_p0.5": 0.905,
+       "model_plus_p0.3": 0.909,
+       "model_core2": 0.907,
+       "retrieve_plus_k4": 0.917
+      }
+     }
+    }
+   },
+   "r=1.0": {
+    "A1/S": 1.292,
+    "rho": 0.292,
+    "H_observed/A1": 0.822,
+    "S/A1": 0.774,
+    "variants": {
+     "core_m2": {
+      "V/A1_central": 0.994,
+      "bootstrap95_central_params": [
+       0.848,
+       1.114
+      ],
+      "V/A1_cold_predictor_central": null,
+      "envelope_over_cost_parameters": [
+       0.97,
+       1.021
+      ],
+      "fraction_of_oracle_gap_captured": 0.027,
+      "mean_recall": 0.144,
+      "mean_over": 1.42,
+      "mean_missed_share": 0.856,
+      "task_miss_rate": 1.0,
+      "mean_declared": 2,
+      "uses_predictor": false
+     },
+     "hist_p0.4": {
+      "V/A1_central": 0.941,
+      "bootstrap95_central_params": [
+       0.817,
+       1.054
+      ],
+      "V/A1_cold_predictor_central": null,
+      "envelope_over_cost_parameters": [
+       0.879,
+       1.009
+      ],
+      "fraction_of_oracle_gap_captured": 0.259,
+      "mean_recall": 0.474,
+      "mean_over": 1.73,
+      "mean_missed_share": 0.526,
+      "task_miss_rate": 0.889,
+      "mean_declared": 3.51,
+      "uses_predictor": false
+     },
+     "retrieve_k12": {
+      "V/A1_central": 0.91,
+      "bootstrap95_central_params": [
+       0.814,
+       0.995
+      ],
+      "V/A1_cold_predictor_central": null,
+      "envelope_over_cost_parameters": [
+       0.833,
+       1.015
+      ],
+      "fraction_of_oracle_gap_captured": 0.397,
+      "mean_recall": 0.786,
+      "mean_over": 9.07,
+      "mean_missed_share": 0.214,
+      "task_miss_rate": 0.667,
+      "mean_declared": 12,
+      "uses_predictor": false
+     },
+     "retrieve_k16": {
+      "V/A1_central": 0.911,
+      "bootstrap95_central_params": [
+       0.803,
+       1.003
+      ],
+      "V/A1_cold_predictor_central": null,
+      "envelope_over_cost_parameters": [
+       0.832,
+       1.03
+      ],
+      "fraction_of_oracle_gap_captured": 0.392,
+      "mean_recall": 0.883,
+      "mean_over": 12.78,
+      "mean_missed_share": 0.117,
+      "task_miss_rate": 0.378,
+      "mean_declared": 16,
+      "uses_predictor": false
+     },
+     "retrieve_k20": {
+      "V/A1_central": 0.942,
+      "bootstrap95_central_params": [
+       0.827,
+       1.038
+      ],
+      "V/A1_cold_predictor_central": null,
+      "envelope_over_cost_parameters": [
+       0.844,
+       1.091
+      ],
+      "fraction_of_oracle_gap_captured": 0.257,
+      "mean_recall": 0.887,
+      "mean_over": 16.76,
+      "mean_missed_share": 0.113,
+      "task_miss_rate": 0.378,
+      "mean_declared": 20,
+      "uses_predictor": false
+     },
+     "model": {
+      "V/A1_central": 0.864,
+      "bootstrap95_central_params": [
+       0.763,
+       0.958
+      ],
+      "V/A1_cold_predictor_central": 0.864,
+      "envelope_over_cost_parameters": [
+       0.843,
+       0.893
+      ],
+      "fraction_of_oracle_gap_captured": 0.604,
+      "mean_recall": 0.96,
+      "mean_over": 2.61,
+      "mean_missed_share": 0.04,
+      "task_miss_rate": 0.14,
+      "mean_declared": 6.17,
+      "uses_predictor": true
+     },
+     "model_plus_p0.5": {
+      "V/A1_central": 0.866,
+      "bootstrap95_central_params": [
+       0.762,
+       0.959
+      ],
+      "V/A1_cold_predictor_central": 0.866,
+      "envelope_over_cost_parameters": [
+       0.844,
+       0.899
+      ],
+      "fraction_of_oracle_gap_captured": 0.595,
+      "mean_recall": 0.971,
+      "mean_over": 3.55,
+      "mean_missed_share": 0.029,
+      "task_miss_rate": 0.096,
+      "mean_declared": 7.16,
+      "uses_predictor": true
+     },
+     "model_plus_p0.3": {
+      "V/A1_central": 0.87,
+      "bootstrap95_central_params": [
+       0.765,
+       0.965
+      ],
+      "V/A1_cold_predictor_central": 0.87,
+      "envelope_over_cost_parameters": [
+       0.846,
+       0.907
+      ],
+      "fraction_of_oracle_gap_captured": 0.576,
+      "mean_recall": 0.971,
+      "mean_over": 4.41,
+      "mean_missed_share": 0.029,
+      "task_miss_rate": 0.096,
+      "mean_declared": 8.01,
+      "uses_predictor": true
+     },
+     "model_plus_p0.2": {
+      "V/A1_central": 0.87,
+      "bootstrap95_central_params": [
+       0.763,
+       0.966
+      ],
+      "V/A1_cold_predictor_central": 0.87,
+      "envelope_over_cost_parameters": [
+       0.846,
+       0.908
+      ],
+      "fraction_of_oracle_gap_captured": 0.577,
+      "mean_recall": 0.98,
+      "mean_over": 4.84,
+      "mean_missed_share": 0.02,
+      "task_miss_rate": 0.051,
+      "mean_declared": 8.49,
+      "uses_predictor": true
+     },
+     "retrieve_plus_k4": {
+      "V/A1_central": 0.878,
+      "bootstrap95_central_params": [
+       0.772,
+       0.975
+      ],
+      "V/A1_cold_predictor_central": 0.878,
+      "envelope_over_cost_parameters": [
+       0.849,
+       0.922
+      ],
+      "fraction_of_oracle_gap_captured": 0.541,
+      "mean_recall": 0.964,
+      "mean_over": 4.72,
+      "mean_missed_share": 0.036,
+      "task_miss_rate": 0.118,
+      "mean_declared": 8.3,
+      "uses_predictor": true
+     },
+     "model_core2": {
+      "V/A1_central": 0.867,
+      "bootstrap95_central_params": [
+       0.759,
+       0.967
+      ],
+      "V/A1_cold_predictor_central": 0.867,
+      "envelope_over_cost_parameters": [
+       0.845,
+       0.902
+      ],
+      "fraction_of_oracle_gap_captured": 0.588,
+      "mean_recall": 0.976,
+      "mean_over": 3.7,
+      "mean_missed_share": 0.024,
+      "task_miss_rate": 0.068,
+      "mean_declared": 7.34,
+      "uses_predictor": true
+     },
+     "oracle_A1S": {
+      "V/A1_central": 0.774,
+      "bootstrap95_central_params": [
+       0.666,
+       0.862
+      ],
+      "V/A1_cold_predictor_central": null,
+      "envelope_over_cost_parameters": [
+       0.774,
+       0.774
+      ],
+      "fraction_of_oracle_gap_captured": 1.0,
+      "mean_recall": 1.0,
+      "mean_over": 0,
+      "mean_missed_share": 0.0,
+      "task_miss_rate": 0.0,
+      "mean_declared": 3.71,
+      "uses_predictor": false
+     }
+    },
+    "predictor_call_warm": {
+     "cost": 10126,
+     "tokens": {
+      "prompt": 7837,
+      "cached": 7604,
+      "completion": 572
+     },
+     "share_of_S_per_task_pass": 0.07
+    },
+    "predictor_call_cold": {
+     "cost": 10126,
+     "tokens": {
+      "prompt": 7837,
+      "cached": 0,
+      "completion": 572
+     },
+     "share_of_S_per_task_pass": 0.07
+    },
+    "oof_selection": {
+     "model_based": {
+      "oof_V/A1": 0.867,
+      "picks_by_held_out_scenario": {
+       "model": 16,
+       "model_plus_p0.5": 1
+      },
+      "best_fixed_in_sample": [
+       "model",
+       0.864
+      ],
+      "fixed_in_sample": {
+       "model": 0.864,
+       "model_plus_p0.5": 0.866,
+       "model_plus_p0.3": 0.87,
+       "model_plus_p0.2": 0.87,
+       "model_core2": 0.867,
+       "retrieve_plus_k4": 0.878
+      }
+     },
+     "no_model": {
+      "oof_V/A1": 0.93,
+      "picks_by_held_out_scenario": {
+       "retrieve_k12": 10,
+       "retrieve_k16": 7
+      },
+      "best_fixed_in_sample": [
+       "retrieve_k12",
+       0.91
+      ],
+      "fixed_in_sample": {
+       "core_m2": 0.994,
+       "hist_p0.4": 0.941,
+       "retrieve_k12": 0.91,
+       "retrieve_k16": 0.911,
+       "retrieve_k20": 0.942
+      }
+     },
+     "all_deployable_incl_A1": {
+      "oof_V/A1": 0.867,
+      "picks_by_held_out_scenario": {
+       "model": 16,
+       "model_plus_p0.5": 1
+      },
+      "best_fixed_in_sample": [
+       "model",
+       0.864
+      ],
+      "fixed_in_sample": {
+       "none_A1": 1.0,
+       "core_m2": 0.994,
+       "hist_p0.4": 0.941,
+       "retrieve_k12": 0.91,
+       "retrieve_k16": 0.911,
+       "model": 0.864,
+       "model_plus_p0.5": 0.866,
+       "model_plus_p0.3": 0.87,
+       "model_core2": 0.867,
+       "retrieve_plus_k4": 0.878
+      }
+     }
+    }
+   }
+  },
+  "validation_on_H": {
+   "r=0.08": {
+    "model_with_H_actual_over_miss_(c_def=1%)": {
+     "kappa=0.0": 0.919,
+     "kappa=0.5": 0.922,
+     "kappa=1.0": 0.925
+    },
+    "H_observed/A1": 0.97
+   },
+   "r=0.25": {
+    "model_with_H_actual_over_miss_(c_def=1%)": {
+     "kappa=0.0": 0.896,
+     "kappa=0.5": 0.9,
+     "kappa=1.0": 0.903
+    },
+    "H_observed/A1": 0.916
+   },
+   "r=1.0": {
+    "model_with_H_actual_over_miss_(c_def=1%)": {
+     "kappa=0.0": 0.857,
+     "kappa=0.5": 0.863,
+     "kappa=1.0": 0.869
+    },
+    "H_observed/A1": 0.822
+   }
+  }
+ },
+ "gptoss": {
+  "typical_tasks": 35,
+  "task_passes": 70,
+  "predictor_model": "gpt-oss-120b/h",
+  "c_def_evidence": {
+   "extra_definitions_in_A1SP": 5.2,
+   "r=0.08": {
+    "SP/S": 1.044,
+    "per_definition_share": 0.0084,
+    "ci95": [
+     -0.0139,
+     0.0292
+    ]
+   },
+   "r=0.25": {
+    "SP/S": 1.058,
+    "per_definition_share": 0.0111,
+    "ci95": [
+     -0.0086,
+     0.0298
+    ]
+   },
+   "r=1.0": {
+    "SP/S": 1.073,
+    "per_definition_share": 0.014,
+    "ci95": [
+     -0.0043,
+     0.0359
+    ]
+   }
+  },
+  "token_cost_of_a_definition": {
+   "tokens_per_definition": 88.8,
+   "requests_per_task_pass_A1S": 15.26,
+   "share_of_S_at_r=0.08": 0.0058,
+   "share_of_S_at_r=0.25": 0.0077,
+   "share_of_S_at_r=1.0": 0.0098
+  },
+  "by_r": {
+   "r=0.08": {
+    "A1/S": 1.354,
+    "rho": 0.354,
+    "H_observed/A1": 0.85,
+    "S/A1": 0.739,
+    "variants": {
+     "core_m2": {
+      "V/A1_central": 0.982,
+      "bootstrap95_central_params": [
+       0.824,
+       1.145
+      ],
+      "V/A1_cold_predictor_central": null,
+      "envelope_over_cost_parameters": [
+       0.95,
+       1.018
+      ],
+      "fraction_of_oracle_gap_captured": 0.068,
+      "mean_recall": 0.176,
+      "mean_over": 1.37,
+      "mean_missed_share": 0.824,
+      "task_miss_rate": 1.0,
+      "mean_declared": 2,
+      "uses_predictor": false
+     },
+     "hist_p0.4": {
+      "V/A1_central": 0.917,
+      "bootstrap95_central_params": [
+       0.769,
+       1.085
+      ],
+      "V/A1_cold_predictor_central": null,
+      "envelope_over_cost_parameters": [
+       0.868,
+       0.97
+      ],
+      "fraction_of_oracle_gap_captured": 0.318,
+      "mean_recall": 0.419,
+      "mean_over": 1.63,
+      "mean_missed_share": 0.581,
+      "task_miss_rate": 0.829,
+      "mean_declared": 3.03,
+      "uses_predictor": false
+     },
+     "retrieve_k12": {
+      "V/A1_central": 0.94,
+      "bootstrap95_central_params": [
+       0.781,
+       1.127
+      ],
+      "V/A1_cold_predictor_central": null,
+      "envelope_over_cost_parameters": [
+       0.836,
+       1.071
+      ],
+      "fraction_of_oracle_gap_captured": 0.231,
+      "mean_recall": 0.697,
+      "mean_over": 9.6,
+      "mean_missed_share": 0.303,
+      "task_miss_rate": 0.771,
+      "mean_declared": 12,
+      "uses_predictor": false
+     },
+     "retrieve_k16": {
+      "V/A1_central": 0.937,
+      "bootstrap95_central_params": [
+       0.766,
+       1.136
+      ],
+      "V/A1_cold_predictor_central": null,
+      "envelope_over_cost_parameters": [
+       0.828,
+       1.085
+      ],
+      "fraction_of_oracle_gap_captured": 0.241,
+      "mean_recall": 0.823,
+      "mean_over": 13.23,
+      "mean_missed_share": 0.177,
+      "task_miss_rate": 0.514,
+      "mean_declared": 16,
+      "uses_predictor": false
+     },
+     "retrieve_k20": {
+      "V/A1_central": 0.962,
+      "bootstrap95_central_params": [
+       0.785,
+       1.166
+      ],
+      "V/A1_cold_predictor_central": null,
+      "envelope_over_cost_parameters": [
+       0.832,
+       1.142
+      ],
+      "fraction_of_oracle_gap_captured": 0.145,
+      "mean_recall": 0.85,
+      "mean_over": 17.11,
+      "mean_missed_share": 0.15,
+      "task_miss_rate": 0.514,
+      "mean_declared": 20,
+      "uses_predictor": false
+     },
+     "model": {
+      "V/A1_central": 0.883,
+      "bootstrap95_central_params": [
+       0.77,
+       1.02
+      ],
+      "V/A1_cold_predictor_central": 1.022,
+      "envelope_over_cost_parameters": [
+       0.841,
+       1.07
+      ],
+      "fraction_of_oracle_gap_captured": 0.447,
+      "mean_recall": 0.811,
+      "mean_over": 1.84,
+      "mean_missed_share": 0.189,
+      "task_miss_rate": 0.5,
+      "mean_declared": 4.6,
+      "uses_predictor": true
+     },
+     "model_plus_p0.5": {
+      "V/A1_central": 0.861,
+      "bootstrap95_central_params": [
+       0.735,
+       1.005
+      ],
+      "V/A1_cold_predictor_central": 1.0,
+      "envelope_over_cost_parameters": [
+       0.826,
+       1.045
+      ],
+      "fraction_of_oracle_gap_captured": 0.532,
+      "mean_recall": 0.89,
+      "mean_over": 2.75,
+      "mean_missed_share": 0.11,
+      "task_miss_rate": 0.314,
+      "mean_declared": 5.8,
+      "uses_predictor": true
+     },
+     "model_plus_p0.3": {
+      "V/A1_central": 0.867,
+      "bootstrap95_central_params": [
+       0.739,
+       1.009
+      ],
+      "V/A1_cold_predictor_central": 1.006,
+      "envelope_over_cost_parameters": [
+       0.828,
+       1.056
+      ],
+      "fraction_of_oracle_gap_captured": 0.51,
+      "mean_recall": 0.89,
+      "mean_over": 3.75,
+      "mean_missed_share": 0.11,
+      "task_miss_rate": 0.314,
+      "mean_declared": 6.79,
+      "uses_predictor": true
+     },
+     "model_plus_p0.2": {
+      "V/A1_central": 0.862,
+      "bootstrap95_central_params": [
+       0.728,
+       1.009
+      ],
+      "V/A1_cold_predictor_central": 1.001,
+      "envelope_over_cost_parameters": [
+       0.824,
+       1.052
+      ],
+      "fraction_of_oracle_gap_captured": 0.527,
+      "mean_recall": 0.92,
+      "mean_over": 4.32,
+      "mean_missed_share": 0.08,
+      "task_miss_rate": 0.257,
+      "mean_declared": 7.49,
+      "uses_predictor": true
+     },
+     "retrieve_plus_k4": {
+      "V/A1_central": 0.9,
+      "bootstrap95_central_params": [
+       0.782,
+       1.042
+      ],
+      "V/A1_cold_predictor_central": 1.039,
+      "envelope_over_cost_parameters": [
+       0.847,
+       1.105
+      ],
+      "fraction_of_oracle_gap_captured": 0.382,
+      "mean_recall": 0.817,
+      "mean_over": 4.52,
+      "mean_missed_share": 0.183,
+      "task_miss_rate": 0.486,
+      "mean_declared": 7.31,
+      "uses_predictor": true
+     },
+     "model_core2": {
+      "V/A1_central": 0.877,
+      "bootstrap95_central_params": [
+       0.757,
+       1.018
+      ],
+      "V/A1_cold_predictor_central": 1.016,
+      "envelope_over_cost_parameters": [
+       0.832,
+       1.07
+      ],
+      "fraction_of_oracle_gap_captured": 0.47,
+      "mean_recall": 0.869,
+      "mean_over": 2.95,
+      "mean_missed_share": 0.131,
+      "task_miss_rate": 0.414,
+      "mean_declared": 5.93,
+      "uses_predictor": true
+     },
+     "oracle_A1S": {
+      "V/A1_central": 0.739,
+      "bootstrap95_central_params": [
+       0.619,
+       0.868
+      ],
+      "V/A1_cold_predictor_central": null,
+      "envelope_over_cost_parameters": [
+       0.739,
+       0.739
+      ],
+      "fraction_of_oracle_gap_captured": 1.0,
+      "mean_recall": 1.0,
+      "mean_over": 0,
+      "mean_missed_share": 0.0,
+      "task_miss_rate": 0.0,
+      "mean_declared": 3.43,
+      "uses_predictor": false
+     }
+    },
+    "predictor_call_warm": {
+     "cost": 2459,
+     "tokens": {
+      "prompt": 7453,
+      "cached": 6744,
+      "completion": 303
+     },
+     "share_of_S_per_task_pass": 0.075
+    },
+    "predictor_call_cold": {
+     "cost": 8664,
+     "tokens": {
+      "prompt": 7453,
+      "cached": 0,
+      "completion": 303
+     },
+     "share_of_S_per_task_pass": 0.263
+    },
+    "oof_selection": {
+     "model_based": {
+      "oof_V/A1": 0.865,
+      "picks_by_held_out_scenario": {
+       "model_plus_p0.2": 2,
+       "model_plus_p0.5": 11
+      },
+      "best_fixed_in_sample": [
+       "model_plus_p0.5",
+       0.861
+      ],
+      "fixed_in_sample": {
+       "model": 0.883,
+       "model_plus_p0.5": 0.861,
+       "model_plus_p0.3": 0.867,
+       "model_plus_p0.2": 0.862,
+       "model_core2": 0.877,
+       "retrieve_plus_k4": 0.9
+      }
+     },
+     "no_model": {
+      "oof_V/A1": 0.917,
+      "picks_by_held_out_scenario": {
+       "hist_p0.4": 13
+      },
+      "best_fixed_in_sample": [
+       "hist_p0.4",
+       0.917
+      ],
+      "fixed_in_sample": {
+       "core_m2": 0.982,
+       "hist_p0.4": 0.917,
+       "retrieve_k12": 0.94,
+       "retrieve_k16": 0.937,
+       "retrieve_k20": 0.962
+      }
+     },
+     "all_deployable_incl_A1": {
+      "oof_V/A1": 0.861,
+      "picks_by_held_out_scenario": {
+       "model_plus_p0.5": 13
+      },
+      "best_fixed_in_sample": [
+       "model_plus_p0.5",
+       0.861
+      ],
+      "fixed_in_sample": {
+       "none_A1": 1.0,
+       "core_m2": 0.982,
+       "hist_p0.4": 0.917,
+       "retrieve_k12": 0.94,
+       "retrieve_k16": 0.937,
+       "model": 0.883,
+       "model_plus_p0.5": 0.861,
+       "model_plus_p0.3": 0.867,
+       "model_core2": 0.877,
+       "retrieve_plus_k4": 0.9
+      }
+     }
+    }
+   },
+   "r=0.25": {
+    "A1/S": 1.422,
+    "rho": 0.422,
+    "H_observed/A1": 0.826,
+    "S/A1": 0.703,
+    "variants": {
+     "core_m2": {
+      "V/A1_central": 0.978,
+      "bootstrap95_central_params": [
+       0.804,
+       1.145
+      ],
+      "V/A1_cold_predictor_central": null,
+      "envelope_over_cost_parameters": [
+       0.942,
+       1.017
+      ],
+      "fraction_of_oracle_gap_captured": 0.075,
+      "mean_recall": 0.176,
+      "mean_over": 1.37,
+      "mean_missed_share": 0.824,
+      "task_miss_rate": 1.0,
+      "mean_declared": 2,
+      "uses_predictor": false
+     },
+     "hist_p0.4": {
+      "V/A1_central": 0.911,
+      "bootstrap95_central_params": [
+       0.739,
+       1.085
+      ],
+      "V/A1_cold_predictor_central": null,
+      "envelope_over_cost_parameters": [
+       0.855,
+       0.972
+      ],
+      "fraction_of_oracle_gap_captured": 0.3,
+      "mean_recall": 0.419,
+      "mean_over": 1.63,
+      "mean_missed_share": 0.581,
+      "task_miss_rate": 0.829,
+      "mean_declared": 3.03,
+      "uses_predictor": false
+     },
+     "retrieve_k12": {
+      "V/A1_central": 0.926,
+      "bootstrap95_central_params": [
+       0.745,
+       1.117
+      ],
+      "V/A1_cold_predictor_central": null,
+      "envelope_over_cost_parameters": [
+       0.811,
+       1.067
+      ],
+      "fraction_of_oracle_gap_captured": 0.25,
+      "mean_recall": 0.697,
+      "mean_over": 9.6,
+      "mean_missed_share": 0.303,
+      "task_miss_rate": 0.771,
+      "mean_declared": 12,
+      "uses_predictor": false
+     },
+     "retrieve_k16": {
+      "V/A1_central": 0.919,
+      "bootstrap95_central_params": [
+       0.721,
+       1.117
+      ],
+      "V/A1_cold_predictor_central": null,
+      "envelope_over_cost_parameters": [
+       0.801,
+       1.074
+      ],
+      "fraction_of_oracle_gap_captured": 0.272,
+      "mean_recall": 0.823,
+      "mean_over": 13.23,
+      "mean_missed_share": 0.177,
+      "task_miss_rate": 0.514,
+      "mean_declared": 16,
+      "uses_predictor": false
+     },
+     "retrieve_k20": {
+      "V/A1_central": 0.942,
+      "bootstrap95_central_params": [
+       0.74,
+       1.144
+      ],
+      "V/A1_cold_predictor_central": null,
+      "envelope_over_cost_parameters": [
+       0.804,
+       1.128
+      ],
+      "fraction_of_oracle_gap_captured": 0.195,
+      "mean_recall": 0.85,
+      "mean_over": 17.11,
+      "mean_missed_share": 0.15,
+      "task_miss_rate": 0.514,
+      "mean_declared": 20,
+      "uses_predictor": false
+     },
+     "model": {
+      "V/A1_central": 0.848,
+      "bootstrap95_central_params": [
+       0.724,
+       0.975
+      ],
+      "V/A1_cold_predictor_central": 0.916,
+      "envelope_over_cost_parameters": [
+       0.802,
+       0.967
+      ],
+      "fraction_of_oracle_gap_captured": 0.514,
+      "mean_recall": 0.811,
+      "mean_over": 1.84,
+      "mean_missed_share": 0.189,
+      "task_miss_rate": 0.5,
+      "mean_declared": 4.6,
+      "uses_predictor": true
+     },
+     "model_plus_p0.5": {
+      "V/A1_central": 0.824,
+      "bootstrap95_central_params": [
+       0.691,
+       0.964
+      ],
+      "V/A1_cold_predictor_central": 0.892,
+      "envelope_over_cost_parameters": [
+       0.787,
+       0.938
+      ],
+      "fraction_of_oracle_gap_captured": 0.594,
+      "mean_recall": 0.89,
+      "mean_over": 2.75,
+      "mean_missed_share": 0.11,
+      "task_miss_rate": 0.314,
+      "mean_declared": 5.8,
+      "uses_predictor": true
+     },
+     "model_plus_p0.3": {
+      "V/A1_central": 0.829,
+      "bootstrap95_central_params": [
+       0.696,
+       0.97
+      ],
+      "V/A1_cold_predictor_central": 0.897,
+      "envelope_over_cost_parameters": [
+       0.789,
+       0.949
+      ],
+      "fraction_of_oracle_gap_captured": 0.575,
+      "mean_recall": 0.89,
+      "mean_over": 3.75,
+      "mean_missed_share": 0.11,
+      "task_miss_rate": 0.314,
+      "mean_declared": 6.79,
+      "uses_predictor": true
+     },
+     "model_plus_p0.2": {
+      "V/A1_central": 0.824,
+      "bootstrap95_central_params": [
+       0.681,
+       0.968
+      ],
+      "V/A1_cold_predictor_central": 0.892,
+      "envelope_over_cost_parameters": [
+       0.784,
+       0.945
+      ],
+      "fraction_of_oracle_gap_captured": 0.592,
+      "mean_recall": 0.92,
+      "mean_over": 4.32,
+      "mean_missed_share": 0.08,
+      "task_miss_rate": 0.257,
+      "mean_declared": 7.49,
+      "uses_predictor": true
+     },
+     "retrieve_plus_k4": {
+      "V/A1_central": 0.864,
+      "bootstrap95_central_params": [
+       0.737,
+       0.996
+      ],
+      "V/A1_cold_predictor_central": 0.931,
+      "envelope_over_cost_parameters": [
+       0.809,
+       0.999
+      ],
+      "fraction_of_oracle_gap_captured": 0.46,
+      "mean_recall": 0.817,
+      "mean_over": 4.52,
+      "mean_missed_share": 0.183,
+      "task_miss_rate": 0.486,
+      "mean_declared": 7.31,
+      "uses_predictor": true
+     },
+     "model_core2": {
+      "V/A1_central": 0.84,
+      "bootstrap95_central_params": [
+       0.71,
+       0.973
+      ],
+      "V/A1_cold_predictor_central": 0.908,
+      "envelope_over_cost_parameters": [
+       0.793,
+       0.965
+      ],
+      "fraction_of_oracle_gap_captured": 0.538,
+      "mean_recall": 0.869,
+      "mean_over": 2.95,
+      "mean_missed_share": 0.131,
+      "task_miss_rate": 0.414,
+      "mean_declared": 5.93,
+      "uses_predictor": true
+     },
+     "oracle_A1S": {
+      "V/A1_central": 0.703,
+      "bootstrap95_central_params": [
+       0.577,
+       0.831
+      ],
+      "V/A1_cold_predictor_central": null,
+      "envelope_over_cost_parameters": [
+       0.703,
+       0.703
+      ],
+      "fraction_of_oracle_gap_captured": 1.0,
+      "mean_recall": 1.0,
+      "mean_over": 0,
+      "mean_missed_share": 0.0,
+      "task_miss_rate": 0.0,
+      "mean_declared": 3.43,
+      "uses_predictor": false
+     }
+    },
+    "predictor_call_warm": {
+     "cost": 3605,
+     "tokens": {
+      "prompt": 7453,
+      "cached": 6744,
+      "completion": 303
+     },
+     "share_of_S_per_task_pass": 0.069
+    },
+    "predictor_call_cold": {
+     "cost": 8664,
+     "tokens": {
+      "prompt": 7453,
+      "cached": 0,
+      "completion": 303
+     },
+     "share_of_S_per_task_pass": 0.165
+    },
+    "oof_selection": {
+     "model_based": {
+      "oof_V/A1": 0.831,
+      "picks_by_held_out_scenario": {
+       "model_plus_p0.2": 7,
+       "model_plus_p0.5": 6
+      },
+      "best_fixed_in_sample": [
+       "model_plus_p0.5",
+       0.824
+      ],
+      "fixed_in_sample": {
+       "model": 0.848,
+       "model_plus_p0.5": 0.824,
+       "model_plus_p0.3": 0.829,
+       "model_plus_p0.2": 0.824,
+       "model_core2": 0.84,
+       "retrieve_plus_k4": 0.864
+      }
+     },
+     "no_model": {
+      "oof_V/A1": 0.93,
+      "picks_by_held_out_scenario": {
+       "hist_p0.4": 11,
+       "retrieve_k16": 2
+      },
+      "best_fixed_in_sample": [
+       "hist_p0.4",
+       0.911
+      ],
+      "fixed_in_sample": {
+       "core_m2": 0.978,
+       "hist_p0.4": 0.911,
+       "retrieve_k12": 0.926,
+       "retrieve_k16": 0.919,
+       "retrieve_k20": 0.942
+      }
+     },
+     "all_deployable_incl_A1": {
+      "oof_V/A1": 0.824,
+      "picks_by_held_out_scenario": {
+       "model_plus_p0.5": 13
+      },
+      "best_fixed_in_sample": [
+       "model_plus_p0.5",
+       0.824
+      ],
+      "fixed_in_sample": {
+       "none_A1": 1.0,
+       "core_m2": 0.978,
+       "hist_p0.4": 0.911,
+       "retrieve_k12": 0.926,
+       "retrieve_k16": 0.919,
+       "model": 0.848,
+       "model_plus_p0.5": 0.824,
+       "model_plus_p0.3": 0.829,
+       "model_core2": 0.84,
+       "retrieve_plus_k4": 0.864
+      }
+     }
+    }
+   },
+   "r=1.0": {
+    "A1/S": 1.493,
+    "rho": 0.493,
+    "H_observed/A1": 0.803,
+    "S/A1": 0.67,
+    "variants": {
+     "core_m2": {
+      "V/A1_central": 0.973,
+      "bootstrap95_central_params": [
+       0.765,
+       1.152
+      ],
+      "V/A1_cold_predictor_central": null,
+      "envelope_over_cost_parameters": [
+       0.934,
+       1.016
+      ],
+      "fraction_of_oracle_gap_captured": 0.081,
+      "mean_recall": 0.176,
+      "mean_over": 1.37,
+      "mean_missed_share": 0.824,
+      "task_miss_rate": 1.0,
+      "mean_declared": 2,
+      "uses_predictor": false
+     },
+     "hist_p0.4": {
+      "V/A1_central": 0.908,
+      "bootstrap95_central_params": [
+       0.703,
+       1.098
+      ],
+      "V/A1_cold_predictor_central": null,
+      "envelope_over_cost_parameters": [
+       0.844,
+       0.977
+      ],
+      "fraction_of_oracle_gap_captured": 0.279,
+      "mean_recall": 0.419,
+      "mean_over": 1.63,
+      "mean_missed_share": 0.581,
+      "task_miss_rate": 0.829,
+      "mean_declared": 3.03,
+      "uses_predictor": false
+     },
+     "retrieve_k12": {
+      "V/A1_central": 0.915,
+      "bootstrap95_central_params": [
+       0.704,
+       1.111
+      ],
+      "V/A1_cold_predictor_central": null,
+      "envelope_over_cost_parameters": [
+       0.789,
+       1.066
+      ],
+      "fraction_of_oracle_gap_captured": 0.256,
+      "mean_recall": 0.697,
+      "mean_over": 9.6,
+      "mean_missed_share": 0.303,
+      "task_miss_rate": 0.771,
+      "mean_declared": 12,
+      "uses_predictor": false
+     },
+     "retrieve_k16": {
+      "V/A1_central": 0.905,
+      "bootstrap95_central_params": [
+       0.677,
+       1.115
+      ],
+      "V/A1_cold_predictor_central": null,
+      "envelope_over_cost_parameters": [
+       0.778,
+       1.068
+      ],
+      "fraction_of_oracle_gap_captured": 0.287,
+      "mean_recall": 0.823,
+      "mean_over": 13.23,
+      "mean_missed_share": 0.177,
+      "task_miss_rate": 0.514,
+      "mean_declared": 16,
+      "uses_predictor": false
+     },
+     "retrieve_k20": {
+      "V/A1_central": 0.926,
+      "bootstrap95_central_params": [
+       0.691,
+       1.139
+      ],
+      "V/A1_cold_predictor_central": null,
+      "envelope_over_cost_parameters": [
+       0.778,
+       1.119
+      ],
+      "fraction_of_oracle_gap_captured": 0.225,
+      "mean_recall": 0.85,
+      "mean_over": 17.11,
+      "mean_missed_share": 0.15,
+      "task_miss_rate": 0.514,
+      "mean_declared": 20,
+      "uses_predictor": false
+     },
+     "model": {
+      "V/A1_central": 0.813,
+      "bootstrap95_central_params": [
+       0.678,
+       0.942
+      ],
+      "V/A1_cold_predictor_central": 0.813,
+      "envelope_over_cost_parameters": [
+       0.765,
+       0.866
+      ],
+      "fraction_of_oracle_gap_captured": 0.567,
+      "mean_recall": 0.811,
+      "mean_over": 1.84,
+      "mean_missed_share": 0.189,
+      "task_miss_rate": 0.5,
+      "mean_declared": 4.6,
+      "uses_predictor": true
+     },
+     "model_plus_p0.5": {
+      "V/A1_central": 0.788,
+      "bootstrap95_central_params": [
+       0.642,
+       0.933
+      ],
+      "V/A1_cold_predictor_central": 0.788,
+      "envelope_over_cost_parameters": [
+       0.749,
+       0.837
+      ],
+      "fraction_of_oracle_gap_captured": 0.641,
+      "mean_recall": 0.89,
+      "mean_over": 2.75,
+      "mean_missed_share": 0.11,
+      "task_miss_rate": 0.314,
+      "mean_declared": 5.8,
+      "uses_predictor": true
+     },
+     "model_plus_p0.3": {
+      "V/A1_central": 0.794,
+      "bootstrap95_central_params": [
+       0.646,
+       0.94
+      ],
+      "V/A1_cold_predictor_central": 0.794,
+      "envelope_over_cost_parameters": [
+       0.751,
+       0.847
+      ],
+      "fraction_of_oracle_gap_captured": 0.625,
+      "mean_recall": 0.89,
+      "mean_over": 3.75,
+      "mean_missed_share": 0.11,
+      "task_miss_rate": 0.314,
+      "mean_declared": 6.79,
+      "uses_predictor": true
+     },
+     "model_plus_p0.2": {
+      "V/A1_central": 0.788,
+      "bootstrap95_central_params": [
+       0.631,
+       0.938
+      ],
+      "V/A1_cold_predictor_central": 0.788,
+      "envelope_over_cost_parameters": [
+       0.746,
+       0.842
+      ],
+      "fraction_of_oracle_gap_captured": 0.642,
+      "mean_recall": 0.92,
+      "mean_over": 4.32,
+      "mean_missed_share": 0.08,
+      "task_miss_rate": 0.257,
+      "mean_declared": 7.49,
+      "uses_predictor": true
+     },
+     "retrieve_plus_k4": {
+      "V/A1_central": 0.828,
+      "bootstrap95_central_params": [
+       0.691,
+       0.961
+      ],
+      "V/A1_cold_predictor_central": 0.828,
+      "envelope_over_cost_parameters": [
+       0.771,
+       0.897
+      ],
+      "fraction_of_oracle_gap_captured": 0.522,
+      "mean_recall": 0.817,
+      "mean_over": 4.52,
+      "mean_missed_share": 0.183,
+      "task_miss_rate": 0.486,
+      "mean_declared": 7.31,
+      "uses_predictor": true
+     },
+     "model_core2": {
+      "V/A1_central": 0.805,
+      "bootstrap95_central_params": [
+       0.658,
+       0.945
+      ],
+      "V/A1_cold_predictor_central": 0.805,
+      "envelope_over_cost_parameters": [
+       0.755,
+       0.863
+      ],
+      "fraction_of_oracle_gap_captured": 0.591,
+      "mean_recall": 0.869,
+      "mean_over": 2.95,
+      "mean_missed_share": 0.131,
+      "task_miss_rate": 0.414,
+      "mean_declared": 5.93,
+      "uses_predictor": true
+     },
+     "oracle_A1S": {
+      "V/A1_central": 0.67,
+      "bootstrap95_central_params": [
+       0.528,
+       0.797
+      ],
+      "V/A1_cold_predictor_central": null,
+      "envelope_over_cost_parameters": [
+       0.67,
+       0.67
+      ],
+      "fraction_of_oracle_gap_captured": 1.0,
+      "mean_recall": 1.0,
+      "mean_over": 0,
+      "mean_missed_share": 0.0,
+      "task_miss_rate": 0.0,
+      "mean_declared": 3.43,
+      "uses_predictor": false
+     }
+    },
+    "predictor_call_warm": {
+     "cost": 8664,
+     "tokens": {
+      "prompt": 7453,
+      "cached": 6744,
+      "completion": 303
+     },
+     "share_of_S_per_task_pass": 0.063
+    },
+    "predictor_call_cold": {
+     "cost": 8664,
+     "tokens": {
+      "prompt": 7453,
+      "cached": 0,
+      "completion": 303
+     },
+     "share_of_S_per_task_pass": 0.063
+    },
+    "oof_selection": {
+     "model_based": {
+      "oof_V/A1": 0.795,
+      "picks_by_held_out_scenario": {
+       "model_plus_p0.2": 11,
+       "model_plus_p0.5": 2
+      },
+      "best_fixed_in_sample": [
+       "model_plus_p0.5",
+       0.788
+      ],
+      "fixed_in_sample": {
+       "model": 0.813,
+       "model_plus_p0.5": 0.788,
+       "model_plus_p0.3": 0.794,
+       "model_plus_p0.2": 0.788,
+       "model_core2": 0.805,
+       "retrieve_plus_k4": 0.828
+      }
+     },
+     "no_model": {
+      "oof_V/A1": 0.939,
+      "picks_by_held_out_scenario": {
+       "retrieve_k16": 9,
+       "hist_p0.4": 4
+      },
+      "best_fixed_in_sample": [
+       "retrieve_k16",
+       0.905
+      ],
+      "fixed_in_sample": {
+       "core_m2": 0.973,
+       "hist_p0.4": 0.908,
+       "retrieve_k12": 0.915,
+       "retrieve_k16": 0.905,
+       "retrieve_k20": 0.926
+      }
+     },
+     "all_deployable_incl_A1": {
+      "oof_V/A1": 0.788,
+      "picks_by_held_out_scenario": {
+       "model_plus_p0.5": 13
+      },
+      "best_fixed_in_sample": [
+       "model_plus_p0.5",
+       0.788
+      ],
+      "fixed_in_sample": {
+       "none_A1": 1.0,
+       "core_m2": 0.973,
+       "hist_p0.4": 0.908,
+       "retrieve_k12": 0.915,
+       "retrieve_k16": 0.905,
+       "model": 0.813,
+       "model_plus_p0.5": 0.788,
+       "model_plus_p0.3": 0.794,
+       "model_core2": 0.805,
+       "retrieve_plus_k4": 0.828
+      }
+     }
+    }
+   }
+  },
+  "validation_on_H": {
+   "r=0.08": {
+    "model_with_H_actual_over_miss_(c_def=1%)": {
+     "kappa=0.0": 0.85,
+     "kappa=0.5": 0.883,
+     "kappa=1.0": 0.917
+    },
+    "H_observed/A1": 0.85
+   },
+   "r=0.25": {
+    "model_with_H_actual_over_miss_(c_def=1%)": {
+     "kappa=0.0": 0.811,
+     "kappa=0.5": 0.848,
+     "kappa=1.0": 0.884
+    },
+    "H_observed/A1": 0.826
+   },
+   "r=1.0": {
+    "model_with_H_actual_over_miss_(c_def=1%)": {
+     "kappa=0.0": 0.774,
+     "kappa=0.5": 0.813,
+     "kappa=1.0": 0.852
+    },
+    "H_observed/A1": 0.803
+   }
+  }
+ }
+}
