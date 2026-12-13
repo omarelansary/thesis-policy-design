@@ -114,3 +114,8 @@ This is the complete text of `ops/STATE.md` as it stood at head `549fd4a` on bra
 
 ## Moved from STATE.md on 2026-12-06 (WD-143)
 - **P1 and P4 done by the lead while the human was away** (AUTH-033, WD-086): P1 ($11.39): role memory saves about one search per session; no bill effect shown; per-user memory loses on gold. P4 ($5.39, short tasks): clearing old tool results cost x2.06 (x2.66 where it fired); accuracy difference not detected. HYP-0017 and HYP-0021 stay `proposed`.
+
+## Moved from STATE.md on 2026-12-13 (WD-158)
+- **P5 done** (AUTH-028; WD-073, WD-079): break-even between 10 and 30 tools; D-01 kept, D-01h added for vendor-hosted search.
+- **P2 done** (AUTH-030, AUTH-031): OpenAI, $12.69; server-enforced offering at a fixed prefix kept the cache; no accuracy difference detected, small effects not excluded. P2b ($5.78): GLM-5.3 followed the instruction-only subset; HYP-0018 open (WD-077 to 084).
+- **P1, P4 done** (AUTH-033, WD-086): HYP-0017, HYP-0021 stay `proposed`.
