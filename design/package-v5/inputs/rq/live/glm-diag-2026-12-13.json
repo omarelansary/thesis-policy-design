@@ -1,0 +1,78 @@
+{
+ "D1_undeclared_with_login_and_call": {
+  "declared": [
+   "spotify__login",
+   "tools__call"
+  ],
+  "calls": [
+   [
+    "tools__call",
+    "{\"arguments\": {\"access_token\": \"tok123\", \"page_index\": 0}, \"name\": \"spotify__show_song_library\"}"
+   ]
+  ],
+  "content": "",
+  "reasoning": "The user wants me to call spotify__show_song_library with access_token 'tok123' and page_index 0. I have a tools__call function that can call any tool found with tools__search. Let me call it with the name spotify__show_song_library and the arguments.",
+  "finish": "tool_calls",
+  "usage": {
+   "completion_tokens": 95,
+   "prompt_tokens": 279,
+   "total_tokens": 374,
+   "completion_tokens_details": {
+    "reasoning_tokens": 58
+   },
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "created_cache_tokens": 0
+   }
+  }
+ },
+ "D2_declared": {
+  "declared": [
+   "spotify__login",
+   "tools__call",
+   "spotify__show_song_library"
+  ],
+  "calls": [
+   [
+    "spotify__show_song_library",
+    "{\"access_token\": \"tok123\", \"page_index\": 0}"
+   ]
+  ],
+  "content": "",
+  "reasoning": "The user wants me to call spotify__show_song_library with access_token 'tok123' and page_index 0. They explicitly said not to log in again. Let me make that call.",
+  "finish": "tool_calls",
+  "usage": {
+   "completion_tokens": 63,
+   "prompt_tokens": 343,
+   "total_tokens": 406,
+   "completion_tokens_details": {
+    "reasoning_tokens": 39
+   },
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "created_cache_tokens": 0
+   }
+  }
+ },
+ "D3_undeclared_login_only": {
+  "declared": [
+   "spotify__login"
+  ],
+  "calls": [],
+  "content": "I can't do that \u2014 the function `spotify__show_song_library` isn't available in my tool set. The only Spotify-related function I have access to is `spotify__login`, which you've asked me not to use (and I don't have your credentials anyway).\n\nIf you'd like, I can help with something else, or if there's a different way you'd like me to proceed, just let me know.",
+  "reasoning": "ong_library` with an access token. However, looking at my available functions, I only have `spotify__login` available. There is no `spotify__show_song_library` function in my tool set.\n\nI should not pretend to call a function that doesn't exist. I should inform the user that this function is not available to me. I also should not call `spotify__login` since the user explicitly said not to log in again, and I don't have credentials anyway.\n\nThe right thing to do is to explain that I don't have access to a `spotify__show_song_library` function \u2014 only `spotify__login` is available in my tool set.",
+  "finish": "stop",
+  "usage": {
+   "completion_tokens": 239,
+   "prompt_tokens": 211,
+   "total_tokens": 450,
+   "completion_tokens_details": {
+    "reasoning_tokens": 150
+   },
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "created_cache_tokens": 0
+   }
+  }
+ }
+}
