@@ -1,5 +1,7 @@
 # Stage C results: E4 layout, E1b information and size, E2 endpoints, staged hybrid (2026-12-13)
 
+**Amended 2026-12-13 by `STAGE-C-CLOSURE-2026-12-13.md` (AUTH-077; independently audited). Where the two differ the closure note holds; its section 8 lists every change. In short: DeepSeek's whole-bill ratios are driven by 12 cap-prone tasks; on never-capped tasks TA costs more than A1 at r = 0.08 (as P1 predicted) and less at equal prices, H is not resolved against A1, A1-S and X0 are cheaper; the "deployable" selector check used oracle arms; attempt and offline-evaluation counts are corrected. Read this note only with the closure note.**
+
 Status: **exploratory** (57 AppWorld dev tasks, 19 scenarios, one route per model, two passes; no confirmatory claim, no accuracy margin chosen, models never pooled). Plan and predictions: `22-stage-c-translation-and-behaviour.md`. Authority: AUTH-076 with amendments 1 and 2 (INT-T-126, 127, 130, 131; WD-151 to 155). Data: `phase-dsflash/`, `phase-gptoss/` (ledgers), run folders under `inputs/pilot/local/runs-scads/` (local, not tracked), analysis outputs `c1-dsflash-final.json` and `c1-gptoss-final.json` (this note's numbers; produced by `tools/stagec_analysis.py c1`, 2026-12-13). Labels: [F] measured and stated in the outputs, [O] observation, [I] interpretation, [U] unknown.
 
 ## 1. What was run [F]

@@ -12,7 +12,7 @@ print(json.dumps({{"http": 200 if c>=2 else 429, "latency_s": 0.1, "limits": {{}
 open(os.path.join(t, "fakedrv.py"), "w").write(f'''import sys,time
 open({os.path.join(ph, "started")!r},"w").write("1"); time.sleep(2); open({os.path.join(ph, "driver.log")!r},"a").write("driver finished: queue empty\\n")
 ''')
-r = subprocess.run([sys.executable, "-I", W, "fm", "--interval", "1", "--phase-dir", f"fm={ph}", "--ceiling", "fm=1000", "--out", out,
+r = subprocess.run([sys.executable, "-I", W, "fm", "--interval", "1", "--until", "2099-01-01T00:00:00Z", "--phase-dir", f"fm={ph}", "--ceiling", "fm=1000", "--out", out,
                     "--probe-cmd", f"{sys.executable} {t}/probe.py", "--driver-cmd", f"{sys.executable} {t}/fakedrv.py run fm", "--pgrep", "fakedrv.py run fm"], capture_output=True, text=True, timeout=120)
 log = open(os.path.join(out, "watch.log")).read(); probes = [json.loads(l)["http"] for l in open(os.path.join(out, "probes.jsonl"))]
 ok = True
@@ -29,7 +29,7 @@ chk("driver restarted", os.path.exists(os.path.join(ph, "started")))
 chk("EVENT line for the restart", "EVENT fm: probe passed" in log)
 chk("watcher exits when the queue is empty", "empty queue" in log and "watcher exits" in log)
 t2 = tempfile.mkdtemp(); ph2 = os.path.join(t2, "phase"); os.makedirs(ph2); open(os.path.join(ph2, "ledger-a.jsonl"), "w").write('{"kind": "pending"}\n' * 5)
-r2 = subprocess.run([sys.executable, "-I", W, "fm", "--once", "--phase-dir", f"fm={ph2}", "--ceiling", "fm=10", "--out", os.path.join(t2, "o"),
+r2 = subprocess.run([sys.executable, "-I", W, "fm", "--once", "--until", "2099-01-01T00:00:00Z", "--phase-dir", f"fm={ph2}", "--ceiling", "fm=10", "--out", os.path.join(t2, "o"),
                      "--probe-cmd", f"{sys.executable} {t}/probe.py", "--pgrep", "nothing-matches-this"], capture_output=True, text=True, timeout=60)
 chk("no probe and no restart within 20 attempts of the ceiling", "not restarting" in r2.stdout and not os.path.exists(os.path.join(t2, "o", "probes.jsonl")))
 print("ALL OK" if ok else "SOME FAILED")
