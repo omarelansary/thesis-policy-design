@@ -1,0 +1,39 @@
+{
+ "name": "heldout-glmflash",
+ "split": "test_challenge",
+ "task_file": "design/package-v5/inputs/rq/freeze/heldout-main-tasks.json",
+ "task_file_sha256": "<filled at the freeze>",
+ "runs_root": "design/package-v5/inputs/pilot/local/runs-rq-heldout",
+ "tag_prefix": "sc",
+ "phase_label": "c1",
+ "arms": [
+  "a1",
+  "pol"
+ ],
+ "passes": 1,
+ "chunk": 3,
+ "models": {
+  "glmflash": {
+   "phase_file": "~/.e-probe/rq-heldout-glmflash.json",
+   "price": "0.2,0.02,0.6",
+   "min_interval": 8,
+   "processes": 7,
+   "ceiling": 22800
+  }
+ },
+ "harness_args": [
+  "--route-r",
+  "0.08",
+  "--route-output-weight",
+  "4.0"
+ ],
+ "arm_args": {
+  "pol": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--policy-mode",
+   "v0"
+  ]
+ },
+ "NOTE": "DRAFT: task files from tools/rq/freeze.py at the freeze (G = 139 main = all test_challenge scenarios in the seeded permutation order; ablation = first 20); ceilings = 1.25 x planned requests"
+}

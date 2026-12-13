@@ -21,10 +21,15 @@ FROZEN = ["design/package-v5/tools/v5_policy.py", "design/package-v5/tools/rq/po
           "design/package-v5/inputs/rq/POLICY-V0-2026-12-13.md", "design/package-v5/inputs/rq/ws4/PROTOCOL-DRAFT.md",
           "design/package-v5/inputs/rq/freeze/PROTOCOL-ADDENDUM.md", "design/package-v5/inputs/rq/plans/heldout-dsflash-DRAFT.json",
           "design/package-v5/inputs/rq/plans/heldout-dsflash-ablation-DRAFT.json", "design/package-v5/inputs/rq/plans/heldout-gptoss-DRAFT.json",
-          "design/package-v5/inputs/rq/plans/heldout-gptoss-ablation-DRAFT.json"]
+          "design/package-v5/inputs/rq/plans/heldout-gptoss-ablation-DRAFT.json",
+          "design/package-v5/inputs/rq/plans/heldout-glmflash-DRAFT.json", "design/package-v5/inputs/rq/plans/heldout-glmflash-ablation-DRAFT.json",
+          "design/package-v5/inputs/rq/PHASE-B-REQUEST-2026-12-13.md"]
 GA = 20
-# planned requests per task (Stage C rates x 1.3 difficulty x 1.05 overhead; LIVE-REQUEST section 3), per arm
-PER_TASK = {"dsflash": {"main": (14.8 + 11.5 + 10.5) * 1.365, "abl": 13.0 * 1.365}, "gptoss": {"main": (28.9 + 26.7) * 1.365, "abl": 26.0 * 1.365}}
+# planned attempts per task, all arms of the plan summed (PHASE-B-REQUEST section 3): pilot attempts per task-pass x 1.365 (1.3 held-out difficulty x 1.05
+# retries); arms bounded by the step cap at 55 (GLM a1 loops at the cap; gpt-oss forced control: 3 pilot task-passes only); GLM pol conservative 30 (pilot incomplete)
+PER_TASK = {"dsflash": {"main": (13.57 + 10.63 + 10.33) * 1.365, "abl": 13.57 * 1.365}, "gptoss": {"main": (29.47 + 28.10) * 1.365, "abl": 55.0},
+            "glmflash": {"main": 55.0 + 30.0, "abl": 30.0}}
+MODELS_ALL = ("dsflash", "gptoss", "glmflash")
 
 
 def sha(p):
@@ -40,7 +45,7 @@ def versions():
         return {"error": type(e).__name__}
 
 
-def build(G, ids_path, out_dir, frozen=FROZEN, ws=WS):
+def build(G, ids_path, out_dir, frozen=FROZEN, ws=WS, models=MODELS_ALL):
     out_dir = pathlib.Path(out_dir); out_dir.mkdir(parents=True, exist_ok=True)
     paths = [ws / f for f in frozen]
     seed = eval_sample.derive_seed([str(p) for p in paths])
@@ -53,15 +58,15 @@ def build(G, ids_path, out_dir, frozen=FROZEN, ws=WS):
     run_split.make_task_file(af, abl_ids, f"RQ held-out ablation sample: first GA={GA} scenarios of the same permutation (seed {seed})")
     msha, asha = sha(mf), sha(af)
     plans = {}
-    for name in ("heldout-dsflash", "heldout-dsflash-ablation", "heldout-gptoss", "heldout-gptoss-ablation"):
+    for name in [f"heldout-{m}{x}" for m in models for x in ("", "-ablation")]:
         p = json.loads((ws / f"design/package-v5/inputs/rq/plans/{name}-DRAFT.json").read_text())
-        mt = "dsflash" if "dsflash" in name else "gptoss"; abl = name.endswith("ablation")
+        mt = [m for m in models if m in name][0]; abl = name.endswith("ablation")
         n = len(abl_ids) if abl else len(main_ids)
         p["task_file"] = str((af if abl else mf).relative_to(ws)); p["task_file_sha256"] = asha if abl else msha
         p["models"][mt]["ceiling"] = int(round(1.25 * n * PER_TASK[mt]["abl" if abl else "main"], -1))
         p.pop("NOTE", None); p["frozen"] = True
         (out_dir / f"{name}.json").write_text(json.dumps(p, indent=1) + "\n"); plans[name] = p
-    for mt in ("dsflash", "gptoss"):
+    for mt in models:
         total = plans[f"heldout-{mt}"]["models"][mt]["ceiling"] + plans[f"heldout-{mt}-ablation"]["models"][mt]["ceiling"]
         for abl in (False, True):
             src = ws / f"design/package-v5/inputs/rq/plans/phase-DRAFT-rq-heldout-{mt}{'-ablation' if abl else ''}.json"
@@ -71,7 +76,7 @@ def build(G, ids_path, out_dir, frozen=FROZEN, ws=WS):
     man = {"G": G, "GA": GA, "seed": seed, "ids_file": str(ids_path), "ids_file_sha256": eval_sample.sha256_file(ids_path), "draw_sha256": d["sha256_of_draw"],
            "frozen_files": {f: sha(ws / f) for f in frozen}, "task_files": {str(mf.relative_to(ws)): msha, str(af.relative_to(ws)): asha},
            "plans": {f"{k}.json": sha(out_dir / f"{k}.json") for k in plans}, "versions": versions(),
-           "n_tasks": {"main": len(main_ids), "ablation": len(abl_ids)}, "scenario_order_first_G": d["sample_scenarios"]}
+           "n_tasks": {"main": len(main_ids), "ablation": len(abl_ids)}, "models": list(models), "scenario_order_first_G": d["sample_scenarios"]}
     (out_dir / "MANIFEST.json").write_text(json.dumps(man, indent=1, sort_keys=True) + "\n")
     return man, sha(out_dir / "MANIFEST.json")
 
@@ -79,13 +84,13 @@ def build(G, ids_path, out_dir, frozen=FROZEN, ws=WS):
 def main(argv):
     ap = argparse.ArgumentParser(); ap.add_argument("--G", type=int, required=True)
     ap.add_argument("--ids", default=os.path.expanduser("~/r3-work/aw-root-tn/data/datasets/test_challenge.txt")); ap.add_argument("--out-dir", default=str(PK / "inputs/rq/freeze"))
-    ap.add_argument("--check", action="store_true")
+    ap.add_argument("--check", action="store_true"); ap.add_argument("--models", default=",".join(MODELS_ALL))
     a = ap.parse_args(argv)
     if a.check:
         old = json.loads((pathlib.Path(a.out_dir) / "MANIFEST.json").read_text())
         bad = [f for f, h in old["frozen_files"].items() if sha(WS / f) != h]
         print("frozen files unchanged" if not bad else f"CHANGED since the freeze: {bad}"); sys.exit(1 if bad else 0)
-    man, h = build(a.G, a.ids, a.out_dir)
+    man, h = build(a.G, a.ids, a.out_dir, models=tuple(a.models.split(",")))
     print(json.dumps({"G": man["G"], "seed": man["seed"], "n_tasks": man["n_tasks"], "manifest_sha256": h}))
 
 
