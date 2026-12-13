@@ -11,4 +11,4 @@ body_sha256: "3bcbffa5dc2bf6750e8c5434f219e3330558168a163d6f250b3fc1d84f472e07"
 ---
 <<<BEGIN-VERBATIM
 you can raise gptoss cielcing without paying from Deepseek just add the cieliing i autooriye you to do so , keep probing deepseek every 30 min and let it save to a temp file and we recheck this file so we it wont inturrupt us if possible we can make in the skript a triggerer that only when it passes it directly continue deepseek work and tell us so, so we decrease donkey work and coginitive part of this i feel this could be automated by a script easly without u testing or weaiting for my call for both probing or continuuing
-<<<END-VERBATIM
+END-VERBATIM>>>

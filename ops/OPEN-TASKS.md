@@ -29,3 +29,5 @@ Windows/Linux switch). `ops/STATE.md` section A points here.
 
 ## 3. Belongs to the other agent (listed so it is not lost; the lead does not act on it)
 - (nothing open; GLM B2 finished 2026-11-08, WD-071)
+
+- Open (moved from STATE.md 2026-12-13 to keep it under 6 KB): whether Bash `git commit` should ask first again.

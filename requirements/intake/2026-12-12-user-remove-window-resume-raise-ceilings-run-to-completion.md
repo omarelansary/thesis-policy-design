@@ -11,4 +11,4 @@ body_sha256: "f6fa75e7375cd24ade500687f192a87152900d3ce8e5b5f91f4d4827423f4bd2"
 ---
 <<<BEGIN-VERBATIM
 delete the idea of the window why we need it, resume, as long as we dindot finisht the goal of this task we didnot finish and donot rturn to me till it is done or major problem happend, I wuthorize toda for same scope and i authjorize new requests sependings, raise cielings of both from an authoriztion of me i donot want you to stop again from the goal bec of fucking cielding we never needing it, the task is clear
-<<<END-VERBATIM
+END-VERBATIM>>>
