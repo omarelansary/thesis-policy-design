@@ -15,8 +15,8 @@ import datetime, json, os, pathlib, subprocess, sys, threading, time
 
 PK = pathlib.Path(__file__).resolve().parents[2]
 WS = PK.parents[1]
-MODELS = {"dsflash": ("ds", "deepseek-ai/DeepSeek-V4.1-Flash"), "gptoss": ("gp", "openai/gpt-oss-120b")}
-EST_DEFAULT = {"dsflash": 13.0, "gptoss": 27.0}      # requests per task-pass (Stage C measured about 9 to 15 and 24 to 29 on dev; held-out unknown until the pilot)
+MODELS = {"dsflash": ("ds", "deepseek-ai/DeepSeek-V4.1-Flash"), "gptoss": ("gp", "openai/gpt-oss-120b"), "glmflash": ("gl", "zai-org/GLM-5.3-Flash")}      # glmflash: lead 2026-12-13 (INT-T-136)
+EST_DEFAULT = {"dsflash": 13.0, "gptoss": 27.0, "glmflash": 15.0}      # requests per task-pass (Stage C measured about 9 to 15 and 24 to 29 on dev; held-out unknown until the pilot)
 POL_FACTOR = 1.15
 
 
