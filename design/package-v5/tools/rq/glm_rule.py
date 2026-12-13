@@ -49,7 +49,7 @@ def main(argv):
         except Exception: continue
         exc += sum(1 for v in st.values() if v.get("exception") not in (None, "Stop"))
     plan = {m: 417 * freeze.PER_TASK[m]["main"] for m in ("dsflash", "gptoss")}      # measured pilot rates x 1.365 (PHASE-B-REQUEST section 3)
-    # GLM (fixed 21:40Z, before the pilot ended): section 3's rule with GLM's final measured rates, not the conservative placeholder used for the
+    # GLM (fixed 21:36Z, before the pilot ended): section 3's rule with GLM's final measured rates, not the conservative placeholder used for the
     # ceilings: per arm min(attempts per task-pass x 1.365, 55) for a1 (loops at the cap), attempts per task-pass x 1.365 for pol
     per = {}
     for arm in ("a1", "pol"):
