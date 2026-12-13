@@ -1,0 +1,40 @@
+{
+ "name": "heldout-glmflash-ablation",
+ "split": "test_challenge",
+ "task_file": "design/package-v5/inputs/rq/freeze/heldout-ablation-tasks.json",
+ "task_file_sha256": "05263dd1bd9e6773774766daa3305597db22b208d6a98b1a38303478548ecd51",
+ "runs_root": "design/package-v5/inputs/pilot/local/runs-rq-heldout",
+ "tag_prefix": "sc",
+ "phase_label": "c1f",
+ "arms": [
+  "pol"
+ ],
+ "passes": 1,
+ "chunk": 3,
+ "models": {
+  "glmflash": {
+   "phase_file": "~/.e-probe/rq-heldout-glmflash-ablation.json",
+   "price": "0.2,0.02,0.6",
+   "min_interval": 8,
+   "processes": 1,
+   "ceiling": 2250
+  }
+ },
+ "harness_args": [
+  "--route-r",
+  "0.08",
+  "--route-output-weight",
+  "4.0"
+ ],
+ "arm_args": {
+  "pol": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--policy-mode",
+   "v0",
+   "--policy-mode",
+   "v0_forcectl"
+  ]
+ },
+ "frozen": true
+}

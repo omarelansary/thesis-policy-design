@@ -1,0 +1,39 @@
+{
+ "name": "heldout-gptoss",
+ "split": "test_challenge",
+ "task_file": "design/package-v5/inputs/rq/freeze/heldout-main-tasks.json",
+ "task_file_sha256": "d0f0ca0ef94d96a7ef9f41e0452efd0fddec0c1365067e0240ba8d0914e289cc",
+ "runs_root": "design/package-v5/inputs/pilot/local/runs-rq-heldout",
+ "tag_prefix": "sc",
+ "phase_label": "c1",
+ "arms": [
+  "a1",
+  "pol"
+ ],
+ "passes": 1,
+ "chunk": 3,
+ "models": {
+  "gptoss": {
+   "phase_file": "~/.e-probe/rq-heldout-gptoss.json",
+   "price": "0.2,0.02,0.6",
+   "min_interval": 8,
+   "processes": 5,
+   "ceiling": 40960
+  }
+ },
+ "harness_args": [
+  "--route-r",
+  "0.08",
+  "--route-output-weight",
+  "4.0"
+ ],
+ "arm_args": {
+  "pol": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--policy-mode",
+   "v0"
+  ]
+ },
+ "frozen": true
+}
