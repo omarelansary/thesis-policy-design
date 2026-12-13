@@ -1,4 +1,6 @@
-# Checkpoint of the RQ programme (lead, 2026-12-13; AUTH-078; resume from here)
+# Checkpoint of the RQ programme (lead, 2026-12-13; AUTH-078)
+
+**Superseded 2026-12-13 evening (WD-160):** all five workstreams finished and were committed; policy v0 is `POLICY-V0-2026-12-13.md`; the next step is the human's decision on `LIVE-REQUEST-2026-12-13.md`. The procedure below is kept for the record.
 
 ## State at the checkpoint
 - Committed: Stage C closure (`33a195a`), programme start (`6f1489e`), ownership entry and thread (`e6e3144`), this checkpoint (next commit). Branch `v5-roadmap`; `thesis-v5-audit` fast-forwarded; nothing pushed.

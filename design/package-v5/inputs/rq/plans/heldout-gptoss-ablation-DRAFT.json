@@ -1,0 +1,40 @@
+{
+ "name": "heldout-gptoss-ablation",
+ "split": "test_challenge",
+ "task_file": "design/package-v5/inputs/rq/freeze/heldout-ablation-tasks.json",
+ "task_file_sha256": "<ablation task file sha256, filled at the freeze>",
+ "runs_root": "design/package-v5/inputs/pilot/local/runs-rq-heldout",
+ "tag_prefix": "sc",
+ "phase_label": "c1f",
+ "arms": [
+  "pol"
+ ],
+ "passes": 1,
+ "chunk": 3,
+ "models": {
+  "gptoss": {
+   "phase_file": "~/.e-probe/rq-heldout-gptoss-ablation.json",
+   "price": "0.2,0.02,0.6",
+   "min_interval": 8,
+   "processes": 2,
+   "ceiling": 2700
+  }
+ },
+ "harness_args": [
+  "--route-r",
+  "0.08",
+  "--route-output-weight",
+  "4.0",
+  "--history-file",
+  "design/package-v5/inputs/rq/train-history-v0.json",
+  "--policy-mode",
+  "v0"
+ ],
+ "arm_args": {
+  "pol": [
+   "--policy-mode",
+   "v0_forcectl"
+  ]
+ },
+ "NOTE": "DRAFT: task files come from eval_sample.py at the freeze (G = 80 main, first 20 scenarios for the ablation); ceilings = 1.25 x planned requests"
+}

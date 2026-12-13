@@ -1,0 +1,22 @@
+{
+ "phase": true,
+ "stage": "RQ",
+ "auth": "AUTH-079",
+ "expires": "2026-12-20",
+ "base_url": "https://llm.scads.ai/v1",
+ "min_interval_floor_s": 1.5,
+ "aggregate_min_interval_s": 1.5,
+ "NOTE": "Phase file DRAFT for the human: copy to ~/.e-probe/<name>.json only if approved (the copy is the live authorisation's operational gate); the harness also checks split, arms, model, base URL, ceiling and expiry; ABLATION runs: same phase_dir and request_ceiling as the main held-out phase file (shared limiter, ledgers and STOP flags), own task file hash",
+ "split": "test_challenge",
+ "task_file_sha256": "<ablation task file sha256, written at the freeze>",
+ "model": "openai/gpt-oss-120b",
+ "arms": [
+  "pol"
+ ],
+ "request_ceiling": 25500,
+ "max_processes": 6,
+ "max_parallel": 5,
+ "max_requests_per_min": 32,
+ "out_tokens_per_min": 13000,
+ "phase_dir": "design/package-v5/inputs/rq/live/phase-heldout-gptoss"
+}

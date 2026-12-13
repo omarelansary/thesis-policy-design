@@ -91,4 +91,11 @@ for m in (DS, GP):
     for r in (0.025, 0.1, 0.5):
         c = pc.deployment_config(route(r), m)
         if c["layout"] == "message" and c["exposure"] == "none": check(c["arm_equivalent"].startswith("A1"), "stub")
+# policy v0 (lead, 2026-12-13; POLICY-V0): message layout and the model predictor always; control guard-safe on DeepSeek only; forced-control mode for the ablation
+for r in (0.025, 0.08, 1.0):
+    cd, cg = pc.deployment_config(route(r), DS, mode="v0"), pc.deployment_config(route(r), GP, mode="v0")
+    check(cd["layout"] == cg["layout"] == "message" and cd["exposure"] == cg["exposure"] == "model" and cd["exposure_params"] == {"variant": "model"}, "v0 layout/exposure")
+    check(cd["control"] == "guard-safe" and cd["control_params"] == {"variant": "guard-safe"} and cg["control"] == "off" and cg["control_params"] == {}, "v0 control per model")
+check(pc.deployment_config(route(0.08), GP, mode="v0_forcectl")["control"] == "guard-safe", "v0_forcectl")
+check(pc.deployment_config(route(0.08), "some/other-model", mode="v0")["control"] == "off", "v0 unknown model: control off")
 print("ALL OK")

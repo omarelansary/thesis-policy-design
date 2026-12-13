@@ -1,0 +1,37 @@
+{
+ "name": "heldout-dsflash",
+ "split": "test_challenge",
+ "task_file": "design/package-v5/inputs/rq/freeze/heldout-main-tasks.json",
+ "task_file_sha256": "<filled at the freeze>",
+ "runs_root": "design/package-v5/inputs/pilot/local/runs-rq-heldout",
+ "tag_prefix": "sc",
+ "phase_label": "c1",
+ "arms": [
+  "a1",
+  "pol_nocon",
+  "pol"
+ ],
+ "passes": 1,
+ "chunk": 3,
+ "models": {
+  "dsflash": {
+   "phase_file": "~/.e-probe/rq-heldout-dsflash.json",
+   "price": "0.2,0.02,0.6",
+   "min_interval": 8,
+   "processes": 4,
+   "ceiling": 15100
+  }
+ },
+ "harness_args": [
+  "--route-r",
+  "0.08",
+  "--route-output-weight",
+  "4.0",
+  "--history-file",
+  "design/package-v5/inputs/rq/train-history-v0.json",
+  "--policy-mode",
+  "v0"
+ ],
+ "arm_args": {},
+ "NOTE": "DRAFT: task files come from eval_sample.py at the freeze (G = 80 main, first 20 scenarios for the ablation); ceilings = 1.25 x planned requests"
+}

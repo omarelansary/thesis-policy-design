@@ -119,7 +119,29 @@ def _config(choice, exposure_variant, control_variant, why, extra):
     return out
 
 
+# ---- Policy v0 (lead's integration decision, 2026-12-13; inputs/rq/POLICY-V0-2026-12-13.md). Development evidence only.
+# WS3: always-H (message layout plus initial exposure) is the best fixed configuration over the condition grid on both models and choosing by
+# condition did not beat it out of fold, so v0 does not switch layout; WS2: exposure = the model predictor as run in Stage C ("model");
+# WS1: control "guard-safe" on DeepSeek, "off" on gpt-oss (no safe rule). Unknown models: exposure on, control off (thresholds do not transfer).
+V0_CONTROL = {"deepseek": "guard-safe", "gpt-oss": "off"}
+
+
+def _v0(model, force_control=None):
+    mk = (model or "").lower()
+    fam = "deepseek" if "deepseek" in mk else ("gpt-oss" if "gpt-oss" in mk else None)
+    ctl = force_control or (V0_CONTROL[fam] if fam else "off")
+    why = ("policy v0 (POLICY-V0-2026-12-13): message layout, exposure = model predictor, control = %s for %s%s"
+           % (ctl, fam or "an unknown model", " (forced: ablation check of the per-model control choice)" if force_control else ""))
+    return {"layout": LAYOUT_MESSAGE, "exposure": "model", "control": ctl, "exposure_params": {"variant": "model"},
+            "control_params": ({"variant": ctl} if ctl != "off" else {}), "why": why, "mode": "v0" if not force_control else "v0_forcectl",
+            "evidence_class": "development (in-sample, designer-seen); not validated on held-out tasks"}
+
+
 def deployment_config(route, model, exposure_variant="h_like", control_variant="off", mode="resolved"):
+    if mode == "v0":
+        return _v0(model)
+    if mode == "v0_forcectl":
+        return _v0(model, force_control="guard-safe")
     flags_in = []
     r = float(route["r"])
     p = float(route.get("write_premium", 1.0) or 1.0)
@@ -135,7 +157,7 @@ def deployment_config(route, model, exposure_variant="h_like", control_variant="
         if not lo <= val <= hi:
             flags_in.append("%s=%g is outside the evaluated range [%g, %g] (extrapolated by the linear bill model; the cache behaviour is that of the Stage C routes)" % (name, val, lo, hi))
     if mode not in ("resolved", "point"):
-        raise ValueError("mode must be 'resolved' or 'point'")
+        raise ValueError("mode must be 'v0', 'v0_forcectl', 'resolved' or 'point'")
     mk = _model_key(model)
     keys = [mk] if mk else sorted(_DATA["models"])
     decisions = {}

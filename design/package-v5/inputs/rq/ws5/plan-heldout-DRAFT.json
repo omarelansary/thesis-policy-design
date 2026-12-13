@@ -1,0 +1,41 @@
+{
+ "name": "heldout-draft",
+ "split": "test_challenge",
+ "task_file": "<frozen task file, from eval_sample.py>",
+ "runs_root": "design/package-v5/inputs/pilot/local/runs-rq-heldout",
+ "tag_prefix": "sc",
+ "phase_label": "c1",
+ "arms": [
+  "a1",
+  "pol",
+  "<bsf>"
+ ],
+ "passes": 1,
+ "chunk": 3,
+ "models": {
+  "dsflash": {
+   "phase_file": "~/.e-probe/rq-heldout-dsflash.json",
+   "price": "0.2,0.02,0.6",
+   "min_interval": 8,
+   "processes": 6,
+   "ceiling": 14000
+  },
+  "gptoss": {
+   "phase_file": "~/.e-probe/rq-heldout-gptoss.json",
+   "price": "0.2,0.02,0.6",
+   "min_interval": 8,
+   "processes": 6,
+   "ceiling": 26000
+  }
+ },
+ "harness_args": [
+  "--route-r",
+  "0.08",
+  "--route-output-weight",
+  "4.0",
+  "--history-file",
+  "<train history JSON built by policy_exposure.build_history>"
+ ],
+ "task_file_sha256": "<sha256 of that file>",
+ "arm_args": {}
+}
