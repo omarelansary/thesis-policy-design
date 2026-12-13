@@ -1,0 +1,39 @@
+{
+ "name": "pilot-glmflash-forcectl",
+ "split": "train",
+ "task_file": "design/package-v5/inputs/rq/plans/pilot-train-tasks.json",
+ "runs_root": "design/package-v5/inputs/pilot/local/runs-rq-train",
+ "tag_prefix": "sc",
+ "phase_label": "c1f",
+ "arms": [
+  "pol"
+ ],
+ "passes": 1,
+ "chunk": 3,
+ "models": {
+  "glmflash": {
+   "phase_file": "~/.e-probe/rq-pilot-glmflash.json",
+   "price": "0.2,0.02,0.6",
+   "min_interval": 8,
+   "processes": 1,
+   "ceiling": 600
+  }
+ },
+ "harness_args": [
+  "--route-r",
+  "0.08",
+  "--route-output-weight",
+  "4.0"
+ ],
+ "arm_args": {
+  "pol": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--loo-history",
+   "--policy-mode",
+   "v0",
+   "--policy-mode",
+   "v0_forcectl"
+  ]
+ }
+}
