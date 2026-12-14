@@ -6,7 +6,7 @@ the unit's progress.log has that rule as its STOP reason; no STOP-* (429) flag i
 in the last hour. Anything else (429 flag, ceiling, queue empty, other reasons) is left to the lead. Every action is appended to
 inputs/rq/live/auto-resume.log and to the driver log ("=== auto-resume ...").
   setsid nohup python3 -I design/package-v5/tools/rq/auto_resume.py PLANS.json &      (PLANS.json: {"<log name>": "<plan path>", ...})"""
-import json, os, pathlib, re, subprocess, sys, time
+import calendar, json, os, pathlib, re, subprocess, sys, time
 
 WS = pathlib.Path(__file__).resolve().parents[4]
 LIVE = WS / "design/package-v5/inputs/rq/live"
@@ -44,20 +44,41 @@ def main(plans_file):
             unit = m.group(1)
             prog = RUNS / unit / "progress.log"
             stop = [l for l in prog.read_text().splitlines() if " STOP at " in l] if prog.exists() else []
-            if not stop or RULE not in stop[-1]:
-                continue
             model = json.load(open(WS / plan))["models"]
             pd = [json.load(open(os.path.expanduser(v["phase_file"])))["phase_dir"] for v in model.values()][0]
-            if list((WS / pd).glob("STOP-*")):
-                continue
+            flags = list((WS / pd).glob("STOP-*"))
             recent = [t for t in hist.get(logname, []) if time.time() - t < 3600]
             if len(recent) >= 3:
                 if hist.get(logname + "!") is None:
                     note(f"{logname}: 3 auto-resumes in the last hour; left halted for the lead"); hist[logname + "!"] = time.time()
                 continue
+            s429 = json.load(open(plans_file.replace(".json", "-short429.json"))).get(logname) if os.path.exists(plans_file.replace(".json", "-short429.json")) else None
+            if flags and s429:
+                # INT-T-141 (DeepSeek only): a 429 with retry-after <= max_retry_after is routine: wait 120 s after it, archive the flag, restart;
+                # if max_per_hour 429s have come within the last hour (counting only those since s429["since"]), leave it for the human
+                fl = json.load(open(flags[0])); ts = calendar.timegm(time.strptime(fl["ts"], "%Y-%m-%dT%H:%M:%SZ"))
+                if float(fl.get("retry_after") or 999) > s429["max_retry_after"]:
+                    continue
+                lim = [json.loads(l) for l in open(WS / pd / "limits-series.jsonl")]
+                n = sum(1 for r in lim if r.get("st") == 429 and r["ts"] >= s429["since"] and calendar.timegm(time.strptime(r["ts"], "%Y-%m-%dT%H:%M:%SZ")) > time.time() - 3600)
+                if n >= s429["max_per_hour"]:
+                    if hist.get(logname + "#") != fl["ts"]:
+                        note(f"{logname}: {n} short-retry 429s within the last hour; left stopped for the human (INT-T-141)"); hist[logname + "#"] = fl["ts"]
+                    continue
+                if time.time() - ts < 120:
+                    continue
+                flags[0].rename(flags[0].with_name("cleared-" + fl["ts"].replace(":", "").replace("-", "") + "-" + flags[0].name + ".json"))
+                note(f"{logname}: short-retry 429 at {fl['ts']} (retry-after {fl.get('retry_after')}): flag archived ({n} in the last hour)")
+                stop = [f"short-retry 429 at {fl['ts']}"]; why = "short-retry 429"      # fall through to the restart below
+            elif flags:
+                continue
+            else:
+                why = RULE
+            if why == RULE and (not stop or RULE not in stop[-1]):
+                continue
             mt = list(model)[0]
             with open(log, "a") as f:
-                f.write(f"=== auto-resume after '{RULE}' ({unit}) {utc()}\n")
+                f.write(f"=== auto-resume after '{why}' ({unit}) {utc()}\n")
             subprocess.Popen(["python3", "-I", "design/package-v5/tools/rq/run_drive.py", "run", plan, "--models", mt], cwd=WS,
                              stdout=open(log, "a"), stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, start_new_session=True)
             hist[logname] = recent + [time.time()]; hist.pop(logname + "!", None)
