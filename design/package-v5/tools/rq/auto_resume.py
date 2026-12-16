@@ -36,6 +36,8 @@ def main(plans_file):
             log = LIVE / logname
             if not log.exists() or running(plan):
                 continue
+            if (LIVE / f"HOLD-{logname}.json").exists():      # left stopped for the human: only the lead removes the hold, on the human's decision
+                continue
             lines = log.read_text().splitlines()
             last = lines[-1] if lines else ""
             m = re.search(r"driver finished: halted: (\S+) exited 3", last)
@@ -62,8 +64,10 @@ def main(plans_file):
                 lim = [json.loads(l) for l in open(WS / pd / "limits-series.jsonl")]
                 n = sum(1 for r in lim if r.get("st") == 429 and r["ts"] >= s429["since"] and calendar.timegm(time.strptime(r["ts"], "%Y-%m-%dT%H:%M:%SZ")) > time.time() - 3600)
                 if n >= s429["max_per_hour"]:
-                    if hist.get(logname + "#") != fl["ts"]:
-                        note(f"{logname}: {n} short-retry 429s within the last hour; left stopped for the human (INT-T-141)"); hist[logname + "#"] = fl["ts"]
+                    # 2026-12-16 fix: the stop is persistent (the human's rule: three within an hour stop the model FOR THE HUMAN); before, the
+                    # sliding hour let the watchdog resume once the oldest 429 aged out (it did so twice on 2026-12-15 23:34Z and 23:38Z)
+                    json.dump({"ts": utc(), "flag": fl, "n_429_last_hour": n, "rule": s429.get("source")}, open(LIVE / f"HOLD-{logname}.json", "w"))
+                    note(f"{logname}: {n} 429s within the last hour; left stopped for the human (hold written; {s429.get('source')})")
                     continue
                 if time.time() - ts < 120:
                     continue
