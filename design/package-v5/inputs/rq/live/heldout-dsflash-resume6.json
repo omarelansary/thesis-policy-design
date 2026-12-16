@@ -1,0 +1,48 @@
+{
+ "name": "heldout-dsflash",
+ "split": "test_challenge",
+ "task_file": "design/package-v5/inputs/rq/freeze/heldout-main-tasks.json",
+ "task_file_sha256": "d0f0ca0ef94d96a7ef9f41e0452efd0fddec0c1365067e0240ba8d0914e289cc",
+ "runs_root": "design/package-v5/inputs/pilot/local/runs-rq-heldout",
+ "tag_prefix": "sc",
+ "phase_label": "c1",
+ "arms": [
+  "a1",
+  "pol_nocon",
+  "pol"
+ ],
+ "passes": 1,
+ "chunk": 3,
+ "models": {
+  "dsflash": {
+   "phase_file": "~/.e-probe/rq-heldout-dsflash-amend1.json",
+   "price": "0.2,0.02,0.6",
+   "min_interval": 70,
+   "processes": 1,
+   "ceiling": 11604
+  }
+ },
+ "harness_args": [
+  "--route-r",
+  "0.08",
+  "--route-output-weight",
+  "4.0"
+ ],
+ "arm_args": {
+  "pol_nocon": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--policy-mode",
+   "v0"
+  ],
+  "pol": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--policy-mode",
+   "v0"
+  ]
+ },
+ "frozen": true,
+ "resume_note": "Operational copy of the frozen plan (inputs/rq/freeze/heldout-dsflash.json): identical except min_interval 16 s and 3 processes (INT-T-141) and, by INT-T-144 (AUTH-081 am. 1), ceiling 30,200 with phase file rq-heldout-dsflash-amend1.json (request_ceiling 31,590). Arms, tasks, task-file hash, expiry unchanged. Resume6 (INT-T-148): as resume5 but 1 process, min_interval 70 s and plan ceiling 11,604 (graceful halt after chunk c55); temporary.",
+ "NOTE": "INT-T-148: slow pace (1 process, 70 s) for chunk c55, whose task 36705ae_2 draws 16,384-token replies that exhaust the route's 20,000 output tokens per minute; the plan ceiling 11,604 (attempts 11,404 at 09:38Z + 200) makes the driver halt gracefully (no unit killed) once c55's two remaining units are done; then resume5 (3 processes, 16 s) takes over"
+}
