@@ -85,6 +85,28 @@ def done_all(plan, tag):
     return out
 
 
+def provider_stops(plan, tag, tid):
+    """INT-T-152 (PROTOCOL-DRAFT 5.3): attempts of task tid, over the unit's folders, that ended in its own provider failure (an HTTP 429 on it, or
+    two failed model calls in a row). A stop because another process's 429 flag existed is a process stop (5.2) and is not counted. Outcome-blind:
+    reads only the harness's STOP lines in progress.log."""
+    n = 0
+    for v in variants(tag):
+        f = runs_root(plan) / v / "progress.log"
+        if f.exists():
+            for l in open(f):
+                if " STOP at " in l and f"({tid}): " in l:
+                    why = l.split(f"({tid}): ", 1)[1]
+                    if why.startswith("HTTP 429") or why.startswith("two failed model calls"):
+                        n += 1
+    return n
+
+
+def missing_cells(plan, mt, tag, ids):
+    """Tasks that have used the protocol's attempts (plan models[mt].max_provider_attempts: 1 run + 2 reruns = 3): missing cells, not run again."""
+    k = plan["models"][mt].get("max_provider_attempts")
+    return {t for t in ids if k and provider_stops(plan, tag, t) >= int(k)}
+
+
 def next_tag(plan, tag):
     for v in variants(tag):
         if not (runs_root(plan) / v).exists():
@@ -167,6 +189,10 @@ def run(plan, models, only_arm=None, note_to=None):
                         return
                     u = q.pop(0)
                 ids = [t for t in u["ids"] if t not in done_all(plan, u["tag"])]
+                miss = missing_cells(plan, mt, u["tag"], ids)
+                if miss:
+                    note(mt, f"missing cell (PROTOCOL-DRAFT 5.3, INT-T-152): {u['tag']} {' '.join(sorted(miss))}")
+                    ids = [t for t in ids if t not in miss]
                 if not ids:
                     continue
                 tag = next_tag(plan, u["tag"])
@@ -343,6 +369,23 @@ def selftest(tmp):
     r2 = set(json.load(open(tmp / "runs2/scds-c1-pol-p1-c2-r2/stats.json"))["tasks"])
     first = done_ids(plan2, "scds-c1-pol-p1-c2")
     assert len(r2) == 2 and not (r2 & first) and len(done_all(plan2, "scds-c1-pol-p1-c2")) == 3
+    # INT-T-152: a task with max_provider_attempts own provider stops is a missing cell and is not run again; flag-caused stops do not count
+    plan5 = dict(plan, runs_root=str(tmp / "runs5"), passes=1)
+    plan5["models"] = {"dsflash": dict(models["dsflash"], max_provider_attempts=3)}
+    tg = "scds-c1-pol-p1-c2"
+    for k, why in enumerate(["HTTP 429 on m: stop flag written", "two failed model calls in a row (APITimeoutError, HTTP None)", "stop flag STOP-m exists (a 429 on this model)", "HTTP 429 on m"]):
+        v = variants(tg)[k]
+        (tmp / "runs5" / v).mkdir(parents=True)
+        (tmp / "runs5" / v / "progress.log").write_text(f"2026-12-16T00:00:00Z STOP at task 1 (s1_1): {why}\n")
+        (tmp / "runs5" / v / "stats.json").write_text(json.dumps({"tasks": {"s1_1": {"exception": "Stop"}}}))
+    assert provider_stops(plan5, tg, "s1_1") == 3 and provider_stops(plan5, tg, "s1_2") == 0
+    n0 = len(open(tmp / "fake.log").readlines())
+    assert not run(plan5, ["dsflash"])
+    ran = [json.loads(l) for l in open(tmp / "fake.log").readlines()[n0:]]
+    ran5 = [r for r in ran if r.get("tag", "").startswith(tg) and "ids" in r]
+    assert len(ran5) == 1 and ran5[0]["ids"] == ["s1_2", "s1_3"], ran5
+    plan6 = dict(plan5); plan6["models"] = {"dsflash": dict(models["dsflash"], max_provider_attempts=5)}
+    assert missing_cells(plan6, "dsflash", tg, ["s1_1"]) == set() and missing_cells(plan, "dsflash", tg, ["s1_1"]) == set()
     # ceiling per model: attempts plus the next unit's estimate must fit
     plan3 = dict(plan, runs_root=str(tmp / "runs3"), passes=1)
     plan3["models"] = {"dsflash": dict(models["dsflash"], ceiling=40), "gptoss": models["gptoss"]}
