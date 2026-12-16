@@ -51,8 +51,9 @@ def main(plans_file):
             flags = list((WS / pd).glob("STOP-*"))
             recent = [t for t in hist.get(logname, []) if time.time() - t < 3600]
             if len(recent) >= 3:
-                if hist.get(logname + "!") is None:
-                    note(f"{logname}: 3 auto-resumes in the last hour; left halted for the lead"); hist[logname + "!"] = time.time()
+                # 2026-12-16 fix: persistent, like the 429 rule (before, the restart cap lapsed once the restarts aged out of the hour)
+                json.dump({"ts": utc(), "flags": [f.name for f in flags], "restarts_last_hour": len(recent), "rule": "restart cap (3 per hour)"}, open(LIVE / f"HOLD-{logname}.json", "w"))
+                note(f"{logname}: 3 auto-resumes in the last hour; left halted for the lead (hold written)")
                 continue
             s429 = json.load(open(plans_file.replace(".json", "-short429.json"))).get(logname) if os.path.exists(plans_file.replace(".json", "-short429.json")) else None
             if flags and s429:
