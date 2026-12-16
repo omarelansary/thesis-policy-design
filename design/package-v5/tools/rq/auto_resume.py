@@ -69,7 +69,7 @@ def main(plans_file):
                     json.dump({"ts": utc(), "flag": fl, "n_429_last_hour": n, "rule": s429.get("source")}, open(LIVE / f"HOLD-{logname}.json", "w"))
                     note(f"{logname}: {n} 429s within the last hour; left stopped for the human (hold written; {s429.get('source')})")
                     continue
-                if time.time() - ts < 120:
+                if time.time() - ts < max(120, float(fl.get("retry_after") or 0)):     # wait at least 120 s, or the retry-after if longer
                     continue
                 flags[0].rename(flags[0].with_name("cleared-" + fl["ts"].replace(":", "").replace("-", "") + "-" + flags[0].name + ".json"))
                 note(f"{logname}: short-retry 429 at {fl['ts']} (retry-after {fl.get('retry_after')}): flag archived ({n} in the last hour)")
