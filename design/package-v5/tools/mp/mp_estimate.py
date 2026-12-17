@@ -88,7 +88,7 @@ DEFAULT_ALL_BLOCK_TOKENS = 2500.0     # used only when no block report is given:
 
 
 def full_plan(U=20, n=7, a1_tasks=147, populations=2, primary=4, opt1=2, opt2=4, extra_prompt=1000.0, seconds=SECONDS_PER_REQUEST,
-              throttle=(0.0, 0.02, 0.136), wait_s=70.0, path=SRC, price_lists=None, blocks=None):
+              throttle=(0.0, 0.02, 0.136), wait_s=70.0, path=SRC, price_lists=None, blocks=None, controls=4, control_n=20):
     """The whole run in the human's order: requests, dollars (at three price lists, mean of the study's two passes, with the heavier and lighter pass beside) and days at ONE process.
     `blocks` = the report of mp_blocks.py ({population: {arm: {"tokens_mean_est": ...}}}): the mean block of m_all and m_plc_all per population in tokens (an estimate, characters / 3.5);
     without it DEFAULT_ALL_BLOCK_TOKENS is used and the printout says so. The other seeded arms carry `extra_prompt` tokens (3 definitions).
@@ -103,8 +103,9 @@ def full_plan(U=20, n=7, a1_tasks=147, populations=2, primary=4, opt1=2, opt2=4,
     def all_tokens(b, arm):
         return float(((blocks or {}).get(f"b{b}", {}).get(arm) or {}).get("tokens_mean_est", DEFAULT_ALL_BLOCK_TOKENS))
     # (step, task-runs, extra prompt tokens per request: one number, or per-arm numbers for the many-tool arms)
-    plan = [("a1", a1_tasks, None)] + [(f"primary-b{b}", primary * seeded_each, extra_prompt) for b in pops] + [(f"opt1-b{b}", opt1 * seeded_each, extra_prompt) for b in pops] \
-        + [(f"optall-b{b}", 2 * seeded_each, [all_tokens(b, "m_all"), all_tokens(b, "m_plc_all")]) for b in pops] + [(f"opt2-b{b}", opt2 * seeded_each, extra_prompt) for b in pops]
+    ctl = lambda j: [(f"ctl{j}", control_n, None)] if j <= controls else []      # noqa: E731  F2 (CP4 audit): A1 again on the fixed control tasks after each group
+    plan = [("a1", a1_tasks, None)] + [(f"primary-b{b}", primary * seeded_each, extra_prompt) for b in pops] + ctl(1) + [(f"opt1-b{b}", opt1 * seeded_each, extra_prompt) for b in pops] + ctl(2) \
+        + [(f"optall-b{b}", 2 * seeded_each, [all_tokens(b, "m_all"), all_tokens(b, "m_plc_all")]) for b in pops] + ctl(3) + [(f"opt2-b{b}", opt2 * seeded_each, extra_prompt) for b in pops] + ctl(4)
     steps, tot = [], {"task_runs": 0, "requests": 0.0, "cost": {}}
     for sid, runs, seeded in plan:
         row = {"step": sid, "task_runs": runs, "requests": runs * mean["requests"], "hours_at_one_process": runs * mean["requests"] * seconds / 3600, "cost": {}}
@@ -124,7 +125,7 @@ def full_plan(U=20, n=7, a1_tasks=147, populations=2, primary=4, opt1=2, opt2=4,
         steps.append(row)
     tot["days_at_one_process"] = {f"{100 * th:.1f}% of requests throttled, {wait_s:g} s each": (tot["requests"] * (seconds + th * wait_s)) / 86400 for th in throttle}
     return {"steps": steps, "total": tot, "assumptions": {"seconds_per_request": seconds, "extra_prompt_per_request_in_seeded_arms": extra_prompt, "requests_per_task": mean["requests"],
-            "a1_tasks": a1_tasks, "U": U, "n": n, "populations": populations,
+            "a1_tasks": a1_tasks, "U": U, "n": n, "populations": populations, "controls": {"runs": controls, "tasks_each": control_n},
             "all_block_tokens": {f"b{b}": {a: all_tokens(b, a) for a in ("m_all", "m_plc_all")} for b in pops}, "all_block_source": "mp_blocks report (gold stores, estimated tokens)" if blocks else f"default {DEFAULT_ALL_BLOCK_TOKENS:g} tokens (no block report given)", "arms": {"primary": primary, "optional_first": opt1, "optional_rest": opt2},
             "not_included": "retries of failed requests, tasks that hit the step cap longer than the study's, a change in requests per task caused by the seeds, the m_plc_fam arm (needs scheme A)"}}
 
@@ -142,6 +143,7 @@ def fmt_full(o):
         t = o["total"]["cost"][n]
         L.append(f"  {n}: ${t['lighter pass']:.2f} (lighter pass) to ${t['heavier pass']:.2f} (heavier pass), mean ${t['mean']:.2f}")
     L.append("  days at one process (" + f"{a['seconds_per_request']:g} s per request): " + "; ".join(f"{k}: {v:.1f} d" for k, v in o["total"]["days_at_one_process"].items()))
+    L.append(f"  A1 drift controls: {a['controls']['runs']} re-runs of {a['controls']['tasks_each']} fixed tasks (ctl1 to ctl4), included above")
     L.append("  m_all / m_plc_all blocks (tokens per request, mean): " + "; ".join(f"{p} {v['m_all']:.0f} / {v['m_plc_all']:.0f}" for p, v in a["all_block_tokens"].items()) + f" [{a['all_block_source']}]")
     L.append("  not included: " + a["not_included"])
     return "\n".join(L)

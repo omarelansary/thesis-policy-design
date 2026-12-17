@@ -29,5 +29,8 @@ authorization: "AUTH-082 (build, offline); INT-T-157"
 - **Discovery:** `used_beyond_seeds`, `found_beyond_seeds`, `distinct_noncore_used` per task (the seeds are not a limit on the tools).
 - **One harness process:** peak RSS from `stats.json` (744 to 758 MB in the mock runs) against the memory the machine has left.
 
+## Not in the smoke
+The A1 drift controls (INT-T-159) are not in the smoke: one control costs about $0.17 at the 17 Dec list, above the limit of $0.10 the auditor set. The smoke does check the retry-wait fields (`waits_before`, `waited_s` in `trace/calls.jsonl`) when a 429 happens.
+
 ## Stops that are not failures
 Exit code 3 (hard cap, anomaly, wrong provider) stops the driver and goes to the human; a hold (5) waits and resumes; memory (6) waits. Nothing here picks a model, a provider or a threshold.

@@ -51,14 +51,15 @@ class Estimate(unittest.TestCase):
 
     def test_the_full_plan(self):
         f = E.full_plan()
-        self.assertEqual([s["step"] for s in f["steps"]], ["a1", "primary-b8", "primary-b0", "opt1-b8", "opt1-b0", "optall-b8", "optall-b0", "opt2-b8", "opt2-b0"])
+        self.assertEqual([s["step"] for s in f["steps"]], ["a1", "primary-b8", "primary-b0", "ctl1", "opt1-b8", "opt1-b0", "ctl2", "optall-b8", "optall-b0", "ctl3", "opt2-b8", "opt2-b0", "ctl4"])
         runs = {s["step"]: s["task_runs"] for s in f["steps"]}
         self.assertEqual(runs["a1"], 147)                                         # A1 once on every train+dev task, shared
         self.assertEqual((runs["primary-b8"], runs["opt1-b8"], runs["optall-b0"], runs["opt2-b0"]), (480, 240, 240, 480))
-        self.assertEqual(f["total"]["task_runs"], 147 + 2 * (480 + 240 + 240 + 480))
-        self.assertTrue(40000 < f["total"]["requests"] < 42500)                  # without the add-on arms: about 34,600 (auditor); with m_all and m_plc_all: about 41,000
+        self.assertEqual(runs["ctl1"], 20)
+        self.assertEqual(f["total"]["task_runs"], 147 + 2 * (480 + 240 + 240 + 480) + 4 * 20)
+        self.assertTrue(41000 < f["total"]["requests"] < 43500)                  # without the add-on arms: about 34,600 (auditor); with m_all and m_plc_all and four controls: about 42,100
         d = list(f["total"]["days_at_one_process"].values())
-        self.assertTrue(5.0 < d[0] < 5.5, d)                                     # about 5 days at one process without throttling
+        self.assertTrue(5.2 < d[0] < 5.7, d)                                     # about 5 days at one process without throttling
         self.assertEqual(d, sorted(d))                                           # throttling only adds time
         c17 = f["total"]["cost"]["Inferact as listed 17 Dec"]
         self.assertTrue(c17["lighter pass"] < c17["mean"] < c17["heavier pass"])
@@ -69,6 +70,12 @@ class Estimate(unittest.TestCase):
         self.assertEqual(big["assumptions"]["all_block_tokens"]["b8"]["m_all"], 6000.0)
         self.assertIn("default", f["assumptions"]["all_block_source"])
         self.assertIn("mp_blocks", big["assumptions"]["all_block_source"])
+        # F2: four controls of 20 tasks cost about $0.7 at the 17 Dec list and about 3.5 hours (the auditor's figures)
+        nc = E.full_plan(controls=0)
+        extra = f["total"]["cost"]["Inferact as listed 17 Dec"]["mean"] - nc["total"]["cost"]["Inferact as listed 17 Dec"]["mean"]
+        self.assertTrue(0.6 < extra < 0.8, extra)
+        self.assertTrue(3.0 < (f["total"]["requests"] - nc["total"]["requests"]) * 11 / 3600 < 4.0)
+        self.assertEqual([s["step"] for s in nc["steps"]].count("ctl1"), 0)
         t = E.fmt_full(f)
         self.assertIn("TOTAL", t)
         self.assertIn("hard cap $35", t)

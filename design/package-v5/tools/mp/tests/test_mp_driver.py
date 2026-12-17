@@ -81,6 +81,8 @@ class DriverBase(unittest.TestCase):
         paths = DR.Paths(state or self.state, True)
         out = {("a1",): sorted(RS.settle(paths.run_dirs("a1-"))["valid"])}
         for s in plan["steps"]:
+            if s["kind"] == "control":
+                out[(s["id"],)] = sorted(RS.settle(paths.run_dirs(s["prefix"] + "-"))["valid"])
             if s["kind"] != "arms":
                 continue
             for a in s["arms"]:
@@ -91,7 +93,7 @@ class DriverBase(unittest.TestCase):
 class FullRun(DriverBase):
     def test_the_run_order_shared_a1_backup_and_reports(self):
         plan = self.plan()
-        self.assertEqual([s["id"] for s in plan["steps"]], ["a1", "primary-b8", "primary-b0", "opt1-b8", "opt1-b0", "optall-b8", "optall-b0", "opt2-b8", "opt2-b0"])    # beta 8 before beta 0; optional after the primaries
+        self.assertEqual([s["id"] for s in plan["steps"]], ["a1", "primary-b8", "primary-b0", "ctl1", "opt1-b8", "opt1-b0", "ctl2", "optall-b8", "optall-b0", "ctl3", "opt2-b8", "opt2-b0", "ctl4"])    # beta 8 before beta 0; optional after the primaries
         self.assertEqual(self.go(plan), 0, self.logs[-3:])
         st = DR.read_state(DR.Paths(self.state, True))
         self.assertTrue(all(v["status"] == "done" for v in st["steps"].values()))
@@ -120,6 +122,25 @@ class FullRun(DriverBase):
         self.assertLess(max(gates_b0), min(all_b8))                 # ... then m_all and its placebo right after the pair (INT-T-157 add-on) ...
         self.assertLess(max(all_b8), min(all_b0))
         self.assertLess(max(all_b0), min(rest_b8))                  # ... then the rest
+        # F2: the four A1 drift controls run after each group (both populations done), on the same fixed tasks, in their own run directories; they are never the baseline
+        tags_all = [x["tag"] for x in st["attempts"]]
+        pos = {c: [i for i, t in enumerate(tags_all) if t.startswith(c + "-")] for c in ("ctl1", "ctl2", "ctl3", "ctl4")}
+        self.assertTrue(all(pos.values()))
+        last = lambda pre: max(i for i, t in enumerate(tags_all) if t.startswith(pre))       # noqa: E731
+        first = lambda pre: min(i for i, t in enumerate(tags_all) if t.startswith(pre))      # noqa: E731
+        self.assertGreater(min(pos["ctl1"]), last("b0-m_orac"))                                # ctl1 after the primary arms of both populations
+        self.assertLess(max(pos["ctl1"]), first("b8-m_gate"))
+        self.assertGreater(min(pos["ctl2"]), last("b0-m_plc_gate"))
+        self.assertLess(max(pos["ctl2"]), first("b8-m_all"))
+        self.assertGreater(min(pos["ctl3"]), last("b0-m_plc_all"))
+        self.assertLess(max(pos["ctl3"]), first("b8-m_task"))
+        self.assertGreater(min(pos["ctl4"]), last("b0-m_plc_own"))
+        for j in (1, 2, 3, 4):
+            self.assertEqual(sorted(RS.settle(DR.Paths(self.state, True).run_dirs(f"ctl{j}-"))["valid"]), plan["control"]["tasks"])   # exactly the fixed tasks, every time
+            self.assertEqual({x["arm"] for x in st["attempts"] if x["tag"].startswith(f"ctl{j}-")}, {"a1"})
+        for pop in ("b8", "b0"):                                                             # the stores and seed plans are built from the A1 directories only
+            store = json.load(open(os.path.join(self.state, "work", f"pop-{pop}", "store.json")))
+            self.assertFalse(any(os.path.basename(s_["run_dir"]).startswith("ctl") for s_ in store["sources"]))
         # A1 is shared: one set of A1 directories feeds both populations' stores
         a1_dirs = DR.Paths(self.state, True).run_dirs("a1-")
         self.assertTrue(a1_dirs)
@@ -397,6 +418,56 @@ class Smoke(DriverBase):
         self.assertTrue(any(v["without_evaluation"] for v in rep["attempts"].values()))                              # the killed run is visible
         self.assertTrue(rep["invariants"]["every_task_settled"])
         self.assertTrue(rep["invariants"]["no_task_with_two_valid_records"])
+
+
+class ControlSet(DriverBase):
+    """F2: the fixed A1 control tasks: a seeded draw before the run, hashed into the plan, never the baseline."""
+
+    def test_the_draw_is_a_seeded_sorted_subset_and_hashed_into_the_plan(self):
+        ids = [f"{i:03x}abc_{i % 3 + 1}" for i in range(147)]
+        a = DR.draw_control(ids, 20, 5)
+        self.assertEqual(a, DR.draw_control(list(reversed(ids)), 20, 5))                       # the input order does not matter
+        self.assertEqual((len(a), len(set(a)), a == sorted(a), set(a) <= set(ids)), (20, 20, True, True))
+        self.assertNotEqual(a, DR.draw_control(ids, 20, 6))                                    # another seed, another list
+        self.assertEqual(DR.draw_control(ids[:7], 20, 5), sorted(ids[:7]))                     # fewer tasks than n: all of them
+        self.assertEqual(DR.draw_control(ids, 0, 5), [])
+        p1, p2 = self.plan(), self.plan(control_seed=99)
+        self.assertEqual(p1["control"]["tasks_sha256"], D.sha256_bytes(D.canonical(p1["control"]["tasks"])))
+        self.assertEqual((p1["control"]["n"], p1["control"]["seed"]), (DR.CONTROL_N, DR.CONTROL_SEED))
+        self.assertNotEqual(p1["plan_sha256"], p2["plan_sha256"])                              # the seed and the list are part of the plan hash
+        self.assertEqual(p1["plan_sha256"], self.plan()["plan_sha256"])                        # deterministic
+        self.assertEqual([s["id"] for s in p1["steps"] if s["kind"] == "control"], ["ctl1", "ctl2", "ctl3", "ctl4"])
+        self.assertEqual(self.plan(control_n=0)["steps"][-1]["id"], "opt2-b0")                 # no controls: the plan has none
+
+    def test_the_draw_does_not_read_outcomes(self):
+        import inspect
+        src = inspect.getsource(DR.draw_control) + inspect.getsource(DR.a1_task_ids_for)
+        for word in ("stats", "evaluation", "calls", "success", "bill"):
+            self.assertNotIn(word, src)
+
+    def test_controls_for_analysis_lists_the_arms_that_ran_before_each_control(self):
+        plan = self.plan()
+        self.assertEqual(self.go(plan), 0, self.logs[-3:])
+        ctl = DR.controls_for_analysis(plan, DR.Paths(self.state, True))
+        self.assertEqual([c["id"] for c in ctl], ["ctl1", "ctl2", "ctl3", "ctl4"])
+        self.assertEqual(ctl[0]["covers"], sorted(DR.PRIMARY))
+        self.assertEqual(ctl[1]["covers"], sorted(DR.PRIMARY + DR.OPT_FIRST))
+        self.assertEqual(ctl[3]["covers"], sorted(DR.PRIMARY + DR.OPT_FIRST + DR.OPT_ALL + DR.OPT_REST))
+        for c in ctl:
+            self.assertTrue(c["dirs"] and all(os.path.basename(d).startswith(c["id"] + "-") for d in c["dirs"]))
+            self.assertEqual(c["tasks"], plan["control"]["tasks"])
+
+    def test_controls_not_reached_when_the_cap_ends_the_run_are_listed_as_not_run(self):
+        plan = self.plan()
+        self.script([{}, {}, {}, {}, {"rc": 3, "valid": 1}])
+        code = self.go(plan)
+        self.assertEqual(code, DR.EXIT["stopped"])                                             # the hard cap (exit 3) ended the run in the middle
+        ctl = DR.controls_for_analysis(plan, DR.Paths(self.state, True))
+        self.assertTrue(any(not c["dirs"] for c in ctl))                                       # at least the last control was never reached
+        import mp_analysis as AN
+        rep = AN.analyse(json.load(open(self.mans["b8"])), {"a1": DR.Paths(self.state, True).run_dirs("a1-")}, B=50, allow_mock=True, controls=ctl)
+        self.assertTrue(any(c["status"] == "not run" for c in rep["controls"]))
+        self.assertIn("not run", AN.format_report(rep))
 
 
 class SmallModules(unittest.TestCase):

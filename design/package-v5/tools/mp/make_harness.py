@@ -83,7 +83,9 @@ def hunks(src):
     add("stale comment: cap (L4)", "pass `--global-cap` (at most 9.50)", "pass `--hard-cap` (default and maximum 35; the report-only level `--report-at` is 20)")
     add("usage verbatim (L1)", 'finish_reason=ch.get("finish_reason"), latency_s=round(now() - t0, 2), anomaly=anomaly)',
         'finish_reason=ch.get("finish_reason"), latency_s=round(now() - t0, 2), anomaly=anomaly,\n'
-        '                   usage=u if isinstance(u, dict) else None)       # L1 (INT-T-156): the provider\'s usage object verbatim, all fields, beside the extracted ones')
+        '                   usage=u if isinstance(u, dict) else None)       # L1 (INT-T-156): the provider\'s usage object verbatim, all fields, beside the extracted ones\n'
+        '        _w = CUR.pop("wait", None)\n'
+        '        rec.update(waits_before=(_w["n"] if _w and _w["task"] == CUR["task"] else 0), waited_s=(round(_w["s"], 1) if _w and _w["task"] == CUR["task"] else 0.0))       # F3: retry waits since the last good request of this task')
     add("task file default", 'ap.add_argument("--task-file", default=str(PILOT / "PILOT-TASKS.json"))',
         'ap.add_argument("--task-file", default="", help="JSON {\\"tasks\\": [...]} written by mp_tasks.write_task_file (required)")')
     add("cap arguments", 'ap.add_argument("--global-cap", type=float, default=9.50)',
@@ -315,6 +317,8 @@ def hunks(src):
         '                        raise Hold("stop requested while waiting") from None\n'
         '                    time.sleep(1)\n'
         '                time.sleep(wait - int(wait))\n'
+        '                _w = CUR.get("wait") if (CUR.get("wait") or {}).get("task") == CUR["task"] else None      # F3 (CP4 audit): remember that a retry wait preceded the next request of this task\n'
+        '                CUR["wait"] = {"task": CUR["task"], "n": (_w["n"] if _w else 0) + 1, "s": (_w["s"] if _w else 0.0) + wait}\n'
         '                return wrapped(**ckw)       # a new attempt: budget guard, tool-count rule, pending line and all checks run again\n'
         '            if CUR["fail_streak"] >= 2:\n'
         '                raise Stop(f"two failed model calls in a row ({type(e).__name__}, HTTP {code})") from None\n'

@@ -87,7 +87,9 @@ def report(plan, state_dir, mock=False):
     out = {"state_dir": state_dir, "arms": {}, "invariants": {}, "attempts": {}}
     all_sha, all_prov, no_usage, dup, missing = set(), set(), 0, {}, {}
     for s in plan["steps"]:
-        if s["kind"] == "a1":
+        if s["kind"] == "control":
+            groups = {s["id"]: (s["prefix"] + "-", list(plan["control"]["tasks"]))}
+        elif s["kind"] == "a1":
             groups = {"a1": (DR.a1_prefix(plan) + "-", DR.all_task_ids(plan))}
         else:
             man = DR.load(plan["populations"][s["pop"]]["manifest"])

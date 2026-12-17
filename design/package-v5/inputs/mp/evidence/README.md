@@ -14,13 +14,14 @@
 - **Probe results** (`probe/`): one OpenRouter provider (Inferact vLLM), synthetic one-token requests, about $0.018 in total; **NOT the university route** and not DeepSeek's own API.
 - **Recurrence results** (`recur/RECURRENCE-RESULTS.md`): **gold calls only**; the gold answers were read, so **VehicleMemBench and MCP-Persona are not clean confirmatory sets**.
 
-## Contents (74 files, about 2.4 MB)
+## Contents (75 files, about 2.4 MB)
 | Path | What it is |
 |---|---|
 | `00-CHARTER-2026-12-16.md` | the evidence auditor's charter and rules |
 | `DECISION-BRIEF-2026-12-16.md`, `DECISION-BRIEF-AUDIT.md` | the decision brief for the human (v2) and its independent audit |
 | `AUDIT-CP2-AND-BENCHMARK-2026-12-17.md` | the evidence auditor's own checkpoint-2 audit of commit 67e2c97 (87 of 87 tests re-run independently) and its benchmark reconsideration; copied 2026-12-17, relayed in `MESSAGE-FOR-BUILD-SESSION-RULES-2026-12-17.md` (not copied; its content is intake INT-T-156 and WD-167) |
 | `AUDIT-CP3-2026-12-17.md` | the evidence auditor's checkpoint-3 audit of commit c496f13 (131 of 131 tests, no blocking defect; re-priced estimate; two should-fix items); copied byte for byte 2026-12-17 (cmp-verified), relayed in `MESSAGE-FOR-BUILD-SESSION-FINAL-BUILD-2026-12-17.md` (not copied; its sections 1 and 2 are INT-T-157) |
+| `AUDIT-CP4-2026-12-17.md` | the evidence auditor's checkpoint-4 audit of ef692b8 and 7bbc522 (186 of 186 tests, no blocking defect; findings F1 to F4); copied byte for byte 2026-12-17 (cmp-verified), relayed in `MESSAGE-FOR-BUILD-SESSION-CP4-FIXES-2026-12-17.md` (not copied; its section 1 is INT-T-159) |
 | `BUILD-PLAN-P-2026-12-16.md` | the build plan for pilot P (same text as intake INT-T-152) |
 | `P0-PROTOCOL-DRAFT-2026-12-16.md` | superseded P0 protocol draft |
 | `m1-inventory.md`, `m2-recurrence.md`, `m3-design.md`, `m3b-feasibility-corrected.md`, `m4-power-population.md`, `m5-challenge.md`, `m6-synthesis-and-authority-draft.md` | the numbered working notes |

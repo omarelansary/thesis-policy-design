@@ -1,7 +1,7 @@
 ---
 type: "design-draft"
 status: "DRAFT: nothing here is decided, approved or registered; the human decides every open item and the registration itself"
-authorization: "AUTH-082 (build, offline); rules R1 and R2 and logging L1 to L4 come from the human's chat approvals, INT-T-156; the decisions of section 3 from INT-T-157 (relayed by the auditor)"
+authorization: "AUTH-082 (build, offline); rules R1 and R2 and logging L1 to L4 come from the human's chat approvals, INT-T-156; the decisions of section 3 from INT-T-157 and the sections 5 to 7 from INT-T-158 and INT-T-159 (relayed by the auditor)"
 ---
 # Pilot P: pre-registration draft (rules and open items), 2026-12-17
 
@@ -52,3 +52,14 @@ tokens are recorded separately and not added. Provider dollars serve the budget 
 
 ## 5. Search log (INT-T-158, "save searches"; data kept, nothing about the search changes)
 For every `tools__search` call in every arm (A1 included) the harness appends one row to `trace/searches.jsonl`: the task, the arm, the request index, the step, the query as sent (not truncated), the ranked list exactly as returned to the model (name and the ranker's BM25 score, in order), the number of matches and the hash of the result text. The ranker is the benchmark's BM25 computed by a subclass with identical order and ties (tested); the tools array and every result text are A1's.
+
+## 6. Contrasts named before any data (F1, CP4 audit; INT-T-159)
+Computed by default, each with the realised seed counts of both arms printed beside it: every arm against A1 (`x/a1`), and the matched pairs **m_own/m_plc** (the plan's primary pair), **m_own/m_plc_own** (count-matched), **m_gate/m_plc_gate**, **m_all/m_plc_all** (m_plc_all can come up shorter than m_all when the pool has fewer distinct tools) and **m_task/m_plc_task**. A pair is computed only when both arms ran. The own-versus-placebo pairs run in the same step with a random arm order per task, so provider drift between steps does not enter them; the arm-versus-A1 contrasts of later steps do, which is what section 7 measures.
+
+## 7. A1 drift control (F2, CP4 audit; the human said yes, INT-T-159) and retry waits (F3)
+- **Fixed control set:** 20 train+dev tasks drawn once by a seeded random draw from the 147 (`mp_driver.draw_control`; the draw reads no outcome; default seed 20261217, to be fixed by the human at pre-registration; the list and its hash are part of the plan hash `plan_sha256`).
+- **Control runs:** A1 re-run on exactly these tasks four times, after `primary-b0` (both primary populations done), after `opt1-b0`, after `optall-b0` and after `opt2-b0` (the end): steps `ctl1` to `ctl4`, run directories `ctl<j>-NNN`, same harness, settings and provider as the main A1, resumable like every step. They are NEVER the A1 baseline of any store, seed plan or contrast. Not in the smoke (one control costs about $0.17 at the 17 Dec list).
+- **Analysis:** per control j, control_j / original A1 on the same tasks (R1 cold start primary, the r sweep beside, task-level bootstrap interval), the request counts, cached shares, 429 share of attempts and tasks with a retry wait; printed beside every arm-vs-A1 contrast of the arms that ran before control j. Estimation only: no correction is applied and no threshold is used. If the hard cap ends the run first, the controls not reached are listed as not run.
+- **Retry waits:** the harness records `waits_before` and `waited_s` on the first good request after a retry wait. The analysis prints per arm the number of tasks with a wait and gives every bill ratio also without the pairs in which either side waited (sensitivity, secondary). A wait of 70 to 600 s can let the provider's cache expire, so the next request of that task is billed uncached in that arm only; rule R1 covers request 1, not this.
+- **Cap:** the auditor recommends keeping the run order and letting the $35 hard cap end the last optional group (m_task, m_gate70c2, m_plc_task, m_plc_own) if prices are high, because its pairs repeat questions the earlier pairs ask. This is the auditor's recommendation, not a decision; the controls are placed before that group (ctl4 is the last step) and are listed as not run if the cap comes first.
+

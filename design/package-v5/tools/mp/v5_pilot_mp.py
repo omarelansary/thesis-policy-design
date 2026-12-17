@@ -712,6 +712,8 @@ def _get(*a, **kw):
                         raise Hold("stop requested while waiting") from None
                     time.sleep(1)
                 time.sleep(wait - int(wait))
+                _w = CUR.get("wait") if (CUR.get("wait") or {}).get("task") == CUR["task"] else None      # F3 (CP4 audit): remember that a retry wait preceded the next request of this task
+                CUR["wait"] = {"task": CUR["task"], "n": (_w["n"] if _w else 0) + 1, "s": (_w["s"] if _w else 0.0) + wait}
                 return wrapped(**ckw)       # a new attempt: budget guard, tool-count rule, pending line and all checks run again
             if CUR["fail_streak"] >= 2:
                 raise Stop(f"two failed model calls in a row ({type(e).__name__}, HTTP {code})") from None
@@ -740,6 +742,8 @@ def _get(*a, **kw):
                    cost=billed if isinstance(billed, (int, float)) else None, computed_cost=round(computed, 8), tool_calls=names,
                    finish_reason=ch.get("finish_reason"), latency_s=round(now() - t0, 2), anomaly=anomaly,
                    usage=u if isinstance(u, dict) else None)       # L1 (INT-T-156): the provider's usage object verbatim, all fields, beside the extracted ones
+        _w = CUR.pop("wait", None)
+        rec.update(waits_before=(_w["n"] if _w and _w["task"] == CUR["task"] else 0), waited_s=(round(_w["s"], 1) if _w and _w["task"] == CUR["task"] else 0.0))       # F3: retry waits since the last good request of this task
         with open(RUN / "trace" / "calls.jsonl", "a") as f:
             f.write(json.dumps(rec) + "\n")
         if anomaly:

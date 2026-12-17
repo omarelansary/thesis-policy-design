@@ -21,6 +21,7 @@ plans, writes AWAITING-GO.json with the hashes and exits (code 10) unless the go
 """
 import argparse
 import datetime
+import random
 import hashlib
 import json
 import os
@@ -48,6 +49,8 @@ PRIMARY = ["m_own", "m_plc", "m_rand", "m_orac"]
 OPT_FIRST = ["m_gate", "m_plc_gate"]
 OPT_ALL = ["m_all", "m_plc_all"]          # INT-T-157 add-on: hand over every earlier tool, and its matched placebo; right after the m_gate pair
 OPT_REST = ["m_task", "m_gate70c2", "m_plc_task", "m_plc_own"]          # m_plc_fam needs scheme A (home families): not run
+CONTROL_N = 20                      # F2 (CP4 audit): the fixed set of A1 control tasks
+CONTROL_SEED = 20261217             # drawn by a seeded random draw BEFORE the run, never from outcomes; the seed and the list are hashed into the plan; the human fixes it at pre-registration
 EXIT = {"done": 0, "stopped": 3, "held": 5, "memory": 6, "signal": 7, "awaiting_go": 10, "no_progress": 11, "stopped_for_test": 12, "go_incomplete": 13}
 
 
@@ -76,17 +79,39 @@ def load(path):
 
 
 # ---------------------------------------------------------------- the plan
-def default_steps(pops, primary=PRIMARY, opt_first=OPT_FIRST, opt_rest=OPT_REST, opt_all=OPT_ALL):
+def default_steps(pops, primary=PRIMARY, opt_first=OPT_FIRST, opt_rest=OPT_REST, opt_all=OPT_ALL, controls=True):
+    """The human's run order. `controls`: after each group (both populations done) a re-run of A1 on the fixed control tasks (F2): ctl1 after the primary arms, ctl2 after the
+    m_gate pair, ctl3 after m_all / m_plc_all, ctl4 after the rest (the end)."""
     steps = [{"id": "a1", "kind": "a1"}]
-    steps += [{"id": f"primary-{p}", "kind": "arms", "pop": p, "arms": list(primary), "report": True} for p in pops]
-    steps += [{"id": f"opt1-{p}", "kind": "arms", "pop": p, "arms": list(opt_first)} for p in pops]
-    steps += [{"id": f"optall-{p}", "kind": "arms", "pop": p, "arms": list(opt_all)} for p in pops]
-    steps += [{"id": f"opt2-{p}", "kind": "arms", "pop": p, "arms": list(opt_rest)} for p in pops]
+    groups = [("primary", primary, True), ("opt1", opt_first, False), ("optall", opt_all, False), ("opt2", opt_rest, False)]
+    for j, (gid, arms, report) in enumerate(groups, 1):
+        steps += [{"id": f"{gid}-{p}", "kind": "arms", "pop": p, "arms": list(arms), **({"report": True} if report else {})} for p in pops]
+        if controls:
+            steps.append({"id": f"ctl{j}", "kind": "control", "prefix": f"ctl{j}", "after": f"{gid}-{pops[-1]}"})
     return steps
 
 
+def a1_task_ids_for(root, scope, manifest_paths):
+    tasks = D.load_tasks(root)
+    if scope == "all":
+        return sorted(tasks)
+    ids = set()
+    for p in manifest_paths:
+        man = load(p)
+        ids |= {s["task"] for u in man["users"] for s in u["sessions"]}
+    return sorted(ids)
+
+
+def draw_control(task_ids, n=CONTROL_N, seed=CONTROL_SEED):
+    """The fixed control set: a seeded random draw of n of the A1 tasks (all of them if there are fewer), sorted. Hashed into the plan."""
+    ids = sorted(task_ids)
+    if n <= 0:
+        return []
+    return sorted(random.Random(f"pilotP-control-tasks|{seed}").sample(ids, min(n, len(ids))))
+
+
 def make_plan(populations, model, provider, base, price, root=None, a1_scope="all", m=3, block_mode="defs", gate="any", seed=1, chunk_tasks=5, mem_floor_mb=2000,
-              hold_wait_s=1800, max_holds=8, max_attempts=3, hard_cap=MPB.HARD_CAP_MAX, report_at=MPB.REPORT_AT_DEFAULT, retry_wait_s=70.0, steps=None, backup_dir=None, preset="full"):
+              hold_wait_s=1800, max_holds=8, max_attempts=3, hard_cap=MPB.HARD_CAP_MAX, report_at=MPB.REPORT_AT_DEFAULT, retry_wait_s=70.0, steps=None, backup_dir=None, preset="full", control_n=CONTROL_N, control_seed=CONTROL_SEED):
     """`populations` = {label: manifest path}. Returns the plan dict (hashed). Nothing is run or written."""
     pops = {}
     for label, path in populations.items():
@@ -94,12 +119,16 @@ def make_plan(populations, model, provider, base, price, root=None, a1_scope="al
         if not D.check_hashed(man, "manifest_sha256"):
             raise ValueError(f"{label}: the manifest hash does not match its content")
         pops[label] = {"manifest": os.path.abspath(path), "manifest_sha256": man["manifest_sha256"], "scheme": man.get("scheme"), "U": man.get("U"), "n": man.get("n")}
+    ctl_tasks = draw_control(a1_task_ids_for(root, a1_scope, [p["manifest"] for p in pops.values()]), control_n, control_seed) if preset != "smoke" else []
     body = {"kind": "pilot-P run plan", "model": model, "provider": provider, "base": base, "price": price, "data_root": os.path.abspath(root) if root else None,
             "a1_scope": a1_scope, "m": m, "block_mode": block_mode, "gate": gate, "seed": seed, "chunk_tasks": chunk_tasks, "mem_floor_mb": mem_floor_mb,
             "hold_wait_s": hold_wait_s, "max_holds": max_holds, "max_attempts": max_attempts, "hard_cap": hard_cap, "report_at": report_at, "retry_wait_s": retry_wait_s,
             "backup_dir": os.path.abspath(backup_dir) if backup_dir else None, "populations": pops,
-            "steps": steps or (smoke_steps(sorted(pops)[0]) if preset == "smoke" else default_steps(sorted(pops, reverse=True)))}
+            "control": {"n": control_n, "seed": control_seed, "tasks": ctl_tasks, "tasks_sha256": D.sha256_bytes(D.canonical(ctl_tasks))},
+            "steps": steps or (smoke_steps(sorted(pops)[0]) if preset == "smoke" else default_steps(sorted(pops, reverse=True), controls=bool(ctl_tasks)))}
     for s in body["steps"]:
+        if s["kind"] == "control" and not ctl_tasks:
+            raise ValueError(f"step {s['id']}: the plan has no control tasks")
         if s["kind"] == "arms":
             if s["pop"] not in pops:
                 raise ValueError(f"step {s['id']}: unknown population {s['pop']}")
@@ -152,14 +181,7 @@ class Paths:
 
 # ---------------------------------------------------------------- preparing the artifacts that do not depend on A1
 def all_task_ids(plan):
-    tasks = D.load_tasks(plan["data_root"])
-    if plan["a1_scope"] == "all":
-        return sorted(tasks)
-    ids = set()
-    for pop in plan["populations"].values():
-        man = load(pop["manifest"])
-        ids |= {s["task"] for u in man["users"] for s in u["sessions"]}
-    return sorted(ids)
+    return a1_task_ids_for(plan["data_root"], plan["a1_scope"], [pop["manifest"] for pop in plan["populations"].values()])
 
 
 def write_once(path, obj):
@@ -178,6 +200,10 @@ def prepare(plan, paths):
     a1 = {"kind": "pilot-P task file (a1, shared)", "scope": plan["a1_scope"], "tasks": all_task_ids(plan), "k": {}}
     out["a1"] = write_once(os.path.join(paths.step_dir("a1"), "tasks-a1.json"), a1)
     for s in plan["steps"]:
+        if s["kind"] == "control":       # F2: A1 again on the fixed control tasks; own run directories ctl<j>; never the baseline of anything
+            ctl = {"kind": "pilot-P task file (a1 drift control)", "control_tasks_sha256": plan["control"]["tasks_sha256"], "tasks": list(plan["control"]["tasks"]), "k": {}}
+            out[s["id"]] = write_once(os.path.join(paths.step_dir(s["id"]), "tasks-control.json"), ctl)
+            continue
         if s["kind"] != "arms":
             continue
         man = load(plan["populations"][s["pop"]]["manifest"])
@@ -193,7 +219,9 @@ def needed_hashes(plan, paths, files):
     """Everything the go file must name before the run (the seed-plan hashes are added after the A1 step)."""
     tf = {os.path.basename(files["a1"]) + "(a1)": D.sha256_file(files["a1"])}
     for s in plan["steps"]:
-        if s["kind"] == "arms":
+        if s["kind"] == "control":
+            tf[f"{s['id']}(control)"] = D.sha256_file(files[s["id"]])
+        elif s["kind"] == "arms":
             for key, p in files[s["id"]].items():
                 tf[f"{s['id']}/{key}"] = D.sha256_file(p)
     return {"task_file_sha256": sorted(set(tf.values())), "harness_sha256": D.sha256_file(HARNESS), "by_file": tf}
@@ -389,6 +417,8 @@ def step_summary(plan, paths, step):
         pass
     if step["kind"] == "a1":
         groups = {"a1": (a1_prefix(plan) + "-", all_task_ids(plan))}
+    elif step["kind"] == "control":
+        groups = {step["id"]: (step["prefix"] + "-", list(plan["control"]["tasks"]))}
     else:
         man = load(plan["populations"][step["pop"]]["manifest"])
         groups = {}
@@ -408,6 +438,15 @@ def run_step(plan, paths, state, args, stopper, log, sleep, step, files, go):
     save_state(paths, state)
     if step["kind"] == "a1":
         status, _ = run_unit(plan, paths, state, args, stopper, log, sleep, a1_prefix(plan), "a1", files["a1"], load(files["a1"])["tasks"])
+    elif step["kind"] == "control":
+        if not paths.mock:
+            miss = go_problems(go, plan, paths, files)
+            if miss:
+                dump(os.path.join(paths.state, "AWAITING-GO.json"), {"written": utc(), "step": step["id"], "problems": miss})
+                st["status"] = "awaiting_go"
+                save_state(paths, state)
+                return "awaiting_go"
+        status, _ = run_unit(plan, paths, state, args, stopper, log, sleep, step["prefix"], "a1", files[step["id"]], load(files[step["id"]])["tasks"])
     else:
         pop = step["pop"]
         plan_path, plan_sha = ensure_population(plan, paths, state, pop)
@@ -498,6 +537,18 @@ def run(plan, state_dir, args, log=print, sleep=time.sleep):
         RES.release_lock(lock)
 
 
+def controls_for_analysis(plan, paths):
+    """F2: the A1 drift controls in the form `mp_analysis.analyse(controls=...)` takes: the run directories of each control, the fixed control tasks, and the arms that had
+    run before it (the arm-vs-A1 contrasts of those arms get the control printed beside them)."""
+    out, covers = [], []
+    for s in plan["steps"]:
+        if s["kind"] == "arms":
+            covers = sorted(set(covers) | set(s["arms"]))
+        elif s["kind"] == "control":
+            out.append({"id": s["id"], "after_step": s.get("after"), "covers": list(covers), "dirs": paths.run_dirs(s["prefix"] + "-"), "tasks": list(plan["control"]["tasks"])})
+    return out
+
+
 def status(plan, state_dir, mock=False):
     paths = Paths(state_dir, mock)
     return [step_summary(plan, paths, s) for s in plan["steps"]]
@@ -519,12 +570,19 @@ def main(argv=None):
     mp.add_argument("--mem-floor-mb", type=int, default=2000)
     mp.add_argument("--backup-dir", default=None)
     mp.add_argument("--preset", default="full", choices=["full", "smoke"], help="full = the human's run order; smoke = step 0: one population, A1 plus every arm (own A1 prefix smoke-a1)")
+    mp.add_argument("--control-n", type=int, default=CONTROL_N, help="F2: size of the fixed A1 control set (0 = no controls)")
+    mp.add_argument("--control-seed", type=int, default=CONTROL_SEED, help="F2: seed of the random draw of the control tasks (fixed before the run, hashed into the plan)")
     mp.add_argument("--out", required=True)
     il = sub.add_parser("init-ledger", help="create the live ledger and the provider-usage baseline (one GET /key; needs the go file and the key); --print-only shows the command")
     il.add_argument("--plan", required=True)
     il.add_argument("--go-file", required=True)
     il.add_argument("--python", default=VENV_PY)
     il.add_argument("--print-only", action="store_true")
+    cp = sub.add_parser("controls", help="write the A1 drift controls (run directories, fixed tasks, arms covered) for mp_analysis.py --controls-json")
+    cp.add_argument("--plan", required=True)
+    cp.add_argument("--state-dir", required=True)
+    cp.add_argument("--mock", action="store_true")
+    cp.add_argument("--out", required=True)
     for name in ("prepare", "run", "status"):
         sp = sub.add_parser(name)
         sp.add_argument("--plan", required=True)
@@ -541,7 +599,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.cmd == "make-plan":
         pops = dict(x.split("=", 1) for x in a.population)
-        plan = make_plan(pops, a.model, a.provider, a.base, a.price, a.root, a.a1_scope, seed=a.seed, chunk_tasks=a.chunk_tasks, mem_floor_mb=a.mem_floor_mb, backup_dir=a.backup_dir, preset=a.preset)
+        plan = make_plan(pops, a.model, a.provider, a.base, a.price, a.root, a.a1_scope, seed=a.seed, chunk_tasks=a.chunk_tasks, mem_floor_mb=a.mem_floor_mb, backup_dir=a.backup_dir, preset=a.preset, control_n=a.control_n, control_seed=a.control_seed)
         dump(a.out, plan)
         print(f"plan {plan['plan_sha256']}: steps {[s['id'] for s in plan['steps']]}")
         return 0
@@ -555,6 +613,9 @@ def main(argv=None):
             print(" ".join(cmd))
             return 0
         return subprocess.call(cmd, cwd=HERE)
+    if a.cmd == "controls":
+        dump(a.out, controls_for_analysis(plan, Paths(a.state_dir, a.mock)))
+        return 0
     if a.cmd == "prepare":
         paths = Paths(a.state_dir, a.mock)
         files = prepare(plan, paths)
