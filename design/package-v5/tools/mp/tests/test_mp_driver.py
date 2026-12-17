@@ -408,6 +408,17 @@ class Smoke(DriverBase):
         self.assertIn("SMOKE READING", SR.fmt(rep))
         self.assertTrue(all(x["rc"] == 0 for x in rep["driver_attempts"]))
 
+    def test_the_cli_takes_the_smoke_caps_and_the_plan_carries_them(self):
+        out = os.path.join(self.tmp, "plan-cli.json")
+        rc = DR.main(["make-plan", "--population", f"smoke={self.mans['b8']}", "--model", "m/x", "--provider", "Inferact vLLM", "--price", "0.034,0.009,0.46", "--root", self.root,
+                      "--a1-scope", "manifests", "--chunk-tasks", "3", "--mem-floor-mb", "0", "--preset", "smoke", "--hard-cap", "3", "--report-at", "2", "--out", out])
+        self.assertEqual(rc, 0)
+        plan = DR.load(out)
+        self.assertEqual((plan["hard_cap"], plan["report_at"]), (3.0, 2.0))
+        self.assertEqual([s_["kind"] for s_ in plan["steps"]], ["a1", "arms"])               # no control step in the smoke
+        self.assertEqual(plan["control"]["tasks"], [])
+        self.assertEqual(plan["steps"][0]["prefix"], "smoke-a1")
+
     def test_the_report_shows_the_forced_stop_and_the_rerun(self):
         plan = self.smoke_plan()
         self.script([{}, {"valid": 1, "no_eval": True, "rc": 137}])

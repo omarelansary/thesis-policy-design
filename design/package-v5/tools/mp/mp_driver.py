@@ -570,6 +570,8 @@ def main(argv=None):
     mp.add_argument("--mem-floor-mb", type=int, default=2000)
     mp.add_argument("--backup-dir", default=None)
     mp.add_argument("--preset", default="full", choices=["full", "smoke"], help="full = the human's run order; smoke = step 0: one population, A1 plus every arm (own A1 prefix smoke-a1)")
+    mp.add_argument("--hard-cap", type=float, default=MPB.HARD_CAP_MAX, help="dollars; the only stop (the smoke uses 3)")
+    mp.add_argument("--report-at", type=float, default=MPB.REPORT_AT_DEFAULT, help="dollars; report-only level (the smoke uses 2)")
     mp.add_argument("--control-n", type=int, default=CONTROL_N, help="F2: size of the fixed A1 control set (0 = no controls)")
     mp.add_argument("--control-seed", type=int, default=CONTROL_SEED, help="F2: seed of the random draw of the control tasks (fixed before the run, hashed into the plan)")
     mp.add_argument("--out", required=True)
@@ -599,7 +601,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.cmd == "make-plan":
         pops = dict(x.split("=", 1) for x in a.population)
-        plan = make_plan(pops, a.model, a.provider, a.base, a.price, a.root, a.a1_scope, seed=a.seed, chunk_tasks=a.chunk_tasks, mem_floor_mb=a.mem_floor_mb, backup_dir=a.backup_dir, preset=a.preset, control_n=a.control_n, control_seed=a.control_seed)
+        plan = make_plan(pops, a.model, a.provider, a.base, a.price, a.root, a.a1_scope, seed=a.seed, chunk_tasks=a.chunk_tasks, mem_floor_mb=a.mem_floor_mb, backup_dir=a.backup_dir, preset=a.preset, control_n=a.control_n, control_seed=a.control_seed, hard_cap=a.hard_cap, report_at=a.report_at)
         dump(a.out, plan)
         print(f"plan {plan['plan_sha256']}: steps {[s['id'] for s in plan['steps']]}")
         return 0
