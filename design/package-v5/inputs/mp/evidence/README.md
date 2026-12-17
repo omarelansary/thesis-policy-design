@@ -14,11 +14,12 @@
 - **Probe results** (`probe/`): one OpenRouter provider (Inferact vLLM), synthetic one-token requests, about $0.018 in total; **NOT the university route** and not DeepSeek's own API.
 - **Recurrence results** (`recur/RECURRENCE-RESULTS.md`): **gold calls only**; the gold answers were read, so **VehicleMemBench and MCP-Persona are not clean confirmatory sets**.
 
-## Contents (72 files, about 2.4 MB)
+## Contents (73 files, about 2.4 MB)
 | Path | What it is |
 |---|---|
 | `00-CHARTER-2026-12-16.md` | the evidence auditor's charter and rules |
 | `DECISION-BRIEF-2026-12-16.md`, `DECISION-BRIEF-AUDIT.md` | the decision brief for the human (v2) and its independent audit |
+| `AUDIT-CP2-AND-BENCHMARK-2026-12-17.md` | the evidence auditor's own checkpoint-2 audit of commit 67e2c97 (87 of 87 tests re-run independently) and its benchmark reconsideration; copied 2026-12-17, relayed in `MESSAGE-FOR-BUILD-SESSION-RULES-2026-12-17.md` (not copied; its content is intake INT-T-156 and WD-167) |
 | `BUILD-PLAN-P-2026-12-16.md` | the build plan for pilot P (same text as intake INT-T-152) |
 | `P0-PROTOCOL-DRAFT-2026-12-16.md` | superseded P0 protocol draft |
 | `m1-inventory.md`, `m2-recurrence.md`, `m3-design.md`, `m3b-feasibility-corrected.md`, `m4-power-population.md`, `m5-challenge.md`, `m6-synthesis-and-authority-draft.md` | the numbered working notes |

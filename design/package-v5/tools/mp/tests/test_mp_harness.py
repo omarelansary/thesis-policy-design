@@ -287,6 +287,16 @@ class MockRunTests(unittest.TestCase):
                 blocks += 1
         self.assertGreater(blocks, 0)
 
+    def test_l1_every_ok_request_carries_the_providers_usage_object_verbatim(self):
+        for tag, arm in (("mock-a1", "a1"), ("mock-own", "m_own")):
+            rows = self.lines(os.path.join(self.go(tag, arm), "trace", "calls.jsonl"))
+            ok = [r for r in rows if r.get("status") == "ok"]
+            self.assertTrue(ok)
+            for r in ok:
+                self.assertIsInstance(r.get("usage"), dict, r)
+                self.assertEqual(r["usage"].get("prompt_tokens"), r["prompt"])         # the extracted fields come from this object
+                self.assertEqual(r["usage"].get("completion_tokens"), r["completion"])
+
     def test_logs_carry_the_seed_fields_and_the_store_reads_the_a1_run(self):
         a1 = self.go("mock-a1", "a1")
         mo = self.go("mock-own", "m_own")

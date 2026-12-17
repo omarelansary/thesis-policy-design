@@ -10,6 +10,8 @@ What the copy does differently (the hunks, in order):
                every request is checked against A1's messages (mp_surface.verify_messages); per-request and per-task logs carry the seed fields.
   spend        ledger and settlement rules come from mp_budget (tested with fake costs).
   tasks        train and dev tasks only (never test_*); a run is the task file's list.
+  logging      L1 (INT-T-156): every request record in trace/calls.jsonl also carries the provider's usage object verbatim.
+  comments     L4: two stale comments of the source (a provider name, the old cap) are corrected in the copy only.
 """
 import hashlib
 import os
@@ -69,6 +71,11 @@ def hunks(src):
         'ap.add_argument("--mock-script", default="arm", choices=["arm", "fixed"], help="--mock only: arm = the scripted model runs the first seed of the arm (exercises the seed bookkeeping); fixed = the same script in every arm (full request-by-request comparison)")\n')
 
     add("provider", 'ap.add_argument("--provider", default="GMICloud")', 'ap.add_argument("--provider", default="Inferact vLLM")')
+    add("stale comment: pinned provider (L4)", "a non-GMICloud provider) stop the run", "a provider other than the pinned --provider) stop the run")
+    add("stale comment: cap (L4)", "pass `--global-cap` (at most 9.50)", "pass `--global-cap` (default 10, the stop-and-report level; the hard cap is 15 and cannot be exceeded)")
+    add("usage verbatim (L1)", 'finish_reason=ch.get("finish_reason"), latency_s=round(now() - t0, 2), anomaly=anomaly)',
+        'finish_reason=ch.get("finish_reason"), latency_s=round(now() - t0, 2), anomaly=anomaly,\n'
+        '                   usage=u if isinstance(u, dict) else None)       # L1 (INT-T-156): the provider\'s usage object verbatim, all fields, beside the extracted ones')
     add("task file default", 'ap.add_argument("--task-file", default=str(PILOT / "PILOT-TASKS.json"))',
         'ap.add_argument("--task-file", default="", help="JSON {\\"tasks\\": [...]} written by mp_tasks.write_task_file (required)")')
     add("global cap default", 'ap.add_argument("--global-cap", type=float, default=9.50)',

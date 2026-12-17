@@ -14,8 +14,8 @@ new AppWorld root per run (issue #203), as in `p1_memory.py`. The API predictor 
       describes the surface to A1's system message (off by default; see the pre-run reviews: the shipped prompt and demos call tools directly).
 Spend safety (AUTH-038, absolute maximum $10): a ledger (`--ledger`, live runs only the default path, which must exist: `--init-ledger`)
 holds a "pending" estimate line before every request and a "done" line with the larger of the provider-billed and the computed cost after
-it; the total is read before EVERY request and the run stops if total plus reserve would pass `--global-cap` (at most 9.50). Failed attempts are
-ledgered at a pessimistic estimate. Spend anomalies (usage or cost missing, zero, negative, non-finite, a non-GMICloud provider) stop the run.
+it; the total is read before EVERY request and the run stops if total plus reserve would pass `--global-cap` (default 10, the stop-and-report level; the hard cap is 15 and cannot be exceeded). Failed attempts are
+ledgered at a pessimistic estimate. Spend anomalies (usage or cost missing, zero, negative, non-finite, a provider other than the pinned --provider) stop the run.
 The provider's own key usage (GET /key, no model request) is compared with the ledger at the start of every task. SDK retries are off
 (`max_retries=0`); AppWorld's own retry loop is limited by `--max-retries`; both arms send the same `max_tokens`.
 Isolation: only the task ids of `--task-file` (dev; the pilot's five scenarios) may run; the AppWorld data root is the train/dev install; the
@@ -636,7 +636,8 @@ def _get(*a, **kw):
                    completion=completion, reasoning_tokens=(u or {}).get("completion_tokens_details", {}).get("reasoning_tokens") if isinstance(u, dict) else None,
                    reasoning_chars=len(str(msg.get("reasoning") or msg.get("reasoning_content") or "")),
                    cost=billed if isinstance(billed, (int, float)) else None, computed_cost=round(computed, 8), tool_calls=names,
-                   finish_reason=ch.get("finish_reason"), latency_s=round(now() - t0, 2), anomaly=anomaly)
+                   finish_reason=ch.get("finish_reason"), latency_s=round(now() - t0, 2), anomaly=anomaly,
+                   usage=u if isinstance(u, dict) else None)       # L1 (INT-T-156): the provider's usage object verbatim, all fields, beside the extracted ones
         with open(RUN / "trace" / "calls.jsonl", "a") as f:
             f.write(json.dumps(rec) + "\n")
         if anomaly:
