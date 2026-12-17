@@ -91,7 +91,13 @@ def default_fetcher(base, key):
             with urllib.request.urlopen(req, timeout=30) as r:
                 return r.status, json.load(r)
         except urllib.error.HTTPError as e:
-            return e.code, None
+            # INT-T-157 / audit CP3: keep the error body and the response headers (a 404 that says "not yet", a rate-limit notice, ...), never the request headers
+            try:
+                text = e.read().decode("utf-8", "replace")[:4000]
+            except Exception:  # noqa: BLE001
+                text = None
+            hdr = {str(k).lower(): str(v)[:300] for k, v in dict(e.headers or {}).items() if str(k).lower() not in ("set-cookie", "authorization")}
+            return e.code, {"error_body": text, "error_headers": hdr}
     return fetch
 
 
@@ -99,16 +105,21 @@ if __name__ == "__main__":
     import argparse
     import mp_go as MPG
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--run-dir", required=True)
+    ap.add_argument("--run-dir", default=None, help="one run directory")
+    ap.add_argument("--runs-root", default=None, help="every non-mock run directory under this folder (after a session of runs)")
     ap.add_argument("--go-file", required=True)
     ap.add_argument("--key-env", default="OPENROUTER_API_KEY")
     ap.add_argument("--base", default="https://openrouter.ai/api/v1")
     ap.add_argument("--retries", type=int, default=3)
     a = ap.parse_args()
-    with open(os.path.join(a.run_dir, "stats.json")) as f:
-        meta = json.load(f).get("meta") or {}
-    if meta.get("mock"):
-        sys.exit("REFUSED: a mock run folder has no real generation ids; nothing was fetched")
+    if bool(a.run_dir) == bool(a.runs_root):
+        sys.exit("give exactly one of --run-dir and --runs-root; nothing was fetched")
+    dirs = [a.run_dir] if a.run_dir else sorted(os.path.join(a.runs_root, n) for n in os.listdir(a.runs_root) if os.path.exists(os.path.join(a.runs_root, n, "trace", "calls.jsonl")))
+    for d in dirs:
+        with open(os.path.join(d, "stats.json")) as f:
+            meta = json.load(f).get("meta") or {}
+        if meta.get("mock"):
+            sys.exit(f"REFUSED: {os.path.basename(d)} is a mock run folder and has no real generation ids; nothing was fetched")
     ws = os.path.abspath(__file__)
     for _ in range(5):                                   # mp -> tools -> package-v5 -> design -> the workspace root
         ws = os.path.dirname(ws)
@@ -125,4 +136,6 @@ if __name__ == "__main__":
     key = os.environ.get(a.key_env)
     if not key:
         sys.exit(f"REFUSED: ${a.key_env} is not set; nothing was fetched")
-    fetch_run(a.run_dir, default_fetcher(a.base, key), retries=a.retries)
+    fetcher = default_fetcher(a.base, key)
+    for d in dirs:
+        fetch_run(d, fetcher, retries=a.retries)

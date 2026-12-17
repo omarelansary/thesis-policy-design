@@ -1,7 +1,7 @@
 ---
 type: "design-draft"
 status: "DRAFT: nothing here is decided, approved or registered; the human decides every open item and the registration itself"
-authorization: "AUTH-082 (build, offline); rules R1 and R2 and logging L1 to L4 come from the human's chat approvals, INT-T-156"
+authorization: "AUTH-082 (build, offline); rules R1 and R2 and logging L1 to L4 come from the human's chat approvals, INT-T-156; the decisions of section 3 from INT-T-157 (relayed by the auditor)"
 ---
 # Pilot P: pre-registration draft (rules and open items), 2026-12-17
 
@@ -15,24 +15,37 @@ request (RV-0030 S10; roughly up to 9% of an A1 task bill [N, auditor], against 
 The raw measured figures are reported as secondary (`raw@r`). The order of the seeded arms is randomised per task, seeded and recorded (`tools/mp/mp_schedule.py`,
 hash `schedule_sha256`); A1 runs first because the open-loop store needs it (recorded as `a1_first`). The request-1 cached share of every arm is printed beside every bill ratio.
 **R2. Bill from tokens, one price list.** Primary bill per request = (prompt - cached) + r x cached + 4 x completion (DPR-0006), r = 0.08; r = 0.02 and r = 0.23 are
-also reported (0.23 = cached/uncached price ratio of the provider pinned now; 0.02 about DeepSeek's own API). Completion tokens as the provider reports them; reasoning
+also reported (0.23 = Inferact as billed on 16 Dec, $0.0134 / $0.058; it stays a FIXED pre-registered value although the 17 Dec list gives 0.26; 0.02 about DeepSeek's own API). Completion tokens as the provider reports them; reasoning
 tokens are recorded separately and not added. Provider dollars serve the budget guard and are reported beside, never as the primary bill.
 
 ## 2. Data kept for later (INT-T-156, "i would rather save data even if we wont use it now than loosing it")
 - L1: every request in `trace/calls.jsonl` carries the provider's `usage` object verbatim, beside the extracted fields (built; test `test_l1_...`).
 - L2: after a run, OpenRouter's own per-request record of every generation id is fetched into `trace/generations.jsonl` (`tools/mp/mp_genlookup.py`). It is a network call
   without a model request and without spend; it belongs to the live phase, needs the go file, and is not run in the build (tested with a fake response).
-- L3: **the run folder `~/r3-work/mp-pilot` is backed up after each session of runs** (the ledger, `stats.json`, `trace/`, `events.jsonl`, `evaluation.json`, the
-  generation file). The backup is the human's or the lead's step in the live phase; the build only states it.
+- L3: **the run folder `~/r3-work/mp-pilot` is backed up after each step of the run order** by the driver itself (`mp_backup.py`: incremental, never deletes, lock files skipped; the ledger, `stats.json`, `trace/`, `events.jsonl`, `evaluation.json`, the generation file, the driver state).
 - L4: two stale comments of the source harness are corrected in the generated copy (provider name, old cap).
 
-## 3. Still open (the human decides; each is also in `BUILD-LOG.md`)
-1. **Habit setting and cost:** one population at a strong habit within $15, or a strong and a no-habit population at about $25-30 (the auditor's figure). The checkpoint-3
-   estimate (`tools/mp/mp_estimate.py`, `BUILD-LOG.md`) is the input to this decision; its price assumptions are listed there.
-2. **Provider:** chosen before the live run, after looking at what OpenRouter offers (INT-T-156 (c)); the output price of the pinned provider is not in the notes.
-3. **Store gate** "any normal end" vs "success" (checkpoint-1 S4); the auditor proposes "any normal end".
-4. **Block mode:** definitions (primary in the plan) vs names only (optional arm).
-5. **B2 vs A** as the primary scheme; which optional arms run live; the value of m; `--max-requests-total` (plan estimate about 8,400 requests).
-6. **Placebo header:** the placebo arms carry the same header as the own-memory arms ("Tools you used in earlier sessions"); needed for a clean contrast, to be stated.
-7. **Loopback test of the real HTTP body (S8)** before the live run; needs a test-only live path.
-8. **Dropped seeds** (builder choice 13): a seed that cannot be placed stops a live run; whether to allow a recorded drop instead.
+## 3. Decided after checkpoint 3 (INT-T-157, the human's words as relayed by the auditor; the table there is the auditor's reading)
+| Item | Decision | Built as |
+|---|---|---|
+| Habit setting | scheme B2, beta 8 (strong) and beta 0 (none), two populations | `mp_driver.py` populations; manifests from `mp_assign.py` |
+| Provider | NOT chosen now; chosen at go time after a fresh OpenRouter check (free listing and a small cache probe) | the go file names it; the harness refuses a different one |
+| Block mode | full definitions | `--block-mode defs` |
+| Store gate | "any normal end" | `mp_store.py` gate |
+| Placebo header | the same header in all arms | `mp_surface.py` |
+| m | 3 seeds OFFERED per session, NOT a limit on the tools a task may use (the tools array stays A1's two wrappers; the agent finds other tools by search). Saved: seeds offered, seeds called, tools found by search beyond the seeds, tools used beyond the seeds, distinct non-core tools used (task records) | `SeededSurface.discovery_report`; offline report of what other m would have covered (k = 1 to all): `mp_msweep.py`, reporting only |
+| Optional arms | the six usable with B2: m_gate, m_task, m_gate70c2, m_plc_gate, m_plc_task, m_plc_own (m_plc_fam needs scheme A: not run) | `mp_seed_rules.OPTIONAL_ARMS` |
+| Request limit | none (`max_requests_total` 0, `--max-calls` 0); the dollar cap and AppWorld's 50-step task cap stay | `mp_budget.guard` |
+| Seed that cannot be placed | record it and continue; the task counts as missing in that arm and is listed in the report | `SeedUnplaceable`; `mp_analysis` lists them |
+| Dollar caps | HARD cap $35, the only stop; at $20 a spend report is written (`spend-report-20.json`) and the run CONTINUES | `mp_budget.report_level` |
+| Run order | 0 smoke (1 user, all arms: `SMOKE-PROCEDURE.md`); 1 A1 once on all 147 train+dev tasks (shared by both populations); 2 beta 8 primary arms (report, continue); 3 beta 0 primary arms; 4 optional arms: m_gate and m_plc_gate first, then the rest, beta 8 before beta 0 | `mp_driver.py` steps |
+| Resources | resumable code and runs, little RAM: one harness process at a time (lock file), memory floor before every task, chunks of at most 5 tasks, retry of throttled requests, a hold and a clean exit after a long streak | `mp_resume.py`, `mp_resources.py`, harness hunks |
+
+**Which record counts (analysis rule, fixed before any data):** per task and arm, the first complete record (normal end or step cap, and an evaluation) in order of run start; later complete records are listed as unused and never averaged. A task whose seeds could not be placed counts as missing in that arm and is listed; a task given up after three failed attempts is listed. The shared A1 serves both populations and the stores of both.
+**Seed-plan hashes:** they exist only after the shared A1 run, so the go file cannot carry them at the start: the driver pauses (exit 10, `AWAITING-GO.json`) until the lead adds them to the go file. This is a go-file step, not a change of design.
+
+## 4. Still open (the human decides; each is also in `BUILD-LOG.md`)
+1. The written go, the new AUTH row, the provider (after the auditor's check), and whether the smoke may start before phase B ends.
+2. The official generator seed(s), the pre-registered manifest hashes, and the model and price lines of the go file.
+3. B2 vs A as the primary scheme is settled for this run (B2); scheme A and `m_plc_fam` are not run.
+4. The auditor's add-on (arms `m_all`, `m_plc_all`; search logging) is not built: it was not in the human's paste.

@@ -8,6 +8,11 @@ at other price lists. Assumptions that are NOT in the notes and are therefore pa
 1.34e-8 per token are known, probe and audit note), the extra prompt tokens of the seed block (default 1,000 per request at m = 3, the same in every seeded arm), and
 that a seeded task makes as many requests as an A1 task (not shown; the arm effect is what the pilot measures).
 Plan scale: U users x n sessions; A1 runs every session (U x n task-runs); each seeded arm runs the measured sessions (U x (n - 1)).
+CHECKPOINT 4 (INT-T-157): the full plan of the human's run order is `full_plan()`: A1 ONCE on all 147 train+dev tasks (shared by both populations), then per population
+the four primary arms and the six optional arms (beta 8 and beta 0). Prices: the pinned provider's OUTPUT price is now known from the public endpoint listing of 17 Dec
+(Inferact vLLM: $0.034 fresh, $0.009 cached, $0.46 output per million, audit CP3 section 4; the file probe/endpoints-2026-12-17.txt); the 16 Dec probe was billed at
+$0.058 fresh and $0.0134 cached per million, with the output price inferred at $0.60 (6.0e-7 per request at max_tokens 1). Provider prices move within days, which is why the
+primary bill is computed from tokens (R2). Time = requests x seconds per request at ONE process (about 11 s in the DeepSeek study) plus the waiting of throttled requests.
 """
 import json
 import os
@@ -17,13 +22,14 @@ sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(os.path.dirname(os.path.dirname(HERE)), "inputs", "deepseek", "deepseek-results-listprice.json")
 STUDY_PRICE = (0.18, 0.0036, 0.72)                      # $ per million tokens: fresh, cached, output (GMICloud list, DEEPSEEK-RESULTS.md section 7)
-# price lists to apply: (fresh, cached, output) $/M. The output price of the pinned provider is not known: the two rows bracket it (4x and 11x fresh)
+# price lists to apply: (fresh, cached, output) $/M
 PRICES = {
     "study list (GMICloud)": STUDY_PRICE,
-    "pinned provider, output 4x fresh (assumed)": (0.058, 0.0134, 4 * 0.058),
-    "pinned provider, output 11x fresh (assumed, the Wafer list's ratio)": (0.058, 0.0134, 11 * 0.058),
+    "Inferact as billed 16 Dec (output inferred from the probe)": (0.058, 0.0134, 0.60),
+    "Inferact as listed 17 Dec": (0.034, 0.009, 0.46),
 }
-STOP, HARD = 10.0, 15.0
+REPORT_AT, HARD = 20.0, 35.0                              # INT-T-157: the only stop is the hard cap; the report level only writes a report
+SECONDS_PER_REQUEST = 11.0                               # the DeepSeek study's mean latency per request at one process (assumption for the pilot)
 
 
 def per_task(cell, price=STUDY_PRICE):
@@ -69,12 +75,61 @@ def estimate(U=20, n=7, seeded_arms=4, extra_prompt=1000.0, path=SRC, price_list
 def fmt(out):
     r, p = out["requests"], out["plan"]
     L = [f"Plan: A1 {p['a1']} task-runs + {p['seeded_arms']} seeded arms x {p['seeded_each']} = {p['task_runs']} task-runs; requests about {r['mean']:.0f} (pass 1 {r['pass1']:.0f}, pass 2 {r['pass2']:.0f}); "
-         f"stop-and-report level ${STOP:g}, hard cap ${HARD:g}"]
+         f"report-only level ${REPORT_AT:g}, hard cap ${HARD:g}"]
     m = out["volumes_per_task"]["mean"]
     L.append(f"Per task (mean of the study's two A1 passes): {m['requests']:.1f} requests, {m['prompt'] / 1e3:.0f}k prompt tokens ({100 * m['cached_share']:.0f}% cached), {m['output'] / 1e3:.1f}k output tokens; "
              f"seed block +{out['extra_prompt_per_request']:.0f} prompt tokens per request in the seeded arms")
     for name, row in out["cost"].items():
         L.append(f"  {name}: " + "; ".join(f"{t} ${v['total']:.2f}" for t, v in row.items()))
+    return "\n".join(L)
+
+
+STEPS = (("a1", "A1 once on every train+dev task (shared)"), ("primary-b8", "4 primary arms, beta 8"), ("primary-b0", "4 primary arms, beta 0"),
+         ("opt1-b8", "m_gate, m_plc_gate, beta 8"), ("opt1-b0", "m_gate, m_plc_gate, beta 0"), ("opt2-b8", "4 more optional arms, beta 8"), ("opt2-b0", "4 more optional arms, beta 0"))
+
+
+def full_plan(U=20, n=7, a1_tasks=147, populations=2, primary=4, opt1=2, opt2=4, extra_prompt=1000.0, seconds=SECONDS_PER_REQUEST,
+              throttle=(0.0, 0.02, 0.136), wait_s=70.0, path=SRC, price_lists=None):
+    """The whole run in the human's order: requests, dollars (at three price lists, mean of the study's two passes, with the heavier and lighter pass beside) and days at ONE process.
+    `throttle` = shares of requests that meet a 429 and wait `wait_s` once (0.136 = 12 of 88 in the probe of 16 Dec; the probe was a burst, a run at one process should see far fewer)."""
+    with open(path) as f:
+        cells = json.load(f)["ds"]["cells"]
+    p1, p2 = per_task(cells["a1_pass1"]), per_task(cells["a1_pass2"])
+    mean = {k: (p1[k] + p2[k]) / 2 for k in p1}
+    seeded_each = U * (n - 1)
+    plan = [("a1", a1_tasks, 0)] + [(f"primary-b{b}", primary * seeded_each, 1) for b in (8, 0)[:populations]] \
+        + [(f"opt1-b{b}", opt1 * seeded_each, 1) for b in (8, 0)[:populations]] + [(f"opt2-b{b}", opt2 * seeded_each, 1) for b in (8, 0)[:populations]]
+    steps, tot = [], {"task_runs": 0, "requests": 0.0, "cost": {}}
+    for sid, runs, seeded in plan:
+        row = {"step": sid, "task_runs": runs, "requests": runs * mean["requests"], "hours_at_one_process": runs * mean["requests"] * seconds / 3600, "cost": {}}
+        for name, price in (price_lists or PRICES).items():
+            row["cost"][name] = {tag: cost(vol, price, extra_prompt if seeded else 0.0, runs) for tag, vol in (("lighter pass", p2), ("mean", mean), ("heavier pass", p1))}
+            t = tot["cost"].setdefault(name, {"lighter pass": 0.0, "mean": 0.0, "heavier pass": 0.0})
+            for tag in t:
+                t[tag] += row["cost"][name][tag]
+        tot["task_runs"] += runs
+        tot["requests"] += row["requests"]
+        steps.append(row)
+    tot["days_at_one_process"] = {f"{100 * th:.1f}% of requests throttled, {wait_s:g} s each": (tot["requests"] * (seconds + th * wait_s)) / 86400 for th in throttle}
+    return {"steps": steps, "total": tot, "assumptions": {"seconds_per_request": seconds, "extra_prompt_per_request_in_seeded_arms": extra_prompt, "requests_per_task": mean["requests"],
+            "a1_tasks": a1_tasks, "U": U, "n": n, "populations": populations, "arms": {"primary": primary, "optional_first": opt1, "optional_rest": opt2},
+            "not_included": "retries of failed requests, tasks that hit the step cap longer than the study's, a change in requests per task caused by the seeds, the m_plc_fam arm (needs scheme A)"}}
+
+
+def fmt_full(o):
+    a = o["assumptions"]
+    L = [f"Full plan: A1 on {a['a1_tasks']} tasks once; {a['populations']} populations x ({a['arms']['primary']} primary + {a['arms']['optional_first'] + a['arms']['optional_rest']} optional) arms x {a['U'] * (a['n'] - 1)} measured sessions; "
+         f"{o['total']['task_runs']} task-runs, about {o['total']['requests']:.0f} requests ({a['requests_per_task']:.1f} per task); report-only ${REPORT_AT:g}, hard cap ${HARD:g}"]
+    names = list(o["total"]["cost"])
+    L.append("step | task-runs | requests | hours at one process | " + " | ".join(f"${n.split('(')[0].strip()}" for n in names))
+    for r in o["steps"]:
+        L.append(f"{r['step']} | {r['task_runs']} | {r['requests']:.0f} | {r['hours_at_one_process']:.1f} | " + " | ".join(f"{r['cost'][n]['mean']:.2f}" for n in names))
+    L.append("TOTAL | " + f"{o['total']['task_runs']} | {o['total']['requests']:.0f} | {o['total']['requests'] * a['seconds_per_request'] / 3600:.0f} | " + " | ".join(f"{o['total']['cost'][n]['mean']:.2f}" for n in names))
+    for n in names:
+        t = o["total"]["cost"][n]
+        L.append(f"  {n}: ${t['lighter pass']:.2f} (lighter pass) to ${t['heavier pass']:.2f} (heavier pass), mean ${t['mean']:.2f}")
+    L.append("  days at one process (" + f"{a['seconds_per_request']:g} s per request): " + "; ".join(f"{k}: {v:.1f} d" for k, v in o["total"]["days_at_one_process"].items()))
+    L.append("  not included: " + a["not_included"])
     return "\n".join(L)
 
 
@@ -87,7 +142,15 @@ if __name__ == "__main__":
     ap.add_argument("--extra-prompt", type=float, default=1000.0)
     ap.add_argument("--populations", type=int, default=1, help="number of populations (habit settings) run")
     ap.add_argument("--out", default=None)
+    ap.add_argument("--full", action="store_true", help="the whole run in the human's order (shared A1, two populations, primary and optional arms)")
     a = ap.parse_args()
+    if a.full:
+        fp = full_plan(a.U, a.n, extra_prompt=a.extra_prompt)
+        print(fmt_full(fp))
+        if a.out:
+            with open(a.out, "w") as f:
+                json.dump(fp, f, indent=1, sort_keys=True)
+        sys.exit(0)
     o = estimate(a.U, a.n, a.seeded_arms, a.extra_prompt)
     print(fmt(o))
     if a.populations > 1:

@@ -23,7 +23,7 @@ def manifest(U=6, n=3):
     return m
 
 
-def write_run(root, name, arm, man, bill_of, success_of=lambda t: True, mock=False, skip=(), exc=None):
+def write_run(root, name, arm, man, bill_of, success_of=lambda t: True, mock=False, skip=(), exc=None, with_eval=True, started=None):
     """One run directory: each task makes one request whose bill is bill_of(task) fresh tokens (all prompt, no cache, no completion)."""
     d = os.path.join(root, name)
     os.makedirs(os.path.join(d, "trace"))
@@ -34,12 +34,16 @@ def write_run(root, name, arm, man, bill_of, success_of=lambda t: True, mock=Fal
             if t in skip:
                 continue
             tasks[t] = {"exception": (exc or {}).get(t), "spend": bill_of(t) * 1e-6, "n_seeds": 3, "seeds_called": ["a__b"] if arm != "a1" else [], "seeds_needed": 1}
-            ev[t] = {"success": success_of(t)}
+            if with_eval:
+                ev[t] = {"success": success_of(t)}
             calls.append({"task": t, "status": "ok", "prompt": int(bill_of(t)), "cached": 0, "completion": 0})
     with open(os.path.join(d, "stats.json"), "w") as f:
         json.dump({"meta": {"arm": arm, "mock": mock}, "tasks": tasks}, f)
     with open(os.path.join(d, "evaluation.json"), "w") as f:
         json.dump({"individual": ev}, f)
+    if started:
+        with open(os.path.join(d, "run-meta.json"), "w") as f:
+            json.dump({"started": started}, f)
     with open(os.path.join(d, "trace", "calls.jsonl"), "w") as f:
         for c in calls:
             f.write(json.dumps(c) + "\n")
@@ -97,8 +101,8 @@ class Analysis(unittest.TestCase):
         mk = write_run(self.tmp, "mk", "m_own", self.man, lambda t: 900, mock=True)
         with self.assertRaisesRegex(A.AnalysisError, "mock"):
             A.analyse(self.man, {"a1": [a], "m_own": [mk]})
-        with self.assertRaisesRegex(A.AnalysisError, "two valid records"):
-            A.analyse(self.man, {"a1": [a], "m_own": [m, m]})
+        rep = A.analyse(self.man, {"a1": [a], "m_own": [m, m]}, B=50)                          # the same directory twice counts once
+        self.assertEqual(rep["arms_detail"]["m_own"]["valid_records_not_used"], {})
         bad = dict(self.man, U=99)
         with self.assertRaisesRegex(A.AnalysisError, "hash"):
             A.analyse(bad, {"a1": [a], "m_own": [m]})
@@ -188,6 +192,58 @@ class Analysis(unittest.TestCase):
         self.assertTrue(A.format_report(rep).startswith("PIPELINE TEST ONLY"))
         with self.assertRaisesRegex(A.AnalysisError, "mock"):
             A.analyse(self.man, {"a1": [a], "m_own": [m]})
+
+
+class RerunRules(unittest.TestCase):
+    """INT-T-157: reruns happen in their own run directories; the analysis merges them and says which record counts (the first complete one)."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="mp-an2-")
+        self.man = manifest()
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_the_first_complete_record_counts_and_the_others_are_listed(self):
+        a = write_run(self.tmp, "a", "a1", self.man, lambda t: 1000)
+        first = write_run(self.tmp, "m1", "m_own", self.man, lambda t: 900, started="2026-12-20T10:00:00Z")
+        later = write_run(self.tmp, "m2", "m_own", self.man, lambda t: 500, started="2026-12-20T11:00:00Z")      # a rerun of the same tasks: not used
+        rep = A.analyse(self.man, {"a1": [a], "m_own": [later, first]}, B=50)                                   # the order of the arguments does not matter
+        self.assertAlmostEqual(rep["contrasts"][0]["point"]["ratio_of_totals"], 0.9, places=9)
+        nu = rep["arms_detail"]["m_own"]["valid_records_not_used"]
+        self.assertEqual(len(nu), 6 * 3)                                                                         # every task of the manifest (6 users x 3 sessions) has an unused second record
+        self.assertTrue(all(v == ["m2"] for v in nu.values()))
+
+    def test_a_record_with_an_evaluation_beats_an_earlier_one_without(self):
+        a = write_run(self.tmp, "a", "a1", self.man, lambda t: 1000)
+        killed = write_run(self.tmp, "m1", "m_own", self.man, lambda t: 500, with_eval=False, started="2026-12-20T10:00:00Z")    # the run died before its evaluation
+        redo = write_run(self.tmp, "m2", "m_own", self.man, lambda t: 900, started="2026-12-20T11:00:00Z")
+        rep = A.analyse(self.man, {"a1": [a], "m_own": [killed, redo]}, B=50)
+        self.assertAlmostEqual(rep["contrasts"][0]["point"]["ratio_of_totals"], 0.9, places=9)
+        self.assertIsNotNone(rep["contrasts"][0]["point"]["success_diff"])                                       # the scored record was used
+
+    def test_seeds_that_could_not_be_placed_are_listed_as_missing(self):
+        a = write_run(self.tmp, "a", "a1", self.man, lambda t: 1000)
+        bad = "t011_1"
+        m = write_run(self.tmp, "m", "m_own", self.man, lambda t: 900, skip=(bad,))
+        st = json.load(open(os.path.join(m, "stats.json")))
+        st["tasks"][bad] = {"exception": "SeedUnplaceable", "seeds_dropped": ["x__y"]}
+        json.dump(st, open(os.path.join(m, "stats.json"), "w"))
+        rep = A.analyse(self.man, {"a1": [a], "m_own": [m]}, B=50)
+        self.assertEqual(rep["arms_detail"]["m_own"]["tasks_with_unplaceable_seeds"], {bad: ["x__y"]})
+        self.assertEqual(rep["contrasts"][0]["missing_in_arm"], 1)
+        self.assertIn("could not be placed", A.format_report(rep))
+
+    def test_discovery_fields_are_reported_per_session(self):
+        a = write_run(self.tmp, "a", "a1", self.man, lambda t: 1000)
+        m = write_run(self.tmp, "m", "m_own", self.man, lambda t: 900)
+        st = json.load(open(os.path.join(m, "stats.json")))
+        for t in st["tasks"]:
+            st["tasks"][t].update(used_beyond_seeds=["a__x", "a__y"], found_beyond_seeds=["a__x", "a__y", "a__z"], distinct_noncore_used=3)
+        json.dump(st, open(os.path.join(m, "stats.json"), "w"))
+        c = A.analyse(self.man, {"a1": [a], "m_own": [m]}, B=50)["contrasts"][0]
+        self.assertEqual(c["arm_descriptives"]["arm"]["used_beyond_seeds_per_session"], 2.0)
+        self.assertEqual(c["arm_descriptives"]["arm"]["found_beyond_seeds_per_session"], 3.0)
 
 
 if __name__ == "__main__":

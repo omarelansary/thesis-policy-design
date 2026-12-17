@@ -8,10 +8,10 @@ import sys
 
 sys.dont_write_bytecode = True
 NOT_A_GO = {"AUTH-082", "AUTH-083"}
-HARD_CAP_MAX = 15.0
+HARD_CAP_MAX = 35.0       # INT-T-157 (2026-12-17): the human raised the hard cap; the report level is report-only
 
 
-def check_go(go, *, arm=None, model=None, provider=None, base=None, global_cap=None, task_file_sha256=None, seed_plan_sha256=None, seeded=False,
+def check_go(go, *, arm=None, model=None, provider=None, base=None, hard_cap=None, task_file_sha256=None, seed_plan_sha256=None, seeded=False,
              today=None, helper=False, auth_table=None, m=None, block_mode=None, price=None, max_requests_total=None, harness_sha256=None):
     """helper=True (--init-ledger, --credit, --funds): only the human's authorisation fields are checked, not the run's own arguments.
     `auth_table` is the text of ops/AUTHORIZATIONS.md: the go's AUTH row must exist there and be newer than AUTH-083 (audit S3)."""
@@ -28,10 +28,10 @@ def check_go(go, *, arm=None, model=None, provider=None, base=None, global_cap=N
         p.append(f"{a} is the build or record row or older and never admits a live run (the row must be newer than AUTH-083)")
     elif auth_table is not None and not re.search(rf"^\| {a} \|", auth_table, re.M):
         p.append(f"{a} is not a row of ops/AUTHORIZATIONS.md")
-    sc, hc = go.get("stop_cap"), go.get("hard_cap")
+    sc, hc = go.get("report_at"), go.get("hard_cap")
     caps_ok = all(isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v > 0 for v in (sc, hc)) and hc <= HARD_CAP_MAX and sc <= hc
     if not caps_ok:
-        p.append("caps (stop cap <= hard cap <= 15)")
+        p.append(f"caps (0 < report_at <= hard_cap <= {HARD_CAP_MAX:g})")
     if str(go.get("expires", "")) < today:
         p.append("expired")
     if helper:
@@ -44,14 +44,16 @@ def check_go(go, *, arm=None, model=None, provider=None, base=None, global_cap=N
         p.append("base_url")
     if arm not in (go.get("arms") or []):
         p.append("arm")
-    if caps_ok and global_cap > sc:
-        p.append("global cap above the go file's stop cap")
+    if caps_ok and hard_cap > hc:
+        p.append("hard cap above the go file's hard cap")
     tf = go.get("task_file_sha256")
     tfs = [str(x).lower() for x in (tf if isinstance(tf, list) else [tf])]
     if str(task_file_sha256).lower() not in tfs:
         p.append("task_file_sha256")
     if seeded:
-        if str(go.get("seed_plan_sha256", "")).lower() != str(seed_plan_sha256).lower():
+        sp = go.get("seed_plan_sha256")        # one hash or a list: the plans exist only after the shared A1 run, so the lead adds them then
+        sps = [str(x).lower() for x in (sp if isinstance(sp, list) else [sp])]
+        if str(seed_plan_sha256).lower() not in sps:
             p.append("seed_plan_sha256")
         if go.get("m") != m:
             p.append("m (the pre-registered seed cap)")
@@ -60,8 +62,8 @@ def check_go(go, *, arm=None, model=None, provider=None, base=None, global_cap=N
     if go.get("price") != price or not price:
         p.append("price")
     rq = go.get("max_requests_total")
-    if not (isinstance(rq, int) and not isinstance(rq, bool) and rq > 0) or rq != max_requests_total:
-        p.append("max_requests_total (a positive request counter limit, equal to --max-requests-total)")
+    if not (isinstance(rq, int) and not isinstance(rq, bool) and rq >= 0) or rq != max_requests_total:
+        p.append("max_requests_total (0 = no request counter, the default; equal to --max-requests-total)")
     if str(go.get("harness_sha256", "")).lower() != str(harness_sha256).lower():
         p.append("harness_sha256")
     return p

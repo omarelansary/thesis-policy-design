@@ -5,7 +5,15 @@ applied, otherwise nothing is written. `--check` regenerates in memory and compa
 What the copy does differently (the hunks, in order):
   paths        files of the pilot live outside the repository (~/r3-work/mp-pilot); the mp modules are imported; offline modes block the network.
   arms         a1 and the seeded arms of mp_seed_rules (m_*); the other arms of the source stay in the file but cannot be selected.
-  caps         --global-cap is the stop-and-report level (default 10); the hard cap is 15 (mp_budget); a live run needs a go file (mp_go).
+  caps         INT-T-157: --hard-cap (default and maximum 35) is the only stop; --report-at (default 20) writes a spend report once and the run goes on; no request
+               counter or call limiter by default; a live run needs a go file (mp_go).
+  failures     a transient failure (429, 408, 425, 5xx, timeout, connection error) is waited out with backoff and the same request is sent again; after --hold-after
+               in a row the run writes HOLD.json and exits with code 5 (the driver resumes later). The error body and headers of every failed request are kept.
+               Exit codes: 0 done, 3 stop (cap, anomaly, wrong provider: report to the human), 4 two task exceptions, 5 hold, 6 memory below the floor.
+  resources    one harness process at a time (flock on harness.lock next to the runs folder); --mem-floor-mb: a task is not started below the floor (code 6);
+               peak and per-task RSS are written to stats.json.
+  seeds        a seed that cannot be placed no longer stops the run: the task is not run, is recorded as SeedUnplaceable and counts as missing in the arm.
+               Task records also carry what was found and used beyond the seeds (discovery_report).
   seeds        the seed plan names each task's seeds; SeededSurface keeps A1's array and the block is placed at the start of the final user message;
                every request is checked against A1's messages (mp_surface.verify_messages); per-request and per-task logs carry the seed fields.
   spend        ledger and settlement rules come from mp_budget (tested with fake costs).
@@ -50,7 +58,7 @@ def hunks(src):
         'sys.dont_write_bytecode = True\n'
         'sys.path.insert(0, str(WS / "design/package-v5/tools/fixed_surface"))\n'
         'sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))\n'
-        'import mp_nonet as MPN, mp_budget as MPB, mp_go as MPG, mp_surface as MPS, mp_tasks as MPT, mp_seed_rules as MPR  # noqa: E402\n'
+        'import mp_nonet as MPN, mp_budget as MPB, mp_go as MPG, mp_surface as MPS, mp_tasks as MPT, mp_seed_rules as MPR, mp_resources as MPRES  # noqa: E402\n'
         'PILOT = pathlib.Path(os.path.expanduser("~/r3-work/mp-pilot"))      # outside the repository; nothing is created there at build time\n'
         'DEFAULT_LEDGER = PILOT / "ledger.jsonl"\n'
         'BASELINE = PILOT / "baseline.json"\n'
@@ -68,28 +76,40 @@ def hunks(src):
         'ap.add_argument("--go-file", default="", help="live runs and --init-ledger/--credit/--funds: the lead\'s record of the human\'s written go (mp_go.py)")\n'
         'ap.add_argument("--max-requests-total", type=int, default=0, help="stop when the ledger holds this many requests (0 = no counter limit)")\n'
         'ap.add_argument("--dump-requests", action="store_true", help="write trace/requests.jsonl: the messages of every request (local file; --mock and --dry-run only)")\n'
-        'ap.add_argument("--mock-script", default="arm", choices=["arm", "fixed"], help="--mock only: arm = the scripted model runs the first seed of the arm (exercises the seed bookkeeping); fixed = the same script in every arm (full request-by-request comparison)")\n')
+        'ap.add_argument("--mock-script", default="arm", choices=["arm", "fixed", "discover"], help="--mock only: arm = the scripted model runs the first seed of the arm (exercises the seed bookkeeping); fixed = the same script in every arm (full request-by-request comparison); discover = it searches for a tool that is NOT a seed and runs what the search returned")\n')
 
     add("provider", 'ap.add_argument("--provider", default="GMICloud")', 'ap.add_argument("--provider", default="Inferact vLLM")')
     add("stale comment: pinned provider (L4)", "a non-GMICloud provider) stop the run", "a provider other than the pinned --provider) stop the run")
-    add("stale comment: cap (L4)", "pass `--global-cap` (at most 9.50)", "pass `--global-cap` (default 10, the stop-and-report level; the hard cap is 15 and cannot be exceeded)")
+    add("stale comment: cap (L4)", "pass `--global-cap` (at most 9.50)", "pass `--hard-cap` (default and maximum 35; the report-only level `--report-at` is 20)")
     add("usage verbatim (L1)", 'finish_reason=ch.get("finish_reason"), latency_s=round(now() - t0, 2), anomaly=anomaly)',
         'finish_reason=ch.get("finish_reason"), latency_s=round(now() - t0, 2), anomaly=anomaly,\n'
         '                   usage=u if isinstance(u, dict) else None)       # L1 (INT-T-156): the provider\'s usage object verbatim, all fields, beside the extracted ones')
     add("task file default", 'ap.add_argument("--task-file", default=str(PILOT / "PILOT-TASKS.json"))',
         'ap.add_argument("--task-file", default="", help="JSON {\\"tasks\\": [...]} written by mp_tasks.write_task_file (required)")')
-    add("global cap default", 'ap.add_argument("--global-cap", type=float, default=9.50)',
-        'ap.add_argument("--global-cap", type=float, default=MPB.STOP_CAP_DEFAULT, help="dollars: STOP AND REPORT level (default 10; the hard cap is 15)")')
+    add("cap arguments", 'ap.add_argument("--global-cap", type=float, default=9.50)',
+        'ap.add_argument("--hard-cap", type=float, default=MPB.HARD_CAP_MAX, help="dollars: the HARD cap and the only stop (default and maximum 35; INT-T-157)")\n'
+        'ap.add_argument("--report-at", type=float, default=MPB.REPORT_AT_DEFAULT, help="dollars: the REPORT-ONLY level (default 20): a spend report is written once and the run goes on")\n'
+        'ap.add_argument("--retry-wait-s", type=float, default=70.0, help="seconds to wait after a transient failure (HTTP 408/425/429/5xx, timeout, connection error); x1.5 per failure in a row (the DeepSeek study waited 70)")\n'
+        'ap.add_argument("--retry-wait-cap-s", type=float, default=600.0, help="longest single wait")\n'
+        'ap.add_argument("--hold-after", type=int, default=10, help="after this many transient failures in a row the run writes HOLD.json and exits with code 5; the driver resumes later")\n'
+        'ap.add_argument("--mem-floor-mb", type=int, default=0, help="before every task: below this much available memory the run exits with code 6 and starts nothing (0 = off)")\n'
+        'ap.add_argument("--mock-http", action="store_true", help="--mock only: send the real HTTP request to --base, which must be a loopback address (a local fake server; audit S8)")\n')
+    add("no request limiter", 'ap.add_argument("--max-calls", type=int, default=800)',
+        'ap.add_argument("--max-calls", type=int, default=0, help="stop after this many requests of ONE process (0 = off, the default; INT-T-157: no request limiters)")')
+    add("mock fault choices", '"http_402", "timeout_always", "other_provider", "no_provider", "ntools"])',
+        '"http_402", "timeout_always", "other_provider", "no_provider", "ntools", "http_429_then_ok", "http_429_always", "http_500_then_ok"])')
 
     add("network block", "args = ap.parse_args()\n",
-        "args = ap.parse_args()\nif args.mock or args.dry_run:\n    MPN.block_network()      # an offline run cannot reach any model API, even by mistake\n")
+        "args = ap.parse_args()\nif args.mock or args.dry_run:\n    MPN.block_network()      # an offline run cannot reach any model API, even by mistake\n"
+        "if args.mock_http and not (args.mock and re.match(r\"^http://(127\\.0\\.0\\.1|localhost)[:/]\", args.base)):\n"
+        "    sys.exit(\"--mock-http needs --mock and a loopback --base (http://127.0.0.1:PORT/v1); nothing was run\")\n")
 
     add("caps and gate", cut(src, "live = not (args.dry_run", "if not (args.init_ledger or args.credit or args.funds) and not (args.tag"),
         'live = not (args.dry_run or args.mock or args.init_ledger or args.credit or args.funds)\n'
         'try:\n'
-        '    MPB.check_caps(args.global_cap)\n'
+        '    MPB.check_caps(args.report_at, args.hard_cap)\n'
         'except ValueError as e:\n'
-        '    sys.exit(f"{e} (the hard cap is {MPB.HARD_CAP_MAX:g} dollars; the stop-and-report level is the human\'s); nothing was run")\n'
+        '    sys.exit(f"{e} (the hard cap may not exceed {MPB.HARD_CAP_MAX:g} dollars; the report-only level is the human\'s); nothing was run")\n'
         'if live or args.init_ledger or args.credit or args.funds:       # every mode that may touch the network needs the lead\'s record of the human\'s go\n'
         '    try:\n'
         '        _go = json.load(open(args.go_file))\n'
@@ -101,7 +121,7 @@ def hunks(src):
         '            _tf = hashlib.sha256(open(args.task_file, "rb").read()).hexdigest()\n'
         '        except Exception as e:  # noqa: BLE001\n'
         '            sys.exit(f"the task file cannot be read ({type(e).__name__}); nothing was run")\n'
-        '        _bad = MPG.check_go(_go, arm=args.arm, model=args.model, provider=args.provider, base=args.base, global_cap=args.global_cap, task_file_sha256=_tf,\n'
+        '        _bad = MPG.check_go(_go, arm=args.arm, model=args.model, provider=args.provider, base=args.base, hard_cap=args.hard_cap, task_file_sha256=_tf,\n'
         '                            seed_plan_sha256=args.seed_plan_sha256, seeded=args.arm in MP_ARMS, auth_table=_auth_table, m=args.m, block_mode=args.block_mode,\n'
         '                            price=args.price, max_requests_total=args.max_requests_total, harness_sha256=hashlib.sha256(open(__file__, "rb").read()).hexdigest())\n'
         '        if args.runs_root:\n'
@@ -156,8 +176,8 @@ def hunks(src):
         '            asked = list(MEMORY.get(CUR["task"], [])) if args.arm in MP_ARMS else []\n'
         '            seeds = [n for n in dict.fromkeys(asked) if n in names and n not in core][:args.m]\n'
         '            CUR.update(dropped=[n for n in asked if n not in seeds])\n'
-        '            if live and CUR["dropped"]:\n'
-        '                raise Stop(f"seeds of the pre-registered plan cannot be placed for {CUR[\'task\']}: {CUR[\'dropped\'][:3]}")\n'
+        '            if CUR["dropped"]:      # INT-T-157: record it and go on; the task counts as missing in this arm and is listed (no request is made for it)\n'
+        '                raise SeedUnplaceable(f"seeds of the plan cannot be placed for {CUR[\'task\']}: {CUR[\'dropped\'][:3]}")\n'
         '            self.surface = MPS.SeededSurface(cleaned, core, seeds, mode=args.block_mode, k=args.k, search_name=SEARCH, call_name=CALL)\n'
         '            self.functions = self.surface.tools()\n'
         '            self.surface.assert_request_tools(self.functions)\n'
@@ -167,13 +187,13 @@ def hunks(src):
         '        elif args.arm == "a1" or args.arm in MP_ARMS:         # A1\'s array in every arm: 15 core + the two wrappers\n            want = 17\n')
 
     add("mock noncore", '    some_noncore = next((n for n in sorted(surf.names) if n not in surf.core), "spotify__show_playlist_library") if surf else None',
-        '    some_noncore = (surf.seed_names[0] if (args.mock_script == "arm" and getattr(surf, "seed_names", None)) else next((n for n in sorted(surf.names) if n not in surf.core), "spotify__show_playlist_library")) if surf else None')
+        '    some_noncore = (surf.seed_names[0] if (args.mock_script == "arm" and getattr(surf, "seed_names", None)) else next((n for n in sorted(surf.names) if n not in surf.core and not (args.mock_script == "discover" and n in surf.seed_names)), "spotify__show_playlist_library")) if surf else None')
 
     add("spend guard", cut(src, "        total = ledger_total()\n        if total + args.reserve > args.global_cap:", "        if CUR[\"task_spend\"] + args.reserve / 2 > args.task_cap:"),
         '        total, n_done = ledger_state()\n'
         '        _est_guard = CUR["last_prompt"] * PRICE[0] + args.max_tokens * PRICE[2]      # what this request may add: never less than the reserve (audit S1)\n'
         '        try:\n'
-        '            MPB.guard(total, max(args.reserve, _est_guard), args.global_cap, MPB.HARD_CAP_MAX, n_done, args.max_requests_total)\n'
+        '            MPB.guard(total, max(args.reserve, _est_guard), args.hard_cap, n_done, args.max_requests_total)\n'
         '        except MPB.BudgetStop as e:\n'
         '            raise Stop(str(e)) from None\n')
 
@@ -207,12 +227,169 @@ def hunks(src):
         '        if args.arm == "a1" or args.arm in MP_ARMS:\n'
         '            rec.update(seed_k=TASK_K.get(tid), seeds_needed=len(set(CUR["seeds"]) & NEED[tid]), seeds_dropped=list(CUR["dropped"]))\n'
         '            if surf is not None:\n'
-        '                rec.update(surf.seed_report(surf.called), recall_search=surf.recall_search(NEED[tid]))\n'
+        '                rec.update(surf.seed_report(surf.called), recall_search=surf.recall_search(NEED[tid]), **surf.discovery_report())\n'
         '        if surf is not None:\n            fc = surf.failure_counts()')
 
     add("meta", cut(src, "memory_file_sha256=", "price=args.price"),
         'seed_plan_sha256=args.seed_plan_sha256 or None, m=args.m, block_mode=args.block_mode, max_requests_total=args.max_requests_total, '
         'go_file_sha256=hashlib.sha256(open(args.go_file, "rb").read()).hexdigest() if live else None,\n            ')
+
+    add("meta caps", "price=args.price, global_cap=args.global_cap, task_cap=args.task_cap", "price=args.price, hard_cap=args.hard_cap, report_at=args.report_at, retry_wait_s=args.retry_wait_s, hold_after=args.hold_after, mem_floor_mb=args.mem_floor_mb, task_cap=args.task_cap")
+
+    add("live checks", '    if args.reserve < 0.10 or args.task_cap > 0.75 or args.max_calls > 800 or args.max_tokens > 16384:\n'
+        '        sys.exit("live runs need reserve >= 0.10, task-cap <= 0.75, max-calls <= 800, max-tokens <= 16384; nothing was run")',
+        '    if args.reserve < 0.10 or args.task_cap > 0.75 or args.max_tokens > 16384 or args.retry_wait_s < 30 or args.hold_after < 3:\n'
+        '        sys.exit("live runs need reserve >= 0.10, task-cap <= 0.75, max-tokens <= 16384, retry-wait-s >= 30, hold-after >= 3; nothing was run")')
+
+    add("exception classes", "class TaskCap(BaseException):",
+        'import signal\n'
+        '_TERM = [False]       # a stop request (SIGTERM or SIGINT from the driver or the human): finish the task in hand, then end cleanly with code 7; a second signal ends at once\n\n\n'
+        'def _on_signal(sig, frm):\n'
+        '    if _TERM[0]:\n'
+        '        raise SystemExit(130)\n'
+        '    _TERM[0] = True\n\n\n'
+        'signal.signal(signal.SIGTERM, _on_signal)\n'
+        'signal.signal(signal.SIGINT, _on_signal)\n\n\n'
+        'class Hold(Stop):\n'
+        '    """A transient condition (throttling, an outage, a failed usage check): the run ends cleanly with code 5 and writes HOLD.json; the driver resumes it later. Not a failure of the task."""\n\n\n'
+        'class SeedUnplaceable(BaseException):\n'
+        '    """A seed of the plan cannot be placed in this task (INT-T-157): recorded, no request is made, the task counts as missing in this arm; the run goes on."""\n\n\n'
+        'class TaskCap(BaseException):')
+
+    add("usage check failure is a hold", 'raise Stop(f"the provider usage check failed ({type(e).__name__}); nothing is spent without it") from None',
+        'raise Hold(f"the provider usage check failed ({type(e).__name__}); nothing is spent without it") from None')
+
+    add("provider-side cap", "if spent + args.reserve > args.global_cap:", "if spent + args.reserve > args.hard_cap:")
+
+    add("call limiter off", '        if CUR["calls"] >= args.max_calls:', '        if args.max_calls and CUR["calls"] >= args.max_calls:')
+
+    add("lock", 'RUN = RUNS_ROOT / args.tag\nif RUN.exists():',
+        'RUN = RUNS_ROOT / args.tag\n'
+        'try:\n'
+        '    MPRES.hold_lock(RUNS_ROOT.parent / "harness.lock")      # exactly one harness process at a time (INT-T-157, little RAM)\n'
+        'except MPRES.LockBusy as e:\n'
+        '    sys.exit(f"{e}; nothing was run")\n'
+        'if RUN.exists():')
+
+    add("mock faults", 'def _mock_response(ckw):',
+        '_MOCKF = [0]\n\n\n'
+        'class _MockHTTP(Exception):\n'
+        '    """A fake HTTP error with the attributes of the SDK\'s APIStatusError (status code, response headers and text)."""\n\n'
+        '    def __init__(self, code, text, headers):\n'
+        '        super().__init__(f"Error code: {code} - {text}")\n'
+        '        self.status_code, self.body = code, text\n'
+        '        self.response = type("R", (), {"headers": headers, "text": text})()\n\n\n'
+        'def _mock_response(ckw):')
+
+    add("mock fault bodies", '    CUR["mock_step"] += 1\n    st, surf = CUR["mock_step"], CUR["surface"]\n    f = args.mock_fault\n',
+        '    f = args.mock_fault\n'
+        '    if f in ("http_429_then_ok", "http_500_then_ok") and _MOCKF[0] < 2:       # the first two requests of the run fail, then the model answers\n'
+        '        _MOCKF[0] += 1\n'
+        '        raise (_MockHTTP(429, \'{"error": {"message": "rate limited (mock)", "code": 429}}\', {"retry-after": "1", "x-mock": "yes"}) if f == "http_429_then_ok"\n'
+        '               else _MockHTTP(500, \'{"error": {"message": "upstream failure (mock)"}}\', {}))\n'
+        '    if f == "http_429_always":\n'
+        '        raise _MockHTTP(429, \'{"error": {"message": "rate limited (mock)", "code": 429}}\', {"retry-after": "1"})\n'
+        '    CUR["mock_step"] += 1\n    st, surf = CUR["mock_step"], CUR["surface"]\n')
+
+    add("retry on transient failures", cut(src, "            r = _mock_response(ckw) if args.mock else caller(**ckw)\n        except Exception as e:", '        CUR["fail_streak"] = 0\n'),
+        '            r = _mock_response(ckw) if (args.mock and not args.mock_http) else caller(**ckw)\n'
+        '        except Exception as e:\n'
+        '            code = getattr(e, "status_code", None)\n'
+        '            det = _error_detail(e)\n'
+        '            _append({"kind": "done", "id": rid, "spend": round(est if code not in (400, 401, 402, 403, 429) else 0.0, 6), "failed": type(e).__name__,\n'
+        '                     "http": code, "ts": utc()})        # a rate-limit refusal (429) generated nothing: ledgered at 0; other failures at the estimate, as before\n'
+        '            rec.update(status="error", error=type(e).__name__, http=code, latency_s=round(now() - t0, 2), prompt=0, cached=0, completion=0, **det)       # INT-T-157: the error body and headers are kept\n'
+        '            with open(RUN / "trace" / "calls.jsonl", "a") as f:\n'
+        '                f.write(json.dumps(rec) + "\\n")\n'
+        '            if code in (401, 402, 403):\n'
+        '                raise Stop(f"endpoint refused with HTTP {code}") from None\n'
+        '            CUR["fail_streak"] += 1\n'
+        '            CUR["transient"] = CUR.get("transient", 0) + (1 if _is_transient(e, code) else 0)\n'
+        '            if _is_transient(e, code):       # INT-T-157: throttling and outages do not kill the run: wait, back off, retry; after a long streak hold and exit cleanly\n'
+        '                if CUR["fail_streak"] >= args.hold_after:\n'
+        '                    raise Hold(f"{CUR[\'fail_streak\']} transient failures in a row ({type(e).__name__}, HTTP {code})") from None\n'
+        '                wait = min(args.retry_wait_cap_s, max(args.retry_wait_s * 1.5 ** (CUR["fail_streak"] - 1), _retry_after(det)))\n'
+        '                log(f"transient failure {CUR[\'fail_streak\']} ({type(e).__name__}, HTTP {code}); waiting {wait:.0f}s, then the same request again")\n'
+        '                for _ in range(int(wait)):       # a stop request ends the wait at once (as a hold: the task is not lost)\n'
+        '                    if _TERM[0]:\n'
+        '                        raise Hold("stop requested while waiting") from None\n'
+        '                    time.sleep(1)\n'
+        '                time.sleep(wait - int(wait))\n'
+        '                return wrapped(**ckw)       # a new attempt: budget guard, tool-count rule, pending line and all checks run again\n'
+        '            if CUR["fail_streak"] >= 2:\n'
+        '                raise Stop(f"two failed model calls in a row ({type(e).__name__}, HTTP {code})") from None\n'
+        '            raise\n')
+
+    add("helpers for failures", "def _get(*a, **kw):",
+        'def _is_transient(e, code):\n'
+        '    """Throttling, timeouts, connection errors and server errors: worth waiting for. Everything else (4xx other than 408/425/429) is not."""\n'
+        '    if code is None:\n'
+        '        return type(e).__name__ in ("APITimeoutError", "APIConnectionError", "TimeoutError", "ConnectionError", "ReadTimeout", "ConnectTimeout", "RemoteProtocolError", "ReadError")\n'
+        '    return code in (408, 425, 429) or code >= 500\n\n\n'
+        'def _error_detail(e):\n'
+        '    """The error body and the response headers of a failed request, kept in calls.jsonl (INT-T-157: save data). No request header is ever kept."""\n'
+        '    resp = getattr(e, "response", None)\n'
+        '    try:\n'
+        '        headers = {str(k).lower(): str(v)[:300] for k, v in dict(getattr(resp, "headers", None) or {}).items() if str(k).lower() not in ("set-cookie", "authorization")}\n'
+        '    except Exception:  # noqa: BLE001\n'
+        '        headers = {}\n'
+        '    try:\n'
+        '        text = getattr(resp, "text", None)\n'
+        '    except Exception:  # noqa: BLE001\n'
+        '        text = None\n'
+        '    body = getattr(e, "body", None)\n'
+        '    return {"error_body": (text if isinstance(text, str) and text else (body if isinstance(body, str) else json.dumps(body, default=str)) if body is not None else None),\n'
+        '            "error_headers": headers, "error_message": str(e)[:500]}\n\n\n'
+        'def _retry_after(det):\n'
+        '    try:\n'
+        '        return float((det.get("error_headers") or {}).get("retry-after") or 0)\n'
+        '    except ValueError:\n'
+        '        return 0.0\n\n\n'
+        'def _get(*a, **kw):')
+
+    add("report level", '        CUR["task_spend"] += spend\n        CUR["run_spend"] += spend\n',
+        '        CUR["task_spend"] += spend\n        CUR["run_spend"] += spend\n'
+        '        _rp = MPB.report_level(total + spend, args.report_at, LEDGER.parent, {"run": args.tag, "arm": args.arm, "task": CUR["task"], "requests_in_ledger": n_done + 1, "run_spend": round(CUR["run_spend"], 4)})\n'
+        '        if _rp:       # report only: the run goes on (INT-T-157)\n'
+        '            log(f"SPEND REPORT written to {_rp}: the ledger passed ${args.report_at:g}; the run continues")\n')
+
+    add("task loop: memory floor", '    for i, tid in enumerate(ids, 1):\n        if live:\n',
+        '    for i, tid in enumerate(ids, 1):\n'
+        '        if _TERM[0]:\n'
+        '            log(f"STOP REQUESTED before task {i} ({tid}); nothing was started")\n'
+        '            stats["stopped"] = "stop requested"\n'
+        '            code = 7\n'
+        '            break\n'
+        '        if not MPRES.enough(args.mem_floor_mb):\n'
+        '            log(f"WAIT before task {i} ({tid}): available memory {MPRES.mem_available_mb()} MB is below the floor {args.mem_floor_mb} MB; nothing was started")\n'
+        '            stats["stopped"] = "memory below the floor"\n'
+        '            code = 6\n'
+        '            break\n'
+        '        if live:\n')
+
+    add("task loop: usage check failure", '                stats["stopped"] = str(e)\n                code = 3\n                break\n',
+        '                stats["stopped"] = str(e)\n                code = 5 if isinstance(e, Hold) else 3\n                _hold_file(e)\n                break\n')
+
+    add("task loop: stop or hold", '            rec["exception"] = "Stop"\n            stats["tasks"][tid] = rec\n            stats["stopped"] = str(e)\n            code = 3\n            break\n',
+        '            rec["exception"] = "Hold" if isinstance(e, Hold) else "Stop"\n            stats["tasks"][tid] = rec\n            stats["stopped"] = str(e)\n            code = 5 if isinstance(e, Hold) else 3\n            _hold_file(e)\n            break\n'
+        '        except SeedUnplaceable as e:       # INT-T-157: recorded and listed; the run goes on\n'
+        '            log(f"task {i} ({tid}) NOT RUN, counts as missing in arm {args.arm}: {e}")\n'
+        '            rec["exception"] = "SeedUnplaceable"\n')
+
+    add("hold file helper", 'stats = {"meta": meta, "tasks": {}}\n',
+        'stats = {"meta": meta, "tasks": {}}\n\n\n'
+        'def _hold_file(e):\n'
+        '    if isinstance(e, Hold):\n'
+        '        (RUNS_ROOT.parent / "HOLD.json").write_text(json.dumps({"ts": utc(), "run": args.tag, "arm": args.arm, "task": CUR["task"], "reason": str(e)}, indent=1))\n'
+        '        log(f"HOLD written: {e}")\n\n\n')
+
+    add("memory in the record", '        stats["tasks"][tid] = rec\n        (RUN / "stats.json").write_text(',
+        '        rec["rss_mb"] = MPRES.rss_mb()\n        stats["peak_rss_mb"] = MPRES.peak_rss_mb()\n        stats["tasks"][tid] = rec\n        (RUN / "stats.json").write_text(')
+
+    add("final stats", 'stats["finished"] = utc()\n', 'stats["finished"] = utc()\nstats["peak_rss_mb"] = MPRES.peak_rss_mb()\nstats["transient_failures"] = CUR.get("transient", 0)\n')
+
+    add("mock discover script", 'script = [(SEARCH, {"query": "show profile of the user"}), (CALL, {"name": "supervisor__show_profile", "arguments": {}}),',
+        'script = [(SEARCH, {"query": (some_noncore.replace("__", " ").replace("_", " ") if args.mock_script == "discover" else "show profile of the user")}), (CALL, {"name": "supervisor__show_profile", "arguments": {}}),')
     return H
 
 

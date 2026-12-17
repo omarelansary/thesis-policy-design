@@ -85,7 +85,7 @@ class StaticTests(unittest.TestCase):
         self.assertIn("args = ap.parse_args()\nif args.mock or args.dry_run:\n    MPN.block_network()", code)
         self.assertLess(code.index("MPN.block_network()"), code.index("import appworld_agents"))      # before AppWorld and the HTTP client are imported
         self.assertIn("MPS.verify_messages(ckw.get(\"messages\") or [], CUR[\"inj\"])", code)
-        self.assertIn("MPB.guard(total, max(args.reserve, _est_guard), args.global_cap, MPB.HARD_CAP_MAX, n_done, args.max_requests_total)", code)
+        self.assertIn("MPB.guard(total, max(args.reserve, _est_guard), args.hard_cap, n_done, args.max_requests_total)", code)
 
     def test_the_source_never_names_held_out_data_or_prints_the_key(self):
         with open(HARNESS) as f:
@@ -133,7 +133,7 @@ class RefusalTests(unittest.TestCase):
         tf = self.tf()
         with open(go, "w") as f:
             json.dump({"phase": True, "auth": "AUTH-082", "model": "m", "provider": "Inferact vLLM", "base_url": "https://openrouter.ai/api/v1", "arms": ["a1"],
-                       "stop_cap": 10.0, "hard_cap": 15.0, "expires": "2099-01-01", "task_file_sha256": hashlib.sha256(open(tf, "rb").read()).hexdigest()}, f)
+                       "report_at": 20.0, "hard_cap": 35.0, "expires": "2099-01-01", "task_file_sha256": hashlib.sha256(open(tf, "rb").read()).hexdigest()}, f)
         out = self.refuse(["--tag", "t", "--arm", "a1", "--model", "m", "--task-file", tf, "--go-file", go, "--price", "1,1,1"], "REFUSED by the live gate", env={"OPENROUTER_API_KEY": "sk-test-not-real"})
         self.assertIn("never admits a live run", out)
         self.assertNotIn("sk-test-not-real", out)
@@ -143,7 +143,7 @@ class RefusalTests(unittest.TestCase):
         tf = self.tf()
         with open(go, "w") as f:
             json.dump({"phase": True, "auth": "AUTH-999", "model": "m", "provider": "Inferact vLLM", "base_url": "https://openrouter.ai/api/v1", "arms": ["a1"],
-                       "stop_cap": 10.0, "hard_cap": 15.0, "expires": "2099-01-01"}, f)
+                       "report_at": 20.0, "hard_cap": 35.0, "expires": "2099-01-01"}, f)
         out = self.refuse(["--tag", "t", "--arm", "a1", "--model", "m", "--task-file", tf, "--go-file", go, "--price", "1,1,1", "--runs-root", "/tmp/x",
                            "--dump-requests"], "REFUSED by the live gate", env={"OPENROUTER_API_KEY": "sk-test-not-real"})
         for expect in ("not a row of ops/AUTHORIZATIONS.md", "--runs-root", "--dump-requests", "max_requests_total", "harness_sha256", "price"):
@@ -154,8 +154,10 @@ class RefusalTests(unittest.TestCase):
             self.refuse([flag], "--go-file", env={"OPENROUTER_API_KEY": "sk-test-not-real"})
 
     def test_caps(self):
-        self.refuse(["--tag", "t", "--arm", "a1", "--model", "m", "--mock", "--task-file", self.tf(), "--global-cap", "16"], "hard cap")
-        self.refuse(["--tag", "t", "--arm", "a1", "--model", "m", "--mock", "--task-file", self.tf(), "--global-cap", "0"], "positive")
+        self.refuse(["--tag", "t", "--arm", "a1", "--model", "m", "--mock", "--task-file", self.tf(), "--hard-cap", "36"], "hard cap")
+        self.refuse(["--tag", "t", "--arm", "a1", "--model", "m", "--mock", "--task-file", self.tf(), "--hard-cap", "0"], "positive")
+        self.refuse(["--tag", "t", "--arm", "a1", "--model", "m", "--mock", "--task-file", self.tf(), "--report-at", "36"], "hard cap")
+        self.refuse(["--tag", "t", "--arm", "a1", "--model", "m", "--mock", "--task-file", self.tf(), "--hard-cap", "10", "--report-at", "11"], "report level")
 
     def test_seed_plan_rules(self):
         self.refuse(["--tag", "t", "--arm", "m_own", "--model", "m", "--mock", "--task-file", self.tf()], "--seed-plan and --seed-plan-sha256 are required")
@@ -330,10 +332,10 @@ class MockRunTests(unittest.TestCase):
     def stopped(self, d):
         return rj(os.path.join(d, "stats.json")).get("stopped", "")
 
-    def test_the_stop_and_report_level_stops_the_run(self):
+    def test_the_hard_cap_stops_the_run(self):
         led = os.path.join(tempfile.mkdtemp(), "ledger.jsonl")                          # a ledger of its own: the others hold the spend of the other mock runs
-        d = self.go("mock-cap", "a1", ["--global-cap", "0.105", "--ledger", led], expect_rc=3)       # 0.105 - reserve 0.10 leaves half a cent of spend
-        self.assertIn("STOP AND REPORT", self.stopped(d))
+        d = self.go("mock-cap", "a1", ["--hard-cap", "0.105", "--report-at", "0.1", "--ledger", led], expect_rc=3)       # 0.105 - reserve 0.10 leaves half a cent of spend
+        self.assertIn("HARD CAP", self.stopped(d))
         n = len(self.lines(os.path.join(d, "trace", "calls.jsonl")))
         self.assertTrue(1 <= n <= 4, n)                                                # the run was cut short, after at least one request
         import mp_budget as B

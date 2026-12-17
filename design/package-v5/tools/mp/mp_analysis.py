@@ -11,7 +11,7 @@ the logged tokens with ONE price list: per request (prompt - cached) + r*cached 
   R1 cold start: the PRIMARY bill prices the first request of every task as fully uncached (cached = 0) in every arm, because a real session starts cold and
      because whichever arm runs later would otherwise get a warm first request (RV-0030 S10); later requests use the measured cached tokens. The raw measured
      figures (all requests as measured) are reported as secondary.
-  R2 primary r = 0.08; r = 0.02 and r = 0.23 are also reported (0.23 = cached/uncached price ratio of the provider pinned now; 0.02 about DeepSeek's own API).
+  R2 primary r = 0.08; r = 0.02 and r = 0.23 are also reported (0.23 = Inferact as billed on 16 Dec, $0.0134 / $0.058; the 17 Dec list gives 0.26 and is not used: 0.23 stays a fixed pre-registered value; 0.02 about DeepSeek's own API).
      Completion tokens as the provider reports them; reasoning tokens are recorded separately (descriptives), not added. The ledger's provider dollars serve
      the budget guard and are reported beside, never as the primary bill.
 Estimates per contrast X/Y (X the arm, Y the base):
@@ -33,6 +33,7 @@ from statistics import NormalDist
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mp_data as D  # noqa: E402
+import mp_resume as RS  # noqa: E402
 
 Z = NormalDist().inv_cdf
 MULT = Z(0.975) + Z(0.80)
@@ -90,9 +91,12 @@ def variants(calls, o=O_DEFAULT):
 
 
 def load_run(d, r=R_DEFAULT, o=O_DEFAULT):
-    """{task: record} for the valid records (exception in None/TaskCap) of one run directory, plus its meta."""
-    with open(os.path.join(d, "stats.json")) as f:
-        stats = json.load(f)
+    """({task: record} for the valid records (exception in None/TaskCap) of one run directory, its meta, {task: seeds that could not be placed})."""
+    stats, why = RS.read_stats(d)
+    if stats is None:
+        if why == "no stats.json":
+            return {}, {}, {}               # a run stopped or killed before it recorded anything
+        raise AnalysisError(f"{os.path.basename(os.path.normpath(d))}: {why}; quarantine it before analysing")
     ev = {}
     p = os.path.join(d, "evaluation.json")
     if os.path.exists(p):
@@ -106,8 +110,10 @@ def load_run(d, r=R_DEFAULT, o=O_DEFAULT):
                 if l.strip():
                     c = json.loads(l)
                     calls.setdefault(c["task"], []).append(c)
-    out = {}
+    out, unplaceable = {}, {}
     for t, rec in stats.get("tasks", {}).items():
+        if rec.get("exception") == "SeedUnplaceable":
+            unplaceable[t] = list(rec.get("seeds_dropped") or [])
         if rec.get("exception") not in (None, "TaskCap"):
             continue
         e = ev.get(t)
@@ -121,25 +127,43 @@ def load_run(d, r=R_DEFAULT, o=O_DEFAULT):
                   "reasoning_tokens": sum(c.get("reasoning_tokens") or 0 for c in ok),
                   "first_prompt": (ok[0].get("prompt") or 0) if ok else 0, "first_cached": (ok[0].get("cached") or 0) if ok else 0,
                   "success": (bool(e.get("success")) if isinstance(e, dict) else None), "terminated": rec.get("terminated"),
-                  "n_seeds": rec.get("n_seeds", 0), "seeds_called": len(rec.get("seeds_called") or []), "seeds_needed": rec.get("seeds_needed", 0)}
-    return out, stats.get("meta") or {}
+                  "n_seeds": rec.get("n_seeds", 0), "seeds_called": len(rec.get("seeds_called") or []), "seeds_needed": rec.get("seeds_needed", 0),
+                  "has_eval": isinstance(e, dict), "used_beyond_seeds": len(rec.get("used_beyond_seeds") or []),
+                  "found_beyond_seeds": len(rec.get("found_beyond_seeds") or []), "distinct_noncore_used": rec.get("distinct_noncore_used")}
+    return out, stats.get("meta") or {}, unplaceable
 
 
-def load_arm(dirs, arm, r=R_DEFAULT, o=O_DEFAULT, allow_mock=False):
-    """All valid records of one arm over several run directories (resumes, chunks). Refuses a directory of another arm and two valid records of one task."""
-    out, metas = {}, []
-    for d in sorted(dirs):
-        recs, meta = load_run(d, r, o)
+def load_arm_full(dirs, arm, r=R_DEFAULT, o=O_DEFAULT, allow_mock=False):
+    """All valid records of one arm over several run directories (chunks, resumes, reruns). Refuses a directory of another arm. A task with several valid records
+    (a run killed after its evaluation and rerun): the FIRST COMPLETE one counts (mp_resume.pick_first_complete: runs by start time, then name; a record with an
+    evaluation beats one without) and the others are listed as unused, never averaged or summed. Tasks whose seeds could not be placed are listed as missing."""
+    cands, metas, unpl = {}, [], {}
+    for d in RS.ordered_dirs(dirs):
+        recs, meta, up = load_run(d, r, o)
+        if not meta:
+            continue                        # an empty run directory (nothing was recorded in it)
         if meta.get("arm") != arm:
             raise AnalysisError(f"{os.path.basename(os.path.normpath(d))}: meta.arm is {meta.get('arm')!r}, not {arm!r}")
         if meta.get("mock") and not allow_mock:
             raise AnalysisError(f"{os.path.basename(os.path.normpath(d))}: a mock run directory cannot be analysed as results")
         for t, rec in recs.items():
-            if t in out:
-                raise AnalysisError(f"task {t} has two valid records in arm {arm}: no silent choice between reruns")
-            out[t] = rec
+            cands.setdefault(t, []).append((d, rec, rec["has_eval"]))
+        for t, names in up.items():
+            unpl.setdefault(t, names)
         metas.append(meta)
-    return out, metas
+    out, unused = {}, {}
+    for t, c in cands.items():
+        (d, rec, _e), rest = RS.pick_first_complete(c)
+        out[t] = rec
+        if rest:
+            unused[t] = [os.path.basename(os.path.normpath(x[0])) for x in rest]
+    return {"records": out, "metas": metas, "unused": unused, "unplaceable": {t: n for t, n in unpl.items() if t not in out}}
+
+
+def load_arm(dirs, arm, r=R_DEFAULT, o=O_DEFAULT, allow_mock=False):
+    """(records {task: record}, metas): see load_arm_full."""
+    full = load_arm_full(dirs, arm, r, o, allow_mock)
+    return full["records"], full["metas"]
 
 
 # ---------------------------------------------------------------- estimates
@@ -272,6 +296,7 @@ def _descr(recs):
             "completion_per_session": sum(r["completion"] for r in recs) / n, "bill_per_session": sum(r["bill"] for r in recs) / n,
             "seeds_offered_per_session": sum(r["n_seeds"] for r in recs) / n, "seeds_called_per_session": sum(r["seeds_called"] for r in recs) / n,
             "failed_requests": sum(r["failed_requests"] for r in recs), "reasoning_tokens_per_session": sum(r["reasoning_tokens"] for r in recs) / n,
+            "used_beyond_seeds_per_session": sum(r["used_beyond_seeds"] for r in recs) / n, "found_beyond_seeds_per_session": sum(r["found_beyond_seeds"] for r in recs) / n,
             "request1_cached_share": (sum(r["first_cached"] for r in recs) / sum(r["first_prompt"] for r in recs)) if sum(r["first_prompt"] for r in recs) else None}
 
 
@@ -279,16 +304,19 @@ def analyse(manifest, arm_dirs, contrasts=None, r=R_DEFAULT, o=O_DEFAULT, B=4000
     """arm_dirs = {arm: [run dirs]}. Default contrasts: every arm against `base`, and m_own/m_plc when both exist (the plan's two primary contrasts)."""
     if not D.check_hashed(manifest, "manifest_sha256"):
         raise AnalysisError("the manifest hash does not match its content")
-    arms = {}
+    arms, detail = {}, {}
     for a, dirs in arm_dirs.items():
-        arms[a], _ = load_arm(dirs, a, r, o, allow_mock)
+        full = load_arm_full(dirs, a, r, o, allow_mock)
+        arms[a] = full["records"]
+        detail[a] = {"valid_records": len(full["records"]), "run_directories": len(RS.ordered_dirs(dirs)), "valid_records_not_used": full["unused"],
+                     "tasks_with_unplaceable_seeds": full["unplaceable"]}
     if contrasts is None:
         contrasts = [(a, base) for a in sorted(arms) if a != base]
         if "m_own" in arms and "m_plc" in arms:
             contrasts.append(("m_own", "m_plc"))
     out = {"kind": "pilot-P analysis (estimation only)", "manifest_sha256": manifest["manifest_sha256"], "bill": {"r": r, "o": o, "sweep_r": list(R_SWEEP), "primary": f"cold start (R1): request 1 of every task priced uncached; r = {r:g} (R2)", "unit": "fresh-token equivalents"},
            "pipeline_test_only": bool(allow_mock),
-           "bootstrap": {"B": B, "seed": seed, "unit": "percentile, 95%"}, "arms": {a: len(v) for a, v in sorted(arms.items())},
+           "bootstrap": {"B": B, "seed": seed, "unit": "percentile, 95%"}, "arms": {a: len(v) for a, v in sorted(arms.items())}, "arms_detail": detail,
            "contrasts": [contrast(manifest, arms, x, y, B, seed, f"cold@{r:g}") for x, y in contrasts],
            "reading_rules": "estimates with intervals and the smallest resolvable effect; no pass/fail rule and no accuracy margin are applied; the pilot is labelled mechanism-level (E9)"}
     return out
@@ -301,6 +329,10 @@ def fmt(p, digits=3):
 def format_report(rep):
     lines = ([f"PIPELINE TEST ONLY: mock run directories; the numbers mean nothing"] if rep.get("pipeline_test_only") else []) + \
             [f"Pilot P analysis (estimation only); primary bill: {rep['bill']['primary']}, o={rep['bill']['o']}; sweep r {rep['bill']['sweep_r']}; arms {rep['arms']}"]
+    for a_, dd in sorted(rep.get("arms_detail", {}).items()):
+        if dd["valid_records_not_used"] or dd["tasks_with_unplaceable_seeds"]:
+            lines.append(f"arm {a_}: {len(dd['valid_records_not_used'])} tasks had several valid records (the first complete one counts, mp_resume); "
+                         f"{len(dd['tasks_with_unplaceable_seeds'])} tasks not run because seeds could not be placed (counted missing): {sorted(dd['tasks_with_unplaceable_seeds'])[:5]}")
     for c in rep["contrasts"]:
         pt, iu, isc = c["point"], c["interval_users"], c["interval_scenarios"]
         ru, rs = iu.get("ratio_of_totals"), isc.get("ratio_of_totals")
@@ -312,6 +344,7 @@ def format_report(rep):
         lines.append("  bill ratio of totals, user-bootstrap interval, by price list (cold = request 1 uncached, the primary rule R1; raw = as measured, secondary): "
                      + "; ".join(f"{k} {fmt(v['ratio_of_totals'])} ({fmt(v['lo'])} to {fmt(v['hi'])})" for k, v in sorted(bv.items())))
         ad = c["arm_descriptives"]
+        lines.append(f"  tools used / found by search beyond the seeds per session (arm): {fmt(ad['arm']['used_beyond_seeds_per_session'], 2)} / {fmt(ad['arm']['found_beyond_seeds_per_session'], 2)}")
         lines.append(f"  request-1 cached share (arm / base): {fmt(ad['arm']['request1_cached_share'])} / {fmt(ad['base']['request1_cached_share'])}; reasoning tokens per session (arm / base): "
                      f"{fmt(ad['arm']['reasoning_tokens_per_session'], 0)} / {fmt(ad['base']['reasoning_tokens_per_session'], 0)}")
         lines.append(f"  geometric mean of per-session ratios {fmt(pt['geomean_ratio'])}; dollar-spend ratio {fmt(pt['ratio_of_spend'])}; leave-one-scenario-out "

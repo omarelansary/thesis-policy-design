@@ -92,6 +92,15 @@ class SeededSurface(FS.FixedSurface):
             lines.append(f"- {n}: {one_line(d.get('description'))}")
         return head + "\n" + "\n".join(lines)
 
+    def discovery_report(self):
+        """INT-T-157 (the seeds offered are NOT a limit on the tools a task may use): what the session found and used beyond the seeds. Saved for analysis.
+        `found_beyond_seeds`: non-core tools a search showed that were not seeds; `used_beyond_seeds`: non-core tools that reached the executor and were
+        not seeds; `distinct_noncore_used`: all distinct non-core tools that reached the executor (seeds included)."""
+        seeds, core = set(self.seed_names), set(self.core)
+        used = {n for n in self.called if n not in core}
+        return dict(found_beyond_seeds=sorted(self.searched_names - seeds - core), used_beyond_seeds=sorted(used - seeds),
+                    distinct_noncore_used=len(used), seeds_offered=len(seeds))
+
     def seed_report(self, called):
         """Per-task bookkeeping: what was offered, what was run, how big the block was."""
         b = self.block()

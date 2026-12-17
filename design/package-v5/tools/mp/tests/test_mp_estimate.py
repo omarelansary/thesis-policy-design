@@ -35,8 +35,37 @@ class Estimate(unittest.TestCase):
 
     def test_the_printout_names_the_caps_and_the_assumptions(self):
         t = E.fmt(E.estimate())
-        self.assertIn("hard cap $15", t)
-        self.assertIn("(assumed", t)
+        self.assertIn("hard cap $35", t)
+        self.assertIn("report-only level $20", t)
+        self.assertIn("Inferact as listed 17 Dec", t)
+        self.assertIn("Inferact as billed 16 Dec", t)
+        self.assertNotIn("(assumed", t)                                           # the output price is known now: no assumed rows
+
+    def test_the_17_dec_list_row_reproduces_the_auditors_figure(self):
+        """Audit CP3 section 4: one population (4 seeded arms) $5.49 at the 17 Dec list, two populations $10.98 (same code, same study cells)."""
+        o = E.estimate()
+        one = o["cost"]["Inferact as listed 17 Dec"]["mean"]["total"]
+        self.assertAlmostEqual(one, 5.49, delta=0.02)
+        self.assertAlmostEqual(2 * one, 10.98, delta=0.04)
+        self.assertAlmostEqual(o["cost"]["study list (GMICloud)"]["mean"]["total"], 8.69, delta=0.01)
+
+    def test_the_full_plan(self):
+        f = E.full_plan()
+        self.assertEqual([s["step"] for s in f["steps"]], ["a1", "primary-b8", "primary-b0", "opt1-b8", "opt1-b0", "opt2-b8", "opt2-b0"])
+        runs = {s["step"]: s["task_runs"] for s in f["steps"]}
+        self.assertEqual(runs["a1"], 147)                                         # A1 once on every train+dev task, shared
+        self.assertEqual((runs["primary-b8"], runs["opt1-b8"], runs["opt2-b0"]), (480, 240, 480))
+        self.assertEqual(f["total"]["task_runs"], 147 + 2 * (480 + 240 + 480))
+        self.assertTrue(33000 < f["total"]["requests"] < 36500)                  # the auditor's rough figure: about 34,600
+        d = list(f["total"]["days_at_one_process"].values())
+        self.assertTrue(4.0 < d[0] < 5.2, d)                                     # about 4-5 days at one process without throttling
+        self.assertEqual(d, sorted(d))                                           # throttling only adds time
+        c17 = f["total"]["cost"]["Inferact as listed 17 Dec"]
+        self.assertTrue(c17["lighter pass"] < c17["mean"] < c17["heavier pass"])
+        self.assertAlmostEqual(sum(s["cost"]["Inferact as listed 17 Dec"]["mean"] for s in f["steps"]), c17["mean"], places=9)
+        t = E.fmt_full(f)
+        self.assertIn("TOTAL", t)
+        self.assertIn("hard cap $35", t)
 
 
 if __name__ == "__main__":

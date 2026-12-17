@@ -25,6 +25,7 @@ import sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mp_data as D  # noqa: E402
+import mp_resume as RS  # noqa: E402
 
 GATES = ("any", "success")
 GOOD_END = ("completed_called", "ended_without_complete")
@@ -37,8 +38,11 @@ class StoreError(Exception):
 def read_run_dir(d, arm="a1"):
     """{task: {"tools": [...], "exception", "terminated", "success"}} for the valid (not stopped) records of one A1 run directory.
     Refuses a directory whose stats.json meta.arm is not `arm` (audit S1: a seeded-arm log would turn the open loop into a closed loop)."""
-    with open(os.path.join(d, "stats.json")) as f:
-        stats = json.load(f)
+    stats, why = RS.read_stats(d)
+    if stats is None:
+        if why == "no stats.json":
+            return {}                       # a run that was stopped or killed before it recorded anything: no record, nothing to refuse
+        raise StoreError(f"{os.path.basename(os.path.normpath(d))}: {why}; quarantine it (the driver renames a torn stats.json)")
     got = (stats.get("meta") or {}).get("arm")
     if got != arm:
         raise StoreError(f"{os.path.basename(os.path.normpath(d))}: meta.arm is {got!r}, not {arm!r}")
@@ -48,33 +52,35 @@ def read_run_dir(d, arm="a1"):
         with open(ev_path) as f:
             evaluation = json.load(f).get("individual", {})
     tools = {}
-    with open(os.path.join(d, "events.jsonl")) as f:
-        for line in f:
-            if not line.strip():
-                continue
-            e = json.loads(line)
-            if e.get("type") != "call" or e.get("route") != "run":
-                continue
-            inner = e.get("inner")
-            if not inner or "__" not in inner or D.is_core(inner):
-                continue
-            lst = tools.setdefault(e["task"], [])
-            if inner not in lst:
-                lst.append(inner)
+    ev_file = os.path.join(d, "events.jsonl")
+    if os.path.exists(ev_file):                 # absent when no task ran in this directory
+        with open(ev_file) as f:
+            for line in f:
+                if not line.strip():
+                    continue
+                e = json.loads(line)
+                if e.get("type") != "call" or e.get("route") != "run":
+                    continue
+                inner = e.get("inner")
+                if not inner or "__" not in inner or D.is_core(inner):
+                    continue
+                lst = tools.setdefault(e["task"], [])
+                if inner not in lst:
+                    lst.append(inner)
     out = {}
     for t, r in stats.get("tasks", {}).items():
         if r.get("exception") not in (None, "TaskCap"):
             continue
         ev = evaluation.get(t)
         out[t] = {"tools": tools.get(t, []), "exception": r.get("exception"), "terminated": r.get("terminated"),
-                  "success": (bool(ev.get("success")) if isinstance(ev, dict) else None)}
+                  "success": (bool(ev.get("success")) if isinstance(ev, dict) else None), "has_eval": isinstance(ev, dict)}
     return out
 
 
 def source_entry(d):
     ent = {"run_dir": os.path.basename(os.path.normpath(d))}
-    with open(os.path.join(d, "stats.json")) as f:
-        meta = json.load(f).get("meta") or {}
+    stats, _why = RS.read_stats(d)
+    meta = (stats or {}).get("meta") or {}
     ent.update({"arm": meta.get("arm"), "tag": meta.get("tag"), "model": meta.get("model")})
     for fn in ("events.jsonl", "stats.json", "evaluation.json"):
         p = os.path.join(d, fn)
@@ -83,16 +89,24 @@ def source_entry(d):
 
 
 def collect(run_dirs, tasks_wanted):
-    """{task: record} for the manifest's tasks, from all run dirs (sorted). Two valid records for one task: StoreError."""
-    recs, where = {}, {}
-    for d in sorted(run_dirs, key=lambda p: os.path.basename(os.path.normpath(p))):
+    """{task: record} for the manifest's tasks, from all run dirs. Several valid records for one task (a rerun after a kill): the FIRST COMPLETE one counts
+    (mp_resume: runs ordered by start time, then name; a record with an evaluation beats one without); the others are returned in `collect.unused`."""
+    cands = {}
+    for d in RS.ordered_dirs(run_dirs):
         for t, r in read_run_dir(d).items():
-            if t not in tasks_wanted:
-                continue
-            if t in recs:
-                raise StoreError(f"two valid A1 records for one task ({os.path.basename(where[t])} and {os.path.basename(d)}): choose one by hand")
-            recs[t], where[t] = r, d
+            if t in tasks_wanted:
+                cands.setdefault(t, []).append((d, r, r.get("has_eval", False)))
+    recs, unused = {}, {}
+    for t, c in cands.items():
+        (d, r, _e), rest = RS.pick_first_complete(c)
+        recs[t] = r
+        if rest:
+            unused[t] = [os.path.basename(os.path.normpath(x[0])) for x in rest]
+    collect.unused = unused
     return recs
+
+
+collect.unused = {}
 
 
 def gate_ok(rec, gate):
@@ -129,6 +143,7 @@ def build(manifest, run_dirs, gate, catalogue=None, allow_missing=False):
         users[u["user"]] = ents
     body = {"kind": "pilot-P stores (open loop, from A1)", "gate": gate, "manifest_sha256": manifest.get("manifest_sha256"),
             "sources": [source_entry(d) for d in sorted(run_dirs, key=lambda p: os.path.basename(os.path.normpath(p)))],
+            "unused_valid_records": dict(sorted(collect.unused.items())),         # a task with several valid records: the first complete one was used (mp_resume)
             "builder_sha256": D.sha256_file(os.path.abspath(__file__)), "users": users}
     return {**body, "store_sha256": D.sha256_bytes(D.canonical(body))}
 

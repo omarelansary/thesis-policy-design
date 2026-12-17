@@ -82,10 +82,15 @@ class StoreBuild(unittest.TestCase):
         self.assertEqual([e["k"] for e in S.history(st, "u01", 2)], [])           # both earlier sessions gated out
         self.assertTrue(all(e["k"] < 1 for _, e in S.pool_history(st, 1)))
 
-    def test_duplicate_valid_record_is_an_error(self):
-        FX.write_run(os.path.join(self.tmp, "run-c3"), {"s06f_3": {"exception": None, "terminated": "completed_called"}}, events=[])
-        with self.assertRaises(S.StoreError):
-            S.build(MAN, self.runs + [os.path.join(self.tmp, "run-c3")], "any")
+    def test_duplicate_valid_record_the_first_complete_one_counts_and_the_other_is_listed(self):
+        """INT-T-157: reruns happen in their own directories; run-c3 repeats a task that run-c2 already holds. The first (by name here: no start time) counts."""
+        FX.write_run(os.path.join(self.tmp, "run-c3"), {"s06f_3": {"exception": None, "terminated": "step_cap"}}, events=[])
+        st = S.build(MAN, self.runs + [os.path.join(self.tmp, "run-c3")], "any")
+        ent = {e["task"]: e for es in st["users"].values() for e in es}["s06f_3"]
+        self.assertNotEqual(ent["a1_terminated"], "step_cap")                    # run-c2's record (earlier in order) was used, not run-c3's
+        self.assertEqual(st["unused_valid_records"], {"s06f_3": ["run-c3"]})
+        st2 = S.build(MAN, [os.path.join(self.tmp, "run-c3")] + self.runs[::-1], "any")      # the order of the arguments does not matter
+        self.assertEqual(st["users"], st2["users"])
 
     def test_missing_record(self):
         with self.assertRaises(S.StoreError):

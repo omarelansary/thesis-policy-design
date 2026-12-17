@@ -50,12 +50,13 @@ def ledger(lines):
 
 class CapsTests(unittest.TestCase):
     def test_caps(self):
-        self.assertTrue(B.check_caps(10.0))
-        self.assertTrue(B.check_caps(15.0, 15.0))
-        for bad in ((16, 15), (10, 16), (0, 15), (-1, 15), (float("nan"), 15), (True, 15), ("10", 15), (12, 11)):
+        self.assertTrue(B.check_caps(20.0))
+        self.assertTrue(B.check_caps(35.0, 35.0))
+        self.assertTrue(B.check_caps(20.0, 35.0))
+        for bad in ((36, 35), (20, 36), (0, 35), (-1, 35), (float("nan"), 35), (True, 35), ("20", 35), (22, 21)):
             with self.assertRaises(ValueError, msg=str(bad)):
                 B.check_caps(*bad)
-        self.assertEqual((B.STOP_CAP_DEFAULT, B.HARD_CAP_MAX), (10.0, 15.0))
+        self.assertEqual((B.REPORT_AT_DEFAULT, B.HARD_CAP_MAX), (20.0, 35.0))       # INT-T-157: hard cap 35, report-only level 20
 
 
 class LedgerTests(unittest.TestCase):
@@ -90,44 +91,59 @@ class LedgerTests(unittest.TestCase):
 
 
 class GuardTests(unittest.TestCase):
-    def test_guard_levels(self):
-        self.assertTrue(B.guard(9.80, 0.10, 10.0))
+    def test_the_hard_cap_is_the_only_stop(self):
+        self.assertTrue(B.guard(19.95, 0.10))                   # the old stop level of 10 and the report level of 20 do not stop anything
+        self.assertTrue(B.guard(25.0, 0.10, 35.0))
         with self.assertRaises(B.BudgetStop) as c:
-            B.guard(9.95, 0.10, 10.0)
-        self.assertIn("STOP AND REPORT", str(c.exception))
-        with self.assertRaises(B.BudgetStop) as c:
-            B.guard(14.95, 0.10, 15.0, 15.0)
+            B.guard(34.95, 0.10, 35.0)
         self.assertIn("HARD CAP", str(c.exception))
-        with self.assertRaises(B.BudgetStop) as c:              # over the hard cap is reported as the hard cap even if the stop level is also passed
-            B.guard(15.5, 0.10, 10.0, 15.0)
+        with self.assertRaises(B.BudgetStop) as c:
+            B.guard(35.5, 0.10)
         self.assertIn("HARD CAP", str(c.exception))
         with self.assertRaises(ValueError):
-            B.guard(1.0, 0.1, 16.0)                              # a cap above the hard maximum is refused outright
+            B.guard(1.0, 0.1, 36.0)                              # a cap above the hard maximum is refused outright
+        self.assertTrue(B.guard(1.0, 0.1, 35.0, requests=10 ** 6, max_requests=0))       # no request counter by default
         with self.assertRaises(B.BudgetStop):
-            B.guard(1.0, 0.1, 10.0, requests=500, max_requests=500)
-        self.assertTrue(B.guard(1.0, 0.1, 10.0, requests=499, max_requests=500))
+            B.guard(1.0, 0.1, 35.0, requests=500, max_requests=500)                       # an explicit counter still works
+        self.assertTrue(B.guard(1.0, 0.1, 35.0, requests=499, max_requests=500))
 
-    def test_simulated_run_with_fake_costs_stops_at_the_stop_level_and_never_passes_it(self):
+    def test_the_report_level_writes_once_and_never_stops(self):
+        d = tempfile.mkdtemp()
+        self.assertIsNone(B.report_level(19.99, 20.0, d))
+        self.assertEqual(os.listdir(d), [])
+        p = B.report_level(20.01, 20.0, d, {"run": "r1", "requests": 7})
+        self.assertTrue(p and os.path.exists(p))
+        body = json.load(open(p))
+        self.assertEqual((body["level_dollars"], body["run"], body["requests"]), (20.0, "r1", 7))
+        self.assertIn("continues", body["kind"])
+        self.assertIsNone(B.report_level(25.0, 20.0, d))        # once only: a later request or a restarted run does not write it again
+        self.assertEqual(json.load(open(p))["ledger_total_dollars"], 20.01)
+        self.assertTrue(B.guard(25.0, 0.10, 35.0))              # and the guard lets the run go on
+
+    def test_simulated_run_with_fake_costs_reports_at_20_and_stops_only_at_the_hard_cap(self):
         rng = random.Random(5)
         p = ledger([{"kind": "init"}])
-        n = 0
-        stopped = None
+        d = tempfile.mkdtemp()
+        n, stopped, reported_at = 0, None, None
         while True:
             try:
-                B.guard(B.ledger_total(p), 0.10, 10.0, requests=B.request_count(p))
+                B.guard(B.ledger_total(p), 0.50, 35.0, requests=B.request_count(p))
             except B.BudgetStop as e:
                 stopped = str(e)
                 break
             n += 1
-            est = round(rng.uniform(0.02, 0.09), 4)
+            est = round(rng.uniform(0.2, 0.9), 4)
             with open(p, "a") as f:
                 f.write(json.dumps({"kind": "pending", "id": f"r{n}", "est": est}) + "\n")
-                cost = round(rng.uniform(0.01, 0.09), 4)      # each fake cost is below the reserve
+                cost = round(rng.uniform(0.05, 0.09) * 5, 4)       # each fake cost (at most 0.45) is below the reserve of 0.50
                 f.write(json.dumps({"kind": "done", "id": f"r{n}", "spend": cost}) + "\n")
-            self.assertLessEqual(B.ledger_total(p), 10.0)         # never above the stop level, request by request
-        self.assertIn("STOP AND REPORT", stopped)
-        self.assertGreater(n, 100)
-        self.assertGreater(B.ledger_total(p), 9.8)
+            if B.report_level(B.ledger_total(p), 20.0, d) and reported_at is None:
+                reported_at = n
+            self.assertLessEqual(B.ledger_total(p), 35.0)         # never above the hard cap, request by request
+        self.assertIn("HARD CAP", stopped)
+        self.assertIsNotNone(reported_at)                          # the report came first and the run went on
+        self.assertGreater(n, reported_at + 10)
+        self.assertGreater(B.ledger_total(p), 34.0)
         self.assertEqual(B.request_count(p), n)
 
     def test_state_is_total_and_count_from_one_read(self):
@@ -200,28 +216,31 @@ class SettleTests(unittest.TestCase):
 class GoGateTests(unittest.TestCase):
     TABLE = "| AUTH-083 | human | x |\n| AUTH-090 | human | pilot P live |\n"
     RUN = dict(arm="m_own", model="deepseek/deepseek-v4.1-flash-1214", provider="Inferact vLLM", base="https://openrouter.ai/api/v1/",
-               global_cap=10.0, task_file_sha256="ab" * 32, seed_plan_sha256="cd" * 32, seeded=True, today="2026-12-20", auth_table=TABLE,
-               m=3, block_mode="defs", price="0.14,0.014,0.28", max_requests_total=9000, harness_sha256="ef" * 32)
+               hard_cap=35.0, task_file_sha256="ab" * 32, seed_plan_sha256="cd" * 32, seeded=True, today="2026-12-20", auth_table=TABLE,
+               m=3, block_mode="defs", price="0.14,0.014,0.28", max_requests_total=0, harness_sha256="ef" * 32)
     GO = {"phase": True, "auth": "AUTH-090", "model": "deepseek/deepseek-v4.1-flash-1214", "provider": "Inferact vLLM",
-          "base_url": "https://openrouter.ai/api/v1", "arms": ["a1", "m_own"], "stop_cap": 10.0, "hard_cap": 15.0, "expires": "2026-12-31",
+          "base_url": "https://openrouter.ai/api/v1", "arms": ["a1", "m_own"], "report_at": 20.0, "hard_cap": 35.0, "expires": "2026-12-31",
           "task_file_sha256": ["ab" * 32, "12" * 32], "seed_plan_sha256": "cd" * 32, "m": 3, "block_mode": "defs", "price": "0.14,0.014,0.28",
-          "max_requests_total": 9000, "harness_sha256": "ef" * 32}
+          "max_requests_total": 0, "harness_sha256": "ef" * 32}
 
     def test_a_complete_go_admits(self):
         self.assertEqual(G.check_go(dict(self.GO), **self.RUN), [])
         self.assertEqual(G.check_go({**self.GO, "task_file_sha256": "ab" * 32}, **self.RUN), [])        # one hash or a list of hashes (a1 and seeded task files)
+        self.assertEqual(G.check_go({**self.GO, "seed_plan_sha256": ["00" * 32, "cd" * 32]}, **self.RUN), [])   # one plan per population, added after the shared A1 run
+        self.assertTrue(G.check_go({**self.GO, "seed_plan_sha256": ["00" * 32]}, **self.RUN))
 
     def test_each_failure_is_named(self):
         cases = {"phase": {"phase": False}, "auth": {"auth": "nope"}, "model": {"model": "x"}, "provider": {"provider": "y"}, "base_url": {"base_url": "http://x"},
-                 "arm": {"arms": ["a1"]}, "caps": {"stop_cap": 16.0, "hard_cap": 16.0}, "expired": {"expires": "2026-12-19"},
+                 "arm": {"arms": ["a1"]}, "caps": {"report_at": 36.0, "hard_cap": 36.0}, "expired": {"expires": "2026-12-19"},
                  "task_file_sha256": {"task_file_sha256": ["00"]}, "seed_plan_sha256": {"seed_plan_sha256": "00"}, "pre-registered seed cap": {"m": 5},
-                 "block_mode": {"block_mode": "names"}, "price": {"price": "1,1,1"}, "max_requests_total": {"max_requests_total": 0},
+                 "block_mode": {"block_mode": "names"}, "price": {"price": "1,1,1"}, "max_requests_total": {"max_requests_total": 9000},
                  "harness_sha256": {"harness_sha256": "00"}}
         for name, change in cases.items():
             probs = G.check_go({**self.GO, **change}, **self.RUN)
             self.assertTrue(any(name in x for x in probs), msg=f"{name}: {probs}")
-        self.assertTrue(G.check_go({**self.GO}, **{**self.RUN, "global_cap": 12.0}))        # above the go file's stop cap
-        self.assertTrue(G.check_go({**self.GO}, **{**self.RUN, "max_requests_total": 8999}))   # the run's counter must equal the go's
+        self.assertTrue(G.check_go({**self.GO}, **{**self.RUN, "hard_cap": 36.0}))          # above the go file's hard cap
+        self.assertTrue(G.check_go({**self.GO, "hard_cap": 30.0}, **self.RUN))               # a run may not ask for more than the go file allows
+        self.assertTrue(G.check_go({**self.GO}, **{**self.RUN, "max_requests_total": 8999}))   # the run's counter must equal the go's (0 = none)
         self.assertTrue(G.check_go({**self.GO}, **{**self.RUN, "price": ""}))
         self.assertTrue(G.check_go("x", **self.RUN))
 
@@ -237,7 +256,7 @@ class GoGateTests(unittest.TestCase):
         self.assertTrue(G.check_go({**self.GO, "auth": "AUTH-082"}, helper=True, today="2026-12-20", auth_table=self.TABLE))
         self.assertTrue(G.check_go({**self.GO, "auth": "AUTH-999"}, helper=True, today="2026-12-20", auth_table=self.TABLE))
         self.assertTrue(G.check_go({**self.GO, "expires": "2026-12-01"}, helper=True, today="2026-12-20", auth_table=self.TABLE))
-        self.assertTrue(G.check_go({**self.GO, "hard_cap": 20.0}, helper=True, today="2026-12-20", auth_table=self.TABLE))
+        self.assertTrue(G.check_go({**self.GO, "hard_cap": 36.0}, helper=True, today="2026-12-20", auth_table=self.TABLE))
         self.assertTrue(G.check_go({**self.GO, "phase": False}, helper=True, today="2026-12-20", auth_table=self.TABLE))
 
     def test_a1_needs_no_seed_plan_or_m(self):
