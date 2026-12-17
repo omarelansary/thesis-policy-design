@@ -85,10 +85,12 @@ def done_all(plan, tag):
     return out
 
 
-def provider_stops(plan, tag, tid):
+def provider_stops(plan, tag, tid, mt=None):
     """INT-T-152 (PROTOCOL-DRAFT 5.3): attempts of task tid, over the unit's folders, that ended in its own provider failure (an HTTP 429 on it, or
     two failed model calls in a row). A stop because another process's 429 flag existed is a process stop (5.2) and is not counted. Outcome-blind:
-    reads only the harness's STOP lines in progress.log."""
+    reads only the harness's STOP lines in progress.log. INT-T-155: plan models[mt].count_stop_reasons narrows the counted reasons (DeepSeek:
+    only "two failed model calls", since the harness stops at the first 429 without the in-task retries 5.3 assumes)."""
+    kinds = tuple((plan["models"].get(mt) or {}).get("count_stop_reasons") or ("HTTP 429", "two failed model calls")) if mt else ("HTTP 429", "two failed model calls")
     n = 0
     for v in variants(tag):
         f = runs_root(plan) / v / "progress.log"
@@ -96,7 +98,7 @@ def provider_stops(plan, tag, tid):
             for l in open(f):
                 if " STOP at " in l and f"({tid}): " in l:
                     why = l.split(f"({tid}): ", 1)[1]
-                    if why.startswith("HTTP 429") or why.startswith("two failed model calls"):
+                    if why.startswith(kinds):
                         n += 1
     return n
 
@@ -104,7 +106,7 @@ def provider_stops(plan, tag, tid):
 def missing_cells(plan, mt, tag, ids):
     """Tasks that have used the protocol's attempts (plan models[mt].max_provider_attempts: 1 run + 2 reruns = 3): missing cells, not run again."""
     k = plan["models"][mt].get("max_provider_attempts")
-    return {t for t in ids if k and provider_stops(plan, tag, t) >= int(k)}
+    return {t for t in ids if k and provider_stops(plan, tag, t, mt) >= int(k)}
 
 
 def next_tag(plan, tag):
@@ -386,6 +388,10 @@ def selftest(tmp):
     assert len(ran5) == 1 and ran5[0]["ids"] == ["s1_2", "s1_3"], ran5
     plan6 = dict(plan5); plan6["models"] = {"dsflash": dict(models["dsflash"], max_provider_attempts=5)}
     assert missing_cells(plan6, "dsflash", tg, ["s1_1"]) == set() and missing_cells(plan, "dsflash", tg, ["s1_1"]) == set()
+    plan7 = dict(plan5); plan7["models"] = {"dsflash": dict(models["dsflash"], max_provider_attempts=3, count_stop_reasons=["two failed model calls"])}
+    assert provider_stops(plan7, tg, "s1_1", "dsflash") == 1 and missing_cells(plan7, "dsflash", tg, ["s1_1"]) == set()
+    plan8 = dict(plan5); plan8["models"] = {"dsflash": dict(models["dsflash"], max_provider_attempts=1, count_stop_reasons=["two failed model calls"])}
+    assert missing_cells(plan8, "dsflash", tg, ["s1_1"]) == {"s1_1"}
     # ceiling per model: attempts plus the next unit's estimate must fit
     plan3 = dict(plan, runs_root=str(tmp / "runs3"), passes=1)
     plan3["models"] = {"dsflash": dict(models["dsflash"], ceiling=40), "gptoss": models["gptoss"]}
