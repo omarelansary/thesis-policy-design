@@ -103,6 +103,17 @@ def provider_stops(plan, tag, tid, mt=None):
     return n
 
 
+def last_stop_reason(plan, v):
+    """The reason in the last harness STOP line of run folder v ('' if none). Outcome-blind (progress.log STOP lines only)."""
+    f = runs_root(plan) / v / "progress.log"
+    why = ""
+    if f.exists():
+        for l in open(f):
+            if " STOP at " in l and "): " in l:
+                why = l.split("): ", 1)[1].strip()
+    return why
+
+
 def missing_cells(plan, mt, tag, ids):
     """Tasks that have used the protocol's attempts (plan models[mt].max_provider_attempts: 1 run + 2 reruns = 3): missing cells, not run again."""
     k = plan["models"][mt].get("max_provider_attempts")
@@ -211,6 +222,13 @@ def run(plan, models, only_arm=None, note_to=None):
                 note(mt, f"start {tag} arm {u['arm']} tasks {len(ids)}")
                 rc = subprocess.run(runner_cmd(plan, mt) + harness_args(plan, mt, u, tag, ids), capture_output=True, text=True).returncode
                 note(mt, f"end {tag} rc {rc}")
+                if rc == 3 and plan["models"][mt].get("requeue_on_timeout") and not any(phase_dir(plan, mt).glob("STOP-*")) and last_stop_reason(plan, tag).startswith("two failed model calls"):
+                    # lead change 2026-12-17 (operational, disclosed): a task's own timeout stop (5.2/5.3 rerun) puts the unit back at the end of the queue instead of halting the model;
+                    # the other units keep running; missing cells (5.3) are still decided at the next pop; 429s, flags and errors still halt
+                    note(mt, f"requeued {u['tag']} after a timeout stop in {tag} (lead change 2026-12-17)")
+                    with qlock:
+                        q.append(u)
+                    continue
                 if rc != 0:
                     halts[mt] = f"{tag} exited {rc}"      # a stop (429, ceiling) or an error: the lead diagnoses; nothing restarts silently
                     return
@@ -295,6 +313,8 @@ with open(d / "trace/calls.jsonl", "w") as f:
         for i in range(3):
             f.write(json.dumps({"task": t, "ts": "2026-12-13T10:00:00Z", "status": "ok"}) + "\n")
 open(log, "a").write(json.dumps({"tag": tag, "end": time.time()}) + "\n")
+if len(done) < len(ids) and os.environ.get("FAKE_FAIL_WHY"):
+    (d / "progress.log").write_text(f"2026-12-17T00:00:00Z STOP at task 2 ({ids[len(done)]}): " + os.environ["FAKE_FAIL_WHY"] + "\n")
 sys.exit(3 if len(done) < len(ids) else 0)
 '''
 
@@ -392,6 +412,21 @@ def selftest(tmp):
     assert provider_stops(plan7, tg, "s1_1", "dsflash") == 1 and missing_cells(plan7, "dsflash", tg, ["s1_1"]) == set()
     plan8 = dict(plan5); plan8["models"] = {"dsflash": dict(models["dsflash"], max_provider_attempts=1, count_stop_reasons=["two failed model calls"])}
     assert missing_cells(plan8, "dsflash", tg, ["s1_1"]) == {"s1_1"}
+    # lead change 2026-12-17: with requeue_on_timeout a timeout stop requeues the unit (no halt; the rest of the queue runs; the rerun uses -r2);
+    # a 429 stop still halts; without the field a timeout still halts
+    os.environ["FAKE_FAIL_TAG"] = "scds-c1-pol-p1-c2"
+    for k, (rq, why, halt) in enumerate([(True, "two failed model calls in a row (APITimeoutError, HTTP None)", False),
+                                         (True, "HTTP 429 on m: stop flag written", True),
+                                         (False, "two failed model calls in a row (APITimeoutError, HTTP None)", True)]):
+        os.environ["FAKE_FAIL_WHY"] = why
+        p9 = dict(plan, runs_root=str(tmp / f"runs9{k}"), passes=1)
+        p9["models"] = {"dsflash": dict(models["dsflash"], requeue_on_timeout=rq, max_provider_attempts=3, count_stop_reasons=["two failed model calls"])}
+        h = run(p9, ["dsflash"])
+        assert bool(h) == halt, (k, h)
+        if not halt:
+            assert (tmp / f"runs9{k}/scds-c1-pol-p1-c2-r2").exists() and len(done_all(p9, "scds-c1-pol-p1-c2")) == 3
+            assert len([d for d in os.listdir(tmp / f"runs9{k}") if "-r" not in d]) == 12
+    os.environ.pop("FAKE_FAIL_TAG"); os.environ.pop("FAKE_FAIL_WHY")
     # ceiling per model: attempts plus the next unit's estimate must fit
     plan3 = dict(plan, runs_root=str(tmp / "runs3"), passes=1)
     plan3["models"] = {"dsflash": dict(models["dsflash"], ceiling=40), "gptoss": models["gptoss"]}
