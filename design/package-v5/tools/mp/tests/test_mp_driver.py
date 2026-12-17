@@ -91,7 +91,7 @@ class DriverBase(unittest.TestCase):
 class FullRun(DriverBase):
     def test_the_run_order_shared_a1_backup_and_reports(self):
         plan = self.plan()
-        self.assertEqual([s["id"] for s in plan["steps"]], ["a1", "primary-b8", "primary-b0", "opt1-b8", "opt1-b0", "opt2-b8", "opt2-b0"])    # beta 8 before beta 0; optional after the primaries
+        self.assertEqual([s["id"] for s in plan["steps"]], ["a1", "primary-b8", "primary-b0", "opt1-b8", "opt1-b0", "optall-b8", "optall-b0", "opt2-b8", "opt2-b0"])    # beta 8 before beta 0; optional after the primaries
         self.assertEqual(self.go(plan), 0, self.logs[-3:])
         st = DR.read_state(DR.Paths(self.state, True))
         self.assertTrue(all(v["status"] == "done" for v in st["steps"].values()))
@@ -110,10 +110,16 @@ class FullRun(DriverBase):
         primaries_b8 = [i for i, (p, a) in enumerate(firsts) if p == "b8" and a in DR.PRIMARY]
         primaries_b0 = [i for i, (p, a) in enumerate(firsts) if p == "b0" and a in DR.PRIMARY]
         gates_b8 = [i for i, (p, a) in enumerate(firsts) if p == "b8" and a in ("m_gate", "m_plc_gate")]
+        gates_b0 = [i for i, (p, a) in enumerate(firsts) if p == "b0" and a in ("m_gate", "m_plc_gate")]
+        all_b8 = [i for i, (p, a) in enumerate(firsts) if p == "b8" and a in ("m_all", "m_plc_all")]
+        all_b0 = [i for i, (p, a) in enumerate(firsts) if p == "b0" and a in ("m_all", "m_plc_all")]
         rest_b8 = [i for i, (p, a) in enumerate(firsts) if p == "b8" and a in DR.OPT_REST]
         self.assertLess(max(primaries_b8), min(primaries_b0))
         self.assertLess(max(primaries_b0), min(gates_b8))
-        self.assertLess(max(gates_b8), min(rest_b8))
+        self.assertLess(max(gates_b8), min(gates_b0))               # the m_gate pair, beta 8 before beta 0 ...
+        self.assertLess(max(gates_b0), min(all_b8))                 # ... then m_all and its placebo right after the pair (INT-T-157 add-on) ...
+        self.assertLess(max(all_b8), min(all_b0))
+        self.assertLess(max(all_b0), min(rest_b8))                  # ... then the rest
         # A1 is shared: one set of A1 directories feeds both populations' stores
         a1_dirs = DR.Paths(self.state, True).run_dirs("a1-")
         self.assertTrue(a1_dirs)
@@ -361,13 +367,13 @@ class Smoke(DriverBase):
     def test_the_smoke_plan_runs_every_arm_with_its_own_a1_and_the_report_reads_it(self):
         plan = self.smoke_plan()
         self.assertEqual([s["id"] for s in plan["steps"]], ["a1", "smoke-arms"])
-        self.assertEqual(sorted(plan["steps"][1]["arms"]), sorted(DR.PRIMARY + DR.OPT_FIRST + DR.OPT_REST))         # all ten arms
+        self.assertEqual(sorted(plan["steps"][1]["arms"]), sorted(DR.PRIMARY + DR.OPT_FIRST + DR.OPT_ALL + DR.OPT_REST))         # all twelve arms
         self.assertEqual(self.go(plan), 0, self.logs[-3:])
         paths = DR.Paths(self.state, True)
         self.assertTrue(paths.run_dirs("smoke-a1-"))
         self.assertFalse(paths.run_dirs("a1-"))                                                                      # it never mixes with the main run's A1
         rep = SR.report(plan, self.state, mock=True)
-        self.assertEqual(sorted(rep["arms"]), sorted(["a1"] + DR.PRIMARY + DR.OPT_FIRST + DR.OPT_REST))
+        self.assertEqual(sorted(rep["arms"]), sorted(["a1"] + DR.PRIMARY + DR.OPT_FIRST + DR.OPT_ALL + DR.OPT_REST))
         inv = rep["invariants"]
         self.assertTrue(inv["one_tools_sha_across_all_requests"] and inv["every_ok_request_has_usage"] and inv["no_task_with_two_valid_records"] and inv["every_task_settled"])
         self.assertTrue(inv["provider_is_the_pinned_one"])

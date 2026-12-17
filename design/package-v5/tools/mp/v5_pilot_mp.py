@@ -431,7 +431,7 @@ class PilotAgent(SimplifiedFunctionCallingAgent):  # type: ignore[misc]
             return [], usage, status
         else:
             asked = list(MEMORY.get(CUR["task"], [])) if args.arm in MP_ARMS else []
-            seeds = [n for n in dict.fromkeys(asked) if n in names and n not in core][:args.m]
+            seeds = [n for n in dict.fromkeys(asked) if n in names and n not in core][:(None if args.arm in MPR.UNCAPPED_ARMS else args.m)]      # INT-T-157 add-on: m_all and m_plc_all offer every tool of the user (no cap)
             CUR.update(dropped=[n for n in asked if n not in seeds])
             if CUR["dropped"]:      # INT-T-157: record it and go on; the task counts as missing in this arm and is listed (no request is made for it)
                 raise SeedUnplaceable(f"seeds of the plan cannot be placed for {CUR['task']}: {CUR['dropped'][:3]}")
@@ -475,6 +475,9 @@ class PilotAgent(SimplifiedFunctionCallingAgent):  # type: ignore[misc]
                 names = list(self.surface.searches[-1][1]) if self.surface.searches else []
                 CUR["queries"].append({"query": q, "returned": names})
                 ev["returned"] = len(names)
+                if getattr(self.surface, "search_records", None):      # INT-T-157 add-on: the query as sent, the ranked list as returned to the model with the ranker's scores, kept for a later offline test (nothing about the search changes)
+                    with open(RUN / "trace" / "searches.jsonl", "a") as _sf:
+                        _sf.write(json.dumps({"task": CUR["task"], "arm": args.arm, "request": CUR["calls"], "step": step, **self.surface.search_records[-1]}) + "\n")
             if p["kind"] == "run":
                 inner = p["inner"]
                 ev.update(inner=inner, shown_before=inner in self.surface.shown or inner in self.surface.core, needed=inner in NEED[CUR["task"]])

@@ -174,7 +174,7 @@ def hunks(src):
 
     add("seed surface", cut(src, '            seeds = [n for n in (MEMORY.get(CUR["task"], [])', "        CUR.update(surface=self.surface, declared=len(self.functions)"),
         '            asked = list(MEMORY.get(CUR["task"], [])) if args.arm in MP_ARMS else []\n'
-        '            seeds = [n for n in dict.fromkeys(asked) if n in names and n not in core][:args.m]\n'
+        '            seeds = [n for n in dict.fromkeys(asked) if n in names and n not in core][:(None if args.arm in MPR.UNCAPPED_ARMS else args.m)]      # INT-T-157 add-on: m_all and m_plc_all offer every tool of the user (no cap)\n'
         '            CUR.update(dropped=[n for n in asked if n not in seeds])\n'
         '            if CUR["dropped"]:      # INT-T-157: record it and go on; the task counts as missing in this arm and is listed (no request is made for it)\n'
         '                raise SeedUnplaceable(f"seeds of the plan cannot be placed for {CUR[\'task\']}: {CUR[\'dropped\'][:3]}")\n'
@@ -385,6 +385,12 @@ def hunks(src):
 
     add("memory in the record", '        stats["tasks"][tid] = rec\n        (RUN / "stats.json").write_text(',
         '        rec["rss_mb"] = MPRES.rss_mb()\n        stats["peak_rss_mb"] = MPRES.peak_rss_mb()\n        stats["tasks"][tid] = rec\n        (RUN / "stats.json").write_text(')
+
+    add("search log", '                ev["returned"] = len(names)\n',
+        '                ev["returned"] = len(names)\n'
+        '                if getattr(self.surface, "search_records", None):      # INT-T-157 add-on: the query as sent, the ranked list as returned to the model with the ranker\'s scores, kept for a later offline test (nothing about the search changes)\n'
+        '                    with open(RUN / "trace" / "searches.jsonl", "a") as _sf:\n'
+        '                        _sf.write(json.dumps({"task": CUR["task"], "arm": args.arm, "request": CUR["calls"], "step": step, **self.surface.search_records[-1]}) + "\\n")\n')
 
     add("final stats", 'stats["finished"] = utc()\n', 'stats["finished"] = utc()\nstats["peak_rss_mb"] = MPRES.peak_rss_mb()\nstats["transient_failures"] = CUR.get("transient", 0)\n')
 

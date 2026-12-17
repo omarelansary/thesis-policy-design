@@ -39,7 +39,50 @@ def one_line(description, limit=100):
     return first[:limit]
 
 
-class SeededSurface(FS.FixedSurface):
+class ScoredBM25(FS.BM25):
+    """The benchmark ranker of the fixed surface (same formula, same order, same ties) that also keeps the score of every match of the last query
+    (`last_scored`: [(name, score)] in rank order). INT-T-157 add-on: the search log of the pilot keeps the scores for a later offline test of a user-preferring ranking.
+    Nothing about the search changes; `test_mp_surface` checks the order equals the base class on many queries."""
+
+    last_scored = ()
+
+    def rank(self, query):
+        q = FS._words(query)
+        scores = []
+        for i, t in enumerate(self.tf):
+            s = 0.0
+            for w in q:
+                f = t.count(w)
+                if f:
+                    s += self.idf[w] * f * (self.k1 + 1) / (f + self.k1 * (1 - self.b + self.b * len(t) / self.avg))
+            if s > 0:
+                scores.append((s, i))
+        scores.sort(key=lambda x: (-x[0], x[1]))
+        self.last_scored = tuple((self.docs[i]["function"]["name"], s) for s, i in scores)
+        return [n for n, _ in self.last_scored]
+
+
+class ScoredFixedSurface(FS.FixedSurface):
+    """A1's FixedSurface with a search log: for every `tools__search` call the query as sent, the ranked list exactly as returned to the model (names in order with the
+    score the ranker computed), the number of matches and the hash of the result text. The tools array, the search results and every counter are A1's (INT-T-157 add-on)."""
+
+    def __init__(self, *a, **kw):
+        super().__init__(*a, **kw)
+        if type(self.ranker) is FS.BM25:
+            self.ranker = ScoredBM25(self.ranker.docs)
+        self.search_records = []
+
+    def _search(self, arguments):
+        text = super()._search(arguments)
+        q = arguments.get("query", "")
+        if isinstance(q, str):
+            scored = dict(getattr(self.ranker, "last_scored", ()))
+            names = self.searches[-1][1] if self.searches else ()
+            self.search_records.append({"query": q, "results": [{"name": n, "score": scored.get(n)} for n in names], "n_matches": len(scored), "result_sha256": sha(text)})
+        return text
+
+
+class SeededSurface(ScoredFixedSurface):
     """A1's FixedSurface plus a seed block. `seeds` must be non-core tools of the catalogue; anything else is an error here (the harness
     drops unknown names beforehand and records them)."""
 

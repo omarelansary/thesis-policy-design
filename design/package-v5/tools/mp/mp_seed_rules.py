@@ -50,7 +50,11 @@ ARMS = {
 OPTIONAL_ARMS = {"m_gate": ("own_gate", {"theta": 0.35, "minc": 1}), "m_task": ("own_task", {"tau": 0.2}),
                  "m_gate70c2": ("own_gate", {"theta": 0.7, "minc": 2}),
                  "m_plc_gate": ("plc_matched", {"match": "m_gate"}), "m_plc_task": ("plc_matched", {"match": "m_task"}),
-                 "m_plc_own": ("plc_matched", {"match": "m_own"}), "m_plc_fam": ("plc_family", {})}
+                 "m_plc_own": ("plc_matched", {"match": "m_own"}), "m_plc_fam": ("plc_family", {}),
+                 # INT-T-157 add-on (the human: "yes add the all earlier tools arm"): every tool of the user's store, no cap, ordered as own_naive; and its matched placebo
+                 # (the same number of seeds per session from other users' tools), so that "the right tools" is separated from "more tokens"
+                 "m_all": ("own_all", {}), "m_plc_all": ("plc_matched", {"match": "m_all"})}
+UNCAPPED_ARMS = ("m_all", "m_plc_all")      # the harness does not cut their offers to m; every other arm offers at most m
 
 
 def words(instr):
@@ -90,6 +94,11 @@ def _freq(store):
 def own_naive(store, m):
     c, last = _freq(store)
     return [a for a, _ in sorted(c.items(), key=lambda x: (-x[1], -last[x[0]], D.api_key(x[0])))[:m]]
+
+
+def own_all(store):
+    """Every tool of the user's earlier sessions, in own_naive's order (no cap)."""
+    return own_naive(store, 10 ** 9)
 
 
 def own_gate(store, m, theta, minc=1):
@@ -166,6 +175,8 @@ def plan_seeds(manifest, stores, tasks, catalogue, m=3, arms=None, seed=0):
                 rule, p = arms[arm]
                 if rule == "own_naive":
                     o = own_naive(store, m)
+                elif rule == "own_all":
+                    o = own_all(store)
                 elif rule == "own_gate":
                     o = own_gate(store, m, p["theta"], p.get("minc", 1)) if store else []
                 elif rule == "own_task":
@@ -173,7 +184,7 @@ def plan_seeds(manifest, stores, tasks, catalogue, m=3, arms=None, seed=0):
                 elif rule == "plc_pool":
                     o = plc_pool(pool, u["user"], s["scenario"], k, m, p.get("count"))
                 elif rule == "plc_matched":
-                    o = plc_pool(pool, u["user"], s["scenario"], k, m, len(offers[p["match"]]))
+                    o = plc_pool(pool, u["user"], s["scenario"], k, max(m, len(offers[p["match"]])), len(offers[p["match"]]))        # m_plc_all: matched to m_all, which may exceed m
                 elif rule == "plc_family":
                     if not family[u["user"]]:
                         raise ValueError("plc_family needs scheme A (home_family in the manifest)")

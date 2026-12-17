@@ -84,26 +84,38 @@ def fmt(out):
     return "\n".join(L)
 
 
-STEPS = (("a1", "A1 once on every train+dev task (shared)"), ("primary-b8", "4 primary arms, beta 8"), ("primary-b0", "4 primary arms, beta 0"),
-         ("opt1-b8", "m_gate, m_plc_gate, beta 8"), ("opt1-b0", "m_gate, m_plc_gate, beta 0"), ("opt2-b8", "4 more optional arms, beta 8"), ("opt2-b0", "4 more optional arms, beta 0"))
+DEFAULT_ALL_BLOCK_TOKENS = 2500.0     # used only when no block report is given: mean tokens of an m_all / m_plc_all block (the report of mp_blocks.py replaces it)
 
 
 def full_plan(U=20, n=7, a1_tasks=147, populations=2, primary=4, opt1=2, opt2=4, extra_prompt=1000.0, seconds=SECONDS_PER_REQUEST,
-              throttle=(0.0, 0.02, 0.136), wait_s=70.0, path=SRC, price_lists=None):
+              throttle=(0.0, 0.02, 0.136), wait_s=70.0, path=SRC, price_lists=None, blocks=None):
     """The whole run in the human's order: requests, dollars (at three price lists, mean of the study's two passes, with the heavier and lighter pass beside) and days at ONE process.
+    `blocks` = the report of mp_blocks.py ({population: {arm: {"tokens_mean_est": ...}}}): the mean block of m_all and m_plc_all per population in tokens (an estimate, characters / 3.5);
+    without it DEFAULT_ALL_BLOCK_TOKENS is used and the printout says so. The other seeded arms carry `extra_prompt` tokens (3 definitions).
     `throttle` = shares of requests that meet a 429 and wait `wait_s` once (0.136 = 12 of 88 in the probe of 16 Dec; the probe was a burst, a run at one process should see far fewer)."""
     with open(path) as f:
         cells = json.load(f)["ds"]["cells"]
     p1, p2 = per_task(cells["a1_pass1"]), per_task(cells["a1_pass2"])
     mean = {k: (p1[k] + p2[k]) / 2 for k in p1}
     seeded_each = U * (n - 1)
-    plan = [("a1", a1_tasks, 0)] + [(f"primary-b{b}", primary * seeded_each, 1) for b in (8, 0)[:populations]] \
-        + [(f"opt1-b{b}", opt1 * seeded_each, 1) for b in (8, 0)[:populations]] + [(f"opt2-b{b}", opt2 * seeded_each, 1) for b in (8, 0)[:populations]]
+    pops = (8, 0)[:populations]
+
+    def all_tokens(b, arm):
+        return float(((blocks or {}).get(f"b{b}", {}).get(arm) or {}).get("tokens_mean_est", DEFAULT_ALL_BLOCK_TOKENS))
+    # (step, task-runs, extra prompt tokens per request: one number, or per-arm numbers for the many-tool arms)
+    plan = [("a1", a1_tasks, None)] + [(f"primary-b{b}", primary * seeded_each, extra_prompt) for b in pops] + [(f"opt1-b{b}", opt1 * seeded_each, extra_prompt) for b in pops] \
+        + [(f"optall-b{b}", 2 * seeded_each, [all_tokens(b, "m_all"), all_tokens(b, "m_plc_all")]) for b in pops] + [(f"opt2-b{b}", opt2 * seeded_each, extra_prompt) for b in pops]
     steps, tot = [], {"task_runs": 0, "requests": 0.0, "cost": {}}
     for sid, runs, seeded in plan:
         row = {"step": sid, "task_runs": runs, "requests": runs * mean["requests"], "hours_at_one_process": runs * mean["requests"] * seconds / 3600, "cost": {}}
         for name, price in (price_lists or PRICES).items():
-            row["cost"][name] = {tag: cost(vol, price, extra_prompt if seeded else 0.0, runs) for tag, vol in (("lighter pass", p2), ("mean", mean), ("heavier pass", p1))}
+            def one(vol):
+                if seeded is None:
+                    return cost(vol, price, 0.0, runs)
+                if isinstance(seeded, list):            # the two many-tool arms, half of the task-runs each
+                    return sum(cost(vol, price, x, runs / len(seeded)) for x in seeded)
+                return cost(vol, price, seeded, runs)
+            row["cost"][name] = {tag: one(vol) for tag, vol in (("lighter pass", p2), ("mean", mean), ("heavier pass", p1))}
             t = tot["cost"].setdefault(name, {"lighter pass": 0.0, "mean": 0.0, "heavier pass": 0.0})
             for tag in t:
                 t[tag] += row["cost"][name][tag]
@@ -112,13 +124,14 @@ def full_plan(U=20, n=7, a1_tasks=147, populations=2, primary=4, opt1=2, opt2=4,
         steps.append(row)
     tot["days_at_one_process"] = {f"{100 * th:.1f}% of requests throttled, {wait_s:g} s each": (tot["requests"] * (seconds + th * wait_s)) / 86400 for th in throttle}
     return {"steps": steps, "total": tot, "assumptions": {"seconds_per_request": seconds, "extra_prompt_per_request_in_seeded_arms": extra_prompt, "requests_per_task": mean["requests"],
-            "a1_tasks": a1_tasks, "U": U, "n": n, "populations": populations, "arms": {"primary": primary, "optional_first": opt1, "optional_rest": opt2},
+            "a1_tasks": a1_tasks, "U": U, "n": n, "populations": populations,
+            "all_block_tokens": {f"b{b}": {a: all_tokens(b, a) for a in ("m_all", "m_plc_all")} for b in pops}, "all_block_source": "mp_blocks report (gold stores, estimated tokens)" if blocks else f"default {DEFAULT_ALL_BLOCK_TOKENS:g} tokens (no block report given)", "arms": {"primary": primary, "optional_first": opt1, "optional_rest": opt2},
             "not_included": "retries of failed requests, tasks that hit the step cap longer than the study's, a change in requests per task caused by the seeds, the m_plc_fam arm (needs scheme A)"}}
 
 
 def fmt_full(o):
     a = o["assumptions"]
-    L = [f"Full plan: A1 on {a['a1_tasks']} tasks once; {a['populations']} populations x ({a['arms']['primary']} primary + {a['arms']['optional_first'] + a['arms']['optional_rest']} optional) arms x {a['U'] * (a['n'] - 1)} measured sessions; "
+    L = [f"Full plan: A1 on {a['a1_tasks']} tasks once; {a['populations']} populations x ({a['arms']['primary']} primary + {a['arms']['optional_first'] + a['arms']['optional_rest'] + 2} optional, with m_all and m_plc_all) arms x {a['U'] * (a['n'] - 1)} measured sessions; "
          f"{o['total']['task_runs']} task-runs, about {o['total']['requests']:.0f} requests ({a['requests_per_task']:.1f} per task); report-only ${REPORT_AT:g}, hard cap ${HARD:g}"]
     names = list(o["total"]["cost"])
     L.append("step | task-runs | requests | hours at one process | " + " | ".join(f"${n.split('(')[0].strip()}" for n in names))
@@ -129,6 +142,7 @@ def fmt_full(o):
         t = o["total"]["cost"][n]
         L.append(f"  {n}: ${t['lighter pass']:.2f} (lighter pass) to ${t['heavier pass']:.2f} (heavier pass), mean ${t['mean']:.2f}")
     L.append("  days at one process (" + f"{a['seconds_per_request']:g} s per request): " + "; ".join(f"{k}: {v:.1f} d" for k, v in o["total"]["days_at_one_process"].items()))
+    L.append("  m_all / m_plc_all blocks (tokens per request, mean): " + "; ".join(f"{p} {v['m_all']:.0f} / {v['m_plc_all']:.0f}" for p, v in a["all_block_tokens"].items()) + f" [{a['all_block_source']}]")
     L.append("  not included: " + a["not_included"])
     return "\n".join(L)
 
@@ -142,10 +156,12 @@ if __name__ == "__main__":
     ap.add_argument("--extra-prompt", type=float, default=1000.0)
     ap.add_argument("--populations", type=int, default=1, help="number of populations (habit settings) run")
     ap.add_argument("--out", default=None)
+    ap.add_argument("--blocks", default=None, help="with --full: the JSON report of mp_blocks.py (real block sizes of m_all and m_plc_all)")
     ap.add_argument("--full", action="store_true", help="the whole run in the human's order (shared A1, two populations, primary and optional arms)")
     a = ap.parse_args()
     if a.full:
-        fp = full_plan(a.U, a.n, extra_prompt=a.extra_prompt)
+        blocks = json.load(open(a.blocks)) if a.blocks else None
+        fp = full_plan(a.U, a.n, extra_prompt=a.extra_prompt, blocks=blocks)
         print(fmt_full(fp))
         if a.out:
             with open(a.out, "w") as f:

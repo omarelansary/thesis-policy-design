@@ -51,18 +51,24 @@ class Estimate(unittest.TestCase):
 
     def test_the_full_plan(self):
         f = E.full_plan()
-        self.assertEqual([s["step"] for s in f["steps"]], ["a1", "primary-b8", "primary-b0", "opt1-b8", "opt1-b0", "opt2-b8", "opt2-b0"])
+        self.assertEqual([s["step"] for s in f["steps"]], ["a1", "primary-b8", "primary-b0", "opt1-b8", "opt1-b0", "optall-b8", "optall-b0", "opt2-b8", "opt2-b0"])
         runs = {s["step"]: s["task_runs"] for s in f["steps"]}
         self.assertEqual(runs["a1"], 147)                                         # A1 once on every train+dev task, shared
-        self.assertEqual((runs["primary-b8"], runs["opt1-b8"], runs["opt2-b0"]), (480, 240, 480))
-        self.assertEqual(f["total"]["task_runs"], 147 + 2 * (480 + 240 + 480))
-        self.assertTrue(33000 < f["total"]["requests"] < 36500)                  # the auditor's rough figure: about 34,600
+        self.assertEqual((runs["primary-b8"], runs["opt1-b8"], runs["optall-b0"], runs["opt2-b0"]), (480, 240, 240, 480))
+        self.assertEqual(f["total"]["task_runs"], 147 + 2 * (480 + 240 + 240 + 480))
+        self.assertTrue(40000 < f["total"]["requests"] < 42500)                  # without the add-on arms: about 34,600 (auditor); with m_all and m_plc_all: about 41,000
         d = list(f["total"]["days_at_one_process"].values())
-        self.assertTrue(4.0 < d[0] < 5.2, d)                                     # about 4-5 days at one process without throttling
+        self.assertTrue(5.0 < d[0] < 5.5, d)                                     # about 5 days at one process without throttling
         self.assertEqual(d, sorted(d))                                           # throttling only adds time
         c17 = f["total"]["cost"]["Inferact as listed 17 Dec"]
         self.assertTrue(c17["lighter pass"] < c17["mean"] < c17["heavier pass"])
         self.assertAlmostEqual(sum(s["cost"]["Inferact as listed 17 Dec"]["mean"] for s in f["steps"]), c17["mean"], places=9)
+        # the many-tool arms carry their real block: a bigger block costs more, and the default is named when no report is given
+        big = E.full_plan(blocks={"b8": {"m_all": {"tokens_mean_est": 6000.0}, "m_plc_all": {"tokens_mean_est": 6000.0}}, "b0": {"m_all": {"tokens_mean_est": 6000.0}, "m_plc_all": {"tokens_mean_est": 6000.0}}})
+        self.assertGreater(big["total"]["cost"]["Inferact as listed 17 Dec"]["mean"], c17["mean"])
+        self.assertEqual(big["assumptions"]["all_block_tokens"]["b8"]["m_all"], 6000.0)
+        self.assertIn("default", f["assumptions"]["all_block_source"])
+        self.assertIn("mp_blocks", big["assumptions"]["all_block_source"])
         t = E.fmt_full(f)
         self.assertIn("TOTAL", t)
         self.assertIn("hard cap $35", t)

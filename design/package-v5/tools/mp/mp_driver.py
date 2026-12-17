@@ -5,6 +5,7 @@ What it does, in the human's run order (2026-12-17):
   step a1                 A1 ONCE on all 147 train+dev tasks (shared by every population);
   steps primary-<pop>     the four primary arms (m_own, m_plc, m_rand, m_orac) on population <pop> (beta 8 first, then beta 0); a report is written at the end and the run CONTINUES;
   steps opt1-<pop>        m_gate and m_plc_gate, beta 8 before beta 0;
+  steps optall-<pop>      m_all (every earlier tool of the user, no cap) and m_plc_all (its matched placebo), right after the m_gate pair, beta 8 before beta 0;
   steps opt2-<pop>        m_task, m_gate70c2, m_plc_task, m_plc_own, beta 8 before beta 0 (m_plc_fam needs scheme A: not run).
   After every step the run folder is backed up to a second local folder (L3).
 Resumable everywhere: all progress is read from the run directories (mp_resume), not from a counter. A restart runs only the tasks that have no valid record; every attempt is a
@@ -45,6 +46,7 @@ LIVE_DIR = os.path.expanduser("~/r3-work/mp-pilot")
 VENV_PY = os.path.expanduser("~/r3-work/venv/bin/python")
 PRIMARY = ["m_own", "m_plc", "m_rand", "m_orac"]
 OPT_FIRST = ["m_gate", "m_plc_gate"]
+OPT_ALL = ["m_all", "m_plc_all"]          # INT-T-157 add-on: hand over every earlier tool, and its matched placebo; right after the m_gate pair
 OPT_REST = ["m_task", "m_gate70c2", "m_plc_task", "m_plc_own"]          # m_plc_fam needs scheme A (home families): not run
 EXIT = {"done": 0, "stopped": 3, "held": 5, "memory": 6, "signal": 7, "awaiting_go": 10, "no_progress": 11, "stopped_for_test": 12, "go_incomplete": 13}
 
@@ -74,10 +76,11 @@ def load(path):
 
 
 # ---------------------------------------------------------------- the plan
-def default_steps(pops, primary=PRIMARY, opt_first=OPT_FIRST, opt_rest=OPT_REST):
+def default_steps(pops, primary=PRIMARY, opt_first=OPT_FIRST, opt_rest=OPT_REST, opt_all=OPT_ALL):
     steps = [{"id": "a1", "kind": "a1"}]
     steps += [{"id": f"primary-{p}", "kind": "arms", "pop": p, "arms": list(primary), "report": True} for p in pops]
     steps += [{"id": f"opt1-{p}", "kind": "arms", "pop": p, "arms": list(opt_first)} for p in pops]
+    steps += [{"id": f"optall-{p}", "kind": "arms", "pop": p, "arms": list(opt_all)} for p in pops]
     steps += [{"id": f"opt2-{p}", "kind": "arms", "pop": p, "arms": list(opt_rest)} for p in pops]
     return steps
 
@@ -115,7 +118,7 @@ def a1_prefix(plan):
 def smoke_steps(pop, arms=None):
     """Step 0 of the human's order: one user, every arm, with its own A1 (prefix smoke-a1)."""
     return [{"id": "a1", "kind": "a1", "prefix": "smoke-a1"},
-            {"id": "smoke-arms", "kind": "arms", "pop": pop, "arms": list(arms or (PRIMARY + OPT_FIRST + OPT_REST))}]
+            {"id": "smoke-arms", "kind": "arms", "pop": pop, "arms": list(arms or (PRIMARY + OPT_FIRST + OPT_ALL + OPT_REST))}]
 
 
 def plan_arms(plan, pop):
