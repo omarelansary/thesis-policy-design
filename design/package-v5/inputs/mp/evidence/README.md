@@ -14,7 +14,7 @@
 - **Probe results** (`probe/`): one OpenRouter provider (Inferact vLLM), synthetic one-token requests, about $0.018 in total; **NOT the university route** and not DeepSeek's own API.
 - **Recurrence results** (`recur/RECURRENCE-RESULTS.md`): **gold calls only**; the gold answers were read, so **VehicleMemBench and MCP-Persona are not clean confirmatory sets**.
 
-## Contents (76 files, about 2.4 MB)
+## Contents (77 files, about 2.4 MB)
 | Path | What it is |
 |---|---|
 | `00-CHARTER-2026-12-16.md` | the evidence auditor's charter and rules |
@@ -23,6 +23,7 @@
 | `AUDIT-CP3-2026-12-17.md` | the evidence auditor's checkpoint-3 audit of commit c496f13 (131 of 131 tests, no blocking defect; re-priced estimate; two should-fix items); copied byte for byte 2026-12-17 (cmp-verified), relayed in `MESSAGE-FOR-BUILD-SESSION-FINAL-BUILD-2026-12-17.md` (not copied; its sections 1 and 2 are INT-T-157) |
 | `AUDIT-CP4-2026-12-17.md` | the evidence auditor's checkpoint-4 audit of ef692b8 and 7bbc522 (186 of 186 tests, no blocking defect; findings F1 to F4); copied byte for byte 2026-12-17 (cmp-verified), relayed in `MESSAGE-FOR-BUILD-SESSION-CP4-FIXES-2026-12-17.md` (not copied; its section 1 is INT-T-159) |
 | `AUDIT-CP5-2026-12-17.md` | the evidence auditor's re-check of f661bf4 (199 of 199 tests, pass) and its provider check of 17 Dec ($0.0012, Inferact vLLM list unchanged, bill equals the list price); copied byte for byte 2026-12-17 (cmp-verified), relayed in `MESSAGE-FOR-BUILD-SESSION-SMOKE-GO-2026-12-17.md` (not copied; its sections 2 and 3 are INT-T-160) |
+| `AUDIT-SMOKE-2026-12-17.md` | the evidence auditor's audit of the first smoke (aa808d6): PASS, recomputed from the ledger and traces; findings S1 to S5; copied byte for byte 2026-12-17 (cmp-verified), relayed in the message that is INT-T-161 |
 | `BUILD-PLAN-P-2026-12-16.md` | the build plan for pilot P (same text as intake INT-T-152) |
 | `P0-PROTOCOL-DRAFT-2026-12-16.md` | superseded P0 protocol draft |
 | `m1-inventory.md`, `m2-recurrence.md`, `m3-design.md`, `m3b-feasibility-corrected.md`, `m4-power-population.md`, `m5-challenge.md`, `m6-synthesis-and-authority-draft.md` | the numbered working notes |

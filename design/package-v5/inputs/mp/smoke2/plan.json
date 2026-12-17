@@ -1,0 +1,64 @@
+{
+ "a1_scope": "manifests",
+ "backup_dir": "/home/omar/r3-work/mp-smoke2-backup",
+ "base": "https://openrouter.ai/api/v1",
+ "block_mode": "defs",
+ "chunk_tasks": 3,
+ "control": {
+  "n": 20,
+  "seed": 20261217,
+  "tasks": [],
+  "tasks_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+ },
+ "data_root": "/home/omar/r3-work/aw-root",
+ "gate": "any",
+ "hard_cap": 3.0,
+ "hold_wait_s": 1800,
+ "kind": "pilot-P run plan",
+ "m": 3,
+ "max_attempts": 3,
+ "max_holds": 8,
+ "mem_floor_mb": 2000,
+ "model": "deepseek/deepseek-v4.1-flash-1214",
+ "plan_sha256": "f8c0ad51d5bf0944c41be4fe2212d04161f5dfdfcfa2d5a66ed6bc72de9b7718",
+ "populations": {
+  "smoke2": {
+   "U": 2,
+   "manifest": "/home/omar/r3-work/mp-smoke2-manifest.json",
+   "manifest_sha256": "eac990899546e8dd855d139ab8b32002a33899eb0fe337d01e0c890ec0f91cc2",
+   "n": 7,
+   "scheme": "B2"
+  }
+ },
+ "price": "0.034,0.009,0.46",
+ "provider": "Inferact vLLM",
+ "report_at": 2.0,
+ "retry_wait_s": 70.0,
+ "seed": 1,
+ "steps": [
+  {
+   "id": "a1",
+   "kind": "a1",
+   "prefix": "smoke2-a1"
+  },
+  {
+   "arms": [
+    "m_own",
+    "m_plc",
+    "m_rand",
+    "m_orac",
+    "m_gate",
+    "m_plc_gate",
+    "m_all",
+    "m_plc_all",
+    "m_task",
+    "m_gate70c2",
+    "m_plc_task",
+    "m_plc_own"
+   ],
+   "id": "smoke2-arms",
+   "kind": "arms",
+   "pop": "smoke2"
+  }
+ ]
+}
