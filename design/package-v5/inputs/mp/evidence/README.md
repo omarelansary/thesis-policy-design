@@ -1,0 +1,34 @@
+# Evidence auditor's notes for pilot P (copied 2026-12-16)
+
+**Record class: SUM (researcher-written summaries and working notes). Unverified until checked against EXT.** Nothing here is a finding (FND), a requirement or an authorization. Nothing in these files approves a design or a run.
+
+## Provenance
+- Written by the **evidence auditor session** (a separate Claude session working for the human), 2026-12-16, in that session's scratchpad `/tmp/claude-1000/s/917952554576/scratchpad/mp/`.
+- Copied byte for byte into this folder on 2026-12-16 by the build session (lead) at the human's request, relayed in the evidence auditor's message `MESSAGE-FOR-BUILD-SESSION-EVIDENCE-2026-12-16.md` (not copied; it is the instruction, not evidence). Every copy was compared with its source (`cmp`) after copying. `SHA256SUMS` lists every copied file (all of them except this README and the sums file itself; the `m3b/README.md` is a copied file).
+- No file was edited. Paths written inside the notes point into the auditor's scratchpad (and `REPO` = `/home/omar/Documents/thesis-policy-design`); they do not exist in this repository.
+- Existing byte copies in `../ref/` (m1-inventory.md, m3-design.md, m3b-feasibility-corrected.md, sim_b.py) stay as they are; the same three notes appear here again as part of the full set.
+
+## Status lines
+- `DECISION-BRIEF-2026-12-16.md` **v2 was checked by an independent auditor** (`DECISION-BRIEF-AUDIT.md`); the **12 corrections were applied**.
+- `P0-PROTOCOL-DRAFT-2026-12-16.md` is **SUPERSEDED**: the human chose OpenRouter instead of the university route, and the cache probe (`probe/PROBE-RESULTS.md`) already answered the cache question on that route. The file is kept unedited as a record only.
+- **Probe results** (`probe/`): one OpenRouter provider (Inferact vLLM), synthetic one-token requests, about $0.018 in total; **NOT the university route** and not DeepSeek's own API.
+- **Recurrence results** (`recur/RECURRENCE-RESULTS.md`): **gold calls only**; the gold answers were read, so **VehicleMemBench and MCP-Persona are not clean confirmatory sets**.
+
+## Contents (72 files, about 2.4 MB)
+| Path | What it is |
+|---|---|
+| `00-CHARTER-2026-12-16.md` | the evidence auditor's charter and rules |
+| `DECISION-BRIEF-2026-12-16.md`, `DECISION-BRIEF-AUDIT.md` | the decision brief for the human (v2) and its independent audit |
+| `BUILD-PLAN-P-2026-12-16.md` | the build plan for pilot P (same text as intake INT-T-152) |
+| `P0-PROTOCOL-DRAFT-2026-12-16.md` | superseded P0 protocol draft |
+| `m1-inventory.md`, `m2-recurrence.md`, `m3-design.md`, `m3b-feasibility-corrected.md`, `m4-power-population.md`, `m5-challenge.md`, `m6-synthesis-and-authority-draft.md` | the numbered working notes |
+| `lit/` | literature notes L1 to L5, evidence summary, benchmark comparison, first audit |
+| `probe/` | OpenRouter cache probe: results, scripts, `probe-run*.jsonl` and `.log` |
+| `recur/` | `RECURRENCE-RESULTS.md` and `code/` (the two recurrence scripts) |
+| `m1/`, `m3/`, `m4/` | outputs and scripts the notes cite: m1 store listing and model-size output; m3 simulator, report scripts and feasibility JSON; m4 power and population scripts. There is no `m2/` folder in the source. |
+| `m3b/`, `m5b/` | corrected simulator and tables (including `results_all.json`, 1.7 MB); brute-force and power checks |
+
+## Not copied (on purpose)
+- `recur/vmb/` and `recur/mp/`: downloaded public gold files (VehicleMemBench `qa_*.json`, MCP-Persona `en_release_data.json`); `RECURRENCE-RESULTS.md` names their source.
+- `m3/__pycache__/` (compiled files), any `.env`, key or secret file (none found; the copied files were also searched for key patterns).
+- The message file itself.

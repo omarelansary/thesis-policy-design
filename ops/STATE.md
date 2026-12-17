@@ -1,6 +1,6 @@
 # Workspace state (imported into every session; keep under 40 lines and under 6 KB)
 
-Earlier versions: `ops/STATE-ARCHIVE.md`. Nothing here authorizes; read `ops/AUTHORIZATIONS.md`.
+Earlier versions: `ops/STATE-ARCHIVE.md`. Nothing here authorizes; see `ops/AUTHORIZATIONS.md`.
 
 ## A. Research work (V5; `v5-audit`)
 - **V5 audit** (AUTH-020): conceptual package; start at `design/package-v5/00-README.md`. Working draft V5-R = DPR-0007, plus V5-R17 (provisional). Nothing is validated, approved or final. Benchmark register `17`.
@@ -10,7 +10,7 @@ Earlier versions: `ops/STATE-ARCHIVE.md`. Nothing here authorizes; read `ops/AUT
 - **Roadmap** (INT-T-115 to 121, AUTH-071 am. 4-10, WD-137 to WD-152; controlled designs `21-...-conditional-designs.md`; `v5-roadmap`): `20-research-roadmap.md` rev 3 + errata (sections 14, 15); review cycle CLOSED by the human (reopen single questions on new evidence). Accuracy preservation is an essential constraint (margin undecided). **Standing principles: `ops/RESEARCH-PRINCIPLES.md`.** Notes `inputs/synthesis/`; supervisors `inputs/supervisors/`; D6 mandate `inputs/d6/`; logging install `inputs/logging/`.
 - **Stage 0, A done** (AUTH-073, 074; WD-145 to 150; `inputs/e0e1a/STAGE-A-RESULTS-...`): text-appended definitions keep the cache, tool-array changes lose it (gpt-oss all); A1 already is the text layout. **Stage C CLOSED 2026-12-13** (AUTH-075 to 077; WD-151 to 157; `inputs/stagec/STAGE-C-CLOSURE-2026-12-13.md`, audited): DeepSeek whole-bill ratios tail-driven; never-capped tasks at r = 0.08: TA/A1 1.20, 1.23 (cheaper at equal prices), A1-S 0.85, 0.74, H 0.97, 0.85 (not resolved), K0 1.7, 2.0. Next: owner decisions, `STAGE-C-ASSESSMENT-FOR-ADAPTIVE-POLICY-2026-12-13.md` sections 6, 7.
 - **RQ programme** (AUTH-078 to 081, WD-158 to 162; `inputs/rq/`): pilots done (DeepSeek, gpt-oss, GLM-5.3-Flash); GLM included by rule; **FROZEN 22:10Z** (`inputs/rq/freeze/`, G = 139, seed 2750239028); **phase B RUNNING** (6 drivers, logs `inputs/rq/live/drive-heldout-*`); then frozen analysis, fresh-agent audit, initial answer, stop for review.
-- **Pilot P build** (AUTH-082, WD-163; build only): 1-3 tested (`inputs/mp/BUILD-LOG.md`); no primary gate (WD-164); live run: phase B done, a go, new AUTH.
+- **Pilot P build** (AUTH-082): 1-3 tested (`inputs/mp/BUILD-LOG.md`); no primary gate (WD-164); notes `inputs/mp/evidence/` (AUTH-083); live run: after phase B, a go, new AUTH.
 - **Lead's to-do list:** `ops/OPEN-TASKS.md` (not an authorization).
 
 ## B. Standing decisions of the human (details: `requirements/REGISTER.md` section H)
@@ -22,7 +22,7 @@ Earlier versions: `ops/STATE-ARCHIVE.md`. Nothing here authorizes; read `ops/AUT
 - The human's `.workspace/` stays untracked and is never pushed.
 
 ## C. Operating rules
-- Authorizations: `ops/AUTHORIZATIONS.md` holds AUTH-001..082 except AUTH-032 and AUTH-035 (side branches `v5-slides`, `v5-raw-records-backup`); AUTH-048 to AUTH-056 are reconstructed rows (WD-DS-107 to WD-DS-114).
+- Authorizations: `ops/AUTHORIZATIONS.md` holds AUTH-001..083 except AUTH-032 and AUTH-035 (side branches `v5-slides`, `v5-raw-records-backup`); AUTH-048 to AUTH-056 are reconstructed rows (WD-DS-107 to WD-DS-114).
 - Run allow-listed commands alone (WD-042/043). The guard allows only `git push [-u] origin v5-audit` and the same for the Linux branch; the human pushes anything else.
 - Agents: evidence-steward, design-proposer, design-challenger; protocol `ops/PROTOCOL.md`.
 - Research outputs go on a branch cut from `v5-audit` and reach it by merge, only when the human says so (WD-061).
@@ -30,7 +30,7 @@ Earlier versions: `ops/STATE-ARCHIVE.md`. Nothing here authorizes; read `ops/AUT
 ## D. Machines and branches (operations only)
 - **Branch `linux-from-v5-audit--portable-guard-and-short-state` carries only the Windows/Linux switch** (AUTH-021, AUTH-022: cross-platform guard and tests, verifier fix). **Rebased onto `v5-audit` (d25e36c) on 2026-11-27** (AUTH-066, WD-120). Not pushed. The human force-pushes it (origin's copy differs).
 - **The switch is not yet tested on Windows.** Before merging the Linux branch into `v5-audit`, run on Windows: `python tools/verify_workspace.py`, `python ops/tests/guard_cases.py`, `python ops/tests/finding_citation_cases.py` (WD-059).
-- **Linux notes:** `python` must exist (symlink to `python3`); about 225 WARN lines expected (origin extracts); AppWorld and run scripts in `~/r3-work`; API keys in `~/r3-work/.env` (the human empties it).
+- **Linux notes:** `python` must exist (symlink to `python3`); about 225 WARN expected; AppWorld and run scripts in `~/r3-work`; keys in `~/r3-work/.env` (the human empties it).
 
 ## Next action for any session
 Read this file, run `python tools/verify_workspace.py --quick` (on `v5-audit` expect the settings-file FAIL and 3 literature-summary FAILs; the Linux branch's verifier fix removes the last 3), check `ops/AUTHORIZATIONS.md`, and work only inside an AUTH.
