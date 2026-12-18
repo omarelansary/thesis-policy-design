@@ -225,9 +225,11 @@ def run(plan, models, only_arm=None, note_to=None):
                 if rc == 3 and plan["models"][mt].get("requeue_on_timeout") and not any(phase_dir(plan, mt).glob("STOP-*")) and last_stop_reason(plan, tag).startswith("two failed model calls"):
                     # lead change 2026-12-17 (operational, disclosed): a task's own timeout stop (5.2/5.3 rerun) puts the unit back at the end of the queue instead of halting the model;
                     # the other units keep running; missing cells (5.3) are still decided at the next pop; 429s, flags and errors still halt
-                    note(mt, f"requeued {u['tag']} after a timeout stop in {tag} (lead change 2026-12-17)")
+                    # 2026-12-18: back into the queue after about one round of units (position = processes), not at its end, so that
+                    # early scenarios are completed first and the frozen prefix rule is not cut short by a requeued early unit
                     with qlock:
-                        q.append(u)
+                        q.insert(min(len(q), n), u)
+                    note(mt, f"requeued {u['tag']} after a timeout stop in {tag} (lead change 2026-12-17; position {min(len(q) - 1, n)})")
                     continue
                 if rc != 0:
                     halts[mt] = f"{tag} exited {rc}"      # a stop (429, ceiling) or an error: the lead diagnoses; nothing restarts silently
