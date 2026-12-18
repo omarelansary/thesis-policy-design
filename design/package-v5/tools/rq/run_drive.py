@@ -222,7 +222,7 @@ def run(plan, models, only_arm=None, note_to=None):
                 note(mt, f"start {tag} arm {u['arm']} tasks {len(ids)}")
                 rc = subprocess.run(runner_cmd(plan, mt) + harness_args(plan, mt, u, tag, ids), capture_output=True, text=True).returncode
                 note(mt, f"end {tag} rc {rc}")
-                if rc == 3 and plan["models"][mt].get("requeue_on_timeout") and not any(phase_dir(plan, mt).glob("STOP-*")) and last_stop_reason(plan, tag).startswith("two failed model calls"):
+                if rc == 3 and plan["models"][mt].get("requeue_on_timeout") and not any(phase_dir(plan, mt).glob("STOP-*")) and last_stop_reason(plan, tag).startswith(tuple(plan["models"][mt].get("requeue_reasons") or ("two failed model calls",))):
                     # lead change 2026-12-17 (operational, disclosed): a task's own timeout stop (5.2/5.3 rerun) puts the unit back at the end of the queue instead of halting the model;
                     # the other units keep running; missing cells (5.3) are still decided at the next pop; 429s, flags and errors still halt
                     # 2026-12-18: back into the queue after about one round of units (position = processes), not at its end, so that
@@ -428,6 +428,17 @@ def selftest(tmp):
         if not halt:
             assert (tmp / f"runs9{k}/scds-c1-pol-p1-c2-r2").exists() and len(done_all(p9, "scds-c1-pol-p1-c2")) == 3
             assert len([d for d in os.listdir(tmp / f"runs9{k}") if "-r" not in d]) == 12
+    # INT-T-160: requeue_reasons narrows requeueing to true timeouts; a server-error stop then halts (the watchdog restarts after a pause)
+    os.environ["FAKE_FAIL_WHY"] = "two failed model calls in a row (InternalServerError, HTTP 503)"
+    p10 = dict(plan, runs_root=str(tmp / "runs10"), passes=1)
+    p10["models"] = {"dsflash": dict(models["dsflash"], requeue_on_timeout=True, requeue_reasons=["two failed model calls in a row (APITimeoutError"],
+                                      max_provider_attempts=3, count_stop_reasons=["two failed model calls in a row (APITimeoutError"])}
+    h = run(p10, ["dsflash"])
+    assert h.get("dsflash", "").endswith("exited 3"), h
+    assert provider_stops(p10, "scds-c1-pol-p1-c2", "s1_2", "dsflash") == 0
+    os.environ["FAKE_FAIL_WHY"] = "two failed model calls in a row (APITimeoutError, HTTP None)"
+    p11 = dict(p10, runs_root=str(tmp / "runs11"))
+    assert not run(p11, ["dsflash"]) and provider_stops(p11, "scds-c1-pol-p1-c2", "s1_2", "dsflash") == 1
     os.environ.pop("FAKE_FAIL_TAG"); os.environ.pop("FAKE_FAIL_WHY")
     # ceiling per model: attempts plus the next unit's estimate must fit
     plan3 = dict(plan, runs_root=str(tmp / "runs3"), passes=1)
