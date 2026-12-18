@@ -4,9 +4,10 @@ A live use needs the human's written go and a new AUTH row (the harness refuses 
 What it does, in the human's run order (2026-12-17):
   step a1                 A1 ONCE on all 147 train+dev tasks (shared by every population);
   steps primary-<pop>     the four primary arms (m_own, m_plc, m_rand, m_orac) on population <pop> (beta 8 first, then beta 0); a report is written at the end and the run CONTINUES;
-  steps opt1-<pop>        m_gate and m_plc_gate, beta 8 before beta 0;
-  steps optall-<pop>      m_all (every earlier tool of the user, no cap) and m_plc_all (its matched placebo), right after the m_gate pair, beta 8 before beta 0;
-  steps opt2-<pop>        m_task, m_gate70c2, m_plc_task, m_plc_own, beta 8 before beta 0 (m_plc_fam needs scheme A: not run).
+  steps optall-<pop>      m_all (every earlier tool of the user, no cap) and m_plc_all (its matched placebo), right after the primary arms, beta 8 before beta 0;
+  steps opt2-<pop>        m_task, m_gate70c2, m_plc_task, m_plc_own, beta 8 before beta 0 (m_plc_fam needs scheme A: not run);
+  steps optgate-<pop>     m_gate and m_plc_gate, LAST, beta 8 before beta 0 (AUTH-086, INT-T-162: in all 12 of 12 sessions of smoke 2 m_gate offered exactly the tools of m_own, theta 0.35 is "not a gate",
+                          so the pair mostly repeats the primary pair; the move was decided from the deterministic seed plan, before any outcome; the $35 cap may cut this last group).
   After every step the run folder is backed up to a second local folder (L3).
 Resumable everywhere: all progress is read from the run directories (mp_resume), not from a counter. A restart runs only the tasks that have no valid record; every attempt is a
 NEW run directory `<pop>-<arm>-w<wave>-<n>` (chunks of at most `chunk_tasks` tasks, so a kill loses at most one chunk); the analysis and the store builder merge the directories
@@ -47,7 +48,7 @@ LIVE_DIR = os.path.expanduser("~/r3-work/mp-pilot")
 VENV_PY = os.path.expanduser("~/r3-work/venv/bin/python")
 PRIMARY = ["m_own", "m_plc", "m_rand", "m_orac"]
 OPT_FIRST = ["m_gate", "m_plc_gate"]
-OPT_ALL = ["m_all", "m_plc_all"]          # INT-T-157 add-on: hand over every earlier tool, and its matched placebo; right after the m_gate pair
+OPT_ALL = ["m_all", "m_plc_all"]          # INT-T-157 add-on: hand over every earlier tool, and its matched placebo; right after the primary arms (AUTH-086)
 OPT_REST = ["m_task", "m_gate70c2", "m_plc_task", "m_plc_own"]          # m_plc_fam needs scheme A (home families): not run
 CONTROL_N = 20                      # F2 (CP4 audit): the fixed set of A1 control tasks
 CONTROL_SEED = 20261217             # drawn by a seeded random draw BEFORE the run, never from outcomes; the seed and the list are hashed into the plan; the human fixes it at pre-registration
@@ -80,10 +81,11 @@ def load(path):
 
 # ---------------------------------------------------------------- the plan
 def default_steps(pops, primary=PRIMARY, opt_first=OPT_FIRST, opt_rest=OPT_REST, opt_all=OPT_ALL, controls=True):
-    """The human's run order. `controls`: after each group (both populations done) a re-run of A1 on the fixed control tasks (F2): ctl1 after the primary arms, ctl2 after the
-    m_gate pair, ctl3 after m_all / m_plc_all, ctl4 after the rest (the end)."""
+    """The human's run order (revised 2026-12-18, AUTH-086): A1; primary; m_all + m_plc_all; m_task, m_gate70c2, m_plc_task, m_plc_own; m_gate + m_plc_gate LAST (`opt_first` is the
+    m_gate pair; the name is kept). `controls`: after each group (both populations done) a re-run of A1 on the fixed control tasks (F2): ctl1 after the primary arms, ctl2 after
+    m_all / m_plc_all, ctl3 after the rest, ctl4 after the m_gate pair (the end)."""
     steps = [{"id": "a1", "kind": "a1"}]
-    groups = [("primary", primary, True), ("opt1", opt_first, False), ("optall", opt_all, False), ("opt2", opt_rest, False)]
+    groups = [("primary", primary, True), ("optall", opt_all, False), ("opt2", opt_rest, False), ("optgate", opt_first, False)]
     for j, (gid, arms, report) in enumerate(groups, 1):
         steps += [{"id": f"{gid}-{p}", "kind": "arms", "pop": p, "arms": list(arms), **({"report": True} if report else {})} for p in pops]
         if controls:
@@ -147,7 +149,7 @@ def a1_prefix(plan):
 def smoke_steps(pop, arms=None):
     """Step 0 of the human's order: one user, every arm, with its own A1 (prefix smoke-a1)."""
     return [{"id": "a1", "kind": "a1", "prefix": "smoke-a1"},
-            {"id": "smoke-arms", "kind": "arms", "pop": pop, "arms": list(arms or (PRIMARY + OPT_FIRST + OPT_ALL + OPT_REST))}]
+            {"id": "smoke-arms", "kind": "arms", "pop": pop, "arms": list(arms or (PRIMARY + OPT_ALL + OPT_REST + OPT_FIRST))}]
 
 
 def plan_arms(plan, pop):

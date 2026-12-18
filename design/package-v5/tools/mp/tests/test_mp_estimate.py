@@ -51,10 +51,10 @@ class Estimate(unittest.TestCase):
 
     def test_the_full_plan(self):
         f = E.full_plan()
-        self.assertEqual([s["step"] for s in f["steps"]], ["a1", "primary-b8", "primary-b0", "ctl1", "opt1-b8", "opt1-b0", "ctl2", "optall-b8", "optall-b0", "ctl3", "opt2-b8", "opt2-b0", "ctl4"])
+        self.assertEqual([s["step"] for s in f["steps"]], ["a1", "primary-b8", "primary-b0", "ctl1", "optall-b8", "optall-b0", "ctl2", "opt2-b8", "opt2-b0", "ctl3", "optgate-b8", "optgate-b0", "ctl4"])
         runs = {s["step"]: s["task_runs"] for s in f["steps"]}
         self.assertEqual(runs["a1"], 147)                                         # A1 once on every train+dev task, shared
-        self.assertEqual((runs["primary-b8"], runs["opt1-b8"], runs["optall-b0"], runs["opt2-b0"]), (480, 240, 240, 480))
+        self.assertEqual((runs["primary-b8"], runs["optgate-b8"], runs["optall-b0"], runs["opt2-b0"]), (480, 240, 240, 480))
         self.assertEqual(runs["ctl1"], 20)
         self.assertEqual(f["total"]["task_runs"], 147 + 2 * (480 + 240 + 240 + 480) + 4 * 20)
         self.assertTrue(41000 < f["total"]["requests"] < 43500)                  # without the add-on arms: about 34,600 (auditor); with m_all and m_plc_all and four controls: about 42,100
@@ -76,8 +76,14 @@ class Estimate(unittest.TestCase):
         self.assertTrue(0.6 < extra < 0.8, extra)
         self.assertTrue(3.0 < (f["total"]["requests"] - nc["total"]["requests"]) * 11 / 3600 < 4.0)
         self.assertEqual([s["step"] for s in nc["steps"]].count("ctl1"), 0)
+        # AUTH-086: the estimate also states the plan at the rates measured in smoke 2 ($0.0107 and 81 s per task-run): about $33 and 2.9 days, under the $35 cap
+        m = f["total"]["at_measured_rates"]
+        self.assertAlmostEqual(m["cost"], 3107 * 0.0107, places=6)
+        self.assertTrue(33.0 < m["cost"] < 33.5, m["cost"])
+        self.assertTrue(2.8 < m["days_at_one_process"] < 3.0, m)
         t = E.fmt_full(f)
         self.assertIn("TOTAL", t)
+        self.assertIn("MEASURED RATES", t)
         self.assertIn("hard cap $35", t)
 
 

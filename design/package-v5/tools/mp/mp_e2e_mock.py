@@ -26,6 +26,7 @@ import mp_seed_rules as R  # noqa: E402
 import mp_store as ST  # noqa: E402
 import mp_tasks as MT  # noqa: E402
 import mp_tautology as TT  # noqa: E402
+import mp_livecheck as LC  # noqa: E402
 
 HARNESS = os.path.join(HERE, "v5_pilot_mp.py")
 FORBIDDEN_DIR = os.path.expanduser("~/r3-work/mp-pilot")
@@ -53,6 +54,7 @@ def main(argv=None):
     ap.add_argument("--seed", type=int, default=1)
     a = ap.parse_args(argv)
     scratch = os.path.abspath(a.scratch)
+    live_before = LC.snapshot()                  # AUTH-086 (audit S5): the run must leave the live folder as it was (it may exist: a finished smoke, a live run)
     if os.path.commonpath([scratch, FORBIDDEN_DIR]) == FORBIDDEN_DIR:
         raise SystemExit("the end-to-end mock run must not write into the live run folder")
     if os.path.exists(scratch) and os.listdir(scratch):
@@ -133,8 +135,8 @@ def main(argv=None):
     out["genlookup_fake"] = gl
 
     # 8. nothing outside the scratch folder
-    out["live_folder_exists"] = os.path.exists(FORBIDDEN_DIR)
-    assert not out["live_folder_exists"], "~/r3-work/mp-pilot exists"
+    out["live_folder_unchanged"] = LC.snapshot() == live_before
+    assert out["live_folder_unchanged"], "the live run folder changed during the mock run: " + "; ".join(LC.changes(live_before, LC.snapshot()))
     out["harness_runs"] = len(log)
     dump(os.path.join(scratch, "e2e-summary.json"), out)
     print(out["tautology_text"])

@@ -84,6 +84,9 @@ def fmt(out):
     return "\n".join(L)
 
 
+# MEASURED rates of smoke 2 (17 Dec 2026, 2 users, 158 task-runs, Inferact vLLM; AUTH-085, inputs/mp/smoke2/SMOKE2-RESULTS-2026-12-17.md): ledger $1.6925 / 158 task-runs, 213 harness minutes / 158,
+# 27.2 requests per task-run (the DeepSeek study's 13.6 is what the model above uses). Smoke 1 gave $0.0081 and 77 s per task-run (1 user); the auditor's figure for the full plan is $0.0107.
+MEASURED = {"source": "smoke 2, 2026-12-17", "cost_per_task_run": 0.0107, "seconds_per_task_run": 81.0, "requests_per_task_run": 27.2, "task_runs": 158}
 DEFAULT_ALL_BLOCK_TOKENS = 2500.0     # used only when no block report is given: mean tokens of an m_all / m_plc_all block (the report of mp_blocks.py replaces it)
 
 
@@ -104,8 +107,8 @@ def full_plan(U=20, n=7, a1_tasks=147, populations=2, primary=4, opt1=2, opt2=4,
         return float(((blocks or {}).get(f"b{b}", {}).get(arm) or {}).get("tokens_mean_est", DEFAULT_ALL_BLOCK_TOKENS))
     # (step, task-runs, extra prompt tokens per request: one number, or per-arm numbers for the many-tool arms)
     ctl = lambda j: [(f"ctl{j}", control_n, None)] if j <= controls else []      # noqa: E731  F2 (CP4 audit): A1 again on the fixed control tasks after each group
-    plan = [("a1", a1_tasks, None)] + [(f"primary-b{b}", primary * seeded_each, extra_prompt) for b in pops] + ctl(1) + [(f"opt1-b{b}", opt1 * seeded_each, extra_prompt) for b in pops] + ctl(2) \
-        + [(f"optall-b{b}", 2 * seeded_each, [all_tokens(b, "m_all"), all_tokens(b, "m_plc_all")]) for b in pops] + ctl(3) + [(f"opt2-b{b}", opt2 * seeded_each, extra_prompt) for b in pops] + ctl(4)
+    plan = [("a1", a1_tasks, None)] + [(f"primary-b{b}", primary * seeded_each, extra_prompt) for b in pops] + ctl(1) + [(f"optall-b{b}", 2 * seeded_each, [all_tokens(b, "m_all"), all_tokens(b, "m_plc_all")]) for b in pops] + ctl(2) \
+        + [(f"opt2-b{b}", opt2 * seeded_each, extra_prompt) for b in pops] + ctl(3) + [(f"optgate-b{b}", opt1 * seeded_each, extra_prompt) for b in pops] + ctl(4)       # AUTH-086: the m_gate pair is LAST
     steps, tot = [], {"task_runs": 0, "requests": 0.0, "cost": {}}
     for sid, runs, seeded in plan:
         row = {"step": sid, "task_runs": runs, "requests": runs * mean["requests"], "hours_at_one_process": runs * mean["requests"] * seconds / 3600, "cost": {}}
@@ -123,6 +126,9 @@ def full_plan(U=20, n=7, a1_tasks=147, populations=2, primary=4, opt1=2, opt2=4,
         tot["task_runs"] += runs
         tot["requests"] += row["requests"]
         steps.append(row)
+    tot["at_measured_rates"] = {"source": MEASURED["source"], "cost": tot["task_runs"] * MEASURED["cost_per_task_run"], "hours_at_one_process": tot["task_runs"] * MEASURED["seconds_per_task_run"] / 3600,
+                                "days_at_one_process": tot["task_runs"] * MEASURED["seconds_per_task_run"] / 86400, "requests": tot["task_runs"] * MEASURED["requests_per_task_run"],
+                                "cost_per_task_run": MEASURED["cost_per_task_run"], "seconds_per_task_run": MEASURED["seconds_per_task_run"]}
     tot["days_at_one_process"] = {f"{100 * th:.1f}% of requests throttled, {wait_s:g} s each": (tot["requests"] * (seconds + th * wait_s)) / 86400 for th in throttle}
     return {"steps": steps, "total": tot, "assumptions": {"seconds_per_request": seconds, "extra_prompt_per_request_in_seeded_arms": extra_prompt, "requests_per_task": mean["requests"],
             "a1_tasks": a1_tasks, "U": U, "n": n, "populations": populations, "controls": {"runs": controls, "tasks_each": control_n},
@@ -143,6 +149,8 @@ def fmt_full(o):
         t = o["total"]["cost"][n]
         L.append(f"  {n}: ${t['lighter pass']:.2f} (lighter pass) to ${t['heavier pass']:.2f} (heavier pass), mean ${t['mean']:.2f}")
     L.append("  days at one process (" + f"{a['seconds_per_request']:g} s per request): " + "; ".join(f"{k}: {v:.1f} d" for k, v in o["total"]["days_at_one_process"].items()))
+    m = o["total"]["at_measured_rates"]
+    L.append(f"  AT THE MEASURED RATES of {m['source']} (${m['cost_per_task_run']:g} and {m['seconds_per_task_run']:g} s per task-run): ${m['cost']:.2f}, {m['hours_at_one_process']:.0f} h = {m['days_at_one_process']:.1f} days at one process, about {m['requests']:.0f} requests; hard cap ${HARD:g}")
     L.append(f"  A1 drift controls: {a['controls']['runs']} re-runs of {a['controls']['tasks_each']} fixed tasks (ctl1 to ctl4), included above")
     L.append("  m_all / m_plc_all blocks (tokens per request, mean): " + "; ".join(f"{p} {v['m_all']:.0f} / {v['m_plc_all']:.0f}" for p, v in a["all_block_tokens"].items()) + f" [{a['all_block_source']}]")
     L.append("  not included: " + a["not_included"])

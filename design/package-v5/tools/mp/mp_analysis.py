@@ -126,6 +126,9 @@ def load_run(d, r=R_DEFAULT, o=O_DEFAULT):
         # F3 (CP4 audit): did a retry wait (70 to 600 s) happen inside this task? From the per-request field `waits_before` of the harness; for logs without it,
         # from a transient error row that was followed by a good request
         waited = bool(waited_rows) if has_field else bool(transient_errs and ok)
+        # T4 (smoke 2 audit, AUTH-086): a task that a provider HTTP 400 ended (the last request of the task was refused with 400, or the harness recorded `refused_400`). Such a task is a valid
+        # record in mp_resume (an exception-free end with an evaluation, scored as it ended); the analysis lists it and gives every ratio with and without it, as for retry waits.
+        ended_400 = rec.get("terminated") == "refused_400" or bool(cs and cs[-1].get("status") != "ok" and cs[-1].get("http") == 400)
         bills = {k_: v_ for k_, v_ in variants(cs, o).items()}
         if f"cold@{r:g}" not in bills:                        # a primary r outside the sweep
             bills[f"cold@{r:g}"], bills[f"raw@{r:g}"] = bill_ft(cs, r, o, True), bill_ft(cs, r, o, False)
@@ -137,7 +140,7 @@ def load_run(d, r=R_DEFAULT, o=O_DEFAULT):
                   "n_seeds": rec.get("n_seeds", 0), "seeds_called": len(rec.get("seeds_called") or []), "seeds_needed": rec.get("seeds_needed", 0),
                   "has_eval": isinstance(e, dict), "used_beyond_seeds": len(rec.get("used_beyond_seeds") or []),
                   "found_beyond_seeds": len(rec.get("found_beyond_seeds") or []), "distinct_noncore_used": rec.get("distinct_noncore_used"),
-                  "waited": waited, "waited_s": sum(c.get("waited_s") or 0.0 for c in ok), "n429": sum(1 for c in errs if c.get("http") == 429), "attempts": len(cs)}
+                  "ended_400": ended_400, "waited": waited, "waited_s": sum(c.get("waited_s") or 0.0 for c in ok), "n429": sum(1 for c in errs if c.get("http") == 429), "attempts": len(cs)}
     return out, stats.get("meta") or {}, unplaceable
 
 
@@ -295,7 +298,16 @@ def contrast(manifest, arms, x_name, y_name, B=4000, seed=0, primary=f"cold@{R_D
         ivk, _nk = _cluster_boot(keep, "user", max(200, B // 4), random.Random(f"pilotP-analysis|{seed}|{x_name}/{y_name}|nowait"))
         ivk = ivk.get("ratio_of_totals")
         without["lo"], without["hi"] = (ivk["lo"], ivk["hi"]) if ivk else (None, None)
-    res = {"contrast": f"{x_name}/{y_name}", "primary_bill": primary, "seed_counts": seed_counts, "without_waited": without, "bill_variants": sweep, "pairs": len(rows), "users": len(users), "scenarios": len(scen), "sessions_per_user": S, **missing,
+    # T4: tasks a provider 400 ended, and the ratio of totals without the pairs in which either side ended so (sensitivity, secondary; the primary ratio keeps them)
+    keep4 = [r for r in rows if not (r["x"]["ended_400"] or r["y"]["ended_400"])]
+    without400 = {"pairs_excluded": len(rows) - len(keep4), "tasks_ended_400_arm": sum(1 for r in rows if r["x"]["ended_400"]), "tasks_ended_400_base": sum(1 for r in rows if r["y"]["ended_400"]),
+                  "pairs": len(keep4), "ratio_of_totals": None, "lo": None, "hi": None}
+    if keep4 and len(keep4) < len(rows):
+        without400["ratio_of_totals"] = _est(_stats(keep4))["ratio_of_totals"]
+        iv4, _n4 = _cluster_boot(keep4, "user", max(200, B // 4), random.Random(f"pilotP-analysis|{seed}|{x_name}/{y_name}|no400"))
+        iv4 = iv4.get("ratio_of_totals")
+        without400["lo"], without400["hi"] = (iv4["lo"], iv4["hi"]) if iv4 else (None, None)
+    res = {"contrast": f"{x_name}/{y_name}", "primary_bill": primary, "seed_counts": seed_counts, "without_waited": without, "without_provider_400": without400, "bill_variants": sweep, "pairs": len(rows), "users": len(users), "scenarios": len(scen), "sessions_per_user": S, **missing,
            "point": point, "interval_users": by_user, "interval_scenarios": by_scen,
            "reading_users": {k: _reading(v) for k, v in by_user.items() if k != "success_diff"},
            "leave_one_scenario_out": {"min": min(loo), "max": max(loo)} if loo else None,
@@ -360,7 +372,7 @@ def control_report(a1_recs, controls, r=R_DEFAULT, o=O_DEFAULT, B=4000, seed=0, 
 MATCHED_PAIRS = (("m_own", "m_plc"), ("m_own", "m_plc_own"), ("m_gate", "m_plc_gate"), ("m_all", "m_plc_all"), ("m_task", "m_plc_task"))
 
 
-def analyse(manifest, arm_dirs, contrasts=None, r=R_DEFAULT, o=O_DEFAULT, B=4000, seed=0, base="a1", allow_mock=False, controls=None):
+def analyse(manifest, arm_dirs, contrasts=None, r=R_DEFAULT, o=O_DEFAULT, B=4000, seed=0, base="a1", allow_mock=False, controls=None, seed_plan=None, store=None):
     """arm_dirs = {arm: [run dirs]}. Default contrasts: every arm against `base`, and every pair of MATCHED_PAIRS whose two arms exist (m_own/m_plc is the plan's primary pair).
     `controls` (F2, CP4 audit): [{"id": "ctl1", "after_step": ..., "covers": [arms that ran before it], "dirs": [run dirs], "tasks": [the fixed control tasks]}]: A1 re-runs on the
     same fixed tasks; each is compared with the original A1 on those tasks. They are NEVER the baseline of a contrast. Estimation only: nothing is corrected or thresholded."""
@@ -371,7 +383,8 @@ def analyse(manifest, arm_dirs, contrasts=None, r=R_DEFAULT, o=O_DEFAULT, B=4000
         full = load_arm_full(dirs, a, r, o, allow_mock)
         arms[a] = full["records"]
         detail[a] = {"valid_records": len(full["records"]), "run_directories": len(RS.ordered_dirs(dirs)), "valid_records_not_used": full["unused"],
-                     "tasks_with_unplaceable_seeds": full["unplaceable"], "tasks_with_a_retry_wait": sum(1 for v in full["records"].values() if v["waited"])}
+                     "tasks_with_unplaceable_seeds": full["unplaceable"], "tasks_with_a_retry_wait": sum(1 for v in full["records"].values() if v["waited"]),
+                     "tasks_ended_by_provider_400": sorted(t for t, v in full["records"].items() if v["ended_400"])}
     if contrasts is None:
         contrasts = [(a, base) for a in sorted(arms) if a != base]
         contrasts += [(x, y) for x, y in MATCHED_PAIRS if x in arms and y in arms]
@@ -380,8 +393,32 @@ def analyse(manifest, arm_dirs, contrasts=None, r=R_DEFAULT, o=O_DEFAULT, B=4000
            "bootstrap": {"B": B, "seed": seed, "unit": "percentile, 95%"}, "arms": {a: len(v) for a, v in sorted(arms.items())}, "arms_detail": detail,
            "contrasts": [contrast(manifest, arms, x, y, B, seed, f"cold@{r:g}") for x, y in contrasts],
            "base": base, "controls": control_report(arms.get(base, {}), controls or [], r, o, B, seed, allow_mock),
+           "own_tool_overlap": own_tool_overlap(seed_plan, store) if (seed_plan and store) else None,
            "reading_rules": "estimates with intervals and the smallest resolvable effect; no pass/fail rule and no accuracy margin are applied; the pilot is labelled mechanism-level (E9)"}
     return out
+
+
+def own_tool_overlap(seed_plan, store):
+    """T2 (smoke 2 audit, AUTH-086), DESCRIPTIVE: per arm of the seed plan, how many of the seeds offered are tools the user also used in an EARLIER included session of the user's own
+    store (the placebo `plc_pool` is the most popular tools of OTHER users, so it can offer a tool the user also uses; it is not changed, see the pre-registration). For m_own it is 1 by
+    construction. {arm: {"seeds": n, "own_earlier": k, "share": k/n or None, "sessions": n, "sessions_with_any_own": n}}. Offline, no outcome is read."""
+    users = store["users"]
+    out = {}
+    for sess in seed_plan["sessions"]:
+        own = set()
+        for e in users[sess["user"]]:
+            if e.get("included") and e["k"] < sess["k"]:
+                own |= set(e.get("tools") or [])
+        for arm, offers in sess["offers"].items():
+            o = out.setdefault(arm, {"seeds": 0, "own_earlier": 0, "sessions": 0, "sessions_with_any_own": 0})
+            k = sum(1 for t in offers if t in own)
+            o["seeds"] += len(offers)
+            o["own_earlier"] += k
+            o["sessions"] += 1
+            o["sessions_with_any_own"] += 1 if k else 0
+    for o in out.values():
+        o["share"] = (o["own_earlier"] / o["seeds"]) if o["seeds"] else None
+    return {a: out[a] for a in sorted(out)}
 
 
 def fmt(p, digits=3):
@@ -392,10 +429,15 @@ def format_report(rep):
     lines = ([f"PIPELINE TEST ONLY: mock run directories; the numbers mean nothing"] if rep.get("pipeline_test_only") else []) + \
             [f"Pilot P analysis (estimation only); primary bill: {rep['bill']['primary']}, o={rep['bill']['o']}; sweep r {rep['bill']['sweep_r']}; arms {rep['arms']}"]
     for a_, dd in sorted(rep.get("arms_detail", {}).items()):
-        lines.append(f"arm {a_}: {dd['valid_records']} valid records; tasks with a retry wait {dd['tasks_with_a_retry_wait']}")
+        lines.append(f"arm {a_}: {dd['valid_records']} valid records; tasks with a retry wait {dd['tasks_with_a_retry_wait']}; tasks ended by a provider 400 {len(dd['tasks_ended_by_provider_400'])}"
+                     + (f" {dd['tasks_ended_by_provider_400']}" if dd["tasks_ended_by_provider_400"] else ""))
         if dd["valid_records_not_used"] or dd["tasks_with_unplaceable_seeds"]:
             lines.append(f"arm {a_}: {len(dd['valid_records_not_used'])} tasks had several valid records (the first complete one counts, mp_resume); "
                          f"{len(dd['tasks_with_unplaceable_seeds'])} tasks not run because seeds could not be placed (counted missing): {sorted(dd['tasks_with_unplaceable_seeds'])[:5]}")
+    ov = rep.get("own_tool_overlap")
+    if ov:
+        lines.append("share of the seeds offered that are tools the user also used in an earlier session (descriptive; the pool placebo is the most popular tools of other users and is not changed): "
+                     + "; ".join(f"{a} {v['own_earlier']}/{v['seeds']}" + (f" = {v['share']:.2f}" if v["share"] is not None else "") for a, v in ov.items() if a.startswith("m_plc")))
     for c in rep["contrasts"]:
         pt, iu, isc = c["point"], c["interval_users"], c["interval_scenarios"]
         ru, rs = iu.get("ratio_of_totals"), isc.get("ratio_of_totals")
@@ -419,6 +461,10 @@ def format_report(rep):
         sc = c.get("seed_counts")
         if sc:
             lines.append(f"  realised seeds per session (arm / base): {fmt(sc['arm_mean'], 2)} / {fmt(sc['base_mean'], 2)}; sessions where the arm has fewer / more seeds than the base: {sc['sessions_arm_shorter']} / {sc['sessions_arm_longer']}")
+        w4 = c.get("without_provider_400")
+        if w4:
+            lines.append(f"  tasks ended by a provider 400 (arm / base): {w4['tasks_ended_400_arm']} / {w4['tasks_ended_400_base']}; bill ratio of totals without those {w4['pairs_excluded']} pairs "
+                         + (f"{fmt(w4['ratio_of_totals'])} ({fmt(w4['lo'])} to {fmt(w4['hi'])}; {w4['pairs']} pairs; sensitivity, secondary; the ratio above keeps them)" if w4["pairs_excluded"] else "(none excluded: the ratio above is the ratio without them)"))
         ww = c.get("without_waited")
         if ww:
             lines.append(f"  tasks with a retry wait (arm / base): {ww['tasks_with_wait_arm']} / {ww['tasks_with_wait_base']}; bill ratio of totals without those {ww['pairs_excluded']} pairs "
@@ -454,6 +500,8 @@ if __name__ == "__main__":
     ap.add_argument("--arm", action="append", required=True, help="ARM=DIR[,DIR...] (repeat); the base arm is a1")
     ap.add_argument("--contrast", action="append", default=None, help="X/Y (repeat); default: every arm against a1 and m_own/m_plc")
     ap.add_argument("--controls-json", default=None, help="F2: the A1 drift controls (mp_driver.py controls --out): [{id, after_step, covers, dirs, tasks}]")
+    ap.add_argument("--seed-plan", default=None, help="T2: the population's seed plan (work/pop-<p>/seed-plan.json); with --store it adds the own-tool overlap line of every arm")
+    ap.add_argument("--store", default=None, help="T2: the population's store (work/pop-<p>/store.json)")
     ap.add_argument("--allow-mock-pipeline-test", action="store_true", help="accept mock run directories (end-to-end pipeline test only; the report is marked)")
     ap.add_argument("--r", type=float, default=R_DEFAULT)
     ap.add_argument("--o", type=float, default=O_DEFAULT)
@@ -469,7 +517,8 @@ if __name__ == "__main__":
         arm_dirs[name] = dirs.split(",")
     cons = [tuple(c.split("/")) for c in a.contrast] if a.contrast else None
     ctl = json.load(open(a.controls_json)) if a.controls_json else None
-    rep = analyse(man, arm_dirs, cons, a.r, a.o, a.B, a.seed, allow_mock=a.allow_mock_pipeline_test, controls=ctl)
+    rep = analyse(man, arm_dirs, cons, a.r, a.o, a.B, a.seed, allow_mock=a.allow_mock_pipeline_test, controls=ctl,
+                  seed_plan=json.load(open(a.seed_plan)) if a.seed_plan and a.store else None, store=json.load(open(a.store)) if a.seed_plan and a.store else None)
     with open(a.out, "w") as f:
         json.dump(rep, f, indent=1, sort_keys=True)
         f.write("\n")

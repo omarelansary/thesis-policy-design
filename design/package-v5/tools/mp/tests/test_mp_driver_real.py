@@ -12,6 +12,7 @@ sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 MP = os.path.dirname(HERE)
 sys.path.insert(0, MP)
+import mp_livecheck as LC  # noqa: E402
 import mp_analysis as AN  # noqa: E402
 import mp_assign as AS  # noqa: E402
 import mp_data as D  # noqa: E402
@@ -25,6 +26,7 @@ AW_ROOT = os.path.expanduser("~/r3-work/aw-root")
 @unittest.skipUnless(os.path.exists(VENV_PY) and os.path.isdir(AW_ROOT), "the AppWorld install of ~/r3-work is absent")
 class RealHarnessUnderTheDriver(unittest.TestCase):
     def test_stop_in_the_middle_restart_and_the_final_set_is_complete_and_unduplicated(self):
+        live_before = LC.snapshot()
         tmp = tempfile.mkdtemp()
         state = os.path.join(tmp, "state")
         tasks = D.load_tasks(AW_ROOT)
@@ -68,7 +70,7 @@ class RealHarnessUnderTheDriver(unittest.TestCase):
             with open(os.path.join(d, "trace", "calls.jsonl")) as f:
                 shas |= {json.loads(l)["tools_sha"] for l in f if l.strip()}
         self.assertEqual(len(shas), 1)
-        self.assertFalse(os.path.exists(os.path.expanduser("~/r3-work/mp-pilot")))
+        self.assertEqual(LC.changes(live_before, LC.snapshot()), [])      # AUTH-086 (audit S5)
         print(f"\nreal harness under the driver: {len(att)} harness runs, peak RSS per process {sorted(set(rss))} MB", file=sys.stderr)
 
 

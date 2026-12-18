@@ -14,6 +14,7 @@ sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 MP = os.path.dirname(HERE)
 sys.path.insert(0, MP)
+import mp_livecheck as LC  # noqa: E402
 import make_harness as MH  # noqa: E402
 import mp_assign as A  # noqa: E402
 import mp_data as D  # noqa: E402
@@ -411,9 +412,10 @@ class MockRunTests(unittest.TestCase):
         self.assertTrue(rj(os.path.join(self.runs, "dry-own", "run-meta.json"))["dry_run"])
 
     def test_mock_run_sends_nothing_and_leaves_no_trace_outside_its_folders(self):
+        live_before = LC.snapshot()                                           # AUTH-086 (audit S5): the live folder may exist; the mock run must leave it unchanged
         self.go("mock-a1", "a1")
         self.go("mock-own", "m_own")
-        self.assertFalse(os.path.exists(os.path.expanduser("~/r3-work/mp-pilot")))
+        self.assertEqual(LC.changes(live_before, LC.snapshot()), [])
         for name in ("mock-a1", "mock-own"):
             self.assertTrue(rj(os.path.join(self.runs, name, "run-meta.json"))["mock"])
         led = os.path.join(self.tmp, "ledger-mock.jsonl")

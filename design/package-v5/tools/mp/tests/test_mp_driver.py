@@ -93,7 +93,7 @@ class DriverBase(unittest.TestCase):
 class FullRun(DriverBase):
     def test_the_run_order_shared_a1_backup_and_reports(self):
         plan = self.plan()
-        self.assertEqual([s["id"] for s in plan["steps"]], ["a1", "primary-b8", "primary-b0", "ctl1", "opt1-b8", "opt1-b0", "ctl2", "optall-b8", "optall-b0", "ctl3", "opt2-b8", "opt2-b0", "ctl4"])    # beta 8 before beta 0; optional after the primaries
+        self.assertEqual([s["id"] for s in plan["steps"]], ["a1", "primary-b8", "primary-b0", "ctl1", "optall-b8", "optall-b0", "ctl2", "opt2-b8", "opt2-b0", "ctl3", "optgate-b8", "optgate-b0", "ctl4"])    # beta 8 before beta 0; optional after the primaries
         self.assertEqual(self.go(plan), 0, self.logs[-3:])
         st = DR.read_state(DR.Paths(self.state, True))
         self.assertTrue(all(v["status"] == "done" for v in st["steps"].values()))
@@ -117,11 +117,15 @@ class FullRun(DriverBase):
         all_b0 = [i for i, (p, a) in enumerate(firsts) if p == "b0" and a in ("m_all", "m_plc_all")]
         rest_b8 = [i for i, (p, a) in enumerate(firsts) if p == "b8" and a in DR.OPT_REST]
         self.assertLess(max(primaries_b8), min(primaries_b0))
-        self.assertLess(max(primaries_b0), min(gates_b8))
-        self.assertLess(max(gates_b8), min(gates_b0))               # the m_gate pair, beta 8 before beta 0 ...
-        self.assertLess(max(gates_b0), min(all_b8))                 # ... then m_all and its placebo right after the pair (INT-T-157 add-on) ...
+        # AUTH-086 (INT-T-162): m_all + m_plc_all right after the primary arms, then the rest, the m_gate pair LAST; beta 8 before beta 0 inside every group
+        rest_b0 = [i for i, (p, a) in enumerate(firsts) if p == "b0" and a in DR.OPT_REST]
+        self.assertLess(max(primaries_b0), min(all_b8))
         self.assertLess(max(all_b8), min(all_b0))
-        self.assertLess(max(all_b0), min(rest_b8))                  # ... then the rest
+        self.assertLess(max(all_b0), min(rest_b8))
+        self.assertLess(max(rest_b8), min(rest_b0))
+        self.assertLess(max(rest_b0), min(gates_b8))
+        self.assertLess(max(gates_b8), min(gates_b0))               # the m_gate pair is the last group
+        self.assertEqual(max(gates_b0), max(i for i, (p, a) in enumerate(firsts) if p in ("b8", "b0")))        # no seeded arm runs after the m_gate pair (only ctl4 does)
         # F2: the four A1 drift controls run after each group (both populations done), on the same fixed tasks, in their own run directories; they are never the baseline
         tags_all = [x["tag"] for x in st["attempts"]]
         pos = {c: [i for i, t in enumerate(tags_all) if t.startswith(c + "-")] for c in ("ctl1", "ctl2", "ctl3", "ctl4")}
@@ -129,12 +133,12 @@ class FullRun(DriverBase):
         last = lambda pre: max(i for i, t in enumerate(tags_all) if t.startswith(pre))       # noqa: E731
         first = lambda pre: min(i for i, t in enumerate(tags_all) if t.startswith(pre))      # noqa: E731
         self.assertGreater(min(pos["ctl1"]), last("b0-m_orac"))                                # ctl1 after the primary arms of both populations
-        self.assertLess(max(pos["ctl1"]), first("b8-m_gate"))
-        self.assertGreater(min(pos["ctl2"]), last("b0-m_plc_gate"))
-        self.assertLess(max(pos["ctl2"]), first("b8-m_all"))
-        self.assertGreater(min(pos["ctl3"]), last("b0-m_plc_all"))
-        self.assertLess(max(pos["ctl3"]), first("b8-m_task"))
-        self.assertGreater(min(pos["ctl4"]), last("b0-m_plc_own"))
+        self.assertLess(max(pos["ctl1"]), first("b8-m_all"))
+        self.assertGreater(min(pos["ctl2"]), last("b0-m_plc_all"))
+        self.assertLess(max(pos["ctl2"]), first("b8-m_task"))
+        self.assertGreater(min(pos["ctl3"]), last("b0-m_plc_own"))
+        self.assertLess(max(pos["ctl3"]), first("b8-m_gate-"))        # "-": not m_gate70c2
+        self.assertGreater(min(pos["ctl4"]), last("b0-m_plc_gate"))
         for j in (1, 2, 3, 4):
             self.assertEqual(sorted(RS.settle(DR.Paths(self.state, True).run_dirs(f"ctl{j}-"))["valid"]), plan["control"]["tasks"])   # exactly the fixed tasks, every time
             self.assertEqual({x["arm"] for x in st["attempts"] if x["tag"].startswith(f"ctl{j}-")}, {"a1"})
@@ -448,7 +452,7 @@ class ControlSet(DriverBase):
         self.assertNotEqual(p1["plan_sha256"], p2["plan_sha256"])                              # the seed and the list are part of the plan hash
         self.assertEqual(p1["plan_sha256"], self.plan()["plan_sha256"])                        # deterministic
         self.assertEqual([s["id"] for s in p1["steps"] if s["kind"] == "control"], ["ctl1", "ctl2", "ctl3", "ctl4"])
-        self.assertEqual(self.plan(control_n=0)["steps"][-1]["id"], "opt2-b0")                 # no controls: the plan has none
+        self.assertEqual(self.plan(control_n=0)["steps"][-1]["id"], "optgate-b0")                 # no controls: the plan has none
 
     def test_the_draw_does_not_read_outcomes(self):
         import inspect
@@ -462,7 +466,8 @@ class ControlSet(DriverBase):
         ctl = DR.controls_for_analysis(plan, DR.Paths(self.state, True))
         self.assertEqual([c["id"] for c in ctl], ["ctl1", "ctl2", "ctl3", "ctl4"])
         self.assertEqual(ctl[0]["covers"], sorted(DR.PRIMARY))
-        self.assertEqual(ctl[1]["covers"], sorted(DR.PRIMARY + DR.OPT_FIRST))
+        self.assertEqual(ctl[1]["covers"], sorted(DR.PRIMARY + DR.OPT_ALL))
+        self.assertEqual(ctl[2]["covers"], sorted(DR.PRIMARY + DR.OPT_ALL + DR.OPT_REST))
         self.assertEqual(ctl[3]["covers"], sorted(DR.PRIMARY + DR.OPT_FIRST + DR.OPT_ALL + DR.OPT_REST))
         for c in ctl:
             self.assertTrue(c["dirs"] and all(os.path.basename(d).startswith(c["id"] + "-") for d in c["dirs"]))
