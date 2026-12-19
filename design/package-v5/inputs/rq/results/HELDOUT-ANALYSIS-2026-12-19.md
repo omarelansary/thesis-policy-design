@@ -1,6 +1,6 @@
 ---
 type: "results-analysis"
-status: "draft for the human and supervisor; independent audit applied (inputs/rq/ws6/audit/AUDIT.md: 6 must-fix and 12 should-fix findings, all addressed); sections 13 and 14 added afterwards, not audited; post hoc analysis of the pre-registered held-out runs; nothing here is approved or final"
+status: "draft for the human and supervisor; independent audit applied (inputs/rq/ws6/audit/AUDIT.md: 6 must-fix and 12 should-fix findings, all addressed); sections 13 to 15 added afterwards, not audited (15.4 interim); post hoc analysis of the pre-registered held-out runs; nothing here is approved or final"
 author: "lead (synthesis of six WS6 analyses, with the lead's own checks)"
 date: "2026-12-19"
 frozen_headline: "HELDOUT-RESULTS-2026-12-18.md (pre-declared estimates; unchanged, corrected where section 8 says so)"
@@ -365,6 +365,72 @@ For comparison, H/A1 is 0.947 and H without its predictor cost is 0.885. A diffe
 - What the arithmetic cannot know: whether a predictor without reasoning, or a smaller predictor, keeps the seed recall (about 0.8). If recall holds, the projection applies. If it drops, behaviour moves toward A1.
 - Recall can be measured with predictor calls alone on train/dev tasks, where the true required tools are known, without agent runs.
 
+## 15. Follow-up runs of 19 December (WS7; AUTH-082): cheaper predictor, static list, same-day controls
+Added 2026-12-19, **not audited**. DeepSeek is final. **GLM is interim:** its same-day default control is still running.
+- **Sources:** `inputs/rq/ws7/README.md`, `results.json` (from `tools/rq/ws7_analyze.py`) and `screen/score.json`.
+- **Method:** contrasts are paired on tasks, with a scenario bootstrap (B = 2000, seed 20261213), bill at r = 0.08 and w = 4. Tasks without an evaluation record were graded offline (`ws7/rescore.json`).
+- **Status:** these are post hoc follow-ups on held-out tasks that were already analysed; none of it is confirmatory.
+
+### 15.1 Predictor recall screen (train and dev tasks, true required tools; predictor calls only)
+| Predictor | Recall | Tasks fully covered | Bill units per call |
+|---|---|---|---|
+| DeepSeek with reasoning (as in phase B) | 0.949 | 83% | 4,081 |
+| DeepSeek, reasoning off (`chat_template_kwargs: {"thinking": false}`) | 0.902 | 67% | 1,040 |
+| gemma-4-26B-A4B-it | 0.822 | 47% | 1,399 |
+
+[O] 144 tasks per candidate. [I] Reasoning off is the better cheap candidate on both recall and cost, so it was run on held-out tasks.
+
+### 15.2 The same configuration is not the same on another day (DeepSeek)
+[O] The frozen policy, rerun on 19 Dec on the first 30 held-out scenarios (90 tasks), compared with the same policy in phase B on the same tasks (14 Dec):
+- **Bill: 1.40 [1.10, 1.81].**
+- Success: −0.067 [−0.178, +0.056].
+- Agreement on success: 80%. 6 tasks succeeded only on 19 Dec and 12 only on 14 Dec.
+
+What changed:
+- Agent requests per task went from 13.5 to 21.0.
+- Prompt tokens per task went from 330k to 693k.
+- Predictor output per call fell from 2,075 to 1,407 tokens.
+- Latency per request fell from 2.8 s to 1.7 s.
+- The cached share barely moved (0.86 to 0.89). The chosen tools overlap with phase B's at Jaccard 0.81.
+
+Interpretation and what it means for the study:
+- [I] The served model or its serving changed between the two dates under the same model name. Provider identity is not recorded, so this is not proven.
+- [I] **Day-to-day drift on this route (about +40%) is several times the policy's saving (8%).** Contrasts are therefore valid only between arms run at the same time.
+- Phase B interleaved all arms of a model per chunk of 3 tasks, so its contrasts are same-time contrasts. Any comparison across days (development vs held-out, phase B vs follow-ups) carries this drift.
+
+[O] **Small samples are unstable even within a run.** Phase B's own pol/A1 on these 30 scenarios is 1.105 [0.916, 1.335], against 0.919 on all 139.
+
+### 15.3 Cheaper predictor (DeepSeek, same day, 90 tasks)
+[O] Reasoning-off predictor against the frozen policy, both run on 19 Dec:
+- Bill: **1.023 [0.942, 1.111]**.
+- Success: **+0.056 [−0.022, +0.133]**. Agreement 86%; 9 tasks succeeded only with the cheap predictor, 4 only with the frozen one.
+- Predictor bill per task: 1,242 against 6,415 (−81%).
+- Declared tools: 7.7 against 9.8. 71% of the reasoning predictor's tools are kept.
+- Agent requests per task: 21.9 against 21.0.
+
+[I] The predictor's saving (about 3% of the bill on 19 Dec) was offset by about one extra agent request per task: fewer declared tools meant more look-ups. So the projection with behaviour held fixed (0.871 against 0.919, section 14) did not materialise.
+- It was also smaller than projected for a second reason: on 19 Dec the reasoning predictor itself cost 6.4k bill units per task, not phase B's 14.5k.
+- **No saving shown and no accuracy loss shown.** A saving of up to about 6% is not excluded at 30 scenarios.
+
+### 15.4 Static tool list on GLM (first 20 held-out scenarios, 60 tasks): INTERIM
+| GLM, same 60 tasks | Success | Tasks looping to the step cap | Bill per task |
+|---|---|---|---|
+| Default (A1), phase B, 14 Dec | 0.10 | 53 | 101k |
+| Static list (9 train tools), 19 Dec | 0.45 | 26 | 140k |
+| Predictor policy, phase B, 14 Dec | 0.77 | 3 | 63k |
+
+[O] Contrasts (all across days):
+- Static against phase B A1: bill 1.39 [1.02, 1.84], success +0.35 [+0.20, +0.50].
+- Phase B policy against static: bill 0.45 [0.34, 0.60], success +0.32 [+0.12, +0.48].
+
+[I] Static exposure prevents some login loops (26 against 53) but rescues far fewer tasks than the predictor, and it costs more than both other arms. Two reasons:
+- Its looping tasks still run to the cap.
+- Every request carries 9 extra definitions.
+
+Section 14 predicted a result close to A1. The observed 0.45 lies between A1 and the policy.
+
+**Caveat:** 14 Dec was GLM's worst day in phase B (88% of A1 tasks never used the wrapper), and section 15.2 shows that drift across days can be large. **The same-day A1 control decides how much of the +0.35 is the static list and how much is drift.** This subsection will be completed when it ends.
+
 ## Appendix A: sources (all under `design/package-v5/`)
 | Analysis | Report | What it covers |
 |---|---|---|
@@ -377,4 +443,5 @@ For comparison, H/A1 is 0.947 and H without its predictor cost is 0.885. A diffe
 | Trajectories | `inputs/rq/ws6/trajectories/REPORT.md` | behaviour metrics, 58 case studies, mechanism codebook |
 | Audit | `inputs/rq/ws6/audit/AUDIT.md` | independent check of every number; findings applied 2026-12-19 |
 | Step 0 | `inputs/rq/ws6/step0/step0.py`, `step0.json` | offline predictions for a static-exposure arm and a cheaper predictor (section 14) |
+| WS7 follow-ups | `inputs/rq/ws7/` (`README.md`, `results.json`, `screen/`), `tools/rq/ws7_analyze.py`, `ws7_predictor_screen.py` | cheaper predictor, static list, same-day controls (section 15) |
 | Corrections | `tools/rq/ws6_rescore.py`, `ws6_corrected.py`, `ws6_cps.py`; `inputs/rq/ws6/CORRECTIONS.md` | grading of the 33 tasks, E7 by any route, corrected accuracy and cost per success |
