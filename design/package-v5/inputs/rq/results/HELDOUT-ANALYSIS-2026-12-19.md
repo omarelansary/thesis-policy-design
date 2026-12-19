@@ -1,6 +1,6 @@
 ---
 type: "results-analysis"
-status: "draft for the human and supervisor; independent audit applied (inputs/rq/ws6/audit/AUDIT.md: 6 must-fix and 12 should-fix findings, all addressed); sections 13 to 15 added afterwards, not audited; post hoc analysis of the pre-registered held-out runs; nothing here is approved or final"
+status: "draft for the human and supervisor; independent audit applied (inputs/rq/ws6/audit/AUDIT.md: 6 must-fix and 12 should-fix findings, all addressed); sections 13 to 16 added afterwards, not audited; post hoc analysis of the pre-registered held-out runs; nothing here is approved or final"
 author: "lead (synthesis of six WS6 analyses, with the lead's own checks)"
 date: "2026-12-19"
 frozen_headline: "HELDOUT-RESULTS-2026-12-18.md (pre-declared estimates; unchanged, corrected where section 8 says so)"
@@ -258,7 +258,7 @@ Each item that sends model requests needs the human's authorization.
 6. **A static-exposure arm** (a fixed set of common tools, no predictor) to test whether the predictor adds value beyond avoiding the wrapper.
 
 ## 12. The hardest questions a reviewer will ask (from the audit)
-1. **Does model-predicted exposure add anything beyond simply not using the wrapper?** Open: there is no static-exposure arm (section 11, item 6).
+1. **Does model-predicted exposure add anything beyond simply not using the wrapper?** Partly answered (section 16.3): on GLM, a fixed list of nine tools did not match the predictor on cost per solved task or success; still open on apps the history covers and on the design models.
 2. **Why trust an 8% saving from one pass, when near-identical arms disagree on 12% of tasks?** The intervals include this run noise. The DeepSeek result holds across six interval methods and a randomisation test (p = 0.006), but per-task claims are not made (sections 7.1 and 10).
 3. **Which results are confirmatory?** Only the frozen estimates. The section 8 corrections are post hoc measurement fixes, and both versions are shown.
 4. **How much does the price model drive the result?** The sign is stable over the price grid. Resolution needs r of about 0.04 or more (DeepSeek) or 0.1 or more (gpt-oss) at w = 4 (section 7.1).
@@ -408,7 +408,7 @@ Interpretation and what it means for the study:
 - Declared tools: 7.7 against 9.8. 71% of the reasoning predictor's tools are kept.
 - Agent requests per task: 21.9 against 21.0.
 
-[I] The predictor's saving (about 3% of the bill on 19 Dec) was offset by about one extra agent request per task: fewer declared tools meant more look-ups. So the projection with behaviour held fixed (0.871 against 0.919, section 14) did not materialise.
+[I] The predictor's saving was about 3% of the bill on 19 Dec; the whole bill did not fall, because the agent side came out 5.7% higher [−2.6%, +14.8%]. The projection with behaviour held fixed (0.871 against 0.919, section 14) did not materialise. **Correction (section 16.2):** an earlier version of this paragraph said the extra request came from "more look-ups" after tools were dropped. The paired data do not support that: searches rose by 0.09 per task and do not track the seeds lost.
 - It was also smaller than projected for a second reason: on 19 Dec the reasoning predictor itself cost 6.4k bill units per task, not phase B's 14.5k.
 - **No saving shown and no accuracy loss shown.** A saving of up to about 6% is not excluded at 30 scenarios.
 
@@ -432,6 +432,72 @@ Interpretation and what it means for the study:
 
 Section 14 predicted a result close to A1. The same-day result is between A1 and the policy, nearer A1 on cost and in between on success.
 
+## 16. Closing the two questions of the follow-up runs, and what stays open (offline; no model request)
+Added 2026-12-19, **not audited**. Code: `tools/rq/ws7_deep.py`; outputs `inputs/rq/ws7/deep/` (A, B, C json). The two questions the follow-up runs were meant to settle (section 11, items 1 and 6; section 12, question 1):
+- **Q1.** Does a model-predicted tool list add value beyond a fixed list, or beyond simply avoiding the search wrapper?
+- **Q2.** Can the predictor's cost be cut without raising the whole bill?
+Success is the corrected grading (the 33 tasks regraded). Bill: r = 0.08, output weight 4. Intervals: scenario-clustered bootstrap, B = 2000, seed 20261213. Each part below is a post hoc analysis of stored runs.
+
+### 16.1 First, how far can same-day and cross-day contrasts be trusted? (part A)
+Phase B interleaved the arms, so the same-time contrasts hold whatever the day did. The cross-day contrasts of section 15 need the day effect to be common to all arms. The run itself can test that: scenarios were cut into thirds by start time.
+
+| DeepSeek (matched tasks) | Third 1 (14 to 15 Dec) | Third 2 (15 to 18 Dec) | Third 3 (18 Dec) |
+|---|---|---|---|
+| Default: tasks hitting the step cap | 5% | 10% | 11% |
+| Default: searches per task | 7.3 | 10.2 | 9.4 |
+| Default: bill per task | 124k | 194k | 156k |
+| **Policy / default bill** | **0.979 [0.866, 1.116]** | **0.920 [0.844, 0.998]** | **0.870 [0.792, 0.959]** |
+| Success difference | 0.000 [−0.05, +0.05] | +0.053 [−0.02, +0.13] | +0.014 [−0.04, +0.07] |
+
+- [O] The default's level moves by a factor of 1.6 within the run. The policy never hit the cap in any third. The slope of the log bill ratio over the run is **−0.26 [−0.42, −0.10]**.
+- [O] gpt-oss: 0.81, 1.05, 0.85 (slope +0.08 [−0.13, +0.29]). GLM: 0.67, 0.79, 0.66 (slope +0.22 [−0.02, +0.45]); the GLM default's success was 0.25, 0.41, 0.42.
+- [I] **On DeepSeek the saving tracks the default's runaway rate**, not a constant fraction of the bill. In the first third, with 5% of default tasks capped, the saving is not resolved (upper limit 1.12); in the last, with 11% capped, it is 13%. This agrees with the tail-driven reading of section 6. It also means the arm effect is **not common-mode across days**: a cross-day contrast mixes the arm effect with a change in how often the default runs away.
+- [U] The slope is a post hoc test over three models, and the route changed on 18 Dec (section 7.1). It does not weaken the frozen same-time contrast, but it does limit "8% on any day" to "8% at the default's runaway rate seen in this run".
+
+### 16.2 Q2: the cheaper predictor (part C)
+| DeepSeek, same 90 tasks, 19 Dec | Frozen policy | Reasoning-off predictor | Ratio [95%] |
+|---|---|---|---|
+| Predictor bill per task | 6,415 | 1,242 | 0.194 [0.156, 0.252] |
+| Agent-side bill per task | 158,109 | 167,139 | 1.057 [0.974, 1.148] |
+| Whole bill per task | 164,524 | 168,381 | **1.023 [0.942, 1.111]** |
+| Requests per task (predictor call included) | 21.97 | 22.94 | |
+| Searches per task | 0.73 | 0.82 | |
+| Agent bill per request | 7,198 | 7,285 | |
+| Success | 0.800 | 0.856 | +0.056 [−0.022, +0.133] |
+
+- [F] **The predictor is only 3.9% of the frozen policy's bill on this day** (6.1% in phase B; gpt-oss 7.2%; GLM 4.9%). Making it free would save at most that. The cheaper predictor removes 81% of it, so about 3.1% was available, and the observed change is +2.3%.
+- [O] The difference is the agent side (+5.7%, interval includes 0 and −2.6%), at an unchanged cost per request (7,198 against 7,285) and 0.97 more requests per task. The whole-bill interval includes both the expected −3.1% and a 11% rise.
+- [O] **The seeds the cheaper predictor dropped do not explain the agent side.** Per task, 2.8 declared tools were lost on average, 0.85 of them needed (proxy gold). Searches per lost tool: +0.002 [−0.03, +0.04]. Searches per needed lost tool: +0.05 [−0.02, +0.18]. The agent bill moves by −12.7k [−20.2k, −3.5k] per needed tool lost, a sign that cannot be causal and shows only run noise. Tasks fully covered by the cheaper predictor: whole ratio 1.13 [0.98, 1.25], searches unchanged (0.48 against 0.48). Partial coverage: 1.02 [0.93, 1.13], searches 0.98 against 0.84.
+- [O] Recall against the proxy gold fell from 0.87 to 0.78 on these tasks (the screen on train and dev predicted 0.95 to 0.90).
+- [I] **The earlier explanation (fewer tools, more look-ups) is withdrawn.** Run-to-run noise on the agent side of about ±10% is enough to produce the observed difference. The honest reading is that the cheaper predictor has a ceiling of about 3 to 4% on DeepSeek and the data neither show that saving nor rule out a cost.
+- [I] **Closure by consequence (`ops/RESEARCH-PRINCIPLES.md` rule 6).** To resolve a 3% effect with the interval's half-width of 0.085 at 30 scenarios, about 240 scenarios would be needed (half-width scales with 1/√scenarios). That is about 1.7 times the whole held-out set for each of two arms, to settle a question worth at most 3 to 4% of one model's bill. No decision named in this note depends on it. The step 0 projection (0.871) assumed behaviour held fixed and is superseded for DeepSeek. The human decides whether to close it.
+
+### 16.3 Q1: predictor against a fixed list, on GLM (part B)
+| GLM, same 60 tasks | Policy (14 Dec) against its own same-day default | Static list (19 Dec) against its own same-day default |
+|---|---|---|
+| Bill ratio | 0.627 [0.460, 0.831] | 1.093 [0.833, 1.379] |
+| Success difference | +0.667 [+0.500, +0.817] | +0.183 [+0.050, +0.317] |
+
+- [O] **Ratio of the two ratios (policy over static): 0.57 [0.40, 0.81]**. Difference of the success differences: **+0.48 [+0.23, +0.72]**. Each arm is measured against a default run the same day, so a level shift common to both arms drops out.
+- [O] Cost per solved task (ratio of sums, same 60 tasks): policy 83k [53k, 131k]; static 312k [188k, 549k]; policy over static **0.27 [0.17, 0.40]**. The default costs 1.01M (14 Dec) and 482k (19 Dec) per solved task.
+- [O] Requests per task: default 44.8 and 38.0, static 31.0, policy 14.0. Tasks that hit the cap: 53, 37, 26 and 3. No capped task succeeded in any arm.
+- [I] **Sensitivity to the day effect.** The default's success went from 0.10 to 0.27 (logit shift +1.19) and its bill per task rose by 27%. Giving the policy the same shift gives success 0.92 and bill 80.5k per task, against the static list's 0.45 and 140k. The conclusion survives a day effect the size of the default's. Section 16.1 shows the day effect is not exactly common-mode, but the policy's ratio against the default stayed between 0.66 and 0.79 in every third of phase B, well below the static list's 1.09.
+- [F] **The two arms occupy different coverage ranges, so the coverage mechanism cannot be tested here.** The share of needed tools (proxy gold, 57 tasks) that the declared list contains is 0.19 on average for the static list and 0.90 for the predictor. No task had full static coverage; no task had predictor coverage below one half. Success by coverage class (predictor: 0.55 for partial, 0.94 for full coverage) mixes coverage with task type.
+- [F] This was predicted by construction: on test_challenge a list built from train history cannot cover tasks on unseen apps (WS2: leave-app-out recall 0 to 0.08; step 0: train top-9 recall 0.176 on these tasks).
+- [I] **Verdict for Q1.**
+  - **On GLM and unseen-app tasks:** supported. The predictor beats a fixed list on cost per solved task (about a quarter) and on success, and the result survives the day effect.
+  - **Open elsewhere:** (1) tasks on apps the history covers, where the fixed list is a fairer competitor; WS2's offline model on development tasks puts a history-only rule at 0.96 (DeepSeek) and 0.92 (gpt-oss) of the default against 0.92 and 0.88 for the predictor, a gap of about 4 points; (2) the design models on held-out tasks, where no static arm was run (step 0 projected about 0.97 for DeepSeek; untested).
+
+### 16.4 What is still not closed (in order of what would change a decision)
+| Question | State | Evidence | What would close it (needs the human's authorization) |
+|---|---|---|---|
+| Is the saving a property of the policy or of the default's runaway rate that period? | **Open** | 16.1: ratio 0.98 to 0.87 as the default's capped share rose from 5% to 11% | The default and the policy on the same tasks on a second day (DeepSeek: A1 on the 90 same-day tasks, about 1,900 requests) |
+| Predictor against a fixed list on apps the history covers | **Open** | 16.3; offline gap about 4 points | A fixed-list arm on development-type tasks with leave-scenario-out history |
+| gpt-oss saving (0.904 [0.817, 1.006]) | **Open; probable** | Section 7.2: about 300 scenarios needed; thirds 0.81, 1.05, 0.85 | One or two more passes of both arms on gpt-oss |
+| Cheaper predictor on DeepSeek | **Closable by consequence** (ceiling about 3 to 4%) | 16.2 | Nothing, unless the human wants the 3% |
+| Execution control | **Closed**: no demonstrated function | Section 5 | None needed |
+| Predictor against a fixed list on the design models, held-out | **Open, low value** | By construction static cannot cover unseen apps | A static arm on the design models |
+
 ## Appendix A: sources (all under `design/package-v5/`)
 | Analysis | Report | What it covers |
 |---|---|---|
@@ -445,4 +511,5 @@ Section 14 predicted a result close to A1. The same-day result is between A1 and
 | Audit | `inputs/rq/ws6/audit/AUDIT.md` | independent check of every number; findings applied 2026-12-19 |
 | Step 0 | `inputs/rq/ws6/step0/step0.py`, `step0.json` | offline predictions for a static-exposure arm and a cheaper predictor (section 14) |
 | WS7 follow-ups | `inputs/rq/ws7/` (`README.md`, `results.json`, `screen/`), `tools/rq/ws7_analyze.py`, `ws7_predictor_screen.py` | cheaper predictor, static list, same-day controls (section 15) |
+| WS7 deep analysis | `tools/rq/ws7_deep.py`; `inputs/rq/ws7/deep/` (A, B, C json) | time stability, cheaper-predictor decomposition, predictor against static list (section 16) |
 | Corrections | `tools/rq/ws6_rescore.py`, `ws6_corrected.py`, `ws6_cps.py`; `inputs/rq/ws6/CORRECTIONS.md` | grading of the 33 tasks, E7 by any route, corrected accuracy and cost per success |
