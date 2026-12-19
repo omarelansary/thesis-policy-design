@@ -451,7 +451,8 @@ Phase B interleaved the arms, so the same-time contrasts hold whatever the day d
 
 - [O] The default's level moves by a factor of 1.6 within the run. The policy never hit the cap in any third. The slope of the log bill ratio over the run is **−0.26 [−0.42, −0.10]**.
 - [O] gpt-oss: 0.81, 1.05, 0.85 (slope +0.08 [−0.13, +0.29]). GLM: 0.67, 0.79, 0.66 (slope +0.22 [−0.02, +0.45]); the GLM default's success was 0.25, 0.41, 0.42.
-- [I] **On DeepSeek the saving tracks the default's runaway rate**, not a constant fraction of the bill. In the first third, with 5% of default tasks capped, the saving is not resolved (upper limit 1.12); in the last, with 11% capped, it is 13%. This agrees with the tail-driven reading of section 6. It also means the arm effect is **not common-mode across days**: a cross-day contrast mixes the arm effect with a change in how often the default runs away.
+- [O] Splitting each third into typical tasks (neither arm hit the cap) and runaway tasks (either did): typical 1.03 [0.92, 1.19], 0.91 [0.83, 1.00], 0.94 [0.86, 1.04] (n = 134, 119, 123); runaway 0.77 [0.54, 1.01], 0.95 [0.73, 1.07], 0.68 [0.49, 0.83] (n = 7, 13, 15). The runaway tasks carry 20%, 20% and 26% of the default's bill.
+- [I] **On DeepSeek the saving grew over the run, and the runaway share does not explain it alone.** The default's capped share rose from 5% to 11%, but the first third shows no saving even on typical tasks, and the intervals are wide. The cause is not identified: candidates are the default's runaway rate, the route change on 18 Dec, and chance. It does mean the arm effect is **not demonstrably common-mode across days**: a cross-day contrast mixes the arm effect with whatever moved the default.
 - [U] The slope is a post hoc test over three models, and the route changed on 18 Dec (section 7.1). It does not weaken the frozen same-time contrast, but it does limit "8% on any day" to "8% at the default's runaway rate seen in this run".
 
 ### 16.2 Q2: the cheaper predictor (part C)
@@ -488,15 +489,30 @@ Phase B interleaved the arms, so the same-time contrasts hold whatever the day d
   - **On GLM and unseen-app tasks:** supported. The predictor beats a fixed list on cost per solved task (about a quarter) and on success, and the result survives the day effect.
   - **Open elsewhere:** (1) tasks on apps the history covers, where the fixed list is a fairer competitor; WS2's offline model on development tasks puts a history-only rule at 0.96 (DeepSeek) and 0.92 (gpt-oss) of the default against 0.92 and 0.88 for the predictor, a gap of about 4 points; (2) the design models on held-out tasks, where no static arm was run (step 0 projected about 0.97 for DeepSeek; untested).
 
+### 16.5 Can a fixed list be simulated from the logs? (replay; `tools/rq/ws7_replay.py`)
+Method: each logged default trajectory is replayed as if a list L had been declared up front. The share of its search requests that belongs to tools in L disappears (with the tokens of their results), every remaining request carries the definitions (premium 1 + 0.10 × |L| / 10; sensitivity 0.05 and 0.15), and the predictor call is added. The success outcome cannot be replayed.
+
+**Validation first (replay the default with the predictor's own seeds against the policy arm actually run, same tasks):**
+| Typical tasks (neither arm capped) | Replay, predictor seeds | Actual policy / default | Share of the saving reproduced | Per-task correlation |
+|---|---|---|---|---|
+| DeepSeek (n = 376) | 0.994 [0.977, 1.010] | 0.953 [0.898, 1.013] | about 13% | 0.03 |
+| gpt-oss (n = 343) | 0.936 [0.917, 0.955] | 0.879 [0.809, 0.958] | about 53% | 0.41 |
+| GLM (n = 172) | 0.945 [0.924, 0.964] | 0.769 [0.694, 0.848] | about 24% | 0.10 |
+On all tasks, DeepSeek 1.002 against 0.919, gpt-oss 0.943 against 0.904, GLM 1.062 against 0.709. An empty list reproduces the default exactly (1.000).
+
+- [I] **The replay is a first-order, conservative model: it gets the sign but only part of the size.** What it omits is behaviour that changes when tools are known, such as fewer error and login turns and shorter runaways. It cannot, on these logs, predict a saving.
+- [O] **Fixed list of nine train tools, replayed on all 139 scenarios:** DeepSeek 1.039 [1.033, 1.045] (premium 0.05 to 0.15: 0.996 to 1.082), gpt-oss 1.032 [1.021, 1.042] (0.990 to 1.075), against the default. The list covers 18% (DeepSeek) and 16% (gpt-oss) of the tools the tasks used, so it removes few searches while every request carries nine more definitions. Static over the replayed policy: 1.04 and 1.10.
+- [I] **What this supports:** a list that cannot cover the tasks has no search-removal mechanism to offer on these apps, and its premium roughly cancels what little it removes. This agrees with the real GLM arm (same-day 1.09 [0.83, 1.38]) and with step 0 (about 0.97 projected, slightly optimistic). **What it does not support:** a precise number for the static arm, because the validation shows the replay missing a large part of the real policy effect. The static question on apps the history covers cannot be answered from these logs, because test_challenge contains none (16.3).
+
 ### 16.4 What is still not closed (in order of what would change a decision)
 | Question | State | Evidence | What would close it (needs the human's authorization) |
 |---|---|---|---|
-| Is the saving a property of the policy or of the default's runaway rate that period? | **Open** | 16.1: ratio 0.98 to 0.87 as the default's capped share rose from 5% to 11% | The default and the policy on the same tasks on a second day (DeepSeek: A1 on the 90 same-day tasks, about 1,900 requests) |
-| Predictor against a fixed list on apps the history covers | **Open** | 16.3; offline gap about 4 points | A fixed-list arm on development-type tasks with leave-scenario-out history |
+| Does the DeepSeek saving depend on the period (default's runaway rate, route)? | **Open** | 16.1: ratio 0.98, 0.92, 0.87 over the run; typical tasks alone 1.03, 0.91, 0.94 | The default and the policy on the same tasks on a second day (DeepSeek: A1 on the 90 same-day tasks, about 1,900 requests) |
+| Predictor against a fixed list on apps the history covers | **Open** | 16.3 and 16.5; cannot be replayed from held-out logs (no covered apps) | A fixed-list arm on development-type tasks with leave-scenario-out history |
 | gpt-oss saving (0.904 [0.817, 1.006]) | **Open; probable** | Section 7.2: about 300 scenarios needed; thirds 0.81, 1.05, 0.85 | One or two more passes of both arms on gpt-oss |
 | Cheaper predictor on DeepSeek | **Closable by consequence** (ceiling about 3 to 4%) | 16.2 | Nothing, unless the human wants the 3% |
 | Execution control | **Closed**: no demonstrated function | Section 5 | None needed |
-| Predictor against a fixed list on the design models, held-out | **Open, low value** | By construction static cannot cover unseen apps | A static arm on the design models |
+| Predictor against a fixed list on the design models, held-out | **Bounded by replay, not measured** | 16.5: replay 1.03 to 1.04 of the default (0.99 to 1.08 over the premium range) | A static arm on the design models |
 
 ## Appendix A: sources (all under `design/package-v5/`)
 | Analysis | Report | What it covers |
@@ -511,5 +527,5 @@ Phase B interleaved the arms, so the same-time contrasts hold whatever the day d
 | Audit | `inputs/rq/ws6/audit/AUDIT.md` | independent check of every number; findings applied 2026-12-19 |
 | Step 0 | `inputs/rq/ws6/step0/step0.py`, `step0.json` | offline predictions for a static-exposure arm and a cheaper predictor (section 14) |
 | WS7 follow-ups | `inputs/rq/ws7/` (`README.md`, `results.json`, `screen/`), `tools/rq/ws7_analyze.py`, `ws7_predictor_screen.py` | cheaper predictor, static list, same-day controls (section 15) |
-| WS7 deep analysis | `tools/rq/ws7_deep.py`; `inputs/rq/ws7/deep/` (A, B, C json) | time stability, cheaper-predictor decomposition, predictor against static list (section 16) |
+| WS7 deep analysis | `tools/rq/ws7_deep.py`, `tools/rq/ws7_replay.py`; `inputs/rq/ws7/deep/` (A, B, C json) | time stability, cheaper-predictor decomposition, predictor against static list (section 16) |
 | Corrections | `tools/rq/ws6_rescore.py`, `ws6_corrected.py`, `ws6_cps.py`; `inputs/rq/ws6/CORRECTIONS.md` | grading of the 33 tasks, E7 by any route, corrected accuracy and cost per success |

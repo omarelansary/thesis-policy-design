@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""WS7 replay: what would a fixed (static) tool list have cost, simulated on the logged default (A1) trajectories? Offline, no model request.
+Run from design/package-v5:  python3 -I -B tools/rq/ws7_replay.py
+Method. Take each A1 task-pass as logged. Under a declared list L of tools (known up front, as in the exposure arms):
+  (1) a share of its search requests disappears: the share of the task's wrapper-called tools (distinct inner names, non-core) that L contains;
+      a removed search takes its request (output + prompt bill, pro rata when the request also holds other calls) and the tokens of its
+      result, which later requests would carry at the cached price;
+  (2) every remaining request carries the declared definitions: bill x (1 + h * |L| / 10), h = 0.10 (the policy arm's measured per-request
+      premium on DeepSeek, about 1.1 x at about 10 tools; sensitivity 0.05 to 0.15);
+  (3) the predictor call, if any, is added at its logged bill.
+Validation first: replay A1 under the predictor's own declared list (pol seeds) and compare with the policy arm actually run on the same tasks.
+h is calibrated on DeepSeek only; gpt-oss is the out-of-model check. GLM is shown but not trusted: its default fails by looping on login, a behaviour a replay cannot change.
+Limits: success cannot be replayed (a replay keeps the logged outcome); the saving is a bill saving only; agent behaviour under a list is assumed to be the default's.
+Intervals: scenario-clustered percentile bootstrap, B = 2000, seed 20261213."""
+import json, os, sys, collections, pathlib
+PK = pathlib.Path(__file__).resolve().parents[2]
+os.chdir(PK)
+sys.path.insert(0, str(PK / "tools/rq")); sys.path.insert(0, str(PK / "inputs/rq/ws6/policy-internals"))
+import lib, gold
+import ws7_deep as D
+R, W = 0.08, 4.0
+bill = lambda q: (q["prompt"] - q["cached"]) + R * q["cached"] + W * q["out"]
+OUT = PK / "inputs/rq/ws7/deep"
+
+
+def static_list():
+    arms = D.glm_arm_info()
+    for t, x in arms["static_today"].items():
+        if x.get("declared"):
+            return list(x["declared"])
+
+
+def replay(tr, k, L, h, pred_bill):
+    """bill of A1 task k under declared list L"""
+    t = tr[k]
+    reqs, ev = t["reqs"], t["events"]
+    inner = []
+    for e in ev:
+        if e["type"] == "call" and e.get("route") == "run" and e.get("inner") and not lib.is_core(e["inner"]) and e["inner"] not in inner:
+            inner.append(e["inner"])
+    cov = (len([n for n in inner if n in L]) / len(inner)) if inner else 0.0
+    res_chars = collections.defaultdict(int)
+    for e in ev:
+        if e["type"] == "result" and e["name"] == "tools__search":
+            res_chars[int(e["step"])] += int(e["chars"])
+    n = len(reqs)
+    total = 0.0
+    for j, q in enumerate(reqs, start=1):
+        b = bill(q)
+        f = cov * (q["n_search"] / max(1, q["ncalls"])) if q["n_search"] else 0.0
+        keep = b * (1 - f)
+        # tokens of the removed search result no longer carried by the later requests (about 4 characters per token, cached price)
+        carry = R * (res_chars.get(j + 1, 0) / 4.0) * (n - j) * (cov if q["n_search"] else 0.0)
+        total += max(0.0, keep - carry) * (1 + h * len(L) / 10.0)
+    return total + pred_bill
+
+
+def main():
+    rows, tp, tr, cat, U, A, G, tasks = gold.build()
+    S9 = [n for n in static_list() if not lib.is_core(n)]
+    res = {"static_list": S9, "h": 0.10, "models": {}}
+    for m in ("deepseek", "gptoss", "glm"):
+        A1 = {k[2]: k for k in tp if k[0] == m and k[1] == "a1"}
+        PO = {k[2]: k for k in tp if k[0] == m and k[1] == "pol"}
+        keys = sorted(set(A1) & set(PO))
+        base = {t: sum(bill(q) for q in tr[A1[t]]["reqs"]) for t in keys}
+        pol = {t: tp[PO[t]]["bill"] for t in keys}
+        ent = {}
+        for h in (0.05, 0.10, 0.15):
+            rp = {t: replay(tr, A1[t], set(tp[PO[t]]["seeds"] or []), h, tp[PO[t]]["pred_bill"] or 0) for t in keys}
+            rs = {t: replay(tr, A1[t], set(S9), h, 0) for t in keys}
+            ro = {t: replay(tr, A1[t], set(), h, 0) for t in keys}   # no list: must reproduce the logged A1 bill
+            f = lambda X, Y: (lambda ks: sum(X[k] for k in ks) / sum(Y[k] for k in ks))
+            ent[h] = {"check_empty_list_over_A1": D.boot(keys, f(ro, base)),
+                      "replay_pol_seeds_over_A1": D.boot(keys, f(rp, base)), "actual_pol_over_A1": D.boot(keys, f(pol, base)),
+                      "replay_static9_over_A1": D.boot(keys, f(rs, base)),
+                      "static9_over_pol_replay": D.boot(keys, f(rs, rp)),
+                      "mean_coverage_static9": round(sum(len([n for n in {e['inner'] for e in tr[A1[t]]['events'] if e['type']=='call' and e.get('route')=='run' and e.get('inner') and not lib.is_core(e['inner'])} if n in S9]) /
+                                                         max(1, len({e['inner'] for e in tr[A1[t]]['events'] if e['type']=='call' and e.get('route')=='run' and e.get('inner') and not lib.is_core(e['inner'])})) for t in keys) / len(keys), 3)}
+        # per-task agreement between replayed and actual saving (h = 0.10)
+        rp = {t: replay(tr, A1[t], set(tp[PO[t]]["seeds"] or []), 0.10, tp[PO[t]]["pred_bill"] or 0) for t in keys}
+        xs = [rp[t] - base[t] for t in keys]; ys = [pol[t] - base[t] for t in keys]
+        mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
+        cor = sum((a - mx) * (b - my) for a, b in zip(xs, ys)) / (sum((a - mx) ** 2 for a in xs) ** .5 * sum((b - my) ** 2 for b in ys) ** .5)
+        # typical tasks: neither arm hit the step cap (a replay cannot change runaway behaviour, so it can only be expected to hold here)
+        typ = [t for t in keys if tp[A1[t]]["klass"] != "capped" and tp[PO[t]]["klass"] != "capped"]
+        rs10 = {t: replay(tr, A1[t], set(S9), 0.10, 0) for t in keys}
+        f = lambda X, Y: (lambda ks: sum(X[k] for k in ks) / sum(Y[k] for k in ks))
+        tx = [rp[t] - base[t] for t in typ]; ty = [pol[t] - base[t] for t in typ]
+        mx, my = sum(tx) / len(tx), sum(ty) / len(ty)
+        tcor = sum((a - mx) * (b - my) for a, b in zip(tx, ty)) / (sum((a - mx) ** 2 for a in tx) ** .5 * sum((b - my) ** 2 for b in ty) ** .5)
+        ent["typical"] = {"n_tasks": len(typ), "replay_pol_seeds_over_A1": D.boot(typ, f(rp, base)), "actual_pol_over_A1": D.boot(typ, f(pol, base)),
+                          "replay_static9_over_A1": D.boot(typ, f(rs10, base)), "per_task_corr": round(tcor, 3)}
+        res["models"][m] = {"n_tasks": len(keys), "by_h": ent, "per_task_corr_replay_vs_actual_change": round(cor, 3)}
+        e = ent[0.10]
+        print(f"\n{m}: {len(keys)} tasks, {len({t.split('_')[0] for t in keys})} scenarios")
+        print("  empty-list check (must be 1.00):", e["check_empty_list_over_A1"])
+        print("  replay A1 with the predictor's seeds / A1:", e["replay_pol_seeds_over_A1"], " actual pol / A1:", e["actual_pol_over_A1"], " per-task corr", round(cor, 3))
+        print("  replay A1 with the static list of 9 / A1:", e["replay_static9_over_A1"], " (h 0.05:", ent[0.05]["replay_static9_over_A1"][0], " h 0.15:", ent[0.15]["replay_static9_over_A1"][0], ") static coverage of used tools", e["mean_coverage_static9"])
+        print("  static / replayed policy:", e["static9_over_pol_replay"])
+        ty_ = ent["typical"]
+        print("  TYPICAL tasks (neither arm capped), n =", ty_["n_tasks"], ": replay pol seeds", ty_["replay_pol_seeds_over_A1"], " actual pol", ty_["actual_pol_over_A1"], " per-task corr", ty_["per_task_corr"], "| replay static", ty_["replay_static9_over_A1"])
+    json.dump(res, open(OUT / "D-replay-static.json", "w"), indent=1)
+
+
+if __name__ == "__main__":
+    main()
