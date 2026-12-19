@@ -1,0 +1,35 @@
+{
+ "name": "ws7-glmflash-a1ctl",
+ "split": "test_challenge",
+ "task_file": "design/package-v5/inputs/rq/freeze/heldout-ablation-tasks.json",
+ "task_file_sha256": "05263dd1bd9e6773774766daa3305597db22b208d6a98b1a38303478548ecd51",
+ "runs_root": "design/package-v5/inputs/pilot/local/runs-rq-heldout",
+ "tag_prefix": "sc",
+ "phase_label": "ct",
+ "arms": [
+  "a1"
+ ],
+ "passes": 1,
+ "chunk": 3,
+ "harness_args": [
+  "--route-r",
+  "0.08",
+  "--route-output-weight",
+  "4.0"
+ ],
+ "arm_args": {},
+ "models": {
+  "glmflash": {
+   "phase_file": "~/.e-probe/ws7-glmflash-a1ctl.json",
+   "price": "0.2,0.02,0.6",
+   "min_interval": 32,
+   "processes": 2,
+   "ceiling": 4800
+  }
+ },
+ "est_requests_per_task": {
+  "glmflash": {
+   "a1": 36
+  }
+ }
+}

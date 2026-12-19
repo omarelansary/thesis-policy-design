@@ -1,0 +1,349 @@
+{
+ "note": [
+  "Selection of task-passes: eval_analyze.load_arm (first folder wins; Stop records skipped), restricted to the WS7 task set. Success: the stored",
+  "evaluation, or the offline grade where the folder has none (inputs/rq/ws7/rescore.json). Bill: eval_analyze.bill (r = 0.08, w = 4).",
+  "Intervals: scenario-clustered percentile bootstrap over paired tasks, B = 2000, seed 20261213 (as phase B)."
+ ],
+ "arms": {
+  "deepseek A1_B": {
+   "n": 90,
+   "success": 0.878,
+   "regraded": 0,
+   "bill_per_task": 106474,
+   "requests_per_task": 17.2,
+   "predictor_bill_per_task": 0,
+   "capped": 3,
+   "policy_stops": 0,
+   "wrapper_never_used": 0,
+   "searches_per_task": 1.0
+  },
+  "deepseek H_B": {
+   "n": 90,
+   "success": 0.8,
+   "regraded": 0,
+   "bill_per_task": 115931,
+   "requests_per_task": 16.0,
+   "predictor_bill_per_task": 14152,
+   "capped": 4,
+   "policy_stops": 0,
+   "wrapper_never_used": 57,
+   "searches_per_task": 0.38
+  },
+  "deepseek pol_B": {
+   "n": 90,
+   "success": 0.867,
+   "regraded": 0,
+   "bill_per_task": 117600,
+   "requests_per_task": 15.0,
+   "predictor_bill_per_task": 14508,
+   "capped": 0,
+   "policy_stops": 5,
+   "wrapper_never_used": 56,
+   "searches_per_task": 0.4
+  },
+  "deepseek pol_today": {
+   "n": 90,
+   "success": 0.8,
+   "regraded": 0,
+   "bill_per_task": 164524,
+   "requests_per_task": 22.0,
+   "predictor_bill_per_task": 6415,
+   "capped": 0,
+   "policy_stops": 10,
+   "wrapper_never_used": 25,
+   "searches_per_task": 0.73
+  },
+  "deepseek pol_cheap_today": {
+   "n": 90,
+   "success": 0.856,
+   "regraded": 0,
+   "bill_per_task": 168381,
+   "requests_per_task": 22.9,
+   "predictor_bill_per_task": 1242,
+   "capped": 0,
+   "policy_stops": 8,
+   "wrapper_never_used": 18,
+   "searches_per_task": 0.82
+  },
+  "glm A1_B": {
+   "n": 60,
+   "success": 0.1,
+   "regraded": 0,
+   "bill_per_task": 101149,
+   "requests_per_task": 44.8,
+   "predictor_bill_per_task": 0,
+   "capped": 53,
+   "policy_stops": 0,
+   "wrapper_never_used": 53,
+   "searches_per_task": 0.93
+  },
+  "glm pol_B": {
+   "n": 60,
+   "success": 0.767,
+   "regraded": 0,
+   "bill_per_task": 63389,
+   "requests_per_task": 14.0,
+   "predictor_bill_per_task": 3235,
+   "capped": 3,
+   "policy_stops": 0,
+   "wrapper_never_used": 45,
+   "searches_per_task": 0.3
+  },
+  "glm A1_today": {
+   "n": 60,
+   "success": 0.267,
+   "regraded": 4,
+   "bill_per_task": 128459,
+   "requests_per_task": 38.0,
+   "predictor_bill_per_task": 0,
+   "capped": 37,
+   "policy_stops": 0,
+   "wrapper_never_used": 37,
+   "searches_per_task": 1.0
+  },
+  "glm static_today": {
+   "n": 60,
+   "success": 0.45,
+   "regraded": 4,
+   "bill_per_task": 140409,
+   "requests_per_task": 31.0,
+   "predictor_bill_per_task": 0,
+   "capped": 26,
+   "policy_stops": 0,
+   "wrapper_never_used": 26,
+   "searches_per_task": 0.98
+  }
+ },
+ "contrasts": {
+  "deepseek pol_cheap_today/pol_today": {
+   "what": "main: cheaper predictor vs policy as frozen, same day",
+   "n_tasks": 90,
+   "n_scenarios": 30,
+   "bill_ratio": [
+    1.023,
+    0.942,
+    1.111
+   ],
+   "success_diff": [
+    0.056,
+    -0.022,
+    0.133
+   ],
+   "success_agreement": 0.856,
+   "discordant_only_first_only_second": [
+    9,
+    4
+   ]
+  },
+  "deepseek pol_today/pol_B": {
+   "what": "noise floor: identical configuration, 19 Dec vs 14-18 Dec",
+   "n_tasks": 90,
+   "n_scenarios": 30,
+   "bill_ratio": [
+    1.399,
+    1.103,
+    1.813
+   ],
+   "success_diff": [
+    -0.067,
+    -0.178,
+    0.056
+   ],
+   "success_agreement": 0.8,
+   "discordant_only_first_only_second": [
+    6,
+    12
+   ]
+  },
+  "deepseek pol_cheap_today/pol_B": {
+   "what": "cheaper predictor vs phase B policy",
+   "n_tasks": 90,
+   "n_scenarios": 30,
+   "bill_ratio": [
+    1.432,
+    1.103,
+    1.863
+   ],
+   "success_diff": [
+    -0.011,
+    -0.122,
+    0.1
+   ],
+   "success_agreement": 0.833,
+   "discordant_only_first_only_second": [
+    7,
+    8
+   ]
+  },
+  "deepseek pol_cheap_today/A1_B": {
+   "what": "cheaper predictor vs phase B default",
+   "n_tasks": 90,
+   "n_scenarios": 30,
+   "bill_ratio": [
+    1.581,
+    1.275,
+    2.091
+   ],
+   "success_diff": [
+    -0.022,
+    -0.133,
+    0.089
+   ],
+   "success_agreement": 0.844,
+   "discordant_only_first_only_second": [
+    6,
+    8
+   ]
+  },
+  "deepseek pol_today/A1_B": {
+   "what": "policy today vs phase B default",
+   "n_tasks": 90,
+   "n_scenarios": 30,
+   "bill_ratio": [
+    1.545,
+    1.244,
+    2.036
+   ],
+   "success_diff": [
+    -0.078,
+    -0.189,
+    0.022
+   ],
+   "success_agreement": 0.833,
+   "discordant_only_first_only_second": [
+    4,
+    11
+   ]
+  },
+  "deepseek pol_B/A1_B": {
+   "what": "phase B pol/A1 on these 90 tasks (reference)",
+   "n_tasks": 90,
+   "n_scenarios": 30,
+   "bill_ratio": [
+    1.105,
+    0.916,
+    1.335
+   ],
+   "success_diff": [
+    -0.011,
+    -0.067,
+    0.056
+   ],
+   "success_agreement": 0.944,
+   "discordant_only_first_only_second": [
+    2,
+    3
+   ]
+  },
+  "glm static_today/A1_today": {
+   "what": "main: static list vs default, same day",
+   "n_tasks": 60,
+   "n_scenarios": 20,
+   "bill_ratio": [
+    1.093,
+    0.833,
+    1.379
+   ],
+   "success_diff": [
+    0.183,
+    0.05,
+    0.317
+   ],
+   "success_agreement": 0.617,
+   "discordant_only_first_only_second": [
+    17,
+    6
+   ]
+  },
+  "glm A1_today/A1_B": {
+   "what": "drift: default 19 Dec vs 14 Dec",
+   "n_tasks": 60,
+   "n_scenarios": 20,
+   "bill_ratio": [
+    1.27,
+    1.093,
+    1.474
+   ],
+   "success_diff": [
+    0.167,
+    0.0,
+    0.317
+   ],
+   "success_agreement": 0.7,
+   "discordant_only_first_only_second": [
+    14,
+    4
+   ]
+  },
+  "glm static_today/A1_B": {
+   "what": "static vs phase B default",
+   "n_tasks": 60,
+   "n_scenarios": 20,
+   "bill_ratio": [
+    1.388,
+    1.016,
+    1.844
+   ],
+   "success_diff": [
+    0.35,
+    0.2,
+    0.5
+   ],
+   "success_agreement": 0.617,
+   "discordant_only_first_only_second": [
+    22,
+    1
+   ]
+  },
+  "glm pol_B/static_today": {
+   "what": "phase B policy vs static",
+   "n_tasks": 60,
+   "n_scenarios": 20,
+   "bill_ratio": [
+    0.451,
+    0.339,
+    0.601
+   ],
+   "success_diff": [
+    0.317,
+    0.117,
+    0.483
+   ],
+   "success_agreement": 0.55,
+   "discordant_only_first_only_second": [
+    23,
+    4
+   ]
+  },
+  "glm pol_B/A1_B": {
+   "what": "phase B pol/A1 on these 60 tasks (reference)",
+   "n_tasks": 60,
+   "n_scenarios": 20,
+   "bill_ratio": [
+    0.627,
+    0.46,
+    0.831
+   ],
+   "success_diff": [
+    0.667,
+    0.5,
+    0.817
+   ],
+   "success_agreement": 0.333,
+   "discordant_only_first_only_second": [
+    40,
+    0
+   ]
+  }
+ },
+ "deepseek_seeds": {
+  "mean_size": {
+   "pol_today": 9.76,
+   "pol_cheap_today": 7.67,
+   "pol_B": 9.23
+  },
+  "jaccard_pol_today_vs_pol_B": 0.814,
+  "jaccard_cheap_vs_pol_today": 0.712,
+  "cheap_seeds_subset_share_of_pol_today": 0.714
+ }
+}

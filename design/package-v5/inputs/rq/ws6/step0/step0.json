@@ -1,0 +1,321 @@
+{
+ "A_static_coverage": {
+  "note": "micro recall of non-core needed tools; gold = proxy (maj: used in >= half of successful runs; topk: reference-solution size). oracle lists are built from the held-out gold itself (in-sample upper bound for ANY fixed list), not deployable.",
+  "maj": {
+   "train_top9": {
+    "recall": 0.176,
+    "full_recall_share": 0.0,
+    "n_tasks": 380
+   },
+   "oracle_static_top9": {
+    "recall": 0.421,
+    "full_recall_share": 0.008,
+    "n_tasks": 380
+   },
+   "train_top14": {
+    "recall": 0.204,
+    "full_recall_share": 0.0,
+    "n_tasks": 380
+   },
+   "oracle_static_top14": {
+    "recall": 0.558,
+    "full_recall_share": 0.037,
+    "n_tasks": 380
+   },
+   "train_top20": {
+    "recall": 0.215,
+    "full_recall_share": 0.0,
+    "n_tasks": 380
+   },
+   "oracle_static_top20": {
+    "recall": 0.643,
+    "full_recall_share": 0.047,
+    "n_tasks": 380
+   },
+   "train_top30": {
+    "recall": 0.235,
+    "full_recall_share": 0.0,
+    "n_tasks": 380
+   },
+   "oracle_static_top30": {
+    "recall": 0.727,
+    "full_recall_share": 0.195,
+    "n_tasks": 380
+   },
+   "bm25_retrieve_k9": {
+    "recall": 0.284,
+    "full_recall_share": 0.034,
+    "n_tasks": 380
+   },
+   "predictor_seeds_deepseek_pol": {
+    "recall": 0.755,
+    "full_recall_share": 0.434,
+    "n_tasks": 376
+   }
+  },
+  "topk": {
+   "train_top9": {
+    "recall": 0.132,
+    "full_recall_share": 0.007,
+    "n_tasks": 402
+   },
+   "oracle_static_top9": {
+    "recall": 0.453,
+    "full_recall_share": 0.017,
+    "n_tasks": 402
+   },
+   "train_top14": {
+    "recall": 0.16,
+    "full_recall_share": 0.007,
+    "n_tasks": 402
+   },
+   "oracle_static_top14": {
+    "recall": 0.586,
+    "full_recall_share": 0.119,
+    "n_tasks": 402
+   },
+   "train_top20": {
+    "recall": 0.168,
+    "full_recall_share": 0.007,
+    "n_tasks": 402
+   },
+   "oracle_static_top20": {
+    "recall": 0.651,
+    "full_recall_share": 0.132,
+    "n_tasks": 402
+   },
+   "train_top30": {
+    "recall": 0.192,
+    "full_recall_share": 0.007,
+    "n_tasks": 402
+   },
+   "oracle_static_top30": {
+    "recall": 0.742,
+    "full_recall_share": 0.311,
+    "n_tasks": 402
+   },
+   "bm25_retrieve_k9": {
+    "recall": 0.311,
+    "full_recall_share": 0.05,
+    "n_tasks": 402
+   },
+   "predictor_seeds_deepseek_pol": {
+    "recall": 0.822,
+    "full_recall_share": 0.588,
+    "n_tasks": 398
+   }
+  },
+  "train_top9_list": [
+   "spotify__show_song",
+   "phone__get_current_date_and_time",
+   "phone__search_contacts",
+   "spotify__show_playlist_library",
+   "spotify__show_song_library",
+   "file_system__show_directory",
+   "simple_note__search_notes",
+   "simple_note__show_note",
+   "spotify__show_album_library"
+  ],
+  "oracle_top9_list": [
+   "phone__get_current_date_and_time",
+   "gmail__show_inbox_threads",
+   "amazon__show_cart",
+   "phone__search_contacts",
+   "amazon__show_payment_cards",
+   "gmail__show_thread",
+   "amazon__place_order",
+   "amazon__show_addresses",
+   "amazon__search_products"
+  ],
+  "train_apps": [
+   "file_system",
+   "phone",
+   "simple_note",
+   "spotify",
+   "venmo"
+  ],
+  "heldout_gold_apps": [
+   "amazon",
+   "file_system",
+   "gmail",
+   "phone",
+   "simple_note",
+   "splitwise",
+   "spotify",
+   "todoist",
+   "venmo"
+  ]
+ },
+ "B_success_by_recall": {
+  "glm": {
+   "pol_by_seed_recall": {
+    "1": {
+     "n": 146,
+     "success": 0.959
+    },
+    "<0.5": {
+     "n": 16,
+     "success": 0.562
+    },
+    "<1": {
+     "n": 218,
+     "success": 0.78
+    }
+   },
+   "a1_success_same_tasks": 0.384,
+   "note": "frozen grading; maj gold exists only for tasks with >= 2 successes (selection toward easier tasks)"
+  },
+  "gptoss": {
+   "pol_by_seed_recall": {
+    "0": {
+     "n": 2,
+     "success": 0.5
+    },
+    "1": {
+     "n": 78,
+     "success": 0.782
+    },
+    "<0.5": {
+     "n": 32,
+     "success": 0.156
+    },
+    "<1": {
+     "n": 268,
+     "success": 0.354
+    }
+   },
+   "a1_success_same_tasks": 0.347,
+   "note": "frozen grading; maj gold exists only for tasks with >= 2 successes (selection toward easier tasks)"
+  },
+  "deepseek": {
+   "pol_by_seed_recall": {
+    "0": {
+     "n": 7,
+     "success": 0.714
+    },
+    "1": {
+     "n": 163,
+     "success": 0.939
+    },
+    "<0.5": {
+     "n": 22,
+     "success": 0.682
+    },
+    "<1": {
+     "n": 184,
+     "success": 0.897
+    }
+   },
+   "a1_success_same_tasks": 0.868,
+   "note": "frozen grading; maj gold exists only for tasks with >= 2 successes (selection toward easier tasks)"
+  }
+ },
+ "C_predictor_projection": {
+  "deepseek": {
+   "asrun": [
+    0.919,
+    0.868,
+    0.975
+   ],
+   "noreason": [
+    0.871,
+    0.824,
+    0.925
+   ],
+   "nopred": [
+    0.863,
+    0.816,
+    0.916
+   ],
+   "H_asrun": [
+    0.947,
+    0.899,
+    0.995
+   ],
+   "H_nopred": [
+    0.885,
+    0.838,
+    0.931
+   ],
+   "H_noreason": [
+    0.894,
+    0.847,
+    0.941
+   ]
+  },
+  "gptoss": {
+   "asrun": [
+    0.904,
+    0.817,
+    1.006
+   ],
+   "noreason": [
+    0.873,
+    0.787,
+    0.973
+   ],
+   "nopred": [
+    0.839,
+    0.753,
+    0.94
+   ]
+  },
+  "glm": {
+   "asrun": [
+    0.709,
+    0.634,
+    0.792
+   ],
+   "noreason": [
+    0.688,
+    0.614,
+    0.77
+   ],
+   "nopred": [
+    0.674,
+    0.6,
+    0.756
+   ]
+  },
+  "predictor_call_tokens": {
+   "deepseek": {
+    "n": 431,
+    "mean_prompt": 7527,
+    "mean_cached": 7349,
+    "mean_completion": 1938,
+    "mean_reasoning": 1850
+   },
+   "gptoss": {
+    "n": 449,
+    "mean_prompt": 6919,
+    "mean_cached": 5425,
+    "mean_completion": 573,
+    "mean_reasoning": 518
+   },
+   "glm": {
+    "n": 446,
+    "mean_prompt": 6883,
+    "mean_cached": 6447,
+    "mean_completion": 580,
+    "mean_reasoning": 514
+   }
+  },
+  "note": "pol/A1 bill ratio [point, 2.5%, 97.5%], scenario bootstrap B=2000 seed 20261213, tasks present in both arms (frozen grading set); behaviour held fixed (a cheaper predictor with different seeds would change behaviour; this is arithmetic, not a measurement). noreason = predictor output minus its reasoning tokens; nopred = predictor call removed."
+ },
+ "D_static_bill_projection_deepseek": {
+  "assumption": "the static arm keeps the share of H's predictor-free saving that equals its recall relative to H's seeds (saving proportional to covered needed tools); the cost of the larger tool list and of the colder cache is ignored (both raise the bill), so these are optimistic for the static arm.",
+  "train_top9": {
+   "recall_ratio_to_seeds": 0.233,
+   "projected_static_over_A1": 0.973
+  },
+  "oracle_static_top9": {
+   "recall_ratio_to_seeds": 0.558,
+   "projected_static_over_A1": 0.936
+  },
+  "bm25_retrieve_k9": {
+   "recall_ratio_to_seeds": 0.376,
+   "projected_static_over_A1": 0.957
+  },
+  "H_nopred_over_A1": 0.885
+ }
+}

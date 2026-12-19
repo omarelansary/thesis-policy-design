@@ -1,0 +1,44 @@
+{
+ "name": "ws7-dsflash-predcheap",
+ "split": "test_challenge",
+ "task_file": "design/package-v5/inputs/rq/ws7/heldout-first30-tasks.json",
+ "task_file_sha256": "eb76bae4d90793d17f41d2f5ea63eb137b2488fc03f0e033244dfb9a27c8f36e",
+ "runs_root": "design/package-v5/inputs/pilot/local/runs-rq-heldout",
+ "tag_prefix": "sc",
+ "phase_label": "pc",
+ "arms": [
+  "pol"
+ ],
+ "passes": 1,
+ "chunk": 3,
+ "harness_args": [
+  "--route-r",
+  "0.08",
+  "--route-output-weight",
+  "4.0"
+ ],
+ "arm_args": {
+  "pol": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--policy-mode",
+   "v0",
+   "--predictor-extra-body",
+   "{\"chat_template_kwargs\": {\"thinking\": false}}"
+  ]
+ },
+ "models": {
+  "dsflash": {
+   "phase_file": "~/.e-probe/ws7-dsflash-predcheap.json",
+   "price": "0.2,0.02,0.6",
+   "min_interval": 8,
+   "processes": 5,
+   "ceiling": 3500
+  }
+ },
+ "est_requests_per_task": {
+  "dsflash": {
+   "pol": 22
+  }
+ }
+}

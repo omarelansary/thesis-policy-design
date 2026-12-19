@@ -137,7 +137,17 @@ def _v0(model, force_control=None):
             "evidence_class": "development (in-sample, designer-seen); not validated on held-out tasks"}
 
 
+# ---- WS7 static-exposure arm (AUTH-082, 2026-12-19; additive: no other mode changes): no predictor; the `core_m` = 9 tools most often needed by train
+# tasks (train-history-v0), declared for every task; control off; message layout. 9 = the mean declared count of the predictor in phase B.
+def _static(model):
+    return {"layout": LAYOUT_MESSAGE, "exposure": "core", "control": "off", "exposure_params": {"variant": "core", "core_m": 9}, "control_params": {},
+            "why": "WS7 static exposure (AUTH-082): the 9 most frequently needed train tools for every task, no predictor, control off", "mode": "static",
+            "evidence_class": "follow-up arm after the held-out analysis; not part of policy v0"}
+
+
 def deployment_config(route, model, exposure_variant="h_like", control_variant="off", mode="resolved"):
+    if mode == "static":
+        return _static(model)
     if mode == "v0":
         return _v0(model)
     if mode == "v0_forcectl":

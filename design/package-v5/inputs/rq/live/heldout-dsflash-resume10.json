@@ -1,0 +1,51 @@
+{
+ "name": "heldout-dsflash",
+ "split": "test_challenge",
+ "task_file": "design/package-v5/inputs/rq/freeze/heldout-main-tasks.json",
+ "task_file_sha256": "d0f0ca0ef94d96a7ef9f41e0452efd0fddec0c1365067e0240ba8d0914e289cc",
+ "runs_root": "design/package-v5/inputs/pilot/local/runs-rq-heldout",
+ "tag_prefix": "sc",
+ "phase_label": "c1",
+ "arms": [
+  "a1",
+  "pol_nocon",
+  "pol"
+ ],
+ "passes": 1,
+ "chunk": 3,
+ "models": {
+  "dsflash": {
+   "phase_file": "~/.e-probe/rq-heldout-dsflash-amend2.json",
+   "price": "0.2,0.02,0.6",
+   "min_interval": 16,
+   "processes": 5,
+   "ceiling": 45000,
+   "max_provider_attempts": 3,
+   "count_stop_reasons": [
+    "two failed model calls"
+   ]
+  }
+ },
+ "harness_args": [
+  "--route-r",
+  "0.08",
+  "--route-output-weight",
+  "4.0"
+ ],
+ "arm_args": {
+  "pol_nocon": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--policy-mode",
+   "v0"
+  ],
+  "pol": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--policy-mode",
+   "v0"
+  ]
+ },
+ "frozen": true,
+ "resume_note": "Operational copy of the frozen plan (inputs/rq/freeze/heldout-dsflash.json): identical except min_interval 16 s and 3 processes (INT-T-141) and, by INT-T-144 (AUTH-081 am. 1), ceiling 30,200 with phase file rq-heldout-dsflash-amend1.json (request_ceiling 31,590). Arms, tasks, task-file hash, expiry unchanged. Resume7 (INT-T-152): as resume5 plus max_provider_attempts 3 (PROTOCOL-DRAFT 5.3: a task-pass whose own provider failures reach 1 run + 2 reruns is a missing cell, not run again). Resume8 (INT-T-153, AUTH-081 am. 3): as resume7 but ceiling 45,000 with phase file rq-heldout-dsflash-amend2.json (request_ceiling 46,390). Resume9 (INT-T-155): as resume8 but only 'two failed model calls in a row' stops count toward max_provider_attempts; a 429 stop is a rerun, not counted. Resume10 (INT-T-156): as resume9 but 5 processes (phase file max_processes 6), to meet the 2026-12-20 expiry."
+}

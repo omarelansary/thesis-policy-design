@@ -1,0 +1,41 @@
+{
+ "name": "heldout-gptoss",
+ "split": "test_challenge",
+ "task_file": "design/package-v5/inputs/rq/freeze/heldout-main-tasks.json",
+ "task_file_sha256": "d0f0ca0ef94d96a7ef9f41e0452efd0fddec0c1365067e0240ba8d0914e289cc",
+ "runs_root": "design/package-v5/inputs/pilot/local/runs-rq-heldout",
+ "tag_prefix": "sc",
+ "phase_label": "c1",
+ "arms": [
+  "a1",
+  "pol"
+ ],
+ "passes": 1,
+ "chunk": 3,
+ "models": {
+  "gptoss": {
+   "phase_file": "~/.e-probe/rq-heldout-gptoss.json",
+   "price": "0.2,0.02,0.6",
+   "min_interval": 16,
+   "processes": 5,
+   "ceiling": 40960,
+   "requeue_on_timeout": true
+  }
+ },
+ "harness_args": [
+  "--route-r",
+  "0.08",
+  "--route-output-weight",
+  "4.0"
+ ],
+ "arm_args": {
+  "pol": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--policy-mode",
+   "v0"
+  ]
+ },
+ "frozen": true,
+ "resume_note": "Operational copy of the frozen plan (inputs/rq/freeze/heldout-gptoss.json): identical except min_interval 8 -> 16 s after the 429 of 2026-12-14T06:00:03Z (harness rule: resume once at doubled spacing). Arms, tasks, task-file hash, ceilings unchanged. Resume2 (lead change 2026-12-17, operational, as DeepSeek resume11): requeue_on_timeout, because the runs must end by 2026-12-18 10:45Z (INT-T-157) and gpt-oss lost about 16 drains to timeout halts on 12-17."
+}

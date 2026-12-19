@@ -36,7 +36,37 @@ def main(plans_file):
             log = LIVE / logname
             if not log.exists() or running(plan):
                 continue
-            if (LIVE / f"HOLD-{logname}.json").exists():      # left stopped for the human: only the lead removes the hold, on the human's decision
+            hp = LIVE / f"HOLD-{logname}.json"
+            if hp.exists():      # left stopped for the human: only the lead removes the hold, on the human's decision ...
+                af = plans_file.replace(".json", "-autohold.json")
+                auto = json.load(open(af)).get(logname) if os.path.exists(af) else None
+                if not auto:
+                    continue
+                # ... except where the human set a standing rule (INT-T-154, DeepSeek): after wait_s, retry automatically under the same rules
+                try:
+                    hts = calendar.timegm(time.strptime(json.load(open(hp))["ts"], "%Y-%m-%dT%H:%M:%SZ"))
+                except Exception:
+                    hts = hp.stat().st_mtime
+                if time.time() - hts < float(auto["wait_s"]):
+                    continue
+                model = json.load(open(WS / plan))["models"]
+                pd = [json.load(open(os.path.expanduser(v["phase_file"])))["phase_dir"] for v in model.values()][0]
+                stamp = utc().replace(":", "").replace("-", "")
+                for f in (WS / pd).glob("STOP-*"):
+                    f.rename(f.with_name(f"cleared-{stamp}-{f.name}.json"))
+                hp.rename(LIVE / f"cleared-{stamp}-{hp.name}")
+                sf = plans_file.replace(".json", "-short429.json")
+                if os.path.exists(sf):
+                    d = json.load(open(sf))
+                    if logname in d:
+                        d[logname]["since"] = utc(); json.dump(d, open(sf, "w"), indent=1)      # the 429 count starts at the retry
+                hist[logname] = []
+                with open(log, "a") as f:
+                    f.write(f"=== auto-retry after a hold ({auto.get('source')}, waited {int(time.time() - hts)} s) {utc()}\n")
+                subprocess.Popen(["python3", "-I", "design/package-v5/tools/rq/run_drive.py", "run", plan, "--models", list(model)[0]], cwd=WS,
+                                 stdout=open(log, "a"), stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, start_new_session=True)
+                hist[logname] = [time.time()]
+                note(f"{logname}: hold cleared after {int(time.time() - hts)} s and {plan} restarted ({auto.get('source')})")
                 continue
             lines = log.read_text().splitlines()
             last = lines[-1] if lines else ""
