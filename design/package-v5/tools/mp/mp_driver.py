@@ -19,6 +19,10 @@ Harness exit codes: 0 done; 3 stop (hard cap, spend anomaly, wrong provider, ref
 leaving HOLD.json); 6 memory below the floor (waits); 7 stop requested by a signal (the driver exits). SIGINT/SIGTERM to the driver are forwarded: the harness finishes its task first.
 The seed plans exist only after the shared A1 run (they are built from the A1 logs), so the go file cannot name their hashes in advance: after step a1 the driver builds the stores and
 plans, writes AWAITING-GO.json with the hashes and exits (code 10) unless the go file already lists them; the lead adds them to the go file and the driver is started again.
+
+Pauses (AUTH-087): `run --stop-after-step <step-id>` stops the driver, with exit code 0 and the log line `PAUSE: step <id> done`, once that step is done and its records are
+written; the next start resumes at the next step. A stop after a step that was already done pauses at once and runs nothing. `status` reads the driver state and the ledger and
+prints, per step, done / partly done / not started, the task-runs valid of planned, the dollars spent of the cap, the last exit code and the holds in a row (no outcome numbers).
 """
 import argparse
 import datetime
@@ -491,6 +495,9 @@ def run_step(plan, paths, state, args, stopper, log, sleep, step, files, go):
 
 def run(plan, state_dir, args, log=print, sleep=time.sleep):
     paths = Paths(state_dir, args.mock)
+    stop_after = getattr(args, "stop_after_step", None)
+    if stop_after is not None and stop_after not in [s["id"] for s in plan["steps"]]:
+        raise SystemExit(f"--stop-after-step {stop_after!r} is not a step of this plan: {[s['id'] for s in plan['steps']]}; nothing was run")
     if not args.mock:
         if os.path.abspath(state_dir) != os.path.abspath(LIVE_DIR):
             raise SystemExit("a live driver run works in ~/r3-work/mp-pilot only (the harness refuses a live --runs-root)")
@@ -511,6 +518,14 @@ def run(plan, state_dir, args, log=print, sleep=time.sleep):
             raise SystemExit("the driver state belongs to another plan; refusing to continue")
         state["plan_sha256"] = plan["plan_sha256"]
         state["runs_this_session"] = 0
+        state.pop("paused_after", None)
+
+        def finish(rc, why):
+            """Record how this driver session ended (read by `status`) and return the exit code."""
+            state["last_exit"] = {"code": rc, "why": why, "at": utc(), "stop_after_step": stop_after}
+            save_state(paths, state)
+            return rc
+
         files = prepare(plan, paths)
         for d in paths.run_dirs(""):                          # a run killed while it wrote stats.json leaves a torn file: set it aside, its tasks have no valid record and run again
             stats, why = RS.read_stats(d)
@@ -523,17 +538,23 @@ def run(plan, state_dir, args, log=print, sleep=time.sleep):
             miss = go_problems(go, plan, paths, files)
             if miss:
                 log("THE GO FILE IS INCOMPLETE: " + "; ".join(miss))
-                return EXIT["go_incomplete"]
+                return finish(EXIT["go_incomplete"], "go file incomplete")
         for step in plan["steps"]:
             st = state["steps"].get(step["id"], {})
             if st.get("status") == "done" and not args.recheck:
-                continue
-            status = run_step(plan, paths, state, args, stopper, log, sleep, step, files, go)
-            if status != "done":
-                log(f"driver stops at step {step['id']}: {status}")
-                return EXIT.get(status, 1)
+                if step["id"] == stop_after:
+                    log(f"step {step['id']} was already done before this session; nothing was run")
+            else:
+                status = run_step(plan, paths, state, args, stopper, log, sleep, step, files, go)
+                if status != "done":
+                    log(f"driver stops at step {step['id']}: {status}")
+                    return finish(EXIT.get(status, 1), f"step {step['id']}: {status}")
+            if step["id"] == stop_after:
+                state["paused_after"] = step["id"]
+                log(f"PAUSE: step {step['id']} done")
+                return finish(EXIT["done"], f"pause after step {step['id']}")
         log("all steps done")
-        return 0
+        return finish(EXIT["done"], "all steps done")
     finally:
         stopper.restore()
         RES.release_lock(lock)
@@ -554,6 +575,51 @@ def controls_for_analysis(plan, paths):
 def status(plan, state_dir, mock=False):
     paths = Paths(state_dir, mock)
     return [step_summary(plan, paths, s) for s in plan["steps"]]
+
+
+def status_report(plan, state_dir, mock=False):
+    """AUTH-087: a reading of the driver state and the ledger for the pauses: per step done / partly done / not started, valid task-runs of planned, dollars of the cap, the last exit
+    code and the holds in a row. Read-only (nothing is written); no outcome number (no success rate, no bill ratio) is computed here."""
+    paths = Paths(state_dir, mock)
+    state = read_state(paths)
+    rows, planned_all, valid_all = [], 0, 0
+    for step in plan["steps"]:
+        sm = step_summary(plan, paths, step)
+        planned = sum(a["tasks"] for a in sm["arms"].values())
+        valid = sum(a["valid"] for a in sm["arms"].values())
+        st = state["steps"].get(step["id"], {}).get("status", "pending")
+        kind = "done" if st == "done" else ("not started" if valid == 0 else "partly done")
+        rows.append({"step": step["id"], "kind": kind, "driver_status": st, "task_runs_valid": valid, "task_runs_planned": planned,
+                     "not_run_unplaceable_seeds": sum(len(a["not_run_unplaceable_seeds"]) for a in sm["arms"].values()),
+                     "given_up": sum(len(a["given_up"]) for a in sm["arms"].values())})
+        planned_all += planned
+        valid_all += valid
+    spent = sm["ledger_total_dollars"]
+    last_rc = (state.get("attempts") or [{}])[-1]
+    rep = {"plan_sha256": plan["plan_sha256"], "steps": rows, "task_runs_valid": valid_all, "task_runs_planned": planned_all,
+           "dollars_spent_ledger": spent, "dollars_report_at": plan.get("report_at"), "dollars_hard_cap": plan.get("hard_cap"),
+           "last_driver_exit": state.get("last_exit"), "last_harness_run": ({"tag": last_rc.get("tag"), "rc": last_rc.get("rc"), "finished": last_rc.get("finished")} if last_rc else None),
+           "holds_in_a_row": state.get("holds_in_a_row", 0), "max_holds": plan.get("max_holds"), "paused_after": state.get("paused_after"),
+           "projected_total_dollars": None}
+    if spent is not None and valid_all:
+        rep["projected_total_dollars"] = round(spent / valid_all * planned_all, 2)
+    return rep
+
+
+def format_status(rep):
+    out = [f"plan {rep['plan_sha256']}", f"{'step':<14}{'state':<13}{'driver':<13}{'task-runs valid / planned':>26}  not placed / given up"]
+    for r in rep["steps"]:
+        out.append(f"{r['step']:<14}{r['kind']:<13}{r['driver_status']:<13}{r['task_runs_valid']:>12} / {r['task_runs_planned']:<11}  {r['not_run_unplaceable_seeds']} / {r['given_up']}")
+    out.append(f"task-runs valid {rep['task_runs_valid']} of {rep['task_runs_planned']} planned")
+    sp = rep["dollars_spent_ledger"]
+    out.append("dollars spent (ledger): " + ("no ledger yet" if sp is None else f"${sp:.4f}") + f"; hard cap ${rep['dollars_hard_cap']}, report-only level ${rep['dollars_report_at']}" + ("" if sp is None else f" ({sp / rep['dollars_hard_cap'] * 100:.1f}% of the cap)"))
+    out.append("projected total at the dollars per valid task-run so far (the ledger also holds tasks not yet valid, so early values run high): " + ("none yet" if rep["projected_total_dollars"] is None else f"${rep['projected_total_dollars']}"))
+    le = rep["last_driver_exit"]
+    out.append("last driver exit: " + ("none recorded" if not le else f"{le['code']} ({le['why']}) at {le['at']}"))
+    lh = rep["last_harness_run"]
+    out.append("last harness run: " + ("none" if not lh else f"{lh['tag']} rc {lh['rc']} at {lh['finished']}"))
+    out.append(f"holds in a row: {rep['holds_in_a_row']} of {rep['max_holds']}" + (f"; paused after step {rep['paused_after']}" if rep["paused_after"] else ""))
+    return "\n".join(out)
 
 
 def main(argv=None):
@@ -592,6 +658,8 @@ def main(argv=None):
         sp.add_argument("--plan", required=True)
         sp.add_argument("--state-dir", required=True)
         sp.add_argument("--mock", action="store_true", help="offline: the mock model, scratch folders, no go file (tests and dry runs only)")
+        if name == "status":
+            sp.add_argument("--json", action="store_true", help="the report as JSON")
         if name == "run":
             sp.add_argument("--go-file", default="")
             sp.add_argument("--python", default=VENV_PY)
@@ -599,6 +667,7 @@ def main(argv=None):
             sp.add_argument("--recheck", action="store_true")
             sp.add_argument("--print-only", action="store_true", help="show the first harness command and stop (nothing is run)")
             sp.add_argument("--stop-after-runs", type=int, default=None, help="tests: stop the driver after this many harness runs (a forced stop)")
+            sp.add_argument("--stop-after-step", default=None, help="pause: exit 0 with the line `PAUSE: step <id> done` once this step is done and its records are written (default: none)")
             sp.add_argument("--mock-arg", dest="mock_args", action="append", default=[], help="extra harness argument in --mock runs (repeat)")
     a = ap.parse_args(argv)
     if a.cmd == "make-plan":
@@ -626,7 +695,8 @@ def main(argv=None):
         print(json.dumps(needed_hashes(plan, paths, files), indent=1))
         return 0
     if a.cmd == "status":
-        print(json.dumps(status(plan, a.state_dir, a.mock), indent=1))
+        rep = status_report(plan, a.state_dir, a.mock)
+        print(json.dumps(rep, indent=1) if a.json else format_status(rep))
         return 0
     a.mock_args = list(a.mock_args)
     return run(plan, a.state_dir, a)

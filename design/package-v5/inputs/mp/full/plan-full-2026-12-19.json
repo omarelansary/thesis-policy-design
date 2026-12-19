@@ -1,0 +1,178 @@
+{
+ "a1_scope": "all",
+ "backup_dir": "/home/omar/r3-work/mp-pilot-backup",
+ "base": "https://openrouter.ai/api/v1",
+ "block_mode": "defs",
+ "chunk_tasks": 5,
+ "control": {
+  "n": 20,
+  "seed": 20261217,
+  "tasks": [
+   "0d8a4ee_1",
+   "287e338_1",
+   "29caf6f_3",
+   "37a8675_1",
+   "396c5a2_3",
+   "3c13f5a_1",
+   "4ec8de5_1",
+   "68ee2c9_3",
+   "692c77d_1",
+   "6bdbc26_3",
+   "6c2c621_3",
+   "6ea6792_3",
+   "76f2c72_2",
+   "7d7fbf6_1",
+   "afc0fce_1",
+   "b0a8eae_2",
+   "b7a9ee9_1",
+   "ccb4494_1",
+   "ccb4494_2",
+   "e3d6c94_3"
+  ],
+  "tasks_sha256": "fda9c6df5b9c9c761d0871676f4bfeeb51291df20aa724747d53ec5f35e4d3dc"
+ },
+ "data_root": null,
+ "gate": "any",
+ "hard_cap": 35.0,
+ "hold_wait_s": 1800,
+ "kind": "pilot-P run plan",
+ "m": 3,
+ "max_attempts": 3,
+ "max_holds": 8,
+ "mem_floor_mb": 2000,
+ "model": "deepseek/deepseek-v4.1-flash-1214",
+ "plan_sha256": "49d8df8145d8b8847a2ea0c8388f9240e1037d1a45496c364a3af1706babd594",
+ "populations": {
+  "b0": {
+   "U": 20,
+   "manifest": "/home/omar/r3-work/mp-full-manifest-b0.json",
+   "manifest_sha256": "9ec7cfb123b47f378a358bb42495ae9ed4cb78f63462c582dceee40914e92de1",
+   "n": 7,
+   "scheme": "B2"
+  },
+  "b8": {
+   "U": 20,
+   "manifest": "/home/omar/r3-work/mp-full-manifest-b8.json",
+   "manifest_sha256": "33ab3e0ec740f11ac2bd9a1d051903aa08c26f09e7d2dd0c2b4217a95d6337f7",
+   "n": 7,
+   "scheme": "B2"
+  }
+ },
+ "price": "0.034,0.009,0.46",
+ "provider": "Inferact vLLM",
+ "report_at": 20.0,
+ "retry_wait_s": 70.0,
+ "seed": 1,
+ "steps": [
+  {
+   "id": "a1",
+   "kind": "a1"
+  },
+  {
+   "arms": [
+    "m_own",
+    "m_plc",
+    "m_rand",
+    "m_orac"
+   ],
+   "id": "primary-b8",
+   "kind": "arms",
+   "pop": "b8",
+   "report": true
+  },
+  {
+   "arms": [
+    "m_own",
+    "m_plc",
+    "m_rand",
+    "m_orac"
+   ],
+   "id": "primary-b0",
+   "kind": "arms",
+   "pop": "b0",
+   "report": true
+  },
+  {
+   "after": "primary-b0",
+   "id": "ctl1",
+   "kind": "control",
+   "prefix": "ctl1"
+  },
+  {
+   "arms": [
+    "m_all",
+    "m_plc_all"
+   ],
+   "id": "optall-b8",
+   "kind": "arms",
+   "pop": "b8"
+  },
+  {
+   "arms": [
+    "m_all",
+    "m_plc_all"
+   ],
+   "id": "optall-b0",
+   "kind": "arms",
+   "pop": "b0"
+  },
+  {
+   "after": "optall-b0",
+   "id": "ctl2",
+   "kind": "control",
+   "prefix": "ctl2"
+  },
+  {
+   "arms": [
+    "m_task",
+    "m_gate70c2",
+    "m_plc_task",
+    "m_plc_own"
+   ],
+   "id": "opt2-b8",
+   "kind": "arms",
+   "pop": "b8"
+  },
+  {
+   "arms": [
+    "m_task",
+    "m_gate70c2",
+    "m_plc_task",
+    "m_plc_own"
+   ],
+   "id": "opt2-b0",
+   "kind": "arms",
+   "pop": "b0"
+  },
+  {
+   "after": "opt2-b0",
+   "id": "ctl3",
+   "kind": "control",
+   "prefix": "ctl3"
+  },
+  {
+   "arms": [
+    "m_gate",
+    "m_plc_gate"
+   ],
+   "id": "optgate-b8",
+   "kind": "arms",
+   "pop": "b8"
+  },
+  {
+   "arms": [
+    "m_gate",
+    "m_plc_gate"
+   ],
+   "id": "optgate-b0",
+   "kind": "arms",
+   "pop": "b0"
+  },
+  {
+   "after": "optgate-b0",
+   "id": "ctl4",
+   "kind": "control",
+   "prefix": "ctl4"
+  }
+ ]
+}

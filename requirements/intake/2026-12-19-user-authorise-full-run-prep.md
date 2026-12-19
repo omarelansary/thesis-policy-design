@@ -1,0 +1,24 @@
+---
+type: "intake-text"
+id: "INT-T-163"
+authorization: "AUTH-087"
+supplied_by: "human (user): one chat answer (AskUserQuestion) and one short message in the build session; the auditor's message was pasted by the human"
+supplied_utc: "2026-12-19"
+form: "the auditor's message summarised in numbered points (not word for word, the human's words quoted verbatim, typos kept)"
+stated_nature: "The human's decision to authorise the offline preparation of the full run of pilot P (a new AUTH-087), and the human's instruction to finish and then commit."
+caveats: "The auditor's message is condensed here, not copied in full; the wording is the auditor's, not the human's. Not a go for the full run: that needs the human's written go in the build session and a further AUTH row (newer than AUTH-087) covering the run. The human's pre-registered generator seed(s) for the full run are not in this message."
+body_sha256: "d91d3e1ebd5c4d334a23e43d838523ae4148ab83926d1e9cf7b640ecea383c8e"
+---
+<<<BEGIN-VERBATIM
+Source: the evidence auditor session's message to the build session, "Message for the build session: prepare the full run of pilot P (from the evidence auditor, 2026-12-19)", which the human pasted into the build session. The build session then asked the human (AskUserQuestion, 2026-12-19) whether to proceed, because AUTH-086 does not cover the new driver option, the richer status output, the draft go file or the dry checks.
+
+The human's answer (AskUserQuestion, 2026-12-19): "New AUTH-087, full prep (Recommended)"
+The human's next message, sent while the build session worked: "finish then commit"
+
+What the auditor asks (offline only until the human writes "go" in the build session AND the lead has added a new AUTH row, newer than AUTH-086, that covers the run; phase B is done, 18 Dec 21:22Z):
+0. The message asks to PREPARE (offline) and then WAIT. It is not a go. The build session is the RUNNER, not the prober: it does not look at results to judge whether memory helps; the evidence auditor probes from outside, read-only. Nothing under design/package-v5/inputs/rq/live and no phase B outcome is read.
+1. Prepare now: (1) a "stop after this step" option for the driver (`mp_driver.py run --stop-after-step <step-id>`, default none): when that step is complete and its records are written, exit 0 with a line `PAUSE: step <id> done`; starting the driver again resumes at the next step; add a test (mock run, one file at a time; no mock/e2e tests while the full run writes); fallback if the lead says no: start the driver, watch driver.log, stop with Ctrl-C at the chunk boundary (SMOKE-PROCEDURE.md). (2) `mp_driver.py status` prints per step: done / partly done / not started, task-runs done of planned, dollars spent (ledger) of cap, last exit code, holds in a row. (3) The go file with the model, provider, price and fingerprint lines (manifests, task file, seed plan, harness sha256, control seed 20261217); fill in everything known; leave the human's fields (auth id, date, written go) empty for the lead. (4) Dry checks, offline: make-plan for the full preset; init-ledger --print-only; run --print-only; confirm the plan hash and the step ids a1, primary-b8, primary-b0, ctl1, optall-b8, optall-b0, ctl2, opt2-b8, opt2-b0, ctl3, optgate-b8, optgate-b0, ctl4. (5) Confirm before the start: ~/r3-work/mp-pilot does not exist or is empty; memory above the floor; no other harness process of the builder is running; the lead's ws6 re-scoring job is finished or the human accepts running beside it. (6) Commit locally only with the human's approval; then STOP and report: what changed, the plan hash, the go file path, "waiting for the human's go".
+2. After the human's go (not now): run one step group at a time and pause. Pauses P1 after a1; P2 after primary-b8; P3 after primary-b0 then ctl1; P4 after optall-b0 then ctl2; P5 after opt2-b0 then ctl3; P6 after optgate-b0, ctl4 or the cap. At each pause: run status and mp_smoke_report.py and paste both; do NOT run mp_analysis.py or compute any ratio; report dollars spent and projected total, task-runs done, failed requests by HTTP code, tasks ended by a provider 400, holds and memory pauses, cached share, tools_sha (one value), any exit code other than 0; above $20 the driver reports and continues; at $35 the cap stops it; never change code, plan, run order, cap or analysis during the run; wait for "continue" from the human.
+3. The auditor reads the live folder and the ledger read-only at each pause; nothing is moved, renamed or cleaned while paused. Interim analysis, labelled "interim, X of Y task-runs, not final", only by the auditor and only if the human says yes.
+4. Stop and tell the human at once if: any exit code other than 0 or PAUSE; ledger and provider differ by more than a few cents; more than 3 holds in a row; tools_sha changes; a task has two valid records; memory pauses repeat; the model, provider or price differ from the go file.
+END-VERBATIM>>>
