@@ -7,6 +7,10 @@ analysis: "freeze/PROTOCOL-ADDENDUM.md sections 3 and 4 (frozen 2026-12-13); PRO
 ---
 # Phase B held-out results (AppWorld test_challenge, G = 139 scenarios, 417 tasks, one pass)
 
+> **Corrections, 2026-12-19:** see `HELDOUT-ANALYSIS-2026-12-19.md`, section 8. The analysis of the runs found two measurement errors in this note. The pre-declared numbers below are left as computed.
+> 1. **place_order flag.** The flag counted direct calls only. By any route, A1 attempts place_order as often as the exposure arms. Corrected E7 for DeepSeek pol/A1 is 0.897 [0.840, 0.959], resolved. The "not resolved under E7" caveat is withdrawn.
+> 2. **33 ungraded task-passes.** These completed task-passes had never been graded. Graded offline, the DeepSeek pol/A1 accuracy difference is +0.022 [−0.012, 0.054]; gpt-oss +0.074 [0.012, 0.137]; GLM +0.432 [0.360, 0.504].
+
 **Ground rules.**
 - Estimation only. **No accuracy margin is adopted, and no non-inferiority claim is made.**
 - Models are reported separately and never pooled.

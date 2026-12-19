@@ -1,0 +1,229 @@
+{
+ "n_tasks": 60,
+ "n_scenarios": 20,
+ "missing_cells": [],
+ "log_bill_effects": {
+  "exposure_main": [
+   0.179,
+   0.044,
+   0.319
+  ],
+  "control_main": [
+   -0.016,
+   -0.078,
+   0.055
+  ],
+  "interaction": [
+   0.175,
+   -0.003,
+   0.351
+  ],
+  "exposure_without_control(nocon/a1)": [
+   0.092,
+   -0.071,
+   0.259
+  ],
+  "exposure_with_control(pol/noexp)": [
+   0.267,
+   0.114,
+   0.436
+  ],
+  "control_without_exposure(noexp/a1)": [
+   -0.103,
+   -0.178,
+   -0.025
+  ],
+  "control_with_exposure(pol/nocon)": [
+   0.072,
+   -0.064,
+   0.213
+  ]
+ },
+ "log_bill_effects_note": "mean over tasks of log(bill ratio); exp() of the estimate is a geometric-mean ratio",
+ "bill_ratio_of_sums": {
+  "nocon/a1": [
+   1.124,
+   0.964,
+   1.359
+  ],
+  "pol/a1": [
+   1.183,
+   0.976,
+   1.505
+  ],
+  "noexp/a1": [
+   0.922,
+   0.831,
+   1.041
+  ],
+  "pol/nocon": [
+   1.052,
+   0.878,
+   1.302
+  ],
+  "pol/noexp": [
+   1.283,
+   1.053,
+   1.647
+  ],
+  "interaction_ratio_of_ratios[(pol/nocon)/(noexp/a1)]": [
+   1.141,
+   0.887,
+   1.462
+  ],
+  "exposure_main_geomean_of_ratios": [
+   1.201,
+   1.054,
+   1.432
+  ],
+  "control_main_geomean_of_ratios": [
+   0.985,
+   0.901,
+   1.104
+  ]
+ },
+ "success_effects": {
+  "acc_by_cell": {
+   "a1": 0.9,
+   "pol_noexp": 0.833,
+   "pol_nocon": 0.767,
+   "pol": 0.867
+  },
+  "exposure_main": [
+   -0.05,
+   -0.1,
+   0.0
+  ],
+  "control_main": [
+   0.017,
+   -0.033,
+   0.067
+  ],
+  "interaction": [
+   0.167,
+   0.033,
+   0.333
+  ],
+  "nocon_minus_a1": [
+   -0.133,
+   -0.25,
+   -0.033
+  ],
+  "pol_minus_a1": [
+   -0.033,
+   -0.083,
+   0
+  ],
+  "noexp_minus_a1": [
+   -0.067,
+   -0.15,
+   0
+  ],
+  "pol_minus_nocon": [
+   0.1,
+   0,
+   0.217
+  ]
+ },
+ "interval_halfwidths": {
+  "exposure_main": 0.138,
+  "control_main": 0.067,
+  "interaction": 0.177,
+  "exposure_without_control(nocon/a1)": 0.165,
+  "exposure_with_control(pol/noexp)": 0.161,
+  "control_without_exposure(noexp/a1)": 0.076,
+  "control_with_exposure(pol/nocon)": 0.139
+ },
+ "runaway_counts": {
+  "a1": {
+   "capped_or_stopped": 0,
+   "bill_share_of_capped": 0.0
+  },
+  "pol_noexp": {
+   "capped_or_stopped": 1,
+   "bill_share_of_capped": 0.062
+  },
+  "pol_nocon": {
+   "capped_or_stopped": 0,
+   "bill_share_of_capped": 0.0
+  },
+  "pol": {
+   "capped_or_stopped": 1,
+   "bill_share_of_capped": 0.072
+  }
+ },
+ "replay_control_effect": {
+  "a1": {
+   "fires": 1,
+   "succ_lost": 1,
+   "ratio_trunc_over_full": [
+    0.998,
+    0.996,
+    1.0
+   ]
+  },
+  "pol_nocon": {
+   "fires": 1,
+   "succ_lost": 0,
+   "ratio_trunc_over_full": [
+    0.999,
+    0.997,
+    1.0
+   ]
+  }
+ },
+ "pol_vs_nocon_by_runaway_of_nocon": {
+  "nocon_completed": {
+   "n": 60,
+   "bill_pol_over_nocon": [
+    1.052,
+    0.878,
+    1.302
+   ],
+   "acc_pol": 0.867,
+   "acc_nocon": 0.767
+  }
+ },
+ "a1_vs_noexp_quiet_tasks": {
+  "n": 59,
+  "mean_log_ratio": -0.1149,
+  "sd_log_ratio": 0.308,
+  "ratio_of_sums": [
+   0.893,
+   0.826,
+   0.987
+  ],
+  "note": "pol_noexp is A1 plus an inactive-or-active controller; on tasks where neither ran away the two are the same configuration, so the spread is run-to-run noise"
+ },
+ "noise_floor_pol_vs_nocon_same_configuration": {
+  "n_tasks_all": 363,
+  "bill_ratio_pol_over_nocon": [
+   0.989,
+   0.945,
+   1.033
+  ],
+  "acc_diff_pol_minus_nocon": [
+   0.041,
+   0.014,
+   0.07
+  ],
+  "sd_log_ratio_per_task": 0.365,
+  "discordant_success_pairs(pol only, nocon only)": [
+   21,
+   6
+  ],
+  "ablation_20_scenarios": {
+   "n": 58,
+   "bill_ratio": [
+    1.017,
+    0.884,
+    1.192
+   ],
+   "acc_diff": [
+    0.086,
+    0,
+    0.203
+   ]
+  }
+ }
+}
