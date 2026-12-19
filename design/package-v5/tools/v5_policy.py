@@ -61,8 +61,9 @@ ap.add_argument("--allow-stub", action="store_true", help="offline only: use too
 ap.add_argument("--force-stub", action="store_true", help="offline only: use the stubs even when the real modules exist (A1-equivalence tests)")
 ap.add_argument("--history-file", default="", help="pol: JSON built by policy_exposure.build_history from the TRAIN split only; passed to initial_exposure")
 ap.add_argument("--loo-history", action="store_true", help="pol: exposure_params['exclude_scenarios'] = [the task's scenario] (contract v1.1; required for any train-task pilot)")
-ap.add_argument("--policy-mode", default="v0", choices=["v0", "v0_forcectl", "resolved", "point"], help="pol*: mode passed to deployment_config (v0 = POLICY-V0; v0_forcectl = v0 with control guard-safe forced, the gpt-oss ablation check)")
+ap.add_argument("--policy-mode", default="v0", choices=["v0", "v0_forcectl", "resolved", "point", "static"], help="pol*: mode passed to deployment_config (v0 = POLICY-V0; v0_forcectl = v0 with control guard-safe forced, the gpt-oss ablation check)")
 ap.add_argument("--config-override", default="", help="offline only (--mock/--check-only/--dry-run): JSON file merged over deployment_config's result, to exercise a chosen exposure/control variant of the real modules; never live")
+ap.add_argument("--predictor-extra-body", default="", help="pol*: JSON object merged into extra_body of the exposure predictor request only (WS7, AUTH-082; e.g. {\"chat_template_kwargs\": {\"thinking\": false}}); empty = nothing sent (phase B behaviour)")
 ap.add_argument("--max-policy-errors", type=int, default=0, help="policy-module exceptions tolerated before the run stops (default 0: fail fast)")
 ap.add_argument("--max-declared", type=int, default=40, help="pol: safety cut of the exposure module's declared list (recorded when it bites)")
 ap.add_argument("--dump-requests", action="store_true", help="write trace/requests.jsonl: body hash, max_tokens, message count and the last message head of every request (local file)")
@@ -106,6 +107,9 @@ args = ap.parse_args()
 # ---- validation before anything is created
 live = not (args.dry_run or args.mock or args.init_ledger or args.credit or args.funds or args.check_only)
 POLICY = args.arm in run_hooks.POL_ARMS
+PRED_EXTRA = json.loads(args.predictor_extra_body) if args.predictor_extra_body else {}
+if PRED_EXTRA and not (isinstance(PRED_EXTRA, dict) and POLICY):
+    sys.exit("--predictor-extra-body needs a JSON object and a pol* arm; nothing was run")
 HELDOUT = args.split == "test_challenge"
 if args.global_cap > 150.0:
     sys.exit("the global cap may not exceed 150 reference units (AUTH-044; the ScaDS ledger is in reference units, not money; the pilot's AUTH-042 allowed 40); nothing was run")
@@ -958,6 +962,9 @@ def _get(*a, **kw):
         if ntools != want:
             raise Stop(f"{ntools} tools declared in the request, expected {want} for {args.arm}")
         # ScaDS: no provider pin, no usage.include, no reasoning parameter (none of them exists on this route)
+        if PRED_EXTRA and POLICY and CUR["declared"] is None and ntools == 0:      # WS7: the exposure predictor request only (no tools declared, before the agent's first request)
+            ckw["extra_body"] = {**(ckw.get("extra_body") or {}), **PRED_EXTRA}
+            CUR["pred_extra_sent"] = CUR.get("pred_extra_sent", 0) + 1
         ckw.setdefault("max_tokens", args.max_tokens)
         _SEQ[0] += 1
         rid = f"{args.tag}-{_SEQ[0]}"
@@ -972,6 +979,8 @@ def _get(*a, **kw):
         rec = {"task": CUR["task"], "run": args.tag, "arm": args.arm, "id": rid, "n_tools": ntools, "n_items": len(ckw.get("messages") or []),
                "tools_sha": hashlib.sha256(json.dumps(ckw.get("tools") or [], sort_keys=True).encode()).hexdigest()[:12],
                "prefix_sha": CUR.get("prefix_sha"), "ts": utc()}
+        if "extra_body" in ckw:
+            rec["extra_body_keys"] = sorted(ckw["extra_body"])      # WS7 audit: which extra fields this request carried
         if PHASE:                                       # the shared limiter: ceiling, requests/min, output tokens/min, parallel, spacing; per-process spacing as well
             wait_ = args.min_interval - (now() - _LAST_SENT[0])
             if wait_ > 0 and _LAST_SENT[0] > 0:
@@ -1093,7 +1102,7 @@ meta = dict(tag=args.tag, arm=args.arm, model=args.model, base="(from the enviro
             timeout=args.timeout, max_retries=args.max_retries, sdk_max_retries=0, max_tokens=args.max_tokens, k=args.k,
             surface_note=bool(args.surface_note), size=args.size, dist_seed=args.dist_seed,
             memory_file_sha256=hashlib.sha256(open(args.memory_file, "rb").read()).hexdigest() if args.memory_file else None, price=args.price, global_cap=args.global_cap, task_cap=args.task_cap, reserve=args.reserve,
-            reasoning_effort=args.reasoning_effort or None, reasoning_enabled=args.reasoning_enabled,
+            reasoning_effort=args.reasoning_effort or None, reasoning_enabled=args.reasoning_enabled, predictor_extra_body=PRED_EXTRA or None,
             extra_body_provider={"order": [args.provider], "allow_fallbacks": False}, tasks=ids,
             task_file_sha256=hashlib.sha256(open(args.task_file, "rb").read()).hexdigest(), mock=args.mock, mock_fault=args.mock_fault,
             dry_run=args.dry_run, started=utc(), harness_sha256=hashlib.sha256(open(__file__, "rb").read()).hexdigest(),
