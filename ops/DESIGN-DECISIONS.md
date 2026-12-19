@@ -1273,3 +1273,4 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
     - The control has no demonstrated function held-out: replay saves 3.75% and loses 9 successes. The development claim reversed.
     - The frozen rule's pass probability, even with every observed effect taken as true, is about 0.19.
     - 50 tasks would most likely have reported "not resolved" everywhere except GLM.
+  - **Audit of the synthesis, 2026-12-19** (`inputs/rq/ws6/audit/AUDIT.md`): 6 must-fix and 12 should-fix findings, all applied. Main changes: GLM's saving is loop prevention, not search removal; frozen and corrected grading are separated; the control twin decomposition is withdrawn in favour of the replay; DeepSeek's known limits are restated; E7 is labelled a post hoc amendment; the grader check is saved (`ws6/data/rescore-check.jsonl`, 17 of 17 match).

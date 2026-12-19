@@ -1,6 +1,6 @@
 ---
 type: "results-analysis"
-status: "draft; independent audit started 2026-12-19 01:00Z, its findings go to inputs/rq/ws6/audit/AUDIT.md and are NOT yet applied; for the human and supervisor; post hoc analysis of the pre-registered held-out runs; nothing here is approved or final"
+status: "draft for the human and supervisor; independent audit applied (inputs/rq/ws6/audit/AUDIT.md: 6 must-fix and 12 should-fix findings, all addressed); post hoc analysis of the pre-registered held-out runs; nothing here is approved or final"
 author: "lead (synthesis of six WS6 analyses, with the lead's own checks)"
 date: "2026-12-19"
 frozen_headline: "HELDOUT-RESULTS-2026-12-18.md (pre-declared estimates; unchanged, corrected where section 8 says so)"
@@ -19,17 +19,17 @@ frozen_headline: "HELDOUT-RESULTS-2026-12-18.md (pre-declared estimates; unchang
 **Status of the analyses.** The headline estimates were pre-declared. Everything else here is post hoc and exploratory. Each analysis has its own report, scripts and JSON under `inputs/rq/ws6/<analysis>/` (index in appendix A). Everything runs offline with no model request.
 
 ## 0. The answer in five sentences
-1. On all three models, the policy makes tasks cheaper by **removing tool-search turns**. Requests per task fall to 0.79 of the default (DeepSeek), 0.74 (gpt-oss) and 0.38 (GLM). Each remaining request costs a little more.
-2. The saving is **8% on DeepSeek** (resolved) and **10% on gpt-oss** (point estimate; the interval touches 1 under the pre-declared estimator, but the typical-task and cost-per-solved-task measures are resolved). On GLM it is **29%**.
-3. Accuracy is **not lower on any model**. It is higher where the default agent breaks down on the search-and-call protocol: gpt-oss +0.074 [0.012, 0.137], and GLM +0.432 [0.360, 0.504], almost all of it from tasks where GLM's default agent never manages a tool call.
-4. The **execution-control component has no demonstrated function on held-out tasks.** Its development saving of 15% did not transfer. Here it saves about 4% and stops tasks that would have succeeded.
-5. So the evidence supports **"exposure lowers the bill at unchanged or better accuracy on every model tested"**. It does not support **"selecting components per model adds value beyond exposure"**. The frozen decision rule that required the second claim could not have been passed at this sample size (section 7.3).
+1. On all three models, the policy makes tasks cheaper by **removing turns**: mostly tool-search turns on the design models, login-loop turns on GLM. Agent requests per task (predictor call excluded) fall to 0.79 of the default (DeepSeek), 0.74 (gpt-oss) and 0.38 (GLM). Each remaining request costs more: about 1.1 times on the design models and 1.8 times on GLM.
+2. The saving is **8% on DeepSeek** (resolved) and **10% on gpt-oss** (a point estimate, not resolved under the pre-declared estimator, whose upper limit is 1.006; the typical-task and cost-per-solved-task measures are resolved, but both are post hoc). On GLM it is **29%**.
+3. **No accuracy loss was observed on any model.** The lowest lower limit is −0.012 (DeepSeek). Accuracy is higher where the default agent breaks down on the search-and-call protocol: gpt-oss +0.074 [0.012, 0.137], and GLM +0.432 [0.360, 0.504], almost all of it from tasks where GLM's default agent never manages a tool call.
+4. The **execution-control component has no demonstrated function on held-out tasks.** Its development estimate (15% saved, no success lost) shrank on held-out tasks to about 4% saved. In a replay, it stops tasks that would have succeeded.
+5. So the evidence supports **"exposure lowers the bill with no observed accuracy loss on every model tested"** (resolved on DeepSeek and GLM, probable on gpt-oss). It does not support **"selecting components per model adds value beyond exposure"**. The frozen decision rule required the second claim. Even if the observed effects are real, it had only about a 0.07 to 0.19 chance of passing at this sample size (section 7.3).
 
 ## 1. Setup and definitions
 - **Task.** AppWorld test_challenge, held out: 139 scenarios × 3 variants = 417 tasks. Each was run once per arm, at temperature 0, through the university API.
 - **Scenario.** A task template; its 3 variants share apps and structure but differ in data. A **task-pass** is one run of one task in one arm.
 - **Models.** Two were used to design the policy: DeepSeek-V4.1-Flash and gpt-oss. GLM-5.3-Flash was not, and serves as a generality check.
-- **Bill.** Fresh input tokens + r × cached input tokens + w × output tokens, with reference r = 0.08 and w = 4. This is a price-free equation that covers any provider. A contrast is a **ratio of sums**: total bill of arm A over total bill of arm B on the same task-passes. Below 1 means A is cheaper.
+- **Bill.** Fresh input tokens + r × cached input tokens + w × output tokens, with reference r = 0.08 and w = 4. Prices enter only through r and w, so the results can be re-read at any provider's price ratios (section 7.1). A contrast is a **ratio of sums**: total bill of arm A over total bill of arm B on the same task-passes. Below 1 means A is cheaper.
 - **Intervals.** 95%, percentile bootstrap that resamples scenarios (B = 2000). "Resolved" means the whole interval lies on one side of 1. Accuracy is the paired difference in task success.
 
 **What each arm does (mechanism table).**
@@ -56,14 +56,16 @@ Sources:
 - Geometric means: `ws6/bill-anatomy`.
 - Cost per solved task and accuracy: `tools/rq/ws6_corrected.py` and `ws6_cps.py`, outputs in `ws6/data/`.
 - The geometric mean and cost per solved task are post hoc estimands.
+- Bill intervals are the frozen ones. The audit's independent bootstrap reproduces them to within 0.003.
 
 ## 3. Mechanism 1: exposure replaces search turns with direct calls
 **Where the saving comes from** (`ws6/bill-anatomy`, `ws6/trajectories`):
-- **The saving is all in the number of requests.**
+- **The saving is all in the number of agent requests** (the predictor call excluded).
   - Requests per task, pol/A1: DeepSeek 0.786 [0.753, 0.821], gpt-oss 0.738 [0.689, 0.787], GLM 0.375 [0.337, 0.419].
   - The bill per request is *higher* under the policy: about 1.10 on DeepSeek, 1.14 on gpt-oss, 1.8 on GLM.
   - The policy does not shrink prompts or improve caching. Its cache-hit share is lower, because a task-specific tool list breaks the shared prompt prefix: the first request's cached share falls from 0.65 to 0.36 on DeepSeek.
-- **The removed requests are searches.** Searches per task, A1 to pol: DeepSeek 9.0 → 3.3, gpt-oss 8.2 → 0.8, GLM 4.2 → 1.0. Each avoided search saves 1.6 [1.4, 1.9] requests on DeepSeek. gpt-oss never makes two calls in one turn, so each search costs it a full request. Its first real work call comes at turn 4.4 instead of 10.1.
+- **On the design models, the removed requests are mostly searches.** Searches per task, A1 to pol: DeepSeek 9.0 → 3.3, gpt-oss 8.2 → 0.8. Across tasks, each search fewer goes with 1.6 [1.4, 1.9] fewer requests on DeepSeek. That is a cross-task slope, not an intervention effect.
+- **GLM's saving is loop prevention, not search removal.** 93% of its request saving is in tasks where A1 looped on login. Per task, setup turns save 55k bill units and search turns 4.8k (audit recomputation). GLM's searches fall only from 4.2 to 1.0. gpt-oss never makes two calls in one turn, so each search costs it a full request. Its first real work call comes at turn 4.4 instead of 10.1.
 - **The policy pays up front and saves later.** In requests 0 to 9 it costs 11 points of A1's bill on DeepSeek (13 on gpt-oss, 18 on GLM). From request 10 on it saves 19 (23, 47) points. The up-front cost has three parts:
   - **Predictor call:** 6.2% of the policy bill on DeepSeek, 7.2% on gpt-oss and 4.9% on GLM. 89 to 96% of its output is hidden reasoning (about 2,000 tokens per call on DeepSeek).
   - **A larger tool list:** each declared tool costs 178 tokens on DeepSeek.
@@ -71,24 +73,26 @@ Sources:
 - **A cheaper predictor is the largest untested lever.** This is arithmetic on the observed runs with behaviour held fixed, a projection rather than a measurement. Without the predictor's cost, pol/A1 would be 0.863 [0.816, 0.916] on DeepSeek and 0.839 [0.753, 0.940] on gpt-oss. Removing only its reasoning tokens gives about 0.87 on both.
 
 **How good the predicted tool set is** (`ws6/policy-internals`). The gold sets are proxies; validated on train tasks, they come within 1 to 4 points of true recall.
-- **Recall.** Held out, the seeds cover about 0.80 of the needed tools (DeepSeek 0.83, gpt-oss 0.80, GLM 0.86), against 0.96 on train tasks.
+- **Recall.** Held out, the seeds cover about 0.80 of the needed tools (DeepSeek 0.83, gpt-oss 0.80, GLM 0.86) against a gold set the size of the reference solution. Against the larger majority gold set, the floor is 0.69 to 0.76 (DeepSeek 0.755). Both are proxies. The train figure of 0.96 uses the true required APIs.
   - Recall falls with task size: 0.97 for tasks needing 3 or fewer tools, 0.70 for 7 or more.
   - It falls with app count: 0.85, 0.76 and 0.67 for 1, 2 and 3+ apps.
   - Held-out tasks are larger: 134 of 417 need 3+ apps, against 6 of 90 in train.
 - **The most-missed tool** is `phone__get_current_date_and_time`, missed in 237 of 456 DeepSeek needs. A1 spends a search turn on it in 62.5% of task-passes.
-- **What the predictor does well.** App precision is 0.985. History-based or retrieval alternatives reach recall 0.015 and 0.35 on these unseen apps, so a model-based predictor is necessary here.
-- **Recall matters for accuracy on gpt-oss.** The gain over A1 is +0.256 [0.129, 0.384] where the seeds cover the gold set, and +0.033 [−0.040, 0.107] where they do not.
+- **What the predictor does well.** App precision is 0.985. History-based and retrieval alternatives reach recall 0.015 and 0.35 on these apps. Of the predictors tried, only the model-based one gives useful recall.
+- **On gpt-oss, recall goes with accuracy.** This is an oracle split: the gold set is built from successful runs, so the split is confounded with task ease. The gain over A1 is +0.256 [0.129, 0.384] where the seeds cover the gold set, and +0.033 [−0.040, 0.107] where they do not.
 
 ## 4. Mechanism 2: the accuracy gains are rescues from a protocol failure
+Counts, p-values and splits in this section use frozen grading unless marked. The 33 regraded task-passes (section 8) move them by at most a few tasks.
+
 **GLM** (`ws6/accuracy-anatomy`, `ws6/trajectories`):
 - **The failure.** In 231 of 417 A1 task-passes (55.4%), GLM never calls a tool through the `tools__call` wrapper. All 231 fail, 230 of them at the 50-step cap, stuck in an identical-call **login loop** (median 49 logins). Trajectory example: in `scgl-c1-a1-p1-c35`, task `8a13317_2`, the model writes "I notice the tokens keep regenerating" before each of 46 logins.
-- **Where the policy's effect sits.** On those 231 tasks the policy succeeds 0.762 [0.689, 0.832] of the time; that accounts for **0.422 of the +0.427** difference. On the 186 tasks where A1 uses the wrapper, A1 succeeds 0.796 and pol 0.806 (+0.011 [−0.051, 0.072]). There the bill ratio is 0.916 [0.789, 1.084], like the design models.
+- **Where the policy's effect sits.** On those 231 tasks the policy succeeds 0.771 of the time (corrected grading). That accounts for **0.427 of the +0.432** difference. On the 186 tasks where A1 uses the wrapper, accuracy is about equal (+0.011 [−0.051, 0.072], frozen grading) and the bill ratio is 0.849 [about 0.745, 0.995] (audit recomputation).
 - **The mechanism** is that declared tools can be called directly, so the wrapper protocol is avoided. The policy declares the needed tools and avoids the wrapper in 62% of tasks. Where it still has to search, it loops too: 18 capped loop runs (4.3%).
 - **The GLM effect is not constant over time.** A1 never used the wrapper in 88% of the first 20 scenarios (14 Dec) and in 38 to 58% of later blocks. The paired gain per block ranges from +0.22 to +0.67, and all blocks are above 0. A development replicate shows the same failure (28 of 30 capped). The +0.43 is therefore a mixture: a time- or state-dependent failure rate of the default, times a near-complete rescue. Only the rescue is a property of the policy.
 
 **gpt-oss:**
 - **Robustness.** The +0.074 survives a scenario sign-flip permutation (p = 0.021) and trimming of the scenarios with the largest gains.
-- **Where it sits.** It lies entirely in tasks that need no purchase: +0.115 [0.039, 0.194] on 279 tasks, against 0.000 [−0.101, 0.101] on the 138 tasks whose ground truth requires an Amazon order.
+- **Where it sits.** It lies almost entirely in tasks that need no purchase: +0.108 on those 279 tasks, against +0.007 on the 138 tasks whose ground truth requires an Amazon order (corrected grading). Frozen grading gives +0.115 [0.039, 0.194] and 0.000 [−0.101, 0.101].
   - On order tasks, both arms fail on payment-card and address selection. gpt-oss guesses ids, producing 354 "does not belong to you" or "does not exist" errors over 128 attempting task-passes, against 1 on DeepSeek.
   - The exposure cannot fix a reasoning error with the right tool.
 - **What converts.** Of the 77 tasks only the policy solves, 61 were A1 "completed but wrong" and 14 were A1 caps. "Not a direct tool" errors fall from 1.66 to 0.32 per task.
@@ -106,26 +110,29 @@ Sources:
 | **Rescue** | A1 capped, pol completed | 0.55, accuracy +0.75 (16) | 0.52, +0.31 (45) | 0.60, +0.79 (226) |
 | **Overrun** | A1 completed, pol capped or stopped | 1.53 (16) | 2.68 (21) | 2.45 (9) |
 
-The ratios are pol/A1 bill ratios. Almost the entire accuracy gain is the rescue term.
+- The ratios are pol/A1 bill ratios.
+- Almost the entire accuracy gain is the rescue term. The strata are defined by outcomes, so that is partly true by construction; the split is descriptive.
+- On DeepSeek the three parts cover 392 of 411 tasks. The other 19 (policy stopped, A1 capped) add +0.4 points of A1's bill.
 
-**Why the models order as they do.** GLM saves 29%, gpt-oss 10% and DeepSeek 8%. This follows **how badly each model handles A1's search-and-wrapper protocol**, not anything model-specific in the policy.
+**An interpretation, from three models and untested.** The effect appears largest where the default fails on its own protocol. GLM's default never gets a call through the wrapper in 55% of tasks, and GLM saves 29%. gpt-oss (10%) and DeepSeek (8%) do not differ beyond noise.
 
 ## 5. The execution control has no demonstrated function on held-out tasks
 - **Realised.** The control fired on 36 of 412 DeepSeek pol task-passes: 28 at step 44, 5 on budget, 2 on error loops and 1 on text-only.
   - On the stopped tasks, the H twin succeeded 16 times and the A1 twin 12 times.
   - pol/H is 0.973 [0.918, 1.037] on bill and +0.007 [−0.029, 0.044] on accuracy.
-  - The control cut runaways (+4.0 points of A1's bill) and made false stops (−3.3 points); the two roughly cancel (`ws6/bill-anatomy`).
+  - Against A1, the stopped tasks net −2.9 points of A1's bill: −3.3 where A1 completed and +0.4 where A1 capped. Stops are selected from bad draws, so these twin comparisons cannot measure the saving. The replay below is the valid estimate.
+  - The bill-anatomy report credits +4.0 points to the control. Those points belong to tasks where the control never acted.
 - **Replay of the rule.** This reconstructs what the rule would have done on arms without control, which avoids selecting on bad runs. On the control-off DeepSeek runs (H), guard-safe saves **3.75% [2.1, 5.6]** of the bill and cuts 9 of 339 successes, each 1 to 5 requests from finishing.
   - The replay reproduces all 53 recorded policy stops exactly.
-  - An oracle sweep over thresholds finds no rule that saves more than a few percent without losing successes. The best zero-loss rule chosen with each scenario held out saves 1.7% and loses 3 successes.
-  - **The only efficient signal is error loops.** "≥ 20 all-error requests" never hit a success: 0 of 23 gpt-oss runs and 0 of 15 A1 runs.
+  - An oracle sweep over thresholds finds no rule that saves more than a few percent without losing successes. In sample, the frontier of rules that lose no success saves at most 1.2%. A rule chosen with each scenario held out saves 1.7% and loses 3 successes.
+  - **The only efficient signal is error loops.** "≥ 20 all-error requests" never hit a success: 0 of 23 gpt-oss pol runs and 0 of 15 gpt-oss A1 runs that reached it.
 - **Why the development claim did not transfer.** Development estimated a 14.8% [2.6, 27.1] saving with 0 of 660 successes lost.
-  - Held-out capped runs are cheaper (470k against 721k bill units).
+  - Held-out capped runs are cheaper than development ones: about 470k against 721k bill units per run (the arms behind the two figures differ slightly).
   - The hard cap at step 49 leaves a step-44 rule only 5 requests to cut.
-  - Development's whole-bill savings came from removing a runaway tail that held-out tasks have much less of: A1's capped tasks were 43% of its bill in development and 24% held out.
+  - One reading is that development's whole-bill savings came from removing a runaway tail that held-out tasks have less of: A1's capped tasks were 43% of its bill in development and 24% held out. A winner's-curse reading cannot be separated from it, because the thresholds were chosen on the same development tasks.
 - **Ablations.** Forced control on gpt-oss lost a net 8 of 60 successes. At most 3 of those losses come from the 11 stops; the rest is run noise. The 20-scenario factorial on DeepSeek cannot test the control at all: control acted on 1 of 60 tasks, and those scenarios had no runaways.
 
-**Verdict on per-model selection.** Choosing control per model is neither shown to help nor shown to hurt. Resolving pol/H at its observed size would need about 1,400 scenarios (section 7). As a component, the control is not worth its complexity on these tasks; an error-loop guard is the only part with a zero-loss region.
+**Verdict on per-model selection.** Choosing control per model is neither shown to help nor shown to hurt. Resolving pol/H at its observed size would need about 1,400 scenarios (section 7). In the lead's judgement, the control did not earn its complexity on these tasks. An error-loop guard is the only part with a zero-loss region.
 
 ## 6. Where the policy helps: heterogeneity
 (`ws6/heterogeneity`, 112 permutation tests over 170 subgroup cells)
@@ -140,25 +147,30 @@ The ratios are pol/A1 bill ratios. Almost the entire accuracy gain is the rescue
 - **The policy never needs to be switched off per task.** Leave-scenario-out rules on instruction and predictor features choose pol for 91 to 99% of tasks and match always-pol. The per-task oracle (0.75 of A1 on DeepSeek) is selection on run noise, not a deployable gain.
 - **An apparent pattern to avoid reporting.** Sorting tasks by A1's own bill makes the policy look as if it hurts light tasks and saves on heavy ones; that is regression to the mean. With heaviness measured independently (from the other models' A1 bills), savings are **larger on light tasks** (DeepSeek 0.81 rising to 0.98).
 - **Cross-model summary** (random-effects meta-analysis, labelled as a summary):
-  - Two design models: bill 0.916 [0.870, 0.964], I² = 0%; accuracy +0.046 [+0.001, +0.090].
+  - Two design models: bill 0.916 [0.870, 0.964], I² = 0%. Accuracy +0.041 [−0.008, 0.091] with corrected grading; frozen grading gives +0.046 [0.001, 0.090].
   - All three models: 0.842 [0.725, 0.979], I² = 88%. GLM differs in kind and is reported separately.
 
 ## 7. How sure we are
 ### 7.1 Robustness of the headline (`ws6/statistics`, `ws6/bill-anatomy`)
-- **DeepSeek pol/A1 is robust.**
+- **DeepSeek pol/A1 is robust to the estimator, with known limits.**
   - The upper limit is 0.974 to 0.979 across six interval methods, and the randomisation test gives p = 0.006 (Holm-adjusted over the three primary bill contrasts, p = 0.016).
   - Bayesian bootstrap: P(ratio < 1) = 0.997, P(< 0.95) = 0.87.
   - Dropping the 10 largest savers and the 10 largest losers leaves 0.923 [0.890, 0.959].
   - The saving holds over 70% of the price grid (r 0.01–1, w 1–8) and is never resolved dearer. At w = 4 it is resolved for r ≥ 0.04.
+  - Known limits, from the frozen note:
+    - not resolved at r = 0.025 (0.958 [0.908, 1.017]);
+    - not resolved under the cold-first bound (0.961 [0.909, 1.017]);
+    - with missing cells counted as failures at their accrued bill, the upper limit reaches 0.998 to 0.999;
+    - 8 cells are missing, 5 of them in the policy arm (matched n = 411).
 - **gpt-oss pol/A1 sits on a knife-edge for the tail-weighted estimator.**
   - The upper limit ranges from 0.994 to 1.023 by method. The randomisation test gives p = 0.051 two-sided; Holm-adjusted, p = 0.116.
-  - P(ratio < 1) = 0.967, P(< 0.95) = 0.84. The saving is plausibly anywhere from 0 to 18%.
+  - Bayesian bootstrap with a flat prior: P(ratio < 1) = 0.967, P(< 0.95) = 0.84. The gpt-oss accuracy gain has a Holm-adjusted p of 0.079. The saving is plausibly anywhere from 0 to 18%.
   - Estimators that weight the typical task are resolved: geometric mean 0.873 [0.810, 0.944]; never-capped stratum (pre-declared) 0.879 [0.809, 0.958]. So is cost per solved task: 0.736 [0.592, 0.915].
-  - Price matters: at the ScaDS price vector (r = 0.1, w = 3), the ratio is 0.889 [0.800, 0.992].
+  - Price matters. At the ScaDS price vector (r = 0.1, w = 3), gpt-oss is 0.889 [0.800, 0.992], resolved. At a deep cache discount (r = 0.02, the D5-style vector), neither design model is resolved (`ws6/bill-anatomy`, price section).
 - **Network switch.** On 18 Dec the route moved to eduVPN. DeepSeek pol/A1 is 0.952 [0.879, 1.034] before the switch (n = 237) and 0.877 [0.809, 0.954] after. The difference is not significant (1.4 SE), but the saving is not resolved on the earlier subset alone. Provider identity is not recorded.
 
-### 7.2 Would 50 tasks have shown the same? No.
-(500 random 17-scenario subsets per contrast, keeping all variants, with the frozen procedure run inside each subset)
+### 7.2 Would 50 tasks have shown the same? Not on the design models.
+(500 random 17-scenario subsets per contrast, keeping all variants, with the frozen procedure run inside each subset; inner bootstrap B = 200 for speed)
 | Contrast | Point estimate, 5th–95th percentile | P(resolved) | P(on the same side of 1 as the full sample) |
 |---|---|---|---|
 | DeepSeek pol/A1 | 0.81–1.05 | 0.23 | 0.83 |
@@ -168,14 +180,14 @@ The ratios are pol/A1 bill ratios. Almost the entire accuracy gain is the rescue
 
 - The smallest saving a 50-task run detects with 80% power is about 21% on DeepSeek and 35% on gpt-oss.
 - Scenarios needed for 80% power at the observed effect: DeepSeek pol/A1 about 140, H/A1 about 257, gpt-oss pol/A1 about 304, pol/H about 1,400, GLM about 30. test_challenge has 139 scenarios.
-- **139 scenarios was the minimum for the DeepSeek headline, and too few for gpt-oss and for control-versus-exposure.**
-- The three variants per scenario were nearly free: the design effect is 1.0 to 1.7, so the task count is the effective sample size.
+- **139 scenarios was about the minimum for the DeepSeek headline, and too few for gpt-oss and for control-versus-exposure.**
+- The three variants per scenario were nearly free: the design effect is 1.0 to 1.7 (an effective sample of 246 to 414 of about 417 tasks).
 
 ### 7.3 The pre-declared decision rule
 - **What it required.** The frozen rule says "selection by strengths is supported" only if all of these hold:
   - (a) pol is cheaper than A1 on both design models;
   - and either (b) pol is cheaper than H on DeepSeek, or (c) the rejected control is shown dearer or less accurate on gpt-oss.
-- **How hard it was.** Taking the observed effects as true, the probability of passing is about **0.19**. Leg (b) alone has probability 0.16. "Not supported" therefore says almost nothing about whether the policy works.
+- **How hard it was.** Taking the observed effects as true, the probability of passing is about **0.19** on a lenient reading of leg (c) and 0.07 on the strictest. Leg (b) alone has probability 0.16. This is a post hoc power calculation from the observed effects. "Not supported" therefore says almost nothing about whether the policy works.
 - **What a reviewer can accept.** The analysis that is defensible after seeing the data is estimation-first reporting per model, which this note gives. Recasting the gpt-oss leg as one-sided after the fact would not be defensible.
 
 ### 7.4 Development against held-out (generalisation)
@@ -183,27 +195,32 @@ The ratios are pol/A1 bill ratios. Almost the entire accuracy gain is the rescue
 |---|---|---|---|
 | Exposure on typical (never-capped) tasks, DeepSeek | 0.97 [0.88, 1.06] (Stage C) | 0.943 [0.892, 0.997] | held |
 | Same, gpt-oss | 0.85 [0.73, 1.00] | 0.879 [0.809, 0.958] | held |
-| Exposure on the whole bill, DeepSeek | Stage C 0.677; A0 0.82 | 0.947 [0.899, 0.995] | shrank; the development gain was tail removal |
-| Control saving, DeepSeek | 14.8% [2.6, 27.1], 0 of 660 lost | 3.75% [2.1, 5.6] (replay), 9 lost; pol/H 0.973 | **reversed** |
+| Exposure on the whole bill, DeepSeek | Stage C 0.677; A0 0.82 | 0.947 [0.899, 0.995] | shrank (tail removal or winner's curse; the two cannot be separated) |
+| Control saving, DeepSeek | 14.8% [2.6, 27.1], 0 of 660 lost | 3.75% [2.1, 5.6] (replay), 9 lost; pol/H 0.973 | **shrank** (same sign; now with lost successes) |
 | GLM pol/A1 bill | pilot 0.682 | 0.709 | held |
 | GLM accuracy gain | pilot +0.867 | +0.432 | halved; A1 loops less held out |
 
 Precision forecasts also missed, in opposite directions. The DeepSeek bill half-width was forecast at ±17.5% and observed at ±5.3%; gpt-oss was forecast at ±8.0% and observed at ±11.0%.
 
-## 8. Corrections to the frozen results note (measurement errors found by this analysis)
+## 8. Corrections to the frozen results note, and to working descriptions
 1. **place_order (E7) was mis-measured.**
    - **Error.** The flag counted only direct calls by name. A1 reaches the tool through `tools__call`.
    - **Corrected counts** (any route, from `events.jsonl`): DeepSeek A1 115 of 416, H 124 of 415, pol 117 of 412. The frozen flag showed 0, 96 and 92. On gpt-oss: 119 and 128.
    - **Purchases are never mistaken.** Attempts occur only in the 138 tasks whose ground truth requires an order, in every model and arm.
-   - **Corrected E7 for DeepSeek pol/A1:** excluding tasks with an attempt in either arm gives 0.897 [0.840, 0.959], **resolved**. On purchase tasks alone the ratio is 0.974 [0.870, 1.092].
+   - **Corrected E7 for DeepSeek pol/A1:** excluding tasks with an attempt in either arm gives 0.897 [0.840, 0.959], **resolved**. On tasks with an attempt in either arm (n = 122), the ratio is 0.974 [0.870, 1.092].
+   - **Status.** This is a post hoc amendment of a pre-declared sensitivity analysis, made after unblinding. It is reported because the pre-declared flag did not measure what E7 intended to measure: purchase attempts. Both versions stay on record.
+   - **Other models,** E7 by any route: gpt-oss 0.916 [0.791, 1.062], not resolved, as frozen; GLM 0.662 [0.565, 0.776].
    - **So** the frozen statement "the DeepSeek saving does not survive E7" is withdrawn. On GLM the asymmetry is real (A1 49 of 417, pol 131), because A1 loops before reaching the purchase.
    - The lead verified the counts independently.
-2. **33 completed task-passes had never been graded.**
+2. **33 finished task-passes had never been graded** (25 completed, 7 capped, 1 policy stop).
    - **Error.** The harness grades a run folder only after its last task. Folders stopped mid-way left earlier finished tasks ungraded, and the frozen loader counted them as failures.
-   - **Fix.** They were graded offline with AppWorld's own evaluator on the stored databases. The grader matched the stored result on 17 of 17 check tasks. Script: `tools/rq/ws6_rescore.py`; output: `ws6/data/rescore.json`.
+   - **Fix.** They were graded offline with AppWorld's own evaluator on the stored databases. The grader matched the stored result on 17 of 17 check tasks. Script: `tools/rq/ws6_rescore.py`; outputs: `ws6/data/rescore.json`, and the check in `ws6/data/rescore-check.jsonl`.
    - **Effect on accuracy:** DeepSeek pol/A1 moves from +0.029 to **+0.022 [−0.012, 0.054]**, gpt-oss from +0.077 to +0.074, GLM from +0.427 to +0.432. Bills are unchanged.
-3. **A1 declares 17 fixed tools, not all tools of the task's apps.** The protocol said so ("search on demand"); a working description had it wrong. The policy therefore *adds* about 9 tools; it does not narrow a large list. This changes how the mechanism is explained, not any number.
-4. **"pol versus H where the control never acted" is a biased comparison.** Conditioning on the control not firing selects on the policy's outcome. Accuracy there is +0.041 (28 tasks to 7); in the full sample it is +0.007. Only full-sample contrasts are valid.
+3. **A1 declares 17 fixed tools, not all tools of the task's apps.** This corrects a working description, not the frozen note. The protocol said so ("search on demand"); a working description had it wrong. The policy therefore *adds* about 9 tools; it does not narrow a large list. This changes how the mechanism is explained, not any number.
+4. **A biased comparison to avoid** (not in the frozen note).
+   - Comparing pol with H only on tasks where the control never acted conditions on the policy's own outcome.
+   - On those tasks the policy looks better on accuracy: +0.041, n = 363, frozen grading. In the full sample the difference is +0.007.
+   - An unexplained pattern remains: on these tasks the discordance is 17:2 before the network switch and 4:4 after.
 
 ## 9. What this means for the research question
 **The question:** can a per-model tool-access policy lower the average bill at nearly unchanged accuracy?
@@ -211,13 +228,13 @@ Precision forecasts also missed, in opposite directions. The DeepSeek bill half-
 | Claim | Evidence | Strength |
 |---|---|---|
 | Model-predicted tool exposure lowers the bill against the search-on-demand default | DeepSeek 0.919 [0.868, 0.975]; GLM 0.709 [0.634, 0.792]; gpt-oss 0.904 [0.817, 1.006] (typical task 0.873 [0.810, 0.944]); design-model summary 0.916 [0.870, 0.964] | **strong on DeepSeek and GLM; probable on gpt-oss** (P(cheaper) = 0.967) |
-| …without lowering accuracy | Paired differences +0.022, +0.074 and +0.432; all lower limits > −0.02 | **no loss observed**; gains where the default fails on protocol |
-| The mechanism is fewer search turns, paid for by an up-front predictor cost | Sections 3 and 4; consistent on all models and in trajectories | strong (descriptive) |
-| The saving scales with how badly a model handles the search protocol | Ordering GLM > gpt-oss > DeepSeek in rescue share and searches saved | interpretation, 3 models |
-| Per-model selection of the control adds value | pol/H 0.973 [0.918, 1.037]; replay 3.75% saved with 9 successes lost; development claim reversed | **not supported**, and untestable at this sample size |
+| …with no observed accuracy loss | Paired differences +0.022, +0.074 and +0.432; all lower limits > −0.02 | **no loss observed**; gains where the default fails on protocol |
+| The mechanism is fewer turns (search turns on the design models, login-loop turns on GLM), paid for by an up-front predictor cost | Sections 3 and 4; consistent on all models and in trajectories | strong (descriptive) |
+| The effect is largest where the default fails on its own protocol | GLM (55% of tasks with no call through the wrapper) far above the design models; gpt-oss and DeepSeek within noise of each other | interpretation, 3 models |
+| Per-model selection of the control adds value | pol/H 0.973 [0.918, 1.037]; replay 3.75% saved with 9 successes lost; development estimate shrank | **not supported**, and untestable at this sample size |
 | The effect generalises from development to held-out | Typical-task effects held on both design models; tail-driven and control effects did not | **mixed, informative** |
 
-**Suggested thesis statement** (the lead's wording, for the human to judge): *"Exposing a model-predicted subset of tools in place of search-on-demand lowered the token bill on held-out tasks on all three models tested: by 8% on DeepSeek (resolved), 10% on gpt-oss (probable, P = 0.97) and 29% on GLM. Accuracy was not lower and rose where the default agent failed on the search protocol. A second component, execution control selected per model, did not add measurable value, and its development estimate did not transfer."* This is a positive result for exposure and a negative one for control.
+**Suggested thesis statement** (the lead's wording, for the human to judge): *"Exposing a model-predicted subset of tools in place of search-on-demand lowered the token bill on held-out tasks on all three models tested: by 8% on DeepSeek (resolved), 10% on gpt-oss (not resolved under the pre-declared estimator; P(cheaper) = 0.97 under a flat-prior Bayesian bootstrap) and 29% on GLM. No accuracy loss was observed, and accuracy rose where the default agent failed on the search protocol. A second component, execution control selected per model, did not add measurable value, and its development estimate shrank on held-out tasks."* This is a positive result for exposure and a negative one for control.
 
 ## 10. Threats that remain
 - **One pass per arm.** Run noise is large: pol and H disagree on success in 12% of tasks, and the predicted tool set differs between nominally identical runs in 72% of tasks. Intervals include this noise, but per-task attributions are unreliable and only aggregates carry information.
@@ -226,6 +243,8 @@ Precision forecasts also missed, in opposite directions. The DeepSeek bill half-
 - **Proxy gold sets** for predictor recall. They were validated on train tasks; held-out ground truth has no required-API list.
 - **Post hoc estimands.** Geometric mean and cost per solved task were not pre-declared. The pre-declared headline is still reported first.
 - **One benchmark** (AppWorld) and **one serving route.**
+- **Confirmatory status.** Only the frozen estimates in `HELDOUT-RESULTS-2026-12-18.md` are confirmatory. The corrections in section 8 were made after unblinding, and the E7 correction moved in the policy's favour. They are measurement fixes, and both versions are reported.
+- **No static-exposure arm.** It is untested whether a model is needed to choose the exposed tools, or whether declaring a fixed set of common tools, or simply avoiding the wrapper, would do as well.
 
 ## 11. Openings, ranked by value per cost
 Each item that sends model requests needs the human's authorization.
@@ -236,6 +255,14 @@ Each item that sends model requests needs the human's authorization.
 3. **gpt-oss: one or two more passes of A1 and pol.** This turns P = 0.97 into a resolved interval or not; about 300 scenarios' worth of information is needed.
 4. **An error-loop-only guard,** tested on the stopped and capped tasks: the one control signal with a zero-loss region.
 5. **GLM: rerun A1 on the first 20 scenarios** to tell server-state drift from task content.
+6. **A static-exposure arm** (a fixed set of common tools, no predictor) to test whether the predictor adds value beyond avoiding the wrapper.
+
+## 12. The hardest questions a reviewer will ask (from the audit)
+1. **Does model-predicted exposure add anything beyond simply not using the wrapper?** Open: there is no static-exposure arm (section 11, item 6).
+2. **Why trust an 8% saving from one pass, when near-identical arms disagree on 12% of tasks?** The intervals include this run noise. The DeepSeek result holds across six interval methods and a randomisation test (p = 0.006), but per-task claims are not made (sections 7.1 and 10).
+3. **Which results are confirmatory?** Only the frozen estimates. The section 8 corrections are post hoc measurement fixes, and both versions are shown.
+4. **How much does the price model drive the result?** The sign is stable over the price grid. Resolution needs r of about 0.04 or more (DeepSeek) or 0.1 or more (gpt-oss) at w = 4 (section 7.1).
+5. **What remains of "selection by strengths"?** Only a uniform exposure rule survives; per-model choice of the control shows no measurable value (sections 5 and 9).
 
 ## Appendix A: sources (all under `design/package-v5/`)
 | Analysis | Report | What it covers |
@@ -247,4 +274,5 @@ Each item that sends model requests needs the human's authorization.
 | Heterogeneity | `inputs/rq/ws6/heterogeneity/REPORT.md` | subgroups, scenario and cross-model effects, regression to the mean, meta-analysis |
 | Statistics | `inputs/rq/ws6/statistics/REPORT.md` | subsampling, power, estimators, Bayesian bootstrap, frozen rule, dev vs held-out |
 | Trajectories | `inputs/rq/ws6/trajectories/REPORT.md` | behaviour metrics, 58 case studies, mechanism codebook |
+| Audit | `inputs/rq/ws6/audit/AUDIT.md` | independent check of every number; findings applied 2026-12-19 |
 | Corrections | `tools/rq/ws6_rescore.py`, `ws6_corrected.py`, `ws6_cps.py`; `inputs/rq/ws6/CORRECTIONS.md` | grading of the 33 tasks, E7 by any route, corrected accuracy and cost per success |
