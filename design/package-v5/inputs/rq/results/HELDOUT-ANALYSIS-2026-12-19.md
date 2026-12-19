@@ -1,6 +1,6 @@
 ---
 type: "results-analysis"
-status: "draft for the human and supervisor; independent audit applied (inputs/rq/ws6/audit/AUDIT.md: 6 must-fix and 12 should-fix findings, all addressed); sections 13 to 15 added afterwards, not audited (15.4 interim); post hoc analysis of the pre-registered held-out runs; nothing here is approved or final"
+status: "draft for the human and supervisor; independent audit applied (inputs/rq/ws6/audit/AUDIT.md: 6 must-fix and 12 should-fix findings, all addressed); sections 13 to 15 added afterwards, not audited; post hoc analysis of the pre-registered held-out runs; nothing here is approved or final"
 author: "lead (synthesis of six WS6 analyses, with the lead's own checks)"
 date: "2026-12-19"
 frozen_headline: "HELDOUT-RESULTS-2026-12-18.md (pre-declared estimates; unchanged, corrected where section 8 says so)"
@@ -366,7 +366,7 @@ For comparison, H/A1 is 0.947 and H without its predictor cost is 0.885. A diffe
 - Recall can be measured with predictor calls alone on train/dev tasks, where the true required tools are known, without agent runs.
 
 ## 15. Follow-up runs of 19 December (WS7; AUTH-082): cheaper predictor, static list, same-day controls
-Added 2026-12-19, **not audited**. DeepSeek is final. **GLM is interim:** its same-day default control is still running.
+Added 2026-12-19, **not audited**. DeepSeek and GLM are final (the GLM same-day control finished at 19:10Z).
 - **Sources:** `inputs/rq/ws7/README.md`, `results.json` (from `tools/rq/ws7_analyze.py`) and `screen/score.json`.
 - **Method:** contrasts are paired on tasks, with a scenario bootstrap (B = 2000, seed 20261213), bill at r = 0.08 and w = 4. Tasks without an evaluation record were graded offline (`ws7/rescore.json`).
 - **Status:** these are post hoc follow-ups on held-out tasks that were already analysed; none of it is confirmatory.
@@ -412,24 +412,25 @@ Interpretation and what it means for the study:
 - It was also smaller than projected for a second reason: on 19 Dec the reasoning predictor itself cost 6.4k bill units per task, not phase B's 14.5k.
 - **No saving shown and no accuracy loss shown.** A saving of up to about 6% is not excluded at 30 scenarios.
 
-### 15.4 Static tool list on GLM (first 20 held-out scenarios, 60 tasks): INTERIM
-| GLM, same 60 tasks | Success | Tasks looping to the step cap | Bill per task |
-|---|---|---|---|
-| Default (A1), phase B, 14 Dec | 0.10 | 53 | 101k |
-| Static list (9 train tools), 19 Dec | 0.45 | 26 | 140k |
-| Predictor policy, phase B, 14 Dec | 0.77 | 3 | 63k |
+### 15.4 Static tool list on GLM (first 20 held-out scenarios, 60 tasks), with the same-day default
+| GLM, same 60 tasks | Day | Success | Tasks looping to the step cap | Bill per task |
+|---|---|---|---|---|
+| Default (A1), phase B | 14 Dec | 0.10 | 53 | 101k |
+| Default (A1), control | 19 Dec | 0.27 | 37 | 128k |
+| Static list (9 train tools) | 19 Dec | 0.45 | 26 | 140k |
+| Predictor policy, phase B | 14 Dec | 0.77 | 3 | 63k |
 
-[O] Contrasts (all across days):
-- Static against phase B A1: bill 1.39 [1.02, 1.84], success +0.35 [+0.20, +0.50].
-- Phase B policy against static: bill 0.45 [0.34, 0.60], success +0.32 [+0.12, +0.48].
+[O] Contrasts (95% scenario-clustered bootstrap, 20 scenarios; bill ratio first arm over second):
+- **Static against the same-day default (the controlled contrast):** bill 1.09 [0.83, 1.38], not resolved. Success +0.18 [+0.05, +0.32], an interval that excludes 0 (unadjusted).
+- **Drift of the default itself, 19 Dec against 14 Dec:** bill 1.27 [1.09, 1.47], success +0.17 [0.00, +0.32]. The same configuration was dearer and, by point estimate, more successful on the later day.
+- Across days, as first reported: static against the phase B default, bill 1.39 [1.02, 1.84], success +0.35 [+0.20, +0.50]. About half of that success difference and most of that bill difference is the default's own drift.
+- Phase B policy against static is still a cross-day contrast: bill 0.45 [0.34, 0.60], success +0.32 [+0.12, +0.48]. No same-day policy arm was run on GLM, so this difference cannot be separated from drift.
 
-[I] Static exposure prevents some login loops (26 against 53) but rescues far fewer tasks than the predictor, and it costs more than both other arms. Two reasons:
-- Its looping tasks still run to the cap.
-- Every request carries 9 extra definitions.
+[I] On the same day, a fixed list of nine common tools rescued some tasks that loop under the default (capped tasks 26 against 37, success +0.18) at about the same bill (not resolved). It rescued far fewer than the predictor did on 14 Dec (3 capped, success 0.77), but that comparison crosses days, and the default's own success moved by 0.17 between them, so the size of the predictor's advantage over a static list is not settled by these runs.
 
-Section 14 predicted a result close to A1. The observed 0.45 lies between A1 and the policy.
+[U] Whether the predictor adds value beyond a static list on GLM would need a same-day policy arm. On the design models this question was not tested at all (no static arm there).
 
-**Caveat:** 14 Dec was GLM's worst day in phase B (88% of A1 tasks never used the wrapper), and section 15.2 shows that drift across days can be large. **The same-day A1 control decides how much of the +0.35 is the static list and how much is drift.** This subsection will be completed when it ends.
+Section 14 predicted a result close to A1. The same-day result is between A1 and the policy, nearer A1 on cost and in between on success.
 
 ## Appendix A: sources (all under `design/package-v5/`)
 | Analysis | Report | What it covers |
