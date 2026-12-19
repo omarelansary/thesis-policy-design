@@ -19,3 +19,4 @@ Workspace root: `/home/omar/Documents/thesis-policy-design`; package: `design/pa
 - `README.md` in your area: goal, what you did, results labelled [F] computed / [I] interpretation / [U] unknown, the out-of-fold numbers, limits, and what the live development pilot must check. Under 250 lines.
 - Code with an offline test that passes (`python3 -I <test>` prints `ALL OK`).
 - Your final message to the lead: 15 lines at most: deliverables (paths), the 3 to 5 key results, open questions for the lead, anything that needs a live request to settle.
+- For each investigation you touched: its scientific status (`established`, `unresolved` with the interval, `contradicted`, `open`) and operational status (closed with reason, active, blocked by what), so the lead can update `ops/RESEARCH-MAP.md` (you do not edit it).
