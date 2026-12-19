@@ -1,6 +1,6 @@
 ---
 type: "results-analysis"
-status: "draft for the human and supervisor; independent audit applied (inputs/rq/ws6/audit/AUDIT.md: 6 must-fix and 12 should-fix findings, all addressed); post hoc analysis of the pre-registered held-out runs; nothing here is approved or final"
+status: "draft for the human and supervisor; independent audit applied (inputs/rq/ws6/audit/AUDIT.md: 6 must-fix and 12 should-fix findings, all addressed); sections 13 and 14 added afterwards, not audited; post hoc analysis of the pre-registered held-out runs; nothing here is approved or final"
 author: "lead (synthesis of six WS6 analyses, with the lead's own checks)"
 date: "2026-12-19"
 frozen_headline: "HELDOUT-RESULTS-2026-12-18.md (pre-declared estimates; unchanged, corrected where section 8 says so)"
@@ -264,6 +264,107 @@ Each item that sends model requests needs the human's authorization.
 4. **How much does the price model drive the result?** The sign is stable over the price grid. Resolution needs r of about 0.04 or more (DeepSeek) or 0.1 or more (gpt-oss) at w = 4 (section 7.1).
 5. **What remains of "selection by strengths"?** Only a uniform exposure rule survives; per-model choice of the control shows no measurable value (sections 5 and 9).
 
+## 13. What the study's size bought, what it did not, and what went wrong (for later readers and agents)
+Added 2026-12-19 after the audit; **not audited**. The section records evidence about the study design itself, so that later designs can use it. Labels: [O] measured, [F] stated in a cited record, [I] the lead's interpretation, [U] unknown. The interpretations are one reading of the evidence, not rules. A later designer should weigh them against their own question, constraints and evidence, and may reach other conclusions. Each item names what would argue against it.
+
+### 13.1 What each part of the design bought
+The sources are `ws6/statistics/REPORT.md` (500 random scenario subsets per size, the frozen procedure inside each) and the run logs. Busy hours = hours in which at least one task of that model was running.
+
+| Part | What it delivered | Smallest sample with about the same answer [O] | Cost [O] |
+|---|---|---|---|
+| DeepSeek pol/A1 (bill 0.919) | Resolved saving, no accuracy loss shown | About 140 scenarios for 80% power. At 17 scenarios (51 tasks): resolved in 23% of subsets, wrong side of 1 in 17% | 72 busy hours for all DeepSeek arms |
+| DeepSeek pol/H (control, 0.973) | Not resolved | About 1,440 scenarios; the benchmark has 139 | Included above (a third arm) |
+| gpt-oss pol/A1 (0.904) | Not resolved on the bill; accuracy +0.074 [0.012, 0.137] | About 300 scenarios for the bill at one pass | 98 busy hours (slowest model) |
+| GLM pol/A1 (0.709, accuracy +0.43) | Both resolved | About 20 scenarios for the bill (P = 0.66 at 17); 8 for accuracy | 67 busy hours |
+| GLM over 139 scenarios | The default's failure rate drifts over time (88% to 38–58% by block; section 4) | Needed the long time span, not the sample size | — |
+| Per-request logging | Every mechanism finding (search turns, predictor cost, login loops, control replay) | Tens of tasks would show each mechanism | — |
+| A third model (GLM) | A different mechanism (rescue from a protocol failure) | Variety, not size | — |
+| Held-out vs development | The control's saving shrank from 14.8% to 3.75%; predictor recall fell from 0.96 to about 0.8 | Needed held-out tasks; size not tested | — |
+
+### 13.2 What went wrong, as recorded
+1. **The precision projection before the freeze was too optimistic for two of three bill contrasts.** [F] `PHASE-B-REQUEST-2026-12-13.md` section 1 projected 95% half-widths at G = 139 from a train pilot of 10 scenarios. It also stated that the real intervals would be wider on harder held-out tasks.
+   - [O] Projected against realised half-widths:
+
+     | Contrast | Projected | Realised |
+     |---|---|---|
+     | DeepSeek pol/A1 bill | 0.049 | about 0.054 |
+     | DeepSeek pol/H bill | 0.030 | about 0.060 |
+     | gpt-oss pol/A1 bill | 0.038 | about 0.095 |
+     | DeepSeek accuracy | 0.024 | about 0.033 |
+     | gpt-oss accuracy | 0.027 | about 0.063 |
+
+   - [I] Ten easy train scenarios underestimate held-out variance. The pilot was the only variance source available then.
+   - Against: the warning was written down, and no better variance source existed before the held-out runs.
+2. **The control contrast was sized on a development estimate that did not transfer.** [F] The request cites WS1's development estimate of 0.85 [0.73, 0.97] next to the pilot's 0.97. [O] Held out: 0.973. [I] The development estimate came from a component tuned on those same tasks, and the pilot (independent tasks) was closer.
+   - Against: with one pilot of 10 scenarios, the pilot estimate alone was also uncertain.
+3. **One pass for every model.** [F] Reason given: cross-task variance dominates (WS4). [O] `ws6/statistics` reports a development variance split for gpt-oss in which pass-to-pass noise dominates (0.29 against 0.02 for scenarios). If that split holds, extra passes would have added more information for gpt-oss than extra scenarios. [U] Which variance basis WS4 used was not rechecked here, and the held-out split is untested.
+4. **The same size for every model.** [O] GLM's main effects were resolvable at about 20 scenarios. [I] A per-model size would have freed GLM time.
+   - Against: GLM's drift finding needed the long span, and its size estimate is more precise at 139.
+5. **A decision rule with low power.** [O] With the observed effects taken as the truth, the three-leg rule would say yes with probability 0.07 to 0.19 (section 7). [I] So its "not supported" carries little information about the policy. A per-leg power check before freezing would have shown this.
+6. **Measurement checks only after unblinding.** [O] Two problems were found only post hoc:
+   - The `place_order` flag counted only direct calls.
+   - 33 task-passes were never graded, because their folders were stopped before evaluation.
+
+   [I] A completeness and flag check on the pilot folders would probably have caught both before the freeze.
+7. **No arm without a model-chosen tool set.** [O] There was no static-exposure arm and no cheaper predictor, so the first reviewer question (section 12) is open. Section 14 shows how much of it can be predicted offline.
+8. **Time.** [F] The request expected the run to take "about a day". [O] Wall-clock spans were 112 h (DeepSeek), 103 h (gpt-oss) and 73 h (GLM), including outages and the network switch.
+
+### 13.3 What the evidence supports about method (interpretations, for the reader to weigh)
+- [I] Whether a larger run pays off depends on the effect size relative to the noise, and that ratio differed by a factor of ten across contrasts (minimum detectable saving at G = 139: DeepSeek 8%, gpt-oss 14%, GLM 15%). It can be estimated per contrast before running. Held-out variance per model now exists (`ws6/statistics/variance.json`, `gneed.json`).
+- [I] Mechanism questions converged on small numbers of tasks. Effect-size questions on binary outcomes needed hundreds. These are different questions with different sample needs.
+- [I] Parts of a question can be settled by arithmetic on stored runs before any new run (section 14). A run is then needed only for what the arithmetic holds fixed, mainly the change in behaviour and accuracy.
+- [I] Model variety revealed more than repetition on one model did.
+  - [O] The effect was largest where the default failed its own protocol. Default success rates (frozen grading): DeepSeek 0.80, gpt-oss 0.32, GLM 0.36 (pol 0.78).
+  - Against: three models are too few to separate "weak model" from "protocol failure".
+- Open for any later design: which contrasts are worth running given their power, more passes or more scenarios, a fixed size or stages with stopping rules declared in advance, and which models span the behaviours of interest.
+
+## 14. Step 0: offline predictions for the two proposed arms (no model request)
+Added 2026-12-19, **not audited**. Script `inputs/rq/ws6/step0/step0.py`, output `step0.json`. Gold sets are the policy-internals proxies (section 3). Bill ratios use matched tasks and a scenario bootstrap (B = 2000, seed 20261213), and reproduce the frozen 0.919, 0.904 and 0.709.
+
+**A static tool list cannot reach the predictor's coverage on these tasks.** [O] Micro recall of the needed non-core tools against the majority gold (380 tasks; the reference-size gold gives the same order):
+
+| Tool set | Recall | Tasks fully covered |
+|---|---|---|
+| Fixed list: the 9 tools most needed by train tasks | 0.18 | 0% |
+| Fixed list: train top 30 | 0.24 | 0% |
+| Fixed list: best possible 9, chosen from the held-out answers (oracle, not deployable) | 0.42 | 1% |
+| Fixed list: best possible 30 (oracle) | 0.73 | 20% |
+| No-model keyword retrieval (BM25), 9 tools per task | 0.28 | 3% |
+| Predictor seeds (DeepSeek pol, 9.1 tools on average) | 0.755 | 43% |
+
+- The cause: train tasks use 5 apps and held-out tasks 9. Amazon, Gmail, Splitwise and Todoist never appear in train.
+- The train top-9 list is mostly Spotify tools. The oracle top-9 is mostly Amazon and Gmail.
+
+**Projected bill of a static arm on DeepSeek.** [I] This is a projection under a stated assumption: the saving scales with the share of needed tools covered, relative to H's seeds. The larger tool list and the colder cache are ignored, so the projection is optimistic for the static arm.
+
+| Static list | Projected static/A1 |
+|---|---|
+| Train top 9 | about 0.97 |
+| BM25 | about 0.96 |
+| Oracle top 9 | about 0.94 |
+
+For comparison, H/A1 is 0.947 and H without its predictor cost is 0.885. A difference of 0.02 to 0.03 between a static arm and H, or between a static arm and A1, is far below what 139 scenarios can resolve (section 7: about 1,400 scenarios for a 3% contrast).
+
+**GLM: success depends on covering the needed tools, not on declaring any tools.** [O] Frozen grading; the gold exists only for tasks with 2 or more successes, a selection toward easier tasks.
+- GLM pol success by seed recall: 0.96 at full recall (n = 146), 0.78 at partial recall (218), 0.56 below 0.5 (16).
+- A1 on the same tasks: 0.38.
+- [I] A static list covers about 0.18 of the needs, so it would leave GLM using the wrapper for most tools, where it loops. The prediction is accuracy close to A1's, far below pol's. On GLM that difference (about 0.4) would be resolvable at about 20 scenarios.
+- Against: recall and task ease are confounded. "Any declared tool breaks the loop" is not excluded by this data; only a run can exclude it.
+
+**Cheaper predictor: projected pol/A1 with behaviour held fixed** [O, arithmetic on stored runs]:
+
+| Model | As run | Predictor without reasoning tokens | Predictor removed |
+|---|---|---|---|
+| DeepSeek pol | 0.919 [0.868, 0.975] | 0.871 [0.824, 0.925] | 0.863 [0.816, 0.916] |
+| DeepSeek H | 0.947 [0.899, 0.995] | 0.894 [0.847, 0.941] | 0.885 [0.838, 0.931] |
+| gpt-oss pol | 0.904 [0.817, 1.006] | 0.873 [0.787, 0.973] | 0.839 [0.753, 0.940] |
+| GLM pol | 0.709 [0.634, 0.792] | 0.688 [0.614, 0.770] | 0.674 [0.600, 0.756] |
+
+- Predictor call per task, mean tokens: DeepSeek 7,527 prompt (98% cached), 1,938 output of which 1,850 reasoning; gpt-oss 6,919 / 573 / 518; GLM 6,883 / 580 / 514.
+- [I] On DeepSeek, removing the reasoning tokens recovers about 85% of the predictor's cost.
+- What the arithmetic cannot know: whether a predictor without reasoning, or a smaller predictor, keeps the seed recall (about 0.8). If recall holds, the projection applies. If it drops, behaviour moves toward A1.
+- Recall can be measured with predictor calls alone on train/dev tasks, where the true required tools are known, without agent runs.
+
 ## Appendix A: sources (all under `design/package-v5/`)
 | Analysis | Report | What it covers |
 |---|---|---|
@@ -275,4 +376,5 @@ Each item that sends model requests needs the human's authorization.
 | Statistics | `inputs/rq/ws6/statistics/REPORT.md` | subsampling, power, estimators, Bayesian bootstrap, frozen rule, dev vs held-out |
 | Trajectories | `inputs/rq/ws6/trajectories/REPORT.md` | behaviour metrics, 58 case studies, mechanism codebook |
 | Audit | `inputs/rq/ws6/audit/AUDIT.md` | independent check of every number; findings applied 2026-12-19 |
+| Step 0 | `inputs/rq/ws6/step0/step0.py`, `step0.json` | offline predictions for a static-exposure arm and a cheaper predictor (section 14) |
 | Corrections | `tools/rq/ws6_rescore.py`, `ws6_corrected.py`, `ws6_cps.py`; `inputs/rq/ws6/CORRECTIONS.md` | grading of the 33 tasks, E7 by any route, corrected accuracy and cost per success |
