@@ -164,6 +164,40 @@ def ceiling():
     json.dump(out, open(OUT / "E-ceiling-on-policy.json", "w"), indent=1)
 
 
+def defshare():
+    """Consultant's question (20 Dec): what share of the DEFAULT arm's input is definitions returned by searches? If it is small, a router-style design
+    (definitions kept out of the main prompt, as in CacheRouter 2608.22708) has no prize here. On the default's own trajectories: the tokens of each search
+    result (characters / 4) are read fresh by the next request and then carried by every later request of the task. Shares of (a) all prompt tokens
+    summed over requests and (b) the bill (fresh read at price 1, later reads at the cached price R). Upper bound for a router: it would also pay for its own
+    request. The 4-characters-per-token rule is an approximation. Output E3-a1-definition-share.json."""
+    rows, tp, tr, cat, U, A, G, tasks = gold.build()
+    out = {}
+    for m in ("deepseek", "gptoss", "glm"):
+        A1 = {k[2]: k for k in tp if k[0] == m and k[1] == "a1"}
+        keys = sorted(A1)
+        tok, prm, bl, tb = {}, {}, {}, {}
+        for t in keys:
+            r = tr[A1[t]]; reqs, ev = r["reqs"], r["events"]
+            chars = collections.defaultdict(int)
+            for e in ev:
+                if e["type"] == "result" and e["name"] == "tools__search":
+                    chars[int(e["step"])] += int(e["chars"])
+            n = len(reqs); a = b = 0.0
+            for j in range(1, n):
+                x = chars.get(j + 1, 0) / 4.0
+                a += x * (n - j)
+                b += x * (1 + R * max(0, n - j - 1))
+            tok[t], bl[t] = a, b
+            prm[t] = sum(q["prompt"] for q in reqs)
+            tb[t] = sum(bill(q) for q in reqs)
+        out[m] = {"n_tasks": len(keys),
+                  "search_result_tokens_share_of_prompt_tokens": D.boot(keys, lambda ks: sum(tok[k] for k in ks) / sum(prm[k] for k in ks)),
+                  "search_result_share_of_bill": D.boot(keys, lambda ks: sum(bl[k] for k in ks) / sum(tb[k] for k in ks)),
+                  "tasks_with_a_search": sum(1 for t in keys if tok[t] > 0)}
+        print(m, json.dumps(out[m]))
+    json.dump(out, open(OUT / "E3-a1-definition-share.json", "w"), indent=1)
+
+
 def retrieval():
     """Replay of a no-model retrieval list (BM25 of the instruction against the catalogue fused with the train-history prior; tools/rq/policy_exposure.py
     variant `retrieve`) on the logged default trajectories, at k = 9 (the predictor's mean list size) and k = 14. Same method, validation and limits as main().
@@ -199,4 +233,4 @@ def retrieval():
 
 
 if __name__ == "__main__":
-    (ceiling() if sys.argv[1:] == ["ceiling"] else retrieval() if sys.argv[1:] == ["retrieval"] else main())
+    (defshare() if sys.argv[1:] == ["defshare"] else ceiling() if sys.argv[1:] == ["ceiling"] else retrieval() if sys.argv[1:] == ["retrieval"] else main())

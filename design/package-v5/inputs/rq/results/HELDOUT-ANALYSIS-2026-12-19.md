@@ -556,6 +556,19 @@ Method as in 16.5: the repo's own retrieval rule (BM25 of the instruction agains
 - [O] The retrieval list covers about a third of the tools a task uses (the predictor's recall against the majority gold is 0.755) and replays 2.1% (DeepSeek) and 4.7% (gpt-oss) dearer than the predictor's list; a longer list is dearer still. On GLM the two do not differ, and GLM's replay is not trusted.
 - [I] This is the same kind of evidence as 16.5: a first-order replay that reproduces only part of the policy's real effect, so it supports an ordering at most, and not a size: the 2 to 5% gap is smaller than the replay's own error on the predictor's list (1.002 and 0.943 replayed against 0.919 and 0.904 actually run). It cannot answer whether retrieval would have done as well. It does not show that a retrieval list would not have saved anything in a real run. The train-history prior cannot cover the unseen apps, which is part of why retrieval does worse here.
 
+### 16.9 How much of the default's input is definitions returned by searches? Would a router-style design have a prize? (offline; `ws7_replay.py defshare`; output `ws7/deep/E3-a1-definition-share.json`; question from the consultant's reading of CacheRouter, 2608.22708)
+Question. CacheRouter keeps retrieved definitions out of the main model's history (a separate request holds them). If the definitions that searches return are a small part of the default's input, a design that keeps them out has little to remove. Method: on the default's own held-out trajectories, the result of every search (characters / 4, an approximation) is read once fresh by the next request and then carried by every later request of the task. Shares are ratios of sums over tasks; scenario-clustered bootstrap, B = 2000. No model request.
+
+| Default arm (A1), held-out | DeepSeek | gpt-oss | GLM |
+|---|---|---|---|
+| Search results as a share of all prompt tokens | 11.9% [11.1, 12.9] | 25.2% [23.8, 26.6] | 13.3% [11.9, 14.8] |
+| Search results as a share of the bill (fresh read at price 1, later reads at the cached price 0.08) | 7.6% [7.1, 8.2] | 15.7% [14.7, 16.7] | 7.5% [6.7, 8.4] |
+| Tasks with at least one search | 416 of 416 | 417 of 417 | 409 of 417 |
+
+- [O] Search results are 12% to 25% of the default's input tokens but 7.5% to 16% of its bill, because carried tokens are billed at the cached price.
+- [I] This is an upper bound on what any design that keeps found definitions out of the main prompt could remove: it ignores that such a design still pays for its own request, still makes the search request (the result text is the only part removed), and misses tools. It also overlaps with what the exposure policy already removes (a declared tool needs no search), whose measured bill is 0.92, 0.90 and 0.71 of the default. So a router-style design has no prize on this benchmark beyond the policy on DeepSeek and GLM (at most about 8%, before its own cost, and not additive), and at most about 16% on gpt-oss. It was not tested; no source tested it on a multi-step executable benchmark with cache terms (CacheRouter: 30 questions, one run, assumed price). **No experiment is warranted by this question.**
+- Limits: the 4-characters-per-token rule is not calibrated here (the share of tokens could be higher or lower by a fifth); the result text includes wrapper text that is not a definition; the shares are on the default's behaviour, which a different design would change; the figures are shares of the default, not predicted savings.
+
 ### 16.4 What is still not closed (in order of what would change a decision)
 | Question | State | Evidence | What would close it (needs the human's authorization) |
 |---|---|---|---|
