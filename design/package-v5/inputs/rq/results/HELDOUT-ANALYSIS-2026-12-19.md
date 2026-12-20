@@ -551,7 +551,7 @@ Unit: a policy-arm task-pass with a majority gold (tools used by most successful
 | Predictor against a fixed list on apps the history covers | **Open** | 16.3 and 16.5; cannot be replayed from held-out logs (no covered apps) | A fixed-list arm on development-type tasks with leave-scenario-out history |
 | gpt-oss saving (0.904 [0.817, 1.006]) | **Open; probable** | Section 7.2: about 300 scenarios needed; thirds 0.81, 1.05, 0.85 | One or two more passes of both arms on gpt-oss |
 | Cheaper predictor on DeepSeek | **Unresolved**; no saving shown; not needed by any decision named here | 16.2 | About 240 scenarios to resolve 3%; the human decides whether it matters |
-| Execution control | **Closed**: no demonstrated function | Section 5 | None needed |
+| Execution control | **Deferred, not closed**: not shown to matter on held-out tasks, in a period with a lighter runaway tail than development | Section 5 | Reopen if a same-day default shows a heavy runaway tail, a model or route shows a loop failure exposure does not remove, or an offline replay of a revised guard on logged runs loses no success (the error-loop signal first); the map node holds the conditions |
 | Predictor against a fixed list on the design models, held-out | **Bounded by replay, not measured** | 16.5: replay 1.03 to 1.04 of the default (0.99 to 1.08 over the premium range) | A static arm on the design models |
 
 ## Appendix A: sources (all under `design/package-v5/`)

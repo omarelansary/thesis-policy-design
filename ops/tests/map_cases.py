@@ -88,8 +88,8 @@ def check():
             if field not in l:
                 fails.append(f"line {i+1}: node lacks '{field.strip()}': {name[:50]}")
         n = re.search(r" · N: (\w+)", l)
-        if n and n.group(1) not in ("core", "opt", "scope"):
-            fails.append(f"line {i+1}: N: must be core, opt or scope, not {n.group(1)}")
+        if n and n.group(1) not in ("core", "opt", "scope", "cond", "defer"):
+            fails.append(f"line {i+1}: N: must be core, opt, scope, cond or defer, not {n.group(1)}")
         if " · → " in l:
             for tok in re.findall(r"`([^`]+)`", l.split(" · → ", 1)[1]):
                 if tok.startswith("mem:"):
@@ -102,6 +102,19 @@ def check():
                 elif PATHLIKE.search(tok) and "/" in tok or PATHLIKE.search(tok):
                     if not any(os.path.exists(os.path.join(ROOT, b, tok)) for b in ("", "design/package-v5")):
                         fails.append(f"line {i+1}: pointer does not exist: {tok}")
+    # staleness of the other owner's blocks: the committed copy on their branch against ours (a view of what `--pull` would change)
+    src = subprocess.run(["git", "-C", ROOT, "show", f"{MEM_BRANCH}:ops/RESEARCH-MAP.md"], capture_output=True, text=True)
+    if src.returncode == 0:
+        try:
+            mine = [b for b in blocks(lines) if b[0] == "memory"]
+            theirs_l = src.stdout.split("\n")
+            theirs = [b for b in blocks(theirs_l) if b[0] == "memory"]
+            a = ["\n".join(lines[s:e]) for _, s, e in mine]
+            b = ["\n".join(theirs_l[s:e]) for _, s, e in theirs]
+            if a != b:
+                warns.append(f"memory block differs from the committed copy on {MEM_BRANCH}: run --pull memory {MEM_BRANCH} --dry, then without --dry")
+        except ValueError:
+            pass
     return fails, warns, nodes
 
 
