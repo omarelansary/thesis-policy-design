@@ -554,7 +554,7 @@ Method as in 16.5: the repo's own retrieval rule (BM25 of the instruction agains
 | Retrieval list, k = 14 | 1.052 [1.043, 1.061] | 1.007 [0.994, 1.020] | 1.104 |
 | Share of the tools a task used that the k = 9 list contains | 0.31 | 0.33 | 0.16 |
 - [O] The retrieval list covers about a third of the tools a task uses (the predictor's recall against the majority gold is 0.755) and replays 2.1% (DeepSeek) and 4.7% (gpt-oss) dearer than the predictor's list; a longer list is dearer still. On GLM the two do not differ, and GLM's replay is not trusted.
-- [I] This is the same kind of evidence as 16.5: a first-order replay that reproduces only part of the policy's real effect, so it supports an ordering (predictor list cheaper than retrieval list, by a few percent) and not a size. It does not show that a retrieval list would not have saved anything in a real run. The train-history prior cannot cover the unseen apps, which is part of why retrieval does worse here.
+- [I] This is the same kind of evidence as 16.5: a first-order replay that reproduces only part of the policy's real effect, so it supports an ordering at most, and not a size: the 2 to 5% gap is smaller than the replay's own error on the predictor's list (1.002 and 0.943 replayed against 0.919 and 0.904 actually run). It cannot answer whether retrieval would have done as well. It does not show that a retrieval list would not have saved anything in a real run. The train-history prior cannot cover the unseen apps, which is part of why retrieval does worse here.
 
 ### 16.4 What is still not closed (in order of what would change a decision)
 | Question | State | Evidence | What would close it (needs the human's authorization) |
