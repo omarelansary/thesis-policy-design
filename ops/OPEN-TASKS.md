@@ -4,10 +4,10 @@ Started 2026-11-07 by the lead, after the human asked to save the waiting work "
 `ops/STATE.md`. **When an item is finished, delete its line in the same commit as the work**, and say which commit did it in the
 commit message. Nothing here authorizes anything: each item names the AUTH or decision that covers it, or says it waits for one.
 
-**Since 2026-12-06 research items are superseded by `design/package-v5/20-research-roadmap.md` section 3 (a proposal for the human; WD-137); housekeeping items below stay.**
+**Since 2026-12-20 this list is housekeeping only and is not where the thesis stands.** Research status, what remains necessary and what waits on the human are in `ops/RESEARCH-MAP.md` sections 0 to 5 and the register behind them (nodes `H10 pushes`, the backup and the verifier-FAIL rows, G0a and G0b); a checkbox here says nothing about a scientific question. Research items below (the end-to-end study, the study follow-ups, the Stage 0 list) are history from 2026-11 and are superseded by the map and `design/package-v5/20-research-roadmap.md`; they are kept, not maintained. Items with no node in the map yet (the workbook entries, `Q-U15`, `Q-U25`, `Q-U27`, the postponed sections of `17` and `08`, the `AUTHORIZATIONS.md` working-copy restore, emptying the API keys) stay here until done.
 
 Kept on `v5-p5-break-even`, with the records (WD-082 moved them here from the Linux branch, which now holds only the
-Windows/Linux switch). `ops/STATE.md` section A points here.
+Windows/Linux switch).
 
 ## 1. Waiting on a condition (the lead does these when the condition is met)
 - [ ] **End-to-end study, from P3 and the preparation** (`05` section 3; V5-R17 open items a-c; `inputs/e2e/E2E-TASKS-DESIGN.md`):
