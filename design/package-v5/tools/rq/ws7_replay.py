@@ -215,7 +215,7 @@ def delegation():
             K = {k[2]: k for k in tp if k[0] == m and k[1] == arm}
             keys = sorted(K)
             lt, nreq, nsr, apps, carry, sreq, tot, nuse = {}, {}, {}, {}, {}, {}, {}, {}
-            wch, lgb, lgr = {}, {}, {}
+            wch, lgb, lgr, lgc = {}, {}, {}, {}
             isl = lambda n: n.endswith('__login') or n in ('supervisor__show_account_passwords', 'supervisor__show_profile')
             for t in keys:
                 r = tr[K[t]]; reqs, ev = r["reqs"], r["events"]
@@ -228,6 +228,7 @@ def delegation():
                         bystep[int(e["step"])].append(e["inner"])
                 lgb[t] = sum(bill(q) for j, q in enumerate(reqs, start=1) if bystep.get(j) and all(isl(x) for x in bystep[j]))
                 lgr[t] = sum(1 for j, q in enumerate(reqs, start=1) if bystep.get(j) and all(isl(x) for x in bystep[j]))
+                lgc[t] = sum(1 for j, q in enumerate(reqs, start=1) if bystep.get(j) and all(isl(x) for x in bystep[j]) and not any(x.endswith('__login') for x in bystep[j]))  # credential-only requests (passwords, profile): what a bundle that absorbs the credential call into the login would remove
                 apps[t] = len({c.split("__")[0] for c in calls})
                 nreq[t] = len(reqs); nsr[t] = sum(1 for q in reqs if q["n_search"])
                 chars = collections.defaultdict(int)
@@ -251,6 +252,9 @@ def delegation():
                         "mean_bill_units_per_task": round(sum(tot.values()) / len(keys)),
                         "login_only_requests_share_of_requests": D.boot(keys, lambda ks: sum(lgr[k] for k in ks) / sum(nreq[k] for k in ks)),
                         "login_only_requests_share_of_bill": D.boot(keys, lambda ks: sum(lgb[k] for k in ks) / sum(tot[k] for k in ks)),
+                        "login_only_requests_per_task": round(sum(lgr.values()) / len(keys), 2),
+                        "credential_only_requests_per_task": round(sum(lgc.values()) / len(keys), 2),
+                        "credential_only_share_of_login_only_requests": D.boot(keys, lambda ks: sum(lgc[k] for k in ks) / sum(lgr[k] for k in ks)),
                         "long_tail_calls_per_request": D.boot(keys, lambda ks: sum(lt[k] for k in ks) / sum(nreq[k] for k in ks)),
                         "mean_apps_per_task": round(sum(apps.values()) / len(keys), 2),
                         "share_tasks_with_2plus_apps": D.boot(keys, lambda ks: sum(1 for k in ks if apps[k] >= 2) / len(ks)),
