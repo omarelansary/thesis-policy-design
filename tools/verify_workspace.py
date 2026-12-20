@@ -316,6 +316,17 @@ else:
     diff = sorted(f for f in set(cur) | set(pin) if cur.get(f) != pin.get(f))
     need(not diff, f"configuration matches its pin ({len(cur)} files)", f"configuration differs from config/PINNED.json: {diff}. If a human reviewed the change, run --repin; otherwise revert it")
 
+# ---------- 7c. research map (WD-170): the map check is part of every verification ----------
+if (WS / "ops/tests/map_cases.py").exists():
+    try:
+        _m = subprocess.run([sys.executable, "-I", str(WS / "ops/tests/map_cases.py")], capture_output=True, text=True, cwd=str(WS), timeout=300)
+        for _l in _m.stdout.splitlines():
+            if _l.startswith(("FAIL ", "WARN ")):
+                rep(_l[:4], "research map: " + _l[5:])
+        need(_m.returncode == 0, "research map check passes (ops/tests/map_cases.py)", "research map check FAILED (lines above; run python3 -I ops/tests/map_cases.py)")
+    except Exception as e:
+        rep("WARN", f"research map check could not run: {e}")
+
 # ---------- 8. git ----------
 try:
     g = lambda *a: subprocess.run(["git", "-C", str(WS), *a], capture_output=True, text=True).stdout.strip()
