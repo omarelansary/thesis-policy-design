@@ -1,74 +1,95 @@
 ---
 type: "design-draft"
-status: "DRAFT for supervisor discussion, 2026-12-20 (lead). A proposal: nothing here is approved, final or independently audited. Every number is copied from the record named beside it; if they disagree, the record wins."
+status: "DRAFT v2 for supervisor discussion, 2026-12-20 (lead). Novelty audit added after reading six papers; the consultant's independent challenge of section 2 is pending, so section 2 is the lead's assessment alone. A proposal: nothing here is approved, final or independently audited. Every number is copied from the record named beside it; if they disagree, the record wins."
 authorization: "AUTH-091; INT-T-170"
 ---
 # Candidate contributions and the claims each can bear
 
-**Purpose.** For the supervisor discussion: which results we could stand behind today, under which conditions, and what is still open. Reader: a supervisor who knows agent systems and tool use but has not followed our records. The decision it should enable: which contribution the thesis is built around. Labels: [F] stated in a record, [O] our observation, [I] interpretation, [U] unknown.
+**Purpose.** For the supervisor discussion: which results we could defend today against existing work, under which conditions, and what is still missing. Reader: a supervisor who knows agent systems and tool use but has not followed our records. The decision it should enable: which contribution the thesis is built around. Labels: [F] stated in a record or source, [O] our observation, [I] interpretation, [U] unknown.
 
 ## 1. Setting in six lines
 - **Task and benchmark.** AppWorld `test_challenge`: 139 scenarios, 417 tasks, executable success checker, about 470 tools in 9 apps (5 apps appear in our training tasks; the other 4 are unseen).
-- **Default (A1).** The agent sees 17 fixed tools and finds any other by a search call, then calls it through a wrapper. No other tool definition is in its prompt.
-- **Policy (predictive exposure).** At the start of a task, one model call reads the task text and declares about 9 tools; their definitions are appended as text, so the model calls them directly. Search remains as the fallback. Decided: once per task, by an LLM predictor, from the task text only. A failed prediction costs a search turn, not a failure.
-- **Bill.** Per request: (prompt tokens − cached) + 0.08 × cached + 4 × output tokens; summed over all requests of a task, predictor call included. Ratios are sums over matched tasks, with scenario-clustered bootstrap intervals (2,000 draws). Estimation only; no accuracy margin has been chosen.
-- **Frozen test.** One pass, 14 to 18 December, three open-weight models (DeepSeek-V4.1-Flash, gpt-oss-120b, GLM) on the university route; arms interleaved in chunks so contrasts are same-time. Analysis frozen before the data (`inputs/rq/results/HELDOUT-RESULTS-2026-12-18.md`).
+- **Default (A1).** The agent sees 17 fixed tools and finds any other by a search call, then calls it through a wrapper.
+- **Policy (predictive exposure).** At the start of a task one model call reads the task text and declares about 9 tools; their definitions are appended as text, so the model calls them directly. Search remains the fallback. Decided once per task, by an LLM predictor, from the task text only.
+- **Bill.** Per request: (prompt tokens − cached) + 0.08 × cached + 4 × output tokens, summed over the task, predictor call included. Ratios of sums over matched tasks; scenario-clustered bootstrap intervals (2,000 draws). Estimation only; no accuracy margin has been chosen.
+- **Frozen test.** One pass, 14 to 18 December, three open-weight models (DeepSeek-V4.1-Flash, gpt-oss-120b, GLM) on the university route; arms interleaved in chunks, so contrasts are same-time (`inputs/rq/results/HELDOUT-RESULTS-2026-12-18.md`).
 - **Not tested.** Another benchmark, a vendor-hosted route, real users, tool results and history.
 
-## 2. Candidate contributions
+## 2. Novelty audit (the lead's assessment; the consultant's challenge is pending)
+Sources: six papers read in full text on 20 December through fetch agents (`inputs/advisor/convergence-2026-12-20/PRIMARY-READING-NOVELTY-2026-12-20.md`), plus the consultant's earlier novelty check (`mem:design/package-v5/inputs/mp/evidence/NOVELTY-CHECK-2026-12-18.md`, search results and summaries, not all read in full). Absence is "not found in these places", never "does not exist".
 
-### C1. A cost-accounted, cache-aware, frozen held-out evaluation of predictive exposure against search-on-demand (core)
+### 2.1 The closest published work, and what it did not do
+| Work | What it shows | What it does not show |
+|---|---|---|
+| Tool-Prune, 2612.12523 (single author, library paper) | Choosing a top-5 list ahead of deferral cut cost 48% against stock deferral on 443 tools in Claude Code (88 to 90% accuracy, intervals overlap); per-query changes to the tool array raise cost 2.5 to 3.6 times | No explanation of how dollars were computed; single-call tasks, stub server; one harness and vendor; no multi-step success checker; no open-weight models |
+| CacheRouter, 2608.22708 | A router that keeps the main model's tool list fixed cuts input charge by half against loading everything; appending retrieved definitions to the main request leaves 2.26 times the cache misses | One model, 30 questions, one run, no intervals; assumed 1:50 price ratio, input only; success read by the authors; hides definitions from the main model instead of exposing them |
+| Don't Break the Cache, 2601.06007 | Prompt caching cuts agent cost 41 to 80% on four closed APIs | The sentence that a changed tool set invalidates the prefix is a stated mechanism: no condition changes tool definitions; no open-weight model |
+| TRACER, 2610.21267 | Per-step recomputed candidate lists raise tool-selection accuracy and cut prompt tokens by 31 to 90%; end-task success reaches parity only at the largest budget for one model | No dollars, no caching analysis; needs logged successful runs; cold start was not run; free-running success on two models |
+| ETAPP, 2503.00771; ToolSpectrum, 2505.13176 | Personalised tool use is hard for current models | Neither tests whether a user's tool history helps; no cost or caching; synthetic profiles and GPT-4o-generated gold; not prior art for tool memory |
+Also in the consultant's notes, not re-read by me: MiniMax Code (deferral cut a weighted cost 43.8% on 162 tools; vendor), a field-telemetry blog (tool swaps broke the cache on 2.4 to 3.4% of turns and cost fell), Baseten (eager loading cheaper on one workload). The direction of "deferral against loading everything" depends on the workload; it is not settled in either direction.
+
+### 2.2 What is established, what is ours, what we may not claim
+| Class | Items |
+|---|---|
+| **Established mechanisms (not ours)** | Prefix caching and its invalidation by changed prompts (vendor documents, DBtC); deferred loading and search on demand; pre-selecting a small tool list (Tool-Prune, CacheRouter, TRACER); billed-cost accounting with cache terms; step caps and loop guards; pre-registration in agent evaluation |
+| **Original empirical findings** | (a) On an executable multi-step benchmark with three open-weight models, the billed effect of pre-exposing a predicted list against search on demand, with an accounting of where the saving comes from (removed requests, not cheaper ones; predictor 5 to 7% of the bill) and when it appears (it is largest where the default fails on its own protocol). (b) Where a definition is delivered decides whether the cache survives, measured on open-weight automatic caching (Stage A: array edits lose it, appended text keeps it; synthetic prompts, two models, one route). (c) The follow-up bounds: a seed source on top of the policy can recover at most 5 to 13% of its bill; a fixed list and a retrieval list replay dearer than the predictor's; the guard was not shown to matter held-out |
+| **Methodological contributions** | Frozen, interleaved same-time arms; scenario-clustered intervals; replay of rules on logged trajectories validated against arms actually run (and its failure to reproduce the sign on all tasks, reported); correction of the place-order flag, both versions on record; the route's day-to-day drift (about +40%) shown to exceed the policy's saving |
+| **Not claimable on current evidence** | That pre-exposure is a new idea; that changing tools breaks caches (known, and not universal); that predictor beats static list (cross-day only); that memory adds to the policy; that the guard has no function; that results hold on other benchmarks, vendor routes or real users; non-inferiority (no margin) |
+
+### 2.3 Is this new knowledge or a known method on another benchmark?
+[I] Partly the second. The direction of the main effect, choosing a small list instead of searching, is already reported (Tool-Prune, CacheRouter, MiniMax), on small tasks, single runs or one vendor. What the prior work lacks, and we have, is: an executable multi-step checker, open-weight models, a frozen held-out protocol with intervals, a bill decomposition, and an account of when the saving is absent or inflated (GLM's large effect is a fix of a protocol failure; DeepSeek's 8% moved from 2% to 13% over the run). The follow-up bounds and the negative results are the least duplicated part of the work. The thesis should be stated as an evidence-grade evaluation with conditions, not as a new method.
+
+## 3. Candidate contributions, revised
+
+### K1. A frozen, cost-accounted held-out evaluation of predictive exposure against search on demand (core)
 | | DeepSeek | gpt-oss | GLM |
 |---|---|---|---|
 | Bill, policy over default | 0.919 [0.868, 0.975] | 0.904 [0.817, 1.006], not resolved | 0.709 [0.634, 0.792] |
 | Success, policy minus default (corrected grading) | +0.022 [−0.012, +0.054] | +0.074 [+0.012, +0.137] | +0.432 [+0.360, +0.504] |
 | Requests per task, policy over default | 0.786 | 0.738 | 0.375 |
-Source: `inputs/rq/results/HELDOUT-RESULTS-2026-12-18.md`; corrections and requests in `HELDOUT-ANALYSIS-2026-12-19.md` (sections 4, 8). [F]
-- [O] The saving is fewer requests, not cheaper ones: each policy request costs about 10% more (DeepSeek), and the predictor is 6.2%, 7.2% and 4.9% of the policy's bill.
-- [O] On DeepSeek and gpt-oss the removed requests are search turns. On GLM the default fails by looping at login in 55% of held-out tasks; the policy's accuracy gain is a rescue from that failure, and it halved from the development estimate (+0.867 to +0.432).
-- **Can bear:** "on this benchmark, route and these three models, exposing a predicted subset is cheaper than search-on-demand by about 8% (DeepSeek, resolved), probably cheaper on gpt-oss, and about 29% cheaper on GLM, without a loss of success we could detect."
-- **Cannot bear:** equivalence or non-inferiority (no margin); generality to other benchmarks, vendor routes or real users; a claim for gpt-oss alone.
-- **Conditions that matter.** (i) The DeepSeek ratio moved 0.98, 0.92, 0.87 over the thirds of the run, and the same configuration cost about 40% more on another day: only same-time contrasts are valid (analysis note 16.1, section 14). (ii) The DeepSeek saving also holds under the corrected place-order check, 0.897 [0.840, 0.959]; this correction is post hoc and both versions are on record. (iii) The frozen decision rule (pol against exposure alone) was not met: 0.973 [0.918, 1.037].
+Source: `HELDOUT-RESULTS-2026-12-18.md`; corrections and mechanism in `HELDOUT-ANALYSIS-2026-12-19.md` (sections 4 and 8). [F]
+- **Can bear:** on this benchmark, route and these models, exposing a predicted subset is cheaper than search on demand by about 8% (DeepSeek, resolved; 0.897 [0.840, 0.959] under the corrected place-order check, a post hoc amendment), probably cheaper on gpt-oss, and about 29% cheaper on GLM, with no loss of success detected. The saving is fewer requests; each policy request costs about 10% more on DeepSeek.
+- **Cannot bear:** novelty of the idea (2.1); equivalence (no margin); generality; the gpt-oss figure alone.
+- **Conditions:** the DeepSeek ratio moved 0.98, 0.92, 0.87 over the thirds of the run; the same configuration cost about 40% more on another day (valid contrasts are same-time only). The frozen decision rule (policy against exposure alone) was not met: 0.973 [0.918, 1.037].
 
-### C2. Where the bill goes, and why a saving can be small (supporting)
-[O] Search and its result tokens are the part a seed source can remove: 12.8% [10.7, 15.0] of the policy's DeepSeek bill, 4.9% gpt-oss, 5.8% GLM (note 16.6). Perfect, free extra seeds would give 0.872, 0.951 and 0.942 of the policy bill. [I] Any addition on top of the policy (memory, a companion list, a better predictor) has a ceiling of a few percent up to 13%, with behaviour held fixed; this is an order of magnitude, not a bound (the replay reproduces only part of the policy's real effect, 16.5). Larger bill terms, not yet addressed: tool results (about 21% of one real log's bill and 40% of another's prompt tokens) and conversation history, against about 5% for definitions (from the external handover section 4.2, unchecked against the D6 records).
+### K2. Where a definition is delivered decides the cache (supporting; mostly confirmatory)
+[F] Stage A (`inputs/e0e1a/STAGE-A-RESULTS-E0-E1A-2026-12-07.md`): appending a tool to the array costs 2.6 to 3.8 request bills on DeepSeek and 5.3 to 11.9 on gpt-oss; appending the definition as a message costs 0.9 to 1.5 and 1.2 to 1.9. [I] This agrees with Tool-Prune (Claude Code) and CacheRouter (append-only has 2.26 times the misses), and measures what Don't Break the Cache only states, on open-weight automatic caching. Limits: synthetic prompts, two models, one route; the field-telemetry and deferral results above point the other way for some workloads.
 
-### C3. Changing the tool array loses the cache; appending text keeps it (supporting; partly prior art)
-[F] Stage A: text-appended definitions keep the cache; tool-array changes lose it, completely on gpt-oss (`inputs/e0e1a/STAGE-A-RESULTS-E0-E1A-2026-12-07.md`). [F, prior art] Vendor documents and Lumer et al. (arXiv 2601.06007) state that a changed tool set invalidates the cache. [I] The new part is the controlled measurement of what it costs for dynamic tool loading against search-on-demand, on open-weight models; the statement itself is not new. Limits: two models, one serving route.
+### K3. Method: frozen, interleaved, replayable evaluation of agent cost (supporting)
+Interleaved arms, scenario-clustered intervals, a replay that reproduces the logged bill exactly when the list is empty and reproduces part of the policy's real effect, and a record of corrections. Preregistration in agent work has precedents; what we add is the combination with billed cost and replay.
 
-### C4. Negative and bounded results, with their evidence (supporting; kept open)
-| Mechanism | What was found | Status |
+### K4. Bounded and negative results (supporting; kept open)
+| Mechanism | Finding | Status |
 |---|---|---|
-| Execution control (runaway guard) | Development: 14.8% [2.6, 27.1], 0 of 660 successes lost. Held-out: policy over exposure alone 0.973 [0.918, 1.037]; replay saves 3.75% [2.1, 5.6] at a cost of 9 of 339 successes. Capped tasks were 43% of the default's bill in development, 24% held out | Deferred; reopening conditions in the map |
-| Fixed (static) tool list | Top-9 list covers 0.18 of the tools used (predictor 0.755); on GLM against a same-day default: bill 1.09 [0.83, 1.38], success +0.18 [+0.05, +0.32] | No gain shown on unseen apps; cross-day against the policy, indicated only |
-| Cheaper (reasoning-off) predictor | Predictor bill falls to 0.19 of its former cost; whole bill 1.023 [0.942, 1.111] | Unresolved; no saving shown |
-| Memory seeds | See C5 | Pilot running |
-Source: note sections 5, 16.2, 16.3, 16.5. All follow-up runs reused the held-out tasks and are exploratory.
+| Execution control | Development 14.8% [2.6, 27.1], 0 of 660 successes lost; held-out policy over exposure alone 0.973 [0.918, 1.037]; replay saves 3.75% [2.1, 5.6] at 9 of 339 successes; capped tasks 43% of the default's bill in development, 24% held-out | Deferred; reopening conditions in the map |
+| Fixed list | Top-9 list covers 0.18 of tools used (predictor 0.755); replay 1.03 to 1.04; GLM against a same-day default 1.09 [0.83, 1.38] | No gain shown on unseen apps |
+| Retrieval list (BM25 plus history prior) | Covers about 0.31 to 0.33 of tools used; replay 1.023 (DeepSeek) and 0.987 (gpt-oss) against 1.002 and 0.943 for the predictor's list (note 16.8) | Ordering only; not a real arm |
+| Cheaper predictor | Predictor bill 0.19 of before; whole bill 1.023 [0.942, 1.111] | Unresolved |
+| Seed source on top of the policy | Room 5 to 13% of its bill (12.8% DeepSeek, 4.9% gpt-oss, 5.8% GLM remaining search cost) | Order of magnitude, not a bound |
+All follow-up runs reused the held-out tasks and are exploratory.
 
-### C5. Memory of a user's earlier tools (conditional; result pending)
-[F] Pilot P (separate worktree, `v5-memory-phase`) compares a user's own history with a popularity placebo on constructed users with stipulated habits; DeepSeek-V4.1-Flash, 3,107 planned task-runs, cap $35. The smallest effect it can resolve is about 14% to 29%. [O] Offline, AppWorld has no per-user signal (0.25 against 0.27 for random), and the expected net effect is −3% to +2%. [F] Its interim oracle arm (perfect seeds) gave 1.021 and 0.950 of the plain default (interim, not audited). [I] A result larger than the expected effect would reopen memory on top of the policy; otherwise the thesis reports the ceiling as a bounded negative result. The audit follows the end of the run.
+### K5. Memory of a user's earlier tools (conditional; result pending)
+[F] Pilot P (separate worktree) compares a user's own history with a popularity placebo on constructed users with stipulated habits; it can resolve only effects of about 14 to 29%. [O] AppWorld has no per-user signal (0.25 against 0.27 random); the expected net effect is −3% to +2%; the interim oracle arm gave 1.021 and 0.950 of the plain default (interim, unaudited). [I] The published personalisation benchmarks (ETAPP, ToolSpectrum) do not test tool recurrence, so there is no external result to set this against. The audit follows the end of the run.
 
-## 3. Claim ledger (what each number is, so none is read as more)
-| Claim | Type | Where it holds | Source |
-|---|---|---|---|
-| DeepSeek policy/default bill 0.919 | measured, frozen | this benchmark, route, time | HELDOUT-RESULTS |
-| gpt-oss 0.904, interval includes 1 | measured, unresolved | same | same |
-| GLM 0.709 | measured; size depends on the default's failure rate over time | same | analysis note section 4 |
-| Saving from removed search turns | observed mechanism | DeepSeek, gpt-oss | note section 4 (bill anatomy) |
-| Predictor beats a fixed list | indicated, not controlled | GLM, cross-day | note 16.3 |
-| Room above the policy 5 to 13% | order of magnitude, behaviour held fixed | this benchmark | note 16.6 |
-| Memory adds to the policy | open | not tested together | pilot P pending |
-| Execution control has no function | **not claimed** (not shown in this period and route) | — | map node, deferred |
+## 4. Missing evidence
+**Essential to defend what we would claim:**
+1. **An independent audit of sections 13 to 16 of the analysis note.** They hold the follow-up results and the ceilings cited here; they were not audited (note status line). Offline; the consultant.
+2. **A strong simple alternative to the LLM predictor.** Only replay exists (16.8: retrieval list dearer by 2 to 5%, ordering only). Whether a replay suffices, or a billed arm is needed, is a supervisor decision; no run is proposed here.
+3. **A statement of scope in the thesis claim:** one benchmark, one route, three models. No new evidence is needed, only the wording.
+4. **For K5 only:** the audited pilot P result.
+**Optional (improves, not required):** a same-day default-and-policy repeat on DeepSeek, needed only if "8%" is the headline number; a second benchmark or a vendor route (commercial spend is not authorized); more gpt-oss passes; a static arm on the design models; scale-up of the cheaper-predictor question; a head-to-head with CacheRouter or Tool-Prune (different systems; new experiment); strategy memory and per-step cache-safe lists (parked in the map with reopening conditions).
 
-## 4. The hardest questions we expect, and where each stands
-1. *Is 8% worth a predictor?* A resolved saving on one model and about 30% on GLM; it is a modest contribution on its own. Open: the accuracy standard (G0a) and the claim's object (G0b) decide whether a modest saving suffices. [U]
-2. *Is the default a weak baseline?* GLM's default loops at login; the saving there is partly a fix of a protocol failure. Stated, not hidden (C1).
-3. *Does it generalise?* One benchmark, one route, three models. No other benchmark or vendor route was run; commercial spend is not authorized.
-4. *Does the predictor only encode the benchmark's habits?* Recall 0.755 on unseen apps (held-out), the model does not depend on training history (policy-internals report). History-only lists fail on unseen apps.
-5. *Day-to-day drift?* Valid contrasts are same-time; headline stated as a range; a same-day repeat is the one measurement that would tighten it (not run).
-6. *Is memory worth building?* Not shown on top of the policy; the pilot bounds it.
+## 5. The hardest questions, and where each stands
+1. *Pre-selecting tools is known; what is new?* Section 2.3: the evidence grade, the decomposition and the conditions, not the idea.
+2. *Why an LLM predictor and not retrieval?* Recall against the majority gold 0.755 against 0.284 for the retrieval rule at the predictor's list size; replay ordering favours the predictor by 2 to 5%; no billed arm (4.2).
+3. *Is 8% worth a predictor?* Resolved on one model, about 30% on GLM; a modest contribution alone. G0a and G0b decide whether that suffices.
+4. *Is the default a weak baseline?* GLM's default loops at login in 55% of tasks. Stated, not hidden.
+5. *Does it generalise?* No; one benchmark, one route.
+6. *Day-to-day drift?* Valid contrasts are same-time; the headline is a range.
+7. *Is memory worth building?* Not shown on top of the policy; pilot P bounds it.
 
-## 5. What we need from the supervisor (decisions, with our lean)
-- **Object of the claim (G0b).** Our lean: the cost-accounted comparison of exposure against search-on-demand (C1), with C2 to C4 as bounded results, and memory as C5 only if the pilot warrants it. What changes: whether tool results and history (the larger bill terms) enter the thesis.
-- **Accuracy standard (G0a).** Not ours to choose; the claim in C1 is estimation-only until a standard exists.
-- **Which follow-up, if any, to pay for:** a same-day default-and-policy repeat on DeepSeek (cost: model requests on the free route) only if "8%" is the headline.
+## 6. What we need from the supervisor (decisions, with our lean)
+- **Object of the claim (G0b).** Our lean: K1 with K2 to K4 as supporting and bounded results; memory (K5) only if the pilot warrants it. What changes: whether tool results and history, the larger bill terms, enter the thesis.
+- **Accuracy standard (G0a).** Not ours; K1 stays estimation-only until a standard exists.
+- **Is a replay enough for the retrieval-list alternative (4.2), or is a billed arm wanted?**
+- **Whether to pay for a same-day DeepSeek repeat** (free route, model requests only) if "8%" is the headline.

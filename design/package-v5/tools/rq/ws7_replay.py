@@ -164,5 +164,39 @@ def ceiling():
     json.dump(out, open(OUT / "E-ceiling-on-policy.json", "w"), indent=1)
 
 
+def retrieval():
+    """Replay of a no-model retrieval list (BM25 of the instruction against the catalogue fused with the train-history prior; tools/rq/policy_exposure.py
+    variant `retrieve`) on the logged default trajectories, at k = 9 (the predictor's mean list size) and k = 14. Same method, validation and limits as main().
+    The retrieval rule is the repo's own, run offline on the held-out instructions; no model request. Output E2-replay-retrieval.json."""
+    import glob
+    import policy_exposure as PE
+    rows, tp, tr, cat, U, A, G, tasks = gold.build()
+    catalogue = []
+    for f in sorted(glob.glob(gold.DATA + "api_docs/function_calling/*.json")):
+        catalogue += json.load(open(f))
+    hist = PE.build_history(gold.DATA.rstrip("/"))
+    instr = {}
+    for k in tp:
+        instr.setdefault(k[2], tp[k]["instruction"])
+    lists = {kk: {t: [n for n in PE.initial_exposure(instr[t], catalogue, hist, {"variant": "retrieve", "k": kk})["declare"] if not lib.is_core(n)] for t in tasks} for kk in (9, 14)}
+    out = {"method": "BM25 + train-history prior, top k, replayed on A1 trajectories; h = 0.10"}
+    f = lambda X, Y: (lambda ks: sum(X[k] for k in ks) / sum(Y[k] for k in ks))
+    for m in ("deepseek", "gptoss", "glm"):
+        A1 = {k[2]: k for k in tp if k[0] == m and k[1] == "a1"}
+        PO = {k[2]: k for k in tp if k[0] == m and k[1] == "pol"}
+        keys = sorted(set(A1) & set(PO))
+        base = {t: sum(bill(q) for q in tr[A1[t]]["reqs"]) for t in keys}
+        rp = {t: replay(tr, A1[t], set(tp[PO[t]]["seeds"] or []), 0.10, tp[PO[t]]["pred_bill"] or 0) for t in keys}
+        e = {"n_tasks": len(keys), "replay_predictor_seeds_over_A1": D.boot(keys, f(rp, base))}
+        for kk in (9, 14):
+            rr = {t: replay(tr, A1[t], set(lists[kk][t]), 0.10, 0) for t in keys}
+            e[f"replay_retrieve_k{kk}_over_A1"] = D.boot(keys, f(rr, base))
+            e[f"retrieve_k{kk}_over_predictor_replay"] = D.boot(keys, f(rr, rp))
+            e[f"mean_coverage_retrieve_k{kk}"] = round(sum(len([n for n in {x['inner'] for x in tr[A1[t]]['events'] if x['type']=='call' and x.get('route')=='run' and x.get('inner') and not lib.is_core(x['inner'])} if n in lists[kk][t]]) / max(1, len({x['inner'] for x in tr[A1[t]]['events'] if x['type']=='call' and x.get('route')=='run' and x.get('inner') and not lib.is_core(x['inner'])})) for t in keys) / len(keys), 3)
+        out[m] = e
+        print(m, json.dumps(e))
+    json.dump(out, open(OUT / "E2-replay-retrieval.json", "w"), indent=1)
+
+
 if __name__ == "__main__":
-    ceiling() if sys.argv[1:] == ["ceiling"] else main()
+    (ceiling() if sys.argv[1:] == ["ceiling"] else retrieval() if sys.argv[1:] == ["retrieval"] else main())

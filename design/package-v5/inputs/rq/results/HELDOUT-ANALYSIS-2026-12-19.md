@@ -544,6 +544,18 @@ Unit: a policy-arm task-pass with a majority gold (tools used by most successful
 - [O] The saving is smaller where tools were missed: policy over default 0.95 against 0.85 on DeepSeek, 0.90 against 0.74 on gpt-oss, 0.79 against 0.49 on GLM. This is the same fact as 16.6 seen from the task side.
 - [I] This is a check of the failure mode the consultant names (TRACER's out-of-list steps), not a causal estimate. It says a better seed source has most to gain on gpt-oss, where misses are common (80%) and the policy's success advantage appears only without them. It does not say adding seeds would remove the failures: 16.6 found that adding the commonest missed tools to every list did not lower the bill.
 
+### 16.8 Would a no-model retrieval list have done as well as the predictor? (replay; `ws7_replay.py retrieval`; output `ws7/deep/E2-replay-retrieval.json`; requested by the novelty audit)
+Method as in 16.5: the repo's own retrieval rule (BM25 of the instruction against the catalogue fused with the train-history prior, `tools/rq/policy_exposure.py`, variant `retrieve`) gives a list per task, replayed on the logged default trajectories, premium h = 0.10, no predictor call. Held-out instructions, no model request.
+
+| Replay of A1 under | DeepSeek | gpt-oss | GLM (not trusted) |
+|---|---|---|---|
+| The predictor's own seeds (reference; the policy actually run was 0.919, 0.904, 0.709) | 1.002 [0.987, 1.017] | 0.943 [0.927, 0.958] | 1.062 |
+| Retrieval list, k = 9 (the predictor's mean size) | 1.023 [1.016, 1.030] | 0.987 [0.975, 0.998] | 1.063 |
+| Retrieval list, k = 14 | 1.052 [1.043, 1.061] | 1.007 [0.994, 1.020] | 1.104 |
+| Share of the tools a task used that the k = 9 list contains | 0.31 | 0.33 | 0.16 |
+- [O] The retrieval list covers about a third of the tools a task uses (the predictor's recall against the majority gold is 0.755) and replays 2.1% (DeepSeek) and 4.7% (gpt-oss) dearer than the predictor's list; a longer list is dearer still. On GLM the two do not differ, and GLM's replay is not trusted.
+- [I] This is the same kind of evidence as 16.5: a first-order replay that reproduces only part of the policy's real effect, so it supports an ordering (predictor list cheaper than retrieval list, by a few percent) and not a size. It does not show that a retrieval list would not have saved anything in a real run. The train-history prior cannot cover the unseen apps, which is part of why retrieval does worse here.
+
 ### 16.4 What is still not closed (in order of what would change a decision)
 | Question | State | Evidence | What would close it (needs the human's authorization) |
 |---|---|---|---|
