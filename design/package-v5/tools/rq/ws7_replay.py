@@ -198,6 +198,53 @@ def defshare():
     json.dump(out, open(OUT / "E3-a1-definition-share.json", "w"), indent=1)
 
 
+def delegation():
+    """Conditions that decide whether delegation designs (a router request per long-tail call, CacheRouter 2608.22708; an inner agent behind one tool, 2612.08227)
+    or per-step re-selection (Vanta: 3% of conversations switch topic) could transfer to AppWorld. From the logged trajectories, no model request:
+    (a) long-tail (non-core) calls per task and per request of the default: a router would open at least one extra request per such call;
+    (b) distinct apps among the long-tail tools a task uses, and the share of tasks that use two or more (how often the 'topic' changes within a task);
+    (c) on the policy arm: the share of its bill that is the carry of the remaining searches' result tokens (the only part a router for the fallback alone
+        could remove) and the share that is the search requests themselves (which a router does not remove). Output E4-delegation-conditions.json."""
+    rows, tp, tr, cat, U, A, G, tasks = gold.build()
+    out = {}
+    for m in ("deepseek", "gptoss", "glm"):
+        res = {}
+        for arm in ("a1", "pol"):
+            K = {k[2]: k for k in tp if k[0] == m and k[1] == arm}
+            keys = sorted(K)
+            lt, nreq, nsr, apps, carry, sreq, tot, nuse = {}, {}, {}, {}, {}, {}, {}, {}
+            for t in keys:
+                r = tr[K[t]]; reqs, ev = r["reqs"], r["events"]
+                calls = [e["inner"] for e in ev if e["type"] == "call" and e.get("route") == "run" and e.get("inner") and not lib.is_core(e["inner"])]
+                lt[t] = len(calls); nuse[t] = len(set(calls))
+                apps[t] = len({c.split("__")[0] for c in calls})
+                nreq[t] = len(reqs); nsr[t] = sum(1 for q in reqs if q["n_search"])
+                chars = collections.defaultdict(int)
+                for e in ev:
+                    if e["type"] == "result" and e["name"] == "tools__search":
+                        chars[int(e["step"])] += int(e["chars"])
+                n = len(reqs); c = sq = 0.0
+                for j, q in enumerate(reqs, start=1):
+                    if q["n_search"]:
+                        sq += bill(q) * q["n_search"] / max(1, q["ncalls"])
+                        c += (chars.get(j + 1, 0) / 4.0) * (1 + R * max(0, n - j - 1))
+                carry[t], sreq[t] = c, sq
+                tot[t] = sum(bill(q) for q in reqs) + (tp[K[t]]["pred_bill"] or 0)
+            res[arm] = {"n_tasks": len(keys),
+                        "long_tail_calls_per_task": round(sum(lt.values()) / len(keys), 2),
+                        "distinct_long_tail_tools_per_task": round(sum(nuse.values()) / len(keys), 2),
+                        "requests_per_task": round(sum(nreq.values()) / len(keys), 2),
+                        "requests_with_a_search_per_task": round(sum(nsr.values()) / len(keys), 2),
+                        "long_tail_calls_per_request": D.boot(keys, lambda ks: sum(lt[k] for k in ks) / sum(nreq[k] for k in ks)),
+                        "mean_apps_per_task": round(sum(apps.values()) / len(keys), 2),
+                        "share_tasks_with_2plus_apps": D.boot(keys, lambda ks: sum(1 for k in ks if apps[k] >= 2) / len(ks)),
+                        "search_result_carry_share_of_bill": D.boot(keys, lambda ks: sum(carry[k] for k in ks) / sum(tot[k] for k in ks)),
+                        "search_request_share_of_bill": D.boot(keys, lambda ks: sum(sreq[k] for k in ks) / sum(tot[k] for k in ks))}
+        out[m] = res
+        print(m, json.dumps(res))
+    json.dump(out, open(OUT / "E4-delegation-conditions.json", "w"), indent=1)
+
+
 def retrieval():
     """Replay of a no-model retrieval list (BM25 of the instruction against the catalogue fused with the train-history prior; tools/rq/policy_exposure.py
     variant `retrieve`) on the logged default trajectories, at k = 9 (the predictor's mean list size) and k = 14. Same method, validation and limits as main().
@@ -233,4 +280,4 @@ def retrieval():
 
 
 if __name__ == "__main__":
-    (defshare() if sys.argv[1:] == ["defshare"] else ceiling() if sys.argv[1:] == ["ceiling"] else retrieval() if sys.argv[1:] == ["retrieval"] else main())
+    (delegation() if sys.argv[1:] == ["delegation"] else defshare() if sys.argv[1:] == ["defshare"] else ceiling() if sys.argv[1:] == ["ceiling"] else retrieval() if sys.argv[1:] == ["retrieval"] else main())
