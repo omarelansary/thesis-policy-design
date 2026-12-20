@@ -203,6 +203,8 @@ def delegation():
     or per-step re-selection (Vanta: 3% of conversations switch topic) could transfer to AppWorld. From the logged trajectories, no model request:
     (a) long-tail (non-core) calls per task and per request of the default: a router would open at least one extra request per such call;
     (b) distinct apps among the long-tail tools a task uses, and the share of tasks that use two or more (how often the 'topic' changes within a task);
+    (b2) the long-tail calls that go through the wrapper (the channel a router added to the policy would serve) against those to directly exposed tools;
+    (b3) requests whose every call is a login or credential call (what a login-bundling meta-tool, as in AWO, could remove at most);
     (c) on the policy arm: the share of its bill that is the carry of the remaining searches' result tokens (the only part a router for the fallback alone
         could remove) and the share that is the search requests themselves (which a router does not remove). Output E4-delegation-conditions.json."""
     rows, tp, tr, cat, U, A, G, tasks = gold.build()
@@ -213,10 +215,19 @@ def delegation():
             K = {k[2]: k for k in tp if k[0] == m and k[1] == arm}
             keys = sorted(K)
             lt, nreq, nsr, apps, carry, sreq, tot, nuse = {}, {}, {}, {}, {}, {}, {}, {}
+            wch, lgb, lgr = {}, {}, {}
+            isl = lambda n: n.endswith('__login') or n in ('supervisor__show_account_passwords', 'supervisor__show_profile')
             for t in keys:
                 r = tr[K[t]]; reqs, ev = r["reqs"], r["events"]
                 calls = [e["inner"] for e in ev if e["type"] == "call" and e.get("route") == "run" and e.get("inner") and not lib.is_core(e["inner"])]
                 lt[t] = len(calls); nuse[t] = len(set(calls))
+                wch[t] = sum(1 for e in ev if e["type"] == "call" and e.get("route") == "run" and e.get("inner") and not lib.is_core(e["inner"]) and e["name"] == "tools__call")
+                bystep = collections.defaultdict(list)
+                for e in ev:
+                    if e["type"] == "call" and e.get("inner"):
+                        bystep[int(e["step"])].append(e["inner"])
+                lgb[t] = sum(bill(q) for j, q in enumerate(reqs, start=1) if bystep.get(j) and all(isl(x) for x in bystep[j]))
+                lgr[t] = sum(1 for j, q in enumerate(reqs, start=1) if bystep.get(j) and all(isl(x) for x in bystep[j]))
                 apps[t] = len({c.split("__")[0] for c in calls})
                 nreq[t] = len(reqs); nsr[t] = sum(1 for q in reqs if q["n_search"])
                 chars = collections.defaultdict(int)
@@ -235,6 +246,11 @@ def delegation():
                         "distinct_long_tail_tools_per_task": round(sum(nuse.values()) / len(keys), 2),
                         "requests_per_task": round(sum(nreq.values()) / len(keys), 2),
                         "requests_with_a_search_per_task": round(sum(nsr.values()) / len(keys), 2),
+                        "wrapper_channel_long_tail_calls_per_task": round(sum(wch.values()) / len(keys), 2),
+                        "directly_exposed_long_tail_calls_per_task": round((sum(lt.values()) - sum(wch.values())) / len(keys), 2),
+                        "mean_bill_units_per_task": round(sum(tot.values()) / len(keys)),
+                        "login_only_requests_share_of_requests": D.boot(keys, lambda ks: sum(lgr[k] for k in ks) / sum(nreq[k] for k in ks)),
+                        "login_only_requests_share_of_bill": D.boot(keys, lambda ks: sum(lgb[k] for k in ks) / sum(tot[k] for k in ks)),
                         "long_tail_calls_per_request": D.boot(keys, lambda ks: sum(lt[k] for k in ks) / sum(nreq[k] for k in ks)),
                         "mean_apps_per_task": round(sum(apps.values()) / len(keys), 2),
                         "share_tasks_with_2plus_apps": D.boot(keys, lambda ks: sum(1 for k in ks if apps[k] >= 2) / len(ks)),
