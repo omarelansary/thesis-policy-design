@@ -5,7 +5,7 @@
 <!-- BEGIN owner=lead -->
 ## Where we stand
 
-**The aim.** Reduce how many tools an agent carries while keeping accuracy as high as possible (the supervisors' question, REQ-O14F-01). Our reading, not yet confirmed by them: lower the average bill with accuracy nearly the same; no accuracy margin is chosen. A negative result is still a thesis.
+**The aim.** Reduce how many tools an agent carries while keeping accuracy as high as possible (the supervisors' question, REQ-O14F-01). Our reading, not yet confirmed by them: lower the average bill while keeping accuracy as high as possible, reported as a trade-off with intervals, with no accuracy margin and no minimum saving (your decision; standing since INT-T-022, restated 2026-12-20). A negative result is still a thesis.
 
 **Four scientific objectives:** what we are trying to learn; all stay open.
 
@@ -15,9 +15,9 @@
 - **Measured:** definitions are 5.4% [4.1, 7.1] of pooled bills (267 real accounts; ceiling 3.7%, tool-set mutation 1.2%); break-even about 10 to 30 tools; all tools cost 2.2 to 2.6 times a subset on MiniMax and about 1.5 on GLM, with no visible accuracy difference in four runs (small differences not excluded). The bill equation is defined once and model-agnostic.
 - **Measured, development tasks only:** all tools against search on demand (A1/K0) is 1.13, 0.97, 0.79 at cached prices 0.025, 0.05, 0.1 (57 tasks): the sign depends on the cached price.
 - **[I] Interpretation:** with the held-out result, the lever is the requests spent finding tools, not the tokens of the definitions.
-- **Not tested:** what "accuracy nearly the same" means (G0a); larger catalogues; loading everything held-out.
+- **Not tested:** larger catalogues; loading everything held-out.
 - **Tested and why:** [[W-01 Cost-side]] (how large definitions are in real bills), [[W-03 University API]] (any cache discount on the route), [[W-04 Probes]] (all tools against a subset), [[Bill equation]], [[W-28 Behavioural]].
-- **State:** foundations closed; catalogue and generality items parked behind G0b. **Needed:** G0a; a scope statement. **Informs:** every objective; C2 depends on it. [as of 2026-12-20]
+- **State:** foundations closed; catalogue and generality items parked behind G0b. **Needed:** a scope statement. **Informs:** every objective; C2 depends on it. [as of 2026-12-20 18:41]
 </details>
 
 <details><summary><b>F2 The staged policy</b> — partly measured: appending keeps the cache; swapping, shrinking and cascades untested</summary>
@@ -27,7 +27,7 @@
 - **Cited, not re-run [R]:** shrinking breaks even only after about 240 to 290 remaining requests (`inputs/synthesis/R2-REGIME-SELECTION-REPORT-2026-12-06.md`).
 - **Not tested:** swap, shrink, cascade; per-step re-selection (parked).
 - **Tested and why:** [[Stage 0, A and C]] (where a definition is delivered), [[W-06 P2]] (a fixed prefix), [[W-05 P3]] (the default's own search behaviour), [[W-13 ReAct]] (call count), [[W-19 Term-resolved]], [[Per-step history-aware]].
-- **State:** parked behind G0b; per-step lists deferred. **Needed:** the supervisors' answer on what counts as the graph. **Informs:** C2. [as of 2026-12-20 18:30]
+- **State:** parked behind G0b; per-step lists deferred. **Needed:** the supervisors' answer on what counts as the graph. **Informs:** C2. [as of 2026-12-20 18:41]
 </details>
 
 <details><summary><b>F3 Pre-execution selection</b> — one method tested (a task-start predictor): cheaper on DeepSeek and GLM, unresolved on gpt-oss; rules and combinations untested</summary>
@@ -40,7 +40,7 @@
 - **Bounded offline (a room, not an effect):** about 5 to 13% of the policy bill is left on top of it; a router, execution control, login bundling and a retrieval list were assessed offline only and are parked, not rejected. [[Execution control]] [[Router-style]] [[Login-sequence]] [[External mechanisms assessed]]
 - **Not tested:** the deployment-level rule from static variables (F3-lite, the supervisors' latest framing; [[W-18 F3-lite]], not started); a predictor against a fixed or retrieval list (replay and one same-day GLM test only; [[WS7 static tool list]]); combining the policy with other mechanisms as one method; gpt-oss ([[Predictor misses]]).
 - **[I] Draft synthesis (lead's reading, yours to decide; analysis 16.11):** the configuration best supported among those measured held-out is *exposure alone*, the predicted list as appended text with search as the fallback, no execution control and no per-model choice (0.947 [0.899, 0.995] on DeepSeek, 0.904 [0.817, 1.006] on gpt-oss, not resolved, 0.709 [0.634, 0.792] on GLM). Against the policy that was run it is a **tie** (the two differ only on DeepSeek, by about 3 unresolved points), broken by simplicity and by the replay's lost successes. Simpler lists and a default fixed by a prompt were not measured held-out, so they are unresolved, not ruled out. No complement is justified yet: memory waits for the audited pilot, bundling is conditional (its removable part is about 1% to 4% of the bill). Failing tasks carry 33% to 37% of the DeepSeek bills, 71% to 78% of gpt-oss's and 34% of the GLM policy's (a ceiling where a failure-targeted mechanism could act, not a saving).
-- **State:** held-out run and follow-ups done; guards and router parked. **Needed:** G0b (what the thesis calls the method). **Informs:** C1, C4, and every combination question. [as of 2026-12-20 18:30]
+- **State:** held-out run and follow-ups done; guards and router parked. **Needed:** G0b (what the thesis calls the method). **Informs:** C1, C4, and every combination question. [as of 2026-12-20 18:41]
 </details>
 
 <details><summary><b>F4 Memory and tool calls</b> — offline only: no per-user signal; real-user pilot running; long results untested</summary>
@@ -50,7 +50,7 @@
 - **Bounded offline:** extra seeds on top of the policy have room of about 5 to 13% of its bill (an order of magnitude with behaviour held fixed, not a bound).
 - **Not tested:** real returning users ([[W-22 Seeds with real]]); long results: storage, recovery, compaction and resumption ([[W-21 Tool-result storage]], ceilings only); strategy memory ([[Strategy memory]], parked). The pilot compares a user's own history with a popularity placebo, the policy is not in it, and it has no audited result ([[Full run]]).
 - **Tested and why:** [[Offline study of what exists]] (is there a per-user signal), [[W-07 P1 role memory]], [[W-08 P4]], [[Memory seeds on top of the predictor]].
-- **State:** pilot P running in its own worktree; storage and recovery blocked by scope. **Needed:** the pilot's audited result; G0b on whether storage is a requirement. **Informs:** C5, C4. [as of 2026-12-20 18:30]
+- **State:** pilot P running in its own worktree; storage and recovery blocked by scope. **Needed:** the pilot's audited result; G0b on whether storage is a requirement. **Informs:** C5, C4. [as of 2026-12-20 18:41]
 </details>
 
 **Five candidate contributions:** what the thesis might claim; they follow the evidence and never limit what we investigate. Grades: **A** held-out, **B** controlled or synthetic, **C** offline bound, **D** literature, **E** untested.
@@ -60,7 +60,7 @@
 - **Rests on:** **A** for the bill on DeepSeek and GLM, gpt-oss unresolved; for the policy that was run (0.919 on DeepSeek) and, for the draft configuration, exposure alone (0.947 [0.899, 0.995] on DeepSeek, same arm elsewhere). [[Phase B held-out]] [[Deep analysis of the held-out]] [[Policy v0 built]]
 - **Challenged or limited by:** period dependence, day-to-day drift, misses on gpt-oss; GLM's gain is mostly a rescue; the frozen decision rule was not met (0.973 [0.918, 1.037]) and the place-order check was mis-measured (corrected DeepSeek 0.897 [0.840, 0.959]); one benchmark and route. [[depend on the period]] [[WS7 day-to-day drift]] [[Predictor misses]]
 - **What the claim is about (draft, analysis 16.11):** exposure alone: the predicted list as appended text with search as the fallback; execution control and per-model choice are not part of it (a tie with the policy that was run, broken by simplicity; not a finding that the control has no function).
-- **Not yet supportable:** that an LLM predictor is needed (no static or retrieval arm held-out); the size of the DeepSeek saving; loading everything held-out. [as of 2026-12-20 18:30]
+- **Not yet supportable:** that an LLM predictor is needed (no static or retrieval arm held-out); the size of the DeepSeek saving; loading everything held-out. [as of 2026-12-20 18:41]
 </details>
 
 <details><summary><b>C2 Where a definition is delivered decides the cache</b> — B + D: synthetic prompts on two models, vendor documents agree</summary>
@@ -81,22 +81,22 @@
 
 - **Rests on:** **C** offline bounds and replays for the router, the retrieval list and login bundling; **execution control:** **A, unresolved** for its held-out contrast (policy against exposure alone 0.973 [0.918, 1.037]), development-only (**B**) for its 14.8% saving; **cheaper predictor:** **B**, exploratory (one day, 90 tasks). [[Execution control]] [[Router-style]] [[WS7 cheaper predictor]] [[Login-sequence]] [[WS7 predictor recall]] [[W-08 P4]] [[External mechanisms assessed]] [[Deep analysis of the held-out]] [[Predictor misses]]
 - **Limited by:** replays reproduce only part of the policy effect; success cannot be replayed. Execution control is left out of the draft configuration because its function is not demonstrated (16.11); deferred, not rejected.
-- **Not yet supportable:** any run of a parked mechanism. [as of 2026-12-20 18:30]
+- **Not yet supportable:** any run of a parked mechanism. [as of 2026-12-20 18:41]
 </details>
 
 <details><summary><b>C5 Memory of a user's earlier tools</b> — E: not tested with the policy</summary>
 
 - **Rests on:** **E** for the policy; **C** offline (no per-user signal). [[Memory seeds on top of the predictor]] [[Offline study of what exists]] [[Pilot P analysis]]
 - **Limited by:** the pilot tests a user's own history against a popularity placebo (the policy is not in it); at its size it can only say "unresolved" unless the effect is large.
-- **Decision rule fixed before the result (16.11; draft, the minimum size is yours to set, separate from G0a):** the pilot is estimation-only, so there is no test. Own history against the popularity placebo (the primary pair) is a candidate if the estimate is a saving of at least a minimum you state beforehand, in both populations (strong habit and none); anything else is *not included, unresolved*, not rejected; a loss is reported as a loss. A candidate cannot join before its union with the predictor's list is tested (the logs held cannot do it). The smallest effect the pilot can resolve (13.8% to 29%) is far above the simulated one (about −3% to +2%), so *unresolved* is the expected outcome.
-- **Not yet supportable:** any result until the pilot is audited. [as of 2026-12-20 18:30]
+- **Decision rule fixed before the result (16.11; draft, no threshold):** the pilot is estimation-only. Own history against the popularity placebo (the primary pair) is reported in both populations (strong habit and none), bill and accuracy with intervals, and read by direction only: a saving in both with accuracy not lower makes it a candidate; anything else is *not included, unresolved*, not rejected; a loss is reported as a loss. A candidate cannot join before its union with the predictor's list is tested (the logs held cannot do it), so no minimum size is needed now. The smallest effect the pilot can resolve (13.8% to 29%) is far above the simulated one (about −3% to +2%), so *unresolved* is the expected outcome.
+- **Not yet supportable:** any result until the pilot is audited. [as of 2026-12-20 18:41]
 </details>
 
-**Waiting on you:** the accuracy standard (G0a), and what the claim is about, with the supervisors (G0b). **Running elsewhere:** the memory pilot. [[G0a, you alone]] [[G0b, you with]] [[Your review of the held-out]]
+**Postponed by you:** the accuracy standard (G0a) and any minimum saving; results are reported as estimates with intervals and nothing is thresholded. **Waiting on you:** what the claim is about, with the supervisors (G0b). **Running elsewhere:** the memory pilot. [[G0a, you alone]] [[G0b, you with]] [[Your review of the held-out]]
 
 <details><summary><b>What remains necessary to answer the research question</b></summary>
 
-1. **Your decisions:** G0a (the accuracy standard) and G0b (the object of the claim, with the supervisors, including whether the all-tools baseline must be held-out and what counts as the staged graph).
+1. **Your decisions:** G0b (the object of the claim, with the supervisors, including whether the all-tools baseline must be held-out and what counts as the staged graph). G0a (the accuracy standard) is postponed by you: no margin, no minimum saving, estimates with intervals; it blocks nothing authorized, and it would be needed only for an equivalence claim or to size a new experiment by a margin.
 2. **The memory pilot's audited result** (F4, C5); it runs in its own worktree. [[Full run]] [[Pilot P analysis]]
 3. **An independent audit of analysis sections 13 to 16** (C1 and C4 rest on them): offline, the consultant.
 4. **Open by design, not started:** the deployment-level rule (F3-lite, [[W-18 F3-lite]]); storage, recovery, compaction and resumption on long-result tasks ([[W-21 Tool-result storage]]); swap, shrink and cascade (F2). They wait on G0b, not on any claim.
@@ -244,7 +244,7 @@ Status set by the lead on 2026-12-19 from the memory worktree's records; correct
 <details open><summary><b>E. Decisions and blockers waiting on you (not the lead's to make)</b> · owner lead</summary>
 
 Taken from roadmap §11 (2026-12-06); later answers were not re-checked, except that the RQ programme has run on estimation only with no margin adopted.
-- [ ] **G0a, you alone: H1 the accuracy standard (routes J1 to J3; none recommended); H2 the timeline; H5 local logging start** · N: core · S: n/a · O: waiting for you; gates ER3 precision targets and every item marked scope · Obj: F1,F2,F3,F4 · Clm: C1~,C4~ · Why: Needs your accuracy standard, so that any accuracy statement can be tested against it · → `20 §11`
+- [ ] **G0a, you alone: H1 the accuracy standard (routes J1 to J3; none recommended); H2 the timeline; H5 local logging start** · N: core · S: H1 (the accuracy standard) postponed by you on 2026-12-20: estimation-only, no margin, no minimum saving (INT-T-022); H2 (timeline) and H5 (local logging) still open · O: H1 postponed, not decided, so items marked scope that need a margin stay unplannable and are unauthorized anyway; H2 and H5 wait for you · Obj: F1,F2,F3,F4 · Clm: C1~,C4~ · Why: Needs your accuracy standard, so that any accuracy statement can be tested against it · → `20 §11`
 - [ ] **G0b, you with the supervisors: S1 to S10 scope questions; H7 a default if they do not answer; H8 the call-count lever** · N: core · S: n/a · O: waiting; you send the questions, the lead does not contact supervisors · Obj: F1,F2,F3,F4 · Clm: C1~,C5~ · Why: Needs the object of the claim and scope, which decides what remains necessary and what is only scope · → `inputs/supervisors/SUPERVISOR-SCOPE-QUESTIONS-2026-12-06.md`; `20 §11`
 - [ ] **Your review of the held-out result: which claim to make (the lead's wording is a proposal), and which follow-ups, if any** · N: core · S: n/a · O: waiting for you · Obj: F3 · Clm: C1~ · Why: Needs your choice of which claim the held-out result supports · → `inputs/rq/results/HELDOUT-ANALYSIS-2026-12-19.md`
 - [ ] **H10 pushes** · N: core · S: n/a · O: waiting; nothing pushed; the guard allows only the `v5-audit` push; the general review cycle of the roadmap was closed by you · Obj: ops · Clm: — · Why: Operational: pushing the branches is yours; no scientific content · → `ops/STATE.md`
