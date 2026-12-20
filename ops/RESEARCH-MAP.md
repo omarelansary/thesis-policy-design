@@ -1,84 +1,130 @@
-# Research map: the thesis on one page, and the register behind it (canonical, living)
+# Research map: where the thesis stands, and the register behind it
 
-**Start here.** This file is the one place that says where the thesis stands. The top is the bird's-eye view (sections 0 to 5); each objective unfolds into its detail; below that is the register of every investigation (blocks A to M), each with its status, its reason (`Why:`), and a pointer to the record that holds the evidence. Records win over this file. **Nothing here authorizes, decides or approves anything.** Last reconciled 2026-12-20; not yet independently audited by the consultant.
+**How to use this page.** Click any line to open it. Below the first screen the register lists every investigation, with its status, its reason and where the evidence is. Records win over this file; nothing here authorizes or decides anything. Last reconciled 2026-12-20.
 
 <!-- BEGIN owner=lead -->
-## 0. What we are trying to achieve
-**The question** (the supervisors, 14 Oct 2026, REQ-O14F-01): *"which method is the most optimal way to reduce the count of tools while keeping the accuracy as high as possible."* Read in this programme, on your decision (REQ-U21-07), as: **minimise the average bill of an agent, with accuracy nearly the same**; scope is memory and tool calls (REQ-O21-01); a negative or unresolved result is still a thesis (REQ-O14F-02). Not yet settled: the supervisors have not confirmed the bill reading in their own words, and no accuracy margin is chosen (G0a).
+## Where we stand
 
-**Three words, kept apart.** *Scientific objectives* **F1 to F4** are the programme's four directions (they began as the lead's alternative thesis framings, `inputs/synthesis/SYNTHESIS-2026-12-06.md` section 10; you read them as related directions, INT-T-115; dependencies in `20-research-roadmap.md` section 1). *Candidate contributions* **C1 to C5** are claims the thesis may make, drawn from the evidence (`23-candidate-contributions-draft.md` section 3; first written as K1 to K5; not the origin repository's historical C1 to C6). *Investigations* are the nodes below. An investigation can serve several objectives and support, challenge or inform several contributions; an investigation that fits neither stays, marked `—`: contributions follow the evidence and do not decide what we look at. **Two kinds of progress:** scientific (established, unresolved, contradicted, open) and operational (closed, active, blocked, deferred). A finished run can leave its question unresolved; a deferred investigation is not a rejected hypothesis.
+**The aim.** Reduce how many tools an agent carries while keeping accuracy as high as possible (the supervisors' question, REQ-O14F-01). Our reading, not yet confirmed by them: lower the average bill with accuracy nearly the same; no accuracy margin is chosen. A negative result is still a thesis.
 
-## 1. In three minutes (for a supervisor)
-1. **Foundation (F1).** Tool definitions are only about 5% of real agent bills (267 logged accounts). [I] Together with the held-out result (the saving comes from removed search requests), the lever is therefore the requests spent finding tools, not the definitions' tokens. Where a definition is delivered decides whether the cache survives: appended text keeps it, editing the tool array loses it (two open-weight models). [[W-01 Cost-side]] [[Stage 0, A and C]]
-2. **Policy (F3).** Predict, before a task starts, the tools it needs; expose them as text; keep search as the fallback. [[Policy v0 built]]
-3. **The held-out test** (pre-specified, 139 scenarios, 417 tasks, three open-weight models, against search on demand): bill 0.919 on DeepSeek [0.868, 0.975], 0.904 on gpt-oss [0.817, 1.006], 0.709 on GLM [0.634, 0.792]; accuracy no loss shown on DeepSeek (+0.022 [−0.012, 0.054]). The saving comes from removed search turns, paid for by one predictor call. The pre-declared decision rule (policy against exposure alone, DeepSeek) was **not met** (0.973 [0.918, 1.037]), and the place-order check was mis-measured: corrected, DeepSeek is 0.897 [0.840, 0.959]. [[Phase B held-out]] [[Deep analysis of the held-out]]
-4. **What limits it.** The DeepSeek saving moved over the run (0.98, 0.92, 0.87) and the same configuration varies between days; GLM's gain is mostly the rescue of a default that loops on login in 55% of tasks (an interpretation, three models, untested); one benchmark, one route; loading everything was only tested on development tasks, where the sign depends on the cached price. [[depend on the period]] [[day-to-day drift]]
-5. **What offline work ruled out or bounded** (no new runs): a router (not supported), per-step re-selection, execution control and login bundling (parked with bounds); room left on top of the policy is about 5 to 13% of its bill. [[External mechanisms assessed]] [[Execution control]]
-6. **Memory (F4).** AppWorld has no per-user signal offline; a pilot (3,107 task-runs planned; a spending cap may stop it earlier) tests a user's own earlier tools against a popularity placebo, with the plain default as a reference arm and the exposure policy not in it; it has no audited result (interim looks exist, unaudited). [[Offline study of what exists]] [[Full run]]
+**Four scientific objectives:** what we are trying to learn; all stay open.
 
-## 2. Scientific objectives: where we stand
-| Objective | Scientific status: established (conditions) and unresolved | Operational state | Still necessary |
-|---|---|---|---|
-| **F1 Decomposition plus estimates** (when does exposing fewer definitions pay, with honest bill and accuracy estimates?) | *Established within its populations:* the bill equation; definitions about 5.4% [4.1, 7.1] of pooled bills; break-even about 10 to 30 tools; cache layout on two models. *Unresolved:* what "accuracy nearly the same" means (no margin); behaviour on larger catalogues; loading everything against deferral (A1/K0 1.13, 0.97, 0.79 at cached prices 0.025, 0.05, 0.1; 57 development tasks). [[W-01 Cost-side]] [[Bill equation]] [[W-28 Behavioural]] [as of 2026-12-20] | Foundations closed; catalogue and generality items parked behind G0b | G0a; a scope statement |
-| **F2 The staged policy as the object** (is a changing or staged subset the mechanism to build?) | *Established:* the append-only layout keeps the cache (a cache fact, two models); our built policy is a minimal two-stage form (predicted list, then search). *Open:* swapping or shrinking (breaks even only after about 240 to 290 remaining requests: [R], reported in `inputs/synthesis/R2-REGIME-SELECTION-REPORT-2026-12-06.md` and not re-run), the staged cascade, per-step re-selection; the supervisors' question whether append-only counts as "the graph" has no recorded answer. [[Stage 0, A and C]] [[W-19 Term-resolved]] [[Per-step history-aware]] [as of 2026-12-20] | Parked behind G0b; per-step lists deferred | The supervisors' answer on what counts as the graph |
-| **F3 Pre-execution selection method** (can the offered subset be decided before execution, and does it beat search on demand?) | *Established (held-out, three models):* cheaper than the default on DeepSeek and GLM, unresolved on gpt-oss, no accuracy loss shown. *Unresolved:* period dependence; predictor against a fixed list on the design models (replay and one same-day GLM test only); against a retrieval list (replay gives no evidence either way); gpt-oss. [[Phase B held-out]] [[depend on the period]] [[WS7 static tool list]] [[Predictor misses]] [as of 2026-12-20] | Held-out run and follow-ups done; guards and router parked; two conditional tests unauthorized | Your choice of claim (G0b); optionally a second-day repeat or a static arm |
-| **F4 Memory and tool-call mechanisms** (does remembering a user's tools, or handling tool results, cut the bill?) | *Established offline:* AppWorld has no per-user signal (same user's earlier tasks 0.25 against random 0.27); the room for extra seeds on top of the policy is about 5 to 13% of its bill (an order of magnitude with behaviour held fixed, not a bound); clearing old results, in the vendor's documented example setting on short tasks, multiplied total spend by 2.06 (1.39 without the five largest tasks, median 1.5, no interval). *Open:* real returning users; long results; the pilot (own history against a popularity placebo; the policy is not in it). [[Offline study of what exists]] [[Memory seeds on top of the predictor]] [[W-08 P4]] [as of 2026-12-20] | Pilot P running in its own worktree; storage and recovery blocked by scope | The pilot's audited result; G0b on whether storage is a requirement |
+<details><summary><b>F1 Cost foundation</b> — measured: definitions are about 5% of real bills; the accuracy standard is not chosen</summary>
 
-## 3. Candidate contributions: how well the evidence supports each
-Evidence grade: **A** pre-specified held-out test with intervals; **B** controlled but development-only or synthetic; **C** offline bound or replay of logged runs; **D** literature only; **E** not tested.
-| Contribution | Grade and what it rests on | Challenged or limited by | Not yet supportable |
-|---|---|---|---|
-| **C1 A frozen, cost-accounted held-out evaluation of predictive exposure against search on demand** (core) | **A** for the bill on DeepSeek and GLM, gpt-oss unresolved. [[Phase B held-out]] [[Deep analysis of the held-out]] [[Policy v0 built]] | Period dependence, day-to-day drift, misses on gpt-oss; GLM's gain is mostly a rescue; the frozen decision rule (policy against exposure alone, 0.973 [0.918, 1.037]) was not met and the place-order check was mis-measured (corrected DeepSeek 0.897 [0.840, 0.959]); one benchmark and route. [[depend on the period]] [[day-to-day drift]] [[Predictor misses]] | That an LLM predictor is needed (no static or retrieval arm held-out); the size of the DeepSeek saving; loading everything held-out [as of 2026-12-20] |
-| **C2 Where a definition is delivered decides the cache** (confirmatory) | **B** (synthetic prompts, two models) with **D** (vendor documents, Tool-Prune agree). [[Stage 0, A and C]] | The cost of adding tools to the array mid-run (the TA arm) depends on the runaway tail: 0.812 [0.63, 1.11] of the default overall, 1.204 [1.10, 1.32] on the 45 never-capped tasks | A closed-model or vendor-route result [as of 2026-12-20] |
-| **C3 Method: frozen, interleaved, replayable evaluation of agent cost** | A process, not a result: held-out freeze, corrections kept in both versions. [[Pilot on train]] [[Corrections after unblinding]] [[WS7 day-to-day drift]] | The consultant spot-checked analysis sections 16.4 to 16.10 and the figures quoted in the draft, and did not read sections 13 to 15; none is audited | An independent audit [as of 2026-12-20] |
-| **C4 Bounded and negative results** | **C** offline bounds and replays for the router, the retrieval list and login bundling; **execution control:** **A, unresolved** for its held-out contrast (policy against exposure alone 0.973 [0.918, 1.037]), development-only (**B**) for its 14.8% saving; **cheaper predictor:** **B**, exploratory (one day, 90 tasks). [[Execution control]] [[Router-style]] [[WS7 cheaper predictor]] [[Login-sequence]] [[WS7 predictor recall]] [[W-08 P4]] [[External mechanisms assessed]] [[Deep analysis of the held-out]] [[Predictor misses]] | Replays reproduce only part of the policy effect; success cannot be replayed | Any run of a parked mechanism [as of 2026-12-20] |
-| **C5 Memory of a user's earlier tools** (conditional) | **E** for the policy; **C** offline (no per-user signal). [[Memory seeds on top of the predictor]] [[Offline study of what exists]] [[Pilot P analysis]] | The pilot tests a user's own history against a popularity placebo (the policy is not in it); at its size it can only say "unresolved" unless the effect is large | A result; pilot P is running [as of 2026-12-20] |
+- **Asks:** when does exposing fewer tool definitions pay, with honest bill and accuracy estimates ("decomposition plus estimates").
+- **Measured:** definitions are 5.4% [4.1, 7.1] of pooled bills (267 real accounts; ceiling 3.7%, tool-set mutation 1.2%); break-even about 10 to 30 tools; all tools cost 2.2 to 2.6 times a subset on MiniMax and about 1.5 on GLM, with no visible accuracy difference in four runs (small differences not excluded). The bill equation is defined once and model-agnostic.
+- **Measured, development tasks only:** all tools against search on demand (A1/K0) is 1.13, 0.97, 0.79 at cached prices 0.025, 0.05, 0.1 (57 tasks): the sign depends on the cached price.
+- **[I] Interpretation:** with the held-out result, the lever is the requests spent finding tools, not the tokens of the definitions.
+- **Not tested:** what "accuracy nearly the same" means (G0a); larger catalogues; loading everything held-out.
+- **Tested and why:** [[W-01 Cost-side]] (how large definitions are in real bills), [[W-03 University API]] (any cache discount on the route), [[W-04 Probes]] (all tools against a subset), [[Bill equation]], [[W-28 Behavioural]].
+- **State:** foundations closed; catalogue and generality items parked behind G0b. **Needed:** G0a; a scope statement. **Informs:** every objective; C2 depends on it. [as of 2026-12-20]
+</details>
 
-## 4. What remains necessary to answer the research question
-1. **Your decisions:** G0a (the accuracy standard) and G0b (the object of the claim, with the supervisors, including whether the all-tools baseline must be held-out and what counts as the staged graph). [[G0a, you alone]] [[G0b, you with]] [[Your review of the held-out]]
+<details><summary><b>F2 The staged policy</b> — partly measured: appending keeps the cache; swapping, shrinking and cascades untested</summary>
+
+- **Asks:** is a changing or staged subset the mechanism to build? "The graph" can mean append-only, swap or shrink, or a cascade; the supervisors' answer is not recorded.
+- **Measured:** text appended at the end keeps the cache on both models; array edits lose it entirely on one and in part on the other (synthetic prompts, two open-weight models). Our built policy is the minimal two-stage form (predicted list, then search).
+- **Cited, not re-run [R]:** shrinking breaks even only after about 240 to 290 remaining requests (`inputs/synthesis/R2-REGIME-SELECTION-REPORT-2026-12-06.md`).
+- **Not tested:** swap, shrink, cascade; per-step re-selection (parked).
+- **Tested and why:** [[Stage 0, A and C]] (where a definition is delivered), [[W-06 P2]] (a fixed prefix), [[W-05 P3]] (the default's own search behaviour), [[W-13 ReAct]] (call count), [[W-19 Term-resolved]], [[Per-step history-aware]].
+- **State:** parked behind G0b; per-step lists deferred. **Needed:** the supervisors' answer on what counts as the graph. **Informs:** C2. [as of 2026-12-20]
+</details>
+
+<details><summary><b>F3 Pre-execution selection</b> — one method tested (a task-start predictor): cheaper on DeepSeek and GLM, unresolved on gpt-oss; rules and combinations untested</summary>
+
+- **Asks:** can what to offer be decided before execution, by a rule, a default or a calibration pilot, and can such a method select or combine the other mechanisms? (The original F3 is a pre-execution selection method; you read it as selecting or combining mechanisms, INT-T-115.)
+- **Tested so far, one instance:** predict the tools a task needs before it starts, expose them as text, keep search as the fallback ([[Policy v0 built]]).
+- **Measured (held-out; 139 scenarios, 417 tasks, three open-weight models; against search on demand):** bill 0.919 on DeepSeek [0.868, 0.975], 0.904 on gpt-oss [0.817, 1.006], 0.709 on GLM [0.634, 0.792]; accuracy no loss shown on DeepSeek (+0.022 [−0.012, 0.054]). The saving comes from removed search requests (0.79, 0.74, 0.38 of the default's per task), paid for by one predictor call (5 to 7% of the policy bill). [[Phase B held-out]] [[Deep analysis of the held-out]]
+- **Measured limits:** the pre-declared decision rule (policy against exposure alone, DeepSeek) was **not met**, 0.973 [0.918, 1.037]; the place-order check was mis-measured, corrected DeepSeek 0.897 [0.840, 0.959] (the frozen statement is withdrawn, both versions kept); the DeepSeek saving moved over the run (0.98, 0.92, 0.87) and between days; one benchmark, one route. [[depend on the period]] [[WS7 day-to-day drift]]
+- **[I] Interpretation:** GLM's gain is mostly the rescue of a default that loops on login in 55% of tasks (three models, untested).
+- **Bounded offline (a room, not an effect):** about 5 to 13% of the policy bill is left on top of it; a router, execution control, login bundling and a retrieval list were assessed offline only and are parked, not rejected. [[Execution control]] [[Router-style]] [[Login-sequence]] [[External mechanisms assessed]]
+- **Not tested:** the deployment-level rule from static variables (F3-lite, the supervisors' latest framing; [[W-18 F3-lite]], not started); a predictor against a fixed or retrieval list (replay and one same-day GLM test only; [[WS7 static tool list]]); combining the policy with other mechanisms as one method; gpt-oss ([[Predictor misses]]).
+- **State:** held-out run and follow-ups done; guards and router parked. **Needed:** G0b (what the thesis calls the method). **Informs:** C1, C4, and every combination question. [as of 2026-12-20]
+</details>
+
+<details><summary><b>F4 Memory and tool calls</b> — offline only: no per-user signal; real-user pilot running; long results untested</summary>
+
+- **Asks:** does remembering what a user used (seeds), handling tool results (storage, selective recovery), or history, compaction and resumption cut the bill? (The 21 October scope; validate with a plain text file first.)
+- **Measured offline (AppWorld):** no per-user signal, a user's earlier tasks 0.25 against random 0.27; role memory saved about one search per session, bill −16%, −5%, +16% depending on one or two sessions, every interval includes 0; clearing old results, in the vendor's documented example setting on short tasks, multiplied total spend by 2.06 (1.39 without the five largest tasks, median 1.5, no interval), accuracy difference not detected.
+- **Bounded offline:** extra seeds on top of the policy have room of about 5 to 13% of its bill (an order of magnitude with behaviour held fixed, not a bound).
+- **Not tested:** real returning users ([[W-22 Seeds with real]]); long results: storage, recovery, compaction and resumption ([[W-21 Tool-result storage]], ceilings only); strategy memory ([[Strategy memory]], parked). The pilot compares a user's own history with a popularity placebo, the policy is not in it, and it has no audited result ([[Full run]]).
+- **Tested and why:** [[Offline study of what exists]] (is there a per-user signal), [[W-07 P1 role memory]], [[W-08 P4]], [[Memory seeds on top of the predictor]].
+- **State:** pilot P running in its own worktree; storage and recovery blocked by scope. **Needed:** the pilot's audited result; G0b on whether storage is a requirement. **Informs:** C5, C4. [as of 2026-12-20]
+</details>
+
+**Five candidate contributions:** what the thesis might claim; they follow the evidence and never limit what we investigate. Grades: **A** held-out, **B** controlled or synthetic, **C** offline bound, **D** literature, **E** untested.
+
+<details><summary><b>C1 Predictive exposure against search on demand</b> — A on two of three models: held-out cost evaluation</summary>
+
+- **Rests on:** **A** for the bill on DeepSeek and GLM, gpt-oss unresolved. [[Phase B held-out]] [[Deep analysis of the held-out]] [[Policy v0 built]]
+- **Challenged or limited by:** period dependence, day-to-day drift, misses on gpt-oss; GLM's gain is mostly a rescue; the frozen decision rule was not met (0.973 [0.918, 1.037]) and the place-order check was mis-measured (corrected DeepSeek 0.897 [0.840, 0.959]); one benchmark and route. [[depend on the period]] [[WS7 day-to-day drift]] [[Predictor misses]]
+- **Not yet supportable:** that an LLM predictor is needed (no static or retrieval arm held-out); the size of the DeepSeek saving; loading everything held-out. [as of 2026-12-20]
+</details>
+
+<details><summary><b>C2 Where a definition is delivered decides the cache</b> — B + D: synthetic prompts on two models, vendor documents agree</summary>
+
+- **Rests on:** **B** (synthetic prompts, two models) with **D** (vendor documents, Tool-Prune agree). [[Stage 0, A and C]]
+- **Challenged or limited by:** the cost of adding tools to the array mid-run (the TA arm) depends on the runaway tail: 0.812 [0.63, 1.11] of the default overall, 1.204 [1.10, 1.32] on the 45 never-capped tasks.
+- **Not yet supportable:** a closed-model or vendor-route result. [as of 2026-12-20]
+</details>
+
+<details><summary><b>C3 The method</b> — a process, not a result: frozen, replayable evaluation; not yet audited</summary>
+
+- **Rests on:** held-out freeze, corrections kept in both versions. [[Pilot on train]] [[Corrections after unblinding]] [[WS7 day-to-day drift]]
+- **Limited by:** the consultant spot-checked analysis sections 16.4 to 16.10 and the figures quoted in the draft, and did not read sections 13 to 15; none is audited.
+- **Not yet supportable:** an independent audit. [as of 2026-12-20]
+</details>
+
+<details><summary><b>C4 Bounded and negative results</b> — C (two items A and B): bounded results, parked not rejected</summary>
+
+- **Rests on:** **C** offline bounds and replays for the router, the retrieval list and login bundling; **execution control:** **A, unresolved** for its held-out contrast (policy against exposure alone 0.973 [0.918, 1.037]), development-only (**B**) for its 14.8% saving; **cheaper predictor:** **B**, exploratory (one day, 90 tasks). [[Execution control]] [[Router-style]] [[WS7 cheaper predictor]] [[Login-sequence]] [[WS7 predictor recall]] [[W-08 P4]] [[External mechanisms assessed]] [[Deep analysis of the held-out]] [[Predictor misses]]
+- **Limited by:** replays reproduce only part of the policy effect; success cannot be replayed.
+- **Not yet supportable:** any run of a parked mechanism. [as of 2026-12-20]
+</details>
+
+<details><summary><b>C5 Memory of a user's earlier tools</b> — E: not tested with the policy</summary>
+
+- **Rests on:** **E** for the policy; **C** offline (no per-user signal). [[Memory seeds on top of the predictor]] [[Offline study of what exists]] [[Pilot P analysis]]
+- **Limited by:** the pilot tests a user's own history against a popularity placebo (the policy is not in it); at its size it can only say "unresolved" unless the effect is large.
+- **Not yet supportable:** any result until the pilot is audited. [as of 2026-12-20]
+</details>
+
+**Waiting on you:** the accuracy standard (G0a), and what the claim is about, with the supervisors (G0b). **Running elsewhere:** the memory pilot. [[G0a, you alone]] [[G0b, you with]] [[Your review of the held-out]]
+
+<details><summary><b>What remains necessary to answer the research question</b></summary>
+
+1. **Your decisions:** G0a (the accuracy standard) and G0b (the object of the claim, with the supervisors, including whether the all-tools baseline must be held-out and what counts as the staged graph).
 2. **The memory pilot's audited result** (F4, C5); it runs in its own worktree. [[Full run]] [[Pilot P analysis]]
-3. **An independent audit of analysis sections 13 to 16** (C1, C4 rest on them): offline, the consultant.
-4. **Conditional tests, none authorized:** a second-day repeat (only if 8% is the headline); a billed retrieval or static arm (only if the claim widens); a login-bundling arm (only if a combination claim is wanted).
-5. **Preserve the raw evidence** (operational, not scientific). [[Verifier FAIL 1 of 6]]
-6. **The thesis text.** [[Thesis text]]
-
-## 5. How the findings connect
-The cost data (F1) show that finding tools, not describing them, is the expense; the cache result (C2) says how a definition can be delivered without losing the prefix; the policy (F3) exploits both by predicting the list and delivering it as text; the held-out test (C1) measures it; the follow-ups (C4) bound what is left (remaining searches, misses, the runaway tail, the period effect), which is the room for memory seeds (F4, C5) and for anything the parked mechanisms could add. Each arrow is an investigation in the register; `python3 -I ops/tests/map_cases.py --view F3` (or `C1`) lists what stands behind any objective or contribution, from the same lines.
-
-<details><summary><b>F1 in depth</b></summary>
-
-- *Tested and why:* how large definitions are in real bills ([[W-01 Cost-side]]), whether the route gives a cache discount ([[W-03 University API]]), whether all tools cost more than a subset ([[W-04 Probes]]), how the bill is defined ([[Bill equation]]).
-- *Established:* definitions about 5.4% of the pooled bill (ceiling 3.7%, tool-set mutation 1.2%); break-even 10 to 30 tools; all tools cost 2.2 to 2.6 times a subset on MiniMax, about 1.5 on GLM, no visible accuracy difference in four runs (small ones not excluded).
-- *Unresolved or untested:* larger catalogues ([[W-28 Behavioural]]), the accuracy standard, the cached-price dependence of loading everything.
-- *Informs:* every objective: it says when the lever is worth pulling; C2 depends on it.
+3. **An independent audit of analysis sections 13 to 16** (C1 and C4 rest on them): offline, the consultant.
+4. **Open by design, not started:** the deployment-level rule (F3-lite, [[W-18 F3-lite]]); storage, recovery, compaction and resumption on long-result tasks ([[W-21 Tool-result storage]]); swap, shrink and cascade (F2). They wait on G0b, not on any claim.
+5. **Questions that tests could answer, none authorized:** is the DeepSeek saving stable across days, a second-day repeat ([[WS7 day-to-day drift]]); is a predictor needed at all, a billed static-list or retrieval arm ([[WS7 static tool list]]); does combining the policy with a fixed login mechanism add anything ([[Login-sequence]]). Each is worth asking whether or not a claim needs it; the gate is your authorization and its cost.
+6. **Preserve the raw evidence** (operational, not scientific). [[Verifier FAIL 1 of 6]]
+7. **The thesis text.** [[Thesis text]]
 </details>
-<details><summary><b>F2 in depth</b></summary>
 
-- *Tested and why:* where a definition is delivered ([[Stage 0, A and C]]); a fixed prefix ([[W-06 P2]]); the default's own search behaviour ([[W-05 P3]]); call count ([[W-13 ReAct]]).
-- *Established:* text appended at the end keeps the cache on both models; array edits lose it on one entirely and part on the other.
-- *Untested:* swap, shrink and cascade; the term-resolved memo waits for G0b ([[W-19 Term-resolved]]); per-step re-selection is parked ([[Per-step history-aware]]).
-- *Informs:* C2; the framing question of what the thesis calls "the graph".
+<details><summary><b>Explain it in three minutes (for a supervisor)</b></summary>
+
+1. **Foundation.** Tool definitions are only about 5% of real agent bills, so [I] the expense is finding tools, not describing them; where a definition is placed decides whether the cache survives (F1, F2, C2). [[W-01 Cost-side]] [[Stage 0, A and C]]
+2. **Policy.** Predict the tools a task needs before it starts, expose them as text, keep search as the fallback (F3). [[Policy v0 built]]
+3. **Test.** Held-out, three open-weight models, against search on demand: cheaper on DeepSeek and GLM, unresolved on gpt-oss, accuracy no loss shown on DeepSeek. The pre-declared rule was not met and one check was corrected; numbers in F3 (C1). [[Phase B held-out]]
+4. **Limits.** The saving moves over a run and between days; GLM's gain is mostly a rescue; one benchmark and one route (C1, C4). [[depend on the period]] [[WS7 day-to-day drift]]
+5. **Bounds.** Offline work bounded a router, execution control, login bundling and a retrieval list: parked, not rejected; room on top of the policy is about 5 to 13% (C4). [[External mechanisms assessed]]
+6. **Memory.** No per-user signal offline; the real test is the pilot, running (F4, C5). [[Offline study of what exists]] [[Full run]]
+
+**How the findings connect.** The cost data say finding tools is the expense; the cache result says how to deliver a definition without losing the prefix; the policy uses both; the held-out test measures it; the follow-ups bound what is left, which is the room for memory and for the parked mechanisms. Each step is an investigation in the register; `python3 -I ops/tests/map_cases.py --view F3` (or `C1`) lists what stands behind any objective or contribution.
 </details>
-<details><summary><b>F3 in depth</b></summary>
 
-- *Tested and why:* the deployable policy ([[Policy v0 built]]), its implementation and variance ([[Pilot on train]]), the held-out comparison ([[Phase B held-out]]), why it saves ([[Deep analysis of the held-out]]), and the follow-ups: cheaper predictor ([[WS7 cheaper predictor]], [[WS7 predictor recall]]), a fixed list ([[WS7 static tool list]]), drift ([[WS7 day-to-day drift]]), period ([[depend on the period]]).
-- *Established:* the numbers in section 1; with the corrected place-order check DeepSeek is 0.897 [0.840, 0.959] (the frozen "does not survive" statement is withdrawn, both versions kept); requests per task 0.79, 0.74, 0.38 of the default; the predictor is 5 to 7% of the policy bill.
-- *Unresolved:* period dependence; predictor against fixed and retrieval lists; gpt-oss ([[Predictor misses]]).
-- *Parked, not rejected:* execution control ([[Execution control]]), a router ([[Router-style]]), login bundling ([[Login-sequence]]).
-- *Informs:* C1, C4; the supervisors' deployment-level question ([[W-18 F3-lite]]).
-</details>
-<details><summary><b>F4 in depth</b></summary>
+<details><summary><b>The words used on this page</b></summary>
 
-- *Tested and why:* whether AppWorld holds a per-user signal ([[Offline study of what exists]]), role memory ([[W-07 P1 role memory]]), clearing results ([[W-08 P4]]), and the pilot ([[Full run]]).
-- *Established offline:* no per-user signal in AppWorld; the room for extra seeds on top of the policy is about 5 to 13% of its bill (an order of magnitude, not a bound).
-- *Open:* real returning users ([[W-22 Seeds with real]]), long results ([[W-21 Tool-result storage]]), strategy memory ([[Strategy memory]]).
-- *Informs:* C5; the supervisors' scope (memory should help tool calls).
+- **Objective, contribution, investigation.** *Scientific objectives* **F1 to F4** are the programme's four directions (they began as the lead's alternative thesis framings, `inputs/synthesis/SYNTHESIS-2026-12-06.md` section 10; you read them as related directions, INT-T-115; dependencies in `20-research-roadmap.md` section 1). *Candidate contributions* **C1 to C5** are claims the thesis may make, drawn from the evidence (`23-candidate-contributions-draft.md` section 3; first written as K1 to K5; not the origin repository's historical C1 to C6). *Investigations* are the nodes of the register. One investigation can serve several objectives and support, challenge or inform several contributions; one that fits neither stays, marked `—`.
+- **Measured, bounded, interpreted, cited.** *Measured* is observed in our runs, with its interval and population. *Bounded* is an offline replay or ceiling: a room, not an effect. *[I]* is our interpretation. *Cited [R]* is another's result, not re-run here.
+- **Two kinds of progress.** Scientific (*established* within stated conditions, *unresolved*, *contradicted*, *open*) and operational (closed, active, blocked, deferred). A finished run can leave its question unresolved; a deferred investigation is not a rejected hypothesis.
 </details>
 
 <details><summary><b>How to read the register, and how this file stays current (rules)</b></summary>
 
 - **One map, no copies.** A node's `Obj:` says which of F1 to F4 it serves (or `ops` for operational work, `wr` for writing, `—` for none); `Clm:` says which of C1 to C5 it supports (`+`), challenges (`−`) or informs (`~`), or `—`; `Why:` says why it exists. **Writing `—` is allowed; leaving a field out is a FAIL.** A claim never decides what is investigated.
-- **Rows 2 and 3 are conclusions, not data.** They cite nodes by putting part of a node's name in double square brackets; the check fails on a citation that matches no node or several, warns when a node that supports or challenges a claim is not cited in its row, and warns when a node changed after the row it feeds (git blame): review the row, change it if the conclusion moved, and update its `[as of DATE]`.
+- **The nine rows (F1 to F4, C1 to C5) are conclusions, not data.** Each is a clickable line whose fold cites nodes by putting part of a node's name in double square brackets; the check fails on a citation that matches no node or several, warns when a node that supports or challenges a claim is not cited in its row, and warns when a node changed after the row it feeds (git blame): review the row, change it if the conclusion moved, and update its `[as of DATE]`.
 - **Same commit.** Whoever changes a result, a status or a plan changes its node and, if the conclusion moved, the row it feeds, in the same commit (`ops/RESEARCH-PRINCIPLES.md` rule 10). The consultant's block M defaults to F4 and C5 (with a warning) until its owner tags it.
 - **See any objective or claim:** `python3 -I ops/tests/map_cases.py --view` (all) or `--view F3`, `--view C1`.
 
@@ -160,7 +206,7 @@ The cost data (F1) show that finding tools, not describing them, is the expense;
 - [ ] **W-19 Term-resolved evidence memo (F2a to F2c)** · N: scope · S: open · O: waits for G0b · Obj: F2 · Clm: C2~ · Why: Would split the effect of a staged design by cost term; waits for the choice of what counts as the graph · → `20 §4.2`
 - [x] **W-07 P1 role memory** · N: core · S: about one search saved; bill estimates −16%, −5%, +16%, intervals include 0; falsifier undecided · O: closed, answered (not decided) · Obj: F4 · Clm: C5~ · Why: First, small test of memory as a role description; bill estimates include zero · → `20 §4.1`
 - [ ] **W-22 Seeds with real returning users (ER6; HYP-0016, HYP-0017)** · N: scope · S: open; adaptive seeding not falsified · O: blocked by G0b and real data (your logging holds n = 1); pilot P (section M) is the constructed-user substitute · Obj: F4 · Clm: C5~ · Why: Would test memory of a user's tools with real returning users, the heart of the memory scope · → `20 §4.3`
-- [ ] **W-21 Tool-result storage, recovery, compaction (ER7)** · N: scope · S: open (ceilings only) · O: blocked by G0b; test bed not chosen or piloted · Obj: F4 · Clm: C4~ · Why: Would test storing and recovering tool results, which the supervisors raised; only ceilings exist · → `20 §4.3`; `17-benchmark-register.md`
+- [ ] **W-21 Tool-result storage, recovery, compaction, resumption (ER7)** · N: scope · S: open (ceilings only) · O: blocked by G0b; test bed not chosen or piloted · Obj: F4 · Clm: C4~ · Why: Would test storing and recovering tool results, which the supervisors raised; only ceilings exist · → `20 §4.3`; `17-benchmark-register.md`
 - [ ] **W-20, W-24, W-25, W-33 End-to-end built mechanism; contemporaneous re-runs; cache-mutation probe; full paired study** · N: scope · S: open · O: blocked by G0a and G0b · Obj: F2,F3 · Clm: C1~ · Why: The built end-to-end mechanism the thesis may or may not need; depends on the claim · → `20 §4.3`; `21-controlled-experiments-conditional-designs.md`
 - [ ] **W-23 A population for a tighter accuracy standard (ER3)** · N: scope · S: n/a until a standard exists · O: blocked by G0a · Obj: F1 · Clm: C1~ · Why: Would build the larger task population a tighter accuracy standard needs; only after the standard exists · → `20 §4.3`
 - [ ] **ER8 Generality (another benchmark, vendor-hosted deferral, real users)** · N: scope · S: open; one benchmark and one serving route so far · O: not authorized (commercial expenditure is not authorized for this programme) · Obj: F1,F2,F3,F4 · Clm: C1~ · Why: Would test another benchmark, a vendor route or real users; bounds the scope of every claim · → `20 §2.1`

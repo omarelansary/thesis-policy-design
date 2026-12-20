@@ -23,7 +23,7 @@ MAP = os.path.join(ROOT, "ops", "RESEARCH-MAP.md")
 MEM_BRANCH = "v5-memory-phase"
 OBJ_OK = {"F1", "F2", "F3", "F4", "ops", "wr", "—"}  # ops = operational or administrative, not research; wr = writing and communication
 CLM = re.compile(r"^C[1-5][+\-−~]$")
-ROW = re.compile(r"^\|\s*\*\*(F[1-4]|C[1-5])\b")
+ROW = re.compile(r"^<details><summary><b>(F[1-4]|C[1-5])\b")  # a row: one clickable line (the verdict) and the fold under it
 CITE = re.compile(r"\[\[(.+?)\]\]")
 MEM_DEFAULT = ("F4", "C5~", "owner has not tagged this node; default of block M")
 BEGIN = re.compile(r"^<!-- BEGIN owner=(\w+) -->\s*$")
@@ -161,20 +161,25 @@ def check():
     if defaulted:
         warns.append(f"{defaulted} node(s) of the memory block carry no Obj/Clm/Why: treated as F4 and C5~ until their owner tags them")
     # dashboard rows: one per objective and per candidate contribution, dated, citing nodes that exist, and covering the nodes that support or challenge
-    rows = {}
+    rows, rowend = {}, {}
     for i, l in enumerate(lines):
         m = ROW.match(l)
         if m:
             if m.group(1) in rows:
                 fails.append(f"line {i+1}: second dashboard row for {m.group(1)}")
             rows[m.group(1)] = i
+            e = next((j for j in range(i + 1, min(i + 60, len(lines))) if lines[j].strip() == "</details>"), None)
+            if e is None:
+                fails.append(f"line {i+1}: row {m.group(1)} is not closed by </details> within 60 lines")
+                e = i
+            rowend[m.group(1)] = e
     for key in ["F1", "F2", "F3", "F4", "C1", "C2", "C3", "C4", "C5"]:
         if key not in rows:
-            fails.append(f"no dashboard row for {key} (a table row starting with | **{key})")
+            fails.append(f"no dashboard row for {key} (a line <details><summary><b>{key} ... and its fold)")
     byname = {n: i for i, n, *_ in info}
     cited = {}
     for key, i in rows.items():
-        l = lines[i]
+        l = "\n".join(lines[i:rowend[key] + 1])
         if not re.search(r"\[as of \d{4}-\d{2}-\d{2}\]", l):
             fails.append(f"line {i+1}: row {key} has no [as of YYYY-MM-DD]")
         cs = CITE.findall(l)
@@ -188,7 +193,7 @@ def check():
             else:
                 cited[key].add(hit[0])
     for i, l in enumerate(lines):  # every other [[citation]] in the dashboard text (story, needs, objective details) must resolve too
-        if i not in rows.values() and not NODE.match(l):
+        if not any(rows[k] <= i <= rowend[k] for k in rows) and not NODE.match(l):
             for c in CITE.findall(l):
                 hit = [n for n in byname if c.lower() in n.lower()]
                 if len(hit) != 1:
@@ -202,7 +207,8 @@ def check():
     bt = blame_times(len(lines))
     for key, ri in rows.items():
         feeders = [(bt.get(j + 1, 0), n) for j, n, objs, clms, why, l in info if key in objs or any(c[:2] == key for c in clms)]
-        newer = sorted([(t, n) for t, n in feeders if t > bt.get(ri + 1, 0)], reverse=True)
+        rt = max(bt.get(j + 1, 0) for j in range(ri, rowend[key] + 1))
+        newer = sorted([(t, n) for t, n in feeders if t > rt], reverse=True)
         if newer:
             warns.append(f"row {key} was last edited before {len(newer)} of its investigations: review it, e.g. after [[{newer[0][1][:45]}]]")
     # staleness of the other owner's blocks: the committed copy on their branch against ours (a view of what `--pull` would change)
@@ -218,6 +224,22 @@ def check():
                 warns.append(f"memory block differs from the committed copy on {MEM_BRANCH}: run --pull memory {MEM_BRANCH} --dry, then without --dry")
         except ValueError:
             pass
+    # what a reader sees without opening anything: the words of the first lead block outside folds and before the register (reported, not limited)
+    vis = fold = 0
+    depth = 0
+    for l in lines:
+        if NODE.match(l):
+            break
+        for _ in re.findall(r"<details>", l):
+            depth += 1
+        w = len(re.sub(r"<[^>]+>|\[\[.*?\]\]|<!--.*?-->", "", l).split())
+        if depth and "</summary>" not in l and "<summary>" not in l:
+            fold += w
+        else:
+            vis += w
+        for _ in re.findall(r"</details>", l):
+            depth -= 1
+    check.visible = (vis, fold)
     check.info, check.rows, check.lines = info, rows, lines
     return fails, warns, nodes
 
@@ -266,7 +288,7 @@ def view(key):
             nn = field(x[5], "N") or "?"
             by[nn] = by.get(nn, 0) + 1
         print(f"\n== {k}: {len(feeds)} investigations; operationally closed {done}, not closed {len(feeds) - done}; by need " + ", ".join(f"{a} {b}" for a, b in sorted(by.items())))
-        print("   dashboard row (line %d): %s" % (rows[k] + 1, lines[rows[k]][:160].replace("|", "").strip()))
+        print("   row (line %d): %s" % (rows[k] + 1, re.sub(r"<[^>]+>", "", lines[rows[k]])[:200].strip()))
         if key:
             for i, nm, o, c, why, l in feeds:
                 rel = "".join(x[2:] for x in c if x[:2] == k) if k[0] == "C" else ""
@@ -288,5 +310,6 @@ if __name__ == "__main__":
         print("WARN", x)
     for x in f:
         print("FAIL", x)
+    print(f"INFO first screen: {check.visible[0]} words visible, {check.visible[1]} folded under it (what a reader sees without opening anything; reported, not limited)")
     print(f"{'ALL OK' if not f else 'FAILED'}: {n} nodes, {len(f)} fail, {len(w)} warn")
     sys.exit(1 if f else 0)
