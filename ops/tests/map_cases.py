@@ -4,10 +4,15 @@
   python3 -I ops/tests/map_cases.py                      check the map; exit 1 on a FAIL
   python3 -I ops/tests/map_cases.py --pull OWNER BRANCH  replace OWNER's blocks by BRANCH's committed copy
   python3 -I ops/tests/map_cases.py --pull OWNER BRANCH --dry   show the difference only
+  python3 -I ops/tests/map_cases.py --view [F1..F4|C1..C5]       what each objective or candidate contribution rests on (read from the node lines; nothing is copied)
 
 Rules checked (see the map's header): owner blocks balanced and not nested; nothing outside a block after the first
 block; <details> balanced inside each block; every node line has N:, S:, O: and an arrow; node names unique; no
-conflict markers; every backticked path after an arrow exists (mem: paths are looked up in the worktree of
+conflict markers; every node declares the objectives it serves (Obj:), the candidate contributions it supports (+), challenges (-) or
+informs (~) (Clm:), and why it exists (Why:), where "none" must be written, never left out (nodes of the memory block default to F4 and C5~ with a
+warning until their owner tags them); each of F1-F4 and C1-C5 has exactly one dashboard row with an "[as of DATE]" and [[node name]] citations that
+resolve to one node; a node that supports or challenges a claim is cited in that claim's row; a WARN says when a node changed after the row it feeds
+(git blame; rows are reviewed by touching them); every backticked path after an arrow exists (mem: paths are looked up in the worktree of
 branch v5-memory-phase; a missing mem: path is a WARN, because the other session commits on its own schedule).
 Standard library only; no network; no model request.
 """
@@ -16,6 +21,11 @@ import difflib, os, re, subprocess, sys
 ROOT = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True).stdout.strip() or os.getcwd()
 MAP = os.path.join(ROOT, "ops", "RESEARCH-MAP.md")
 MEM_BRANCH = "v5-memory-phase"
+OBJ_OK = {"F1", "F2", "F3", "F4", "ops", "wr", "—"}  # ops = operational or administrative, not research; wr = writing and communication
+CLM = re.compile(r"^C[1-5][+\-−~]$")
+ROW = re.compile(r"^\|\s*\*\*(F[1-4]|C[1-5])\b")
+CITE = re.compile(r"\[\[(.+?)\]\]")
+MEM_DEFAULT = ("F4", "C5~", "owner has not tagged this node; default of block M")
 BEGIN = re.compile(r"^<!-- BEGIN owner=(\w+) -->\s*$")
 END = re.compile(r"^<!-- END owner=(\w+) -->\s*$")
 NODE = re.compile(r"^\s*- \[( |x)\] \*\*(.+?)\*\*")
@@ -38,6 +48,33 @@ def blocks(lines):
             cur = None
     if cur:
         raise ValueError(f"block of {cur[0]} starting at line {cur[1]+1} is never closed")
+    return out
+
+
+def field(line, label):
+    """Value of ' · LABEL: value' up to the next ' · ' (None if absent)."""
+    m = re.search(r" · " + label + r": (.*?)(?= · |$)", line)
+    return m.group(1).strip() if m else None
+
+
+def tags(line, owner):
+    """(objs, clms, why, defaulted) of a node line."""
+    o, c, w = field(line, "Obj"), field(line, "Clm"), field(line, "Why")
+    if o is None and c is None and w is None and owner == "memory":
+        return [MEM_DEFAULT[0]], [MEM_DEFAULT[1]], MEM_DEFAULT[2], True
+    return ([x.strip() for x in o.split(",")] if o else None, [x.strip() for x in c.split(",")] if c else None, w, False)
+
+
+def blame_times(lines_n):
+    """{1-based line: committer time} from git blame of the working tree (uncommitted lines get the time of the call)."""
+    r = subprocess.run(["git", "-C", ROOT, "blame", "--line-porcelain", "--", "ops/RESEARCH-MAP.md"], capture_output=True, text=True)
+    out, cur = {}, None
+    for l in r.stdout.split("\n"):
+        m = re.match(r"^[0-9a-f]{40} \d+ (\d+)", l)
+        if m:
+            cur = int(m.group(1))
+        elif l.startswith("committer-time ") and cur:
+            out[cur] = int(l.split()[1])
     return out
 
 
@@ -75,6 +112,11 @@ def check():
             fails.append(f"line {i+1}: content outside an owner block")
     names, mem = {}, mem_worktree()
     nodes = 0
+    owner_of = {}
+    for o, st, en in bl:
+        for k in range(st, en):
+            owner_of[k] = o
+    info, defaulted = [], 0
     for i, l in enumerate(lines):
         m = NODE.match(l)
         if not m:
@@ -90,6 +132,20 @@ def check():
         n = re.search(r" · N: (\w+)", l)
         if n and n.group(1) not in ("core", "opt", "scope", "cond", "defer"):
             fails.append(f"line {i+1}: N: must be core, opt, scope, cond or defer, not {n.group(1)}")
+        objs, clms, why, dflt = tags(l, owner_of.get(i))
+        if dflt:
+            defaulted += 1
+        else:
+            if not objs or not clms or not why:
+                fails.append(f"line {i+1}: node lacks Obj:, Clm: or Why: (write — if it serves nothing, and say why): {name[:50]}")
+                objs, clms = objs or [], clms or []
+            for x in objs:
+                if x not in OBJ_OK:
+                    fails.append(f"line {i+1}: Obj: must be F1 to F4, ops, wr or —, not {x}")
+            for x in clms:
+                if x != "—" and not CLM.match(x):
+                    fails.append(f"line {i+1}: Clm: must be C1 to C5 followed by + (supports), − (challenges) or ~ (informs), or —, not {x}")
+        info.append((i, name, objs or [], [c.replace("-", "−") for c in (clms or [])], why or "", l))
         if " · → " in l:
             for tok in re.findall(r"`([^`]+)`", l.split(" · → ", 1)[1]):
                 if tok.startswith("mem:"):
@@ -102,6 +158,47 @@ def check():
                 elif PATHLIKE.search(tok) and "/" in tok or PATHLIKE.search(tok):
                     if not any(os.path.exists(os.path.join(ROOT, b, tok)) for b in ("", "design/package-v5")):
                         fails.append(f"line {i+1}: pointer does not exist: {tok}")
+    if defaulted:
+        warns.append(f"{defaulted} node(s) of the memory block carry no Obj/Clm/Why: treated as F4 and C5~ until their owner tags them")
+    # dashboard rows: one per objective and per candidate contribution, dated, citing nodes that exist, and covering the nodes that support or challenge
+    rows = {}
+    for i, l in enumerate(lines):
+        m = ROW.match(l)
+        if m:
+            if m.group(1) in rows:
+                fails.append(f"line {i+1}: second dashboard row for {m.group(1)}")
+            rows[m.group(1)] = i
+    for key in ["F1", "F2", "F3", "F4", "C1", "C2", "C3", "C4", "C5"]:
+        if key not in rows:
+            fails.append(f"no dashboard row for {key} (a table row starting with | **{key})")
+    byname = {n: i for i, n, *_ in info}
+    cited = {}
+    for key, i in rows.items():
+        l = lines[i]
+        if not re.search(r"\[as of \d{4}-\d{2}-\d{2}\]", l):
+            fails.append(f"line {i+1}: row {key} has no [as of YYYY-MM-DD]")
+        cs = CITE.findall(l)
+        if not cs:
+            fails.append(f"line {i+1}: row {key} cites no node ([[part of a node name]])")
+        cited[key] = set()
+        for c in cs:
+            hit = [n for n in byname if c.lower() in n.lower()]
+            if len(hit) != 1:
+                fails.append(f"line {i+1}: row {key}: [[{c}]] matches {len(hit)} nodes, it must match exactly one")
+            else:
+                cited[key].add(hit[0])
+    for i, n, objs, clms, why, l in info:
+        for c in clms:
+            k = c[:2]
+            if c[2:] in ("+", "−") and k in cited and n not in cited[k]:
+                warns.append(f"row {k} does not cite [[{n[:40]}]], which {'supports' if c[2:] == '+' else 'challenges'} it (line {i+1})")
+    # staleness: a node changed after the row it feeds (rows are reviewed by editing them; the date in the row says when)
+    bt = blame_times(len(lines))
+    for key, ri in rows.items():
+        feeders = [(bt.get(j + 1, 0), n) for j, n, objs, clms, why, l in info if key in objs or any(c[:2] == key for c in clms)]
+        newer = sorted([(t, n) for t, n in feeders if t > bt.get(ri + 1, 0)], reverse=True)
+        if newer:
+            warns.append(f"row {key} was last edited before {len(newer)} of its investigations: review it, e.g. after [[{newer[0][1][:45]}]]")
     # staleness of the other owner's blocks: the committed copy on their branch against ours (a view of what `--pull` would change)
     src = subprocess.run(["git", "-C", ROOT, "show", f"{MEM_BRANCH}:ops/RESEARCH-MAP.md"], capture_output=True, text=True)
     if src.returncode == 0:
@@ -115,6 +212,7 @@ def check():
                 warns.append(f"memory block differs from the committed copy on {MEM_BRANCH}: run --pull memory {MEM_BRANCH} --dry, then without --dry")
         except ValueError:
             pass
+    check.info, check.rows, check.lines = info, rows, lines
     return fails, warns, nodes
 
 
@@ -150,8 +248,31 @@ def pull(owner, branch, dry):
     return 0
 
 
+def view(key):
+    f, w, n = check()
+    info, rows, lines = check.info, check.rows, check.lines
+    keys = [key] if key else ["F1", "F2", "F3", "F4", "C1", "C2", "C3", "C4", "C5"]
+    for k in keys:
+        feeds = [(i, nm, o, c, why, l) for i, nm, o, c, why, l in info if (k in o if k[0] == "F" else any(x[:2] == k for x in c))]
+        done = sum(1 for x in feeds if f"- [x]" in x[5][:8])
+        by = {}
+        for x in feeds:
+            nn = field(x[5], "N") or "?"
+            by[nn] = by.get(nn, 0) + 1
+        print(f"\n== {k}: {len(feeds)} investigations; operationally closed {done}, not closed {len(feeds) - done}; by need " + ", ".join(f"{a} {b}" for a, b in sorted(by.items())))
+        print("   dashboard row (line %d): %s" % (rows[k] + 1, lines[rows[k]][:160].replace("|", "").strip()))
+        if key:
+            for i, nm, o, c, why, l in feeds:
+                rel = "".join(x[2:] for x in c if x[:2] == k) if k[0] == "C" else ""
+                st = "x" if l.lstrip().startswith("- [x]") else " "
+                print(f"   [{st}] {rel:1} {field(l, 'N') or '?':5} {nm[:60]}\n         why: {why[:150]}\n         S: {(field(l, 'S') or '')[:150]}")
+    return 0
+
+
 if __name__ == "__main__":
     a = sys.argv[1:]
+    if a[:1] == ["--view"]:
+        sys.exit(view(a[1] if len(a) > 1 else None))
     if a[:1] == ["--pull"]:
         if len(a) < 3:
             sys.exit("usage: --pull OWNER BRANCH [--dry]")

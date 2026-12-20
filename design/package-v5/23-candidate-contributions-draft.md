@@ -5,6 +5,8 @@ authorization: "AUTH-091; INT-T-170"
 ---
 # Candidate contributions and the claims each can bear
 
+*The current evidence grade of each contribution (C1 to C5) and what challenges it is kept in `ops/RESEARCH-MAP.md` section 3; this draft holds the reasoning, the novelty audit and the claim ledger behind those rows.*
+
 **Purpose.** For the supervisor discussion: which results we could defend today against existing work, under which conditions, and what is still missing. Reader: a supervisor who knows agent systems and tool use but has not followed our records. The decision it should enable: which contribution the thesis is built around. Labels: [F] stated in a record or source, [O] our observation, [I] interpretation, [U] unknown.
 
 ## 1. Setting in six lines
