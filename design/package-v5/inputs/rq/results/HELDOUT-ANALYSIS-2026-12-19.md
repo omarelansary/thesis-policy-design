@@ -527,6 +527,23 @@ On all tasks, DeepSeek 1.002 against 0.919, gpt-oss 0.943 against 0.904, GLM 1.0
 - [O] Real-log recurrence (memory worktree `evidence/m2-recurrence.md`, rows R5 to R8; exploratory, developer sessions on a free gateway): own minus global coverage over all loads -0.06 [-0.14, +0.03], over custom MCP tools +0.23 [+0.13, +0.34] (the handover labels the first "built-in"; the source row says "all"); own minus another user's +0.14 (all), +0.24 (MCP); own minus colleagues in the same repository +0.144 (40 users). These point to user-specific signal in real logs and do not change the net-bill result (about -0.4% to +0.1%).
 - [O] A union analysis of memory seeds and predictor seeds is only partly possible on the pilot's tasks (train and development): predictor outputs exist for 57 development tasks (A0, stand-in predictor, DeepSeek) and the raw records are git-ignored. It would be descriptive only.
 
+### 16.7 Do tasks where the predictor missed a needed tool fail or cost more? (offline; `tools/rq/ws7_miss.py`; output `ws7/deep/F-miss-vs-outcome.json`; requested by the consultant)
+Unit: a policy-arm task-pass with a majority gold (tools used by most successful runs of that task, any arm); n = 375, 380, 380. A miss is a gold tool the run did not declare. The gold does not depend on the run's own path (a run that fails early is not made to look as if it needed fewer tools), but it is built from successful runs of the same models. Intervals: scenario-clustered bootstrap, B = 2000.
+
+| | DeepSeek | gpt-oss | GLM |
+|---|---|---|---|
+| Tasks with at least one miss | 57% | 80% | 62% |
+| Success, no miss / at least one miss | 0.944 / 0.869 | 0.782 / 0.334 | 0.959 / 0.765 |
+| The default's success on the same tasks, no miss / miss | 0.901 / 0.850 | 0.526 / 0.301 | 0.459 / 0.338 |
+| Success, miss minus no miss, standardised over gold-size strata | -0.070 [-0.130, -0.012] | -0.255 [-0.503, -0.020] | -0.166 [-0.267, -0.020] |
+| Policy minus default in success, no-miss minus miss, standardised | +0.016 [-0.042, +0.078] | +0.334 [+0.098, +0.580] | -0.017 [-0.135, +0.211] |
+| Policy over default, bill: no miss / miss | 0.848 / 0.948 | 0.739 / 0.903 | 0.486 / 0.785 |
+
+- [O] Tasks with a miss succeed less, and the gap survives standardising for the size of the gold set (the main confound: bigger tasks need more tools and have more chances to miss). The standardisation leaves out the largest tasks (gold of 10 or more), where no task is free of a miss.
+- [O] The default also does worse on the same tasks, which says much of the gap is task difficulty, not the miss. On DeepSeek and GLM the policy's advantage over the default is the same with and without a miss (difference +0.016 and -0.017, both including 0). On gpt-oss the advantage sits in the tasks without a miss: +0.26 against +0.03 raw, +0.33 [+0.10, +0.58] standardised.
+- [O] The saving is smaller where tools were missed: policy over default 0.95 against 0.85 on DeepSeek, 0.90 against 0.74 on gpt-oss, 0.79 against 0.49 on GLM. This is the same fact as 16.6 seen from the task side.
+- [I] This is a check of the failure mode the consultant names (TRACER's out-of-list steps), not a causal estimate. It says a better seed source has most to gain on gpt-oss, where misses are common (80%) and the policy's success advantage appears only without them. It does not say adding seeds would remove the failures: 16.6 found that adding the commonest missed tools to every list did not lower the bill.
+
 ### 16.4 What is still not closed (in order of what would change a decision)
 | Question | State | Evidence | What would close it (needs the human's authorization) |
 |---|---|---|---|
