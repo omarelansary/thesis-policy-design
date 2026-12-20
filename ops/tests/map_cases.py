@@ -187,6 +187,12 @@ def check():
                 fails.append(f"line {i+1}: row {key}: [[{c}]] matches {len(hit)} nodes, it must match exactly one")
             else:
                 cited[key].add(hit[0])
+    for i, l in enumerate(lines):  # every other [[citation]] in the dashboard text (story, needs, objective details) must resolve too
+        if i not in rows.values() and not NODE.match(l):
+            for c in CITE.findall(l):
+                hit = [n for n in byname if c.lower() in n.lower()]
+                if len(hit) != 1:
+                    fails.append(f"line {i+1}: [[{c}]] matches {len(hit)} nodes, it must match exactly one")
     for i, n, objs, clms, why, l in info:
         for c in clms:
             k = c[:2]
