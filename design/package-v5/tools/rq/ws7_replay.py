@@ -103,5 +103,66 @@ def main():
     json.dump(res, open(OUT / "D-replay-static.json", "w"), indent=1)
 
 
+def ceiling():
+    """What is left to gain from any better seed source (memory, a companion list, a better predictor) on top of the policy?
+    On the policy arm's own trajectories: (a) the whole bill of the searches that remain, with their result tokens (the ceiling: every remaining
+    search removed for free); (b) the tools that were missed (used through the wrapper but not declared), by frequency; (c) a replay with the
+    three commonest misses added to every list (in sample, so an upper estimate of what a fixed companion list could do)."""
+    rows, tp, tr, cat, U, A, G, tasks = gold.build()
+    out = {}
+    for m in ("deepseek", "gptoss", "glm"):
+        P = {k[2]: k for k in tp if k[0] == m and k[1] == "pol"}
+        keys = sorted(P)
+        tot, srch, miss_ct, nmiss = {}, {}, collections.Counter(), {}
+        for t in keys:
+            r = tr[P[t]]; reqs, ev = r["reqs"], r["events"]
+            seeds = set(tp[P[t]]["seeds"] or [])
+            used = []
+            for e in ev:
+                if e["type"] == "call" and e.get("route") == "run" and e.get("inner") and not lib.is_core(e["inner"]) and e["inner"] not in used:
+                    used.append(e["inner"])
+            miss = [n for n in used if n not in seeds]
+            nmiss[t] = miss
+            miss_ct.update(miss)
+            chars = collections.defaultdict(int)
+            for e in ev:
+                if e["type"] == "result" and e["name"] == "tools__search":
+                    chars[int(e["step"])] += int(e["chars"])
+            n = len(reqs); sc = 0.0
+            for j, q in enumerate(reqs, start=1):
+                if q["n_search"]:
+                    sc += bill(q) * q["n_search"] / max(1, q["ncalls"]) + R * (chars.get(j + 1, 0) / 4.0) * (n - j)
+            pb = tp[P[t]]["pred_bill"] or 0
+            tot[t] = sum(bill(q) for q in reqs) + pb
+            srch[t] = sc
+        top3 = [n for n, _ in miss_ct.most_common(3)]
+        comp = {}
+        for t in keys:
+            r = tr[P[t]]; reqs, ev = r["reqs"], r["events"]
+            miss = nmiss[t]
+            cov = (len([n for n in miss if n in top3]) / len(miss)) if miss else 0.0
+            chars = collections.defaultdict(int)
+            for e in ev:
+                if e["type"] == "result" and e["name"] == "tools__search":
+                    chars[int(e["step"])] += int(e["chars"])
+            n = len(reqs); b = 0.0
+            for j, q in enumerate(reqs, start=1):
+                x = bill(q)
+                if q["n_search"]:
+                    f = cov * q["n_search"] / max(1, q["ncalls"])
+                    x = max(0.0, x * (1 - f) - R * (chars.get(j + 1, 0) / 4.0) * (n - j) * cov)
+                b += x * (1 + 0.10 * 3 / 10.0)
+            comp[t] = b + (tp[P[t]]["pred_bill"] or 0)
+        left = {t: tot[t] - srch[t] for t in keys}
+        f = lambda X, Y: (lambda ks: sum(X[k] for k in ks) / sum(Y[k] for k in ks))
+        out[m] = {"n_tasks": len(keys), "search_share_of_policy_bill": D.boot(keys, lambda ks: sum(srch[k] for k in ks) / sum(tot[k] for k in ks)),
+                  "ceiling_all_remaining_searches_removed_over_policy": D.boot(keys, f(left, tot)),
+                  "top_missed_tools": [(n, c) for n, c in miss_ct.most_common(6)], "tasks_with_a_miss": sum(1 for t in keys if nmiss[t]),
+                  "mean_missed_tools_per_task": round(sum(len(v) for v in nmiss.values()) / len(keys), 2),
+                  "replay_add_top3_missed_over_policy_in_sample": D.boot(keys, f(comp, tot))}
+        print(m, json.dumps(out[m]))
+    json.dump(out, open(OUT / "E-ceiling-on-policy.json", "w"), indent=1)
+
+
 if __name__ == "__main__":
-    main()
+    ceiling() if sys.argv[1:] == ["ceiling"] else main()

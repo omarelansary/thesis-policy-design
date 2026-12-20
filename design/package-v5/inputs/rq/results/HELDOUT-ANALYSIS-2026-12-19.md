@@ -471,7 +471,7 @@ Phase B interleaved the arms, so the same-time contrasts hold whatever the day d
 - [O] **The seeds the cheaper predictor dropped do not explain the agent side.** Per task, 2.8 declared tools were lost on average, 0.85 of them needed (proxy gold). Searches per lost tool: +0.002 [−0.03, +0.04]. Searches per needed lost tool: +0.05 [−0.02, +0.18]. The agent bill moves by −12.7k [−20.2k, −3.5k] per needed tool lost, a sign that cannot be causal and shows only run noise. Tasks fully covered by the cheaper predictor: whole ratio 1.13 [0.98, 1.25], searches unchanged (0.48 against 0.48). Partial coverage: 1.02 [0.93, 1.13], searches 0.98 against 0.84.
 - [O] Recall against the proxy gold fell from 0.87 to 0.78 on these tasks (the screen on train and dev predicted 0.95 to 0.90).
 - [I] **The earlier explanation (fewer tools, more look-ups) is withdrawn.** Run-to-run noise on the agent side of about ±10% is enough to produce the observed difference. The honest reading is that the cheaper predictor has a ceiling of about 3 to 4% on DeepSeek and the data neither show that saving nor rule out a cost.
-- [I] **Closure by consequence (`ops/RESEARCH-PRINCIPLES.md` rule 6).** To resolve a 3% effect with the interval's half-width of 0.085 at 30 scenarios, about 240 scenarios would be needed (half-width scales with 1/√scenarios). That is about 1.7 times the whole held-out set for each of two arms, to settle a question worth at most 3 to 4% of one model's bill. No decision named in this note depends on it. The step 0 projection (0.871) assumed behaviour held fixed and is superseded for DeepSeek. The human decides whether to close it.
+- [I] **Status: unresolved; closure is the human's decision.** An earlier version of this bullet proposed closing by consequence because the predictor is only 3.9% of the bill. That argument is withdrawn as a scientific closure: the roadmap (section 0, point 2) already withdrew ceiling-based closure, and a ceiling on one term does not bound behavioural change. What can be said is that no saving was shown, that resolving a 3% effect would take about 240 scenarios (half-width scales with 1/√scenarios), and that no decision named in this note depends on it. The step 0 projection (0.871) assumed behaviour held fixed and is superseded for DeepSeek.
 
 ### 16.3 Q1: predictor against a fixed list, on GLM (part B)
 | GLM, same 60 tasks | Policy (14 Dec) against its own same-day default | Static list (19 Dec) against its own same-day default |
@@ -486,7 +486,7 @@ Phase B interleaved the arms, so the same-time contrasts hold whatever the day d
 - [F] **The two arms occupy different coverage ranges, so the coverage mechanism cannot be tested here.** The share of needed tools (proxy gold, 57 tasks) that the declared list contains is 0.19 on average for the static list and 0.90 for the predictor. No task had full static coverage; no task had predictor coverage below one half. Success by coverage class (predictor: 0.55 for partial, 0.94 for full coverage) mixes coverage with task type.
 - [F] This was predicted by construction: on test_challenge a list built from train history cannot cover tasks on unseen apps (WS2: leave-app-out recall 0 to 0.08; step 0: train top-9 recall 0.176 on these tasks).
 - [I] **Verdict for Q1.**
-  - **On GLM and unseen-app tasks:** supported. The predictor beats a fixed list on cost per solved task (about a quarter) and on success, and the result survives the day effect.
+  - **On GLM and unseen-app tasks:** indicated, not controlled. The cross-day contrast favours the predictor on cost per solved task (about a quarter) and on success, and survives a day effect the size of the default's, but no same-day predictor arm exists and 16.1 shows the day effect is not demonstrably common-mode.
   - **Open elsewhere:** (1) tasks on apps the history covers, where the fixed list is a fairer competitor; WS2's offline model on development tasks puts a history-only rule at 0.96 (DeepSeek) and 0.92 (gpt-oss) of the default against 0.92 and 0.88 for the predictor, a gap of about 4 points; (2) the design models on held-out tasks, where no static arm was run (step 0 projected about 0.97 for DeepSeek; untested).
 
 ### 16.5 Can a fixed list be simulated from the logs? (replay; `tools/rq/ws7_replay.py`)
@@ -500,9 +500,21 @@ Method: each logged default trajectory is replayed as if a list L had been decla
 | GLM (n = 172) | 0.945 [0.924, 0.964] | 0.769 [0.694, 0.848] | about 24% | 0.10 |
 On all tasks, DeepSeek 1.002 against 0.919, gpt-oss 0.943 against 0.904, GLM 1.062 against 0.709. An empty list reproduces the default exactly (1.000).
 
-- [I] **The replay is a first-order, conservative model: it gets the sign but only part of the size.** What it omits is behaviour that changes when tools are known, such as fewer error and login turns and shorter runaways. It cannot, on these logs, predict a saving.
+- [I] **The replay is a first-order model that reproduces only part of the policy effect, and on all tasks it does not even reproduce the sign on DeepSeek (1.002 against 0.919) or GLM (1.062 against 0.709).** On typical tasks it points the right way on all three models, within noise on DeepSeek. What it omits is behaviour that changes when tools are known, such as fewer error and login turns and shorter runaways. It cannot, on these logs, predict a saving.
 - [O] **Fixed list of nine train tools, replayed on all 139 scenarios:** DeepSeek 1.039 [1.033, 1.045] (premium 0.05 to 0.15: 0.996 to 1.082), gpt-oss 1.032 [1.021, 1.042] (0.990 to 1.075), against the default. The list covers 18% (DeepSeek) and 16% (gpt-oss) of the tools the tasks used, so it removes few searches while every request carries nine more definitions. Static over the replayed policy: 1.04 and 1.10.
 - [I] **What this supports:** a list that cannot cover the tasks has no search-removal mechanism to offer on these apps, and its premium roughly cancels what little it removes. This agrees with the real GLM arm (same-day 1.09 [0.83, 1.38]) and with step 0 (about 0.97 projected, slightly optimistic). **What it does not support:** a precise number for the static arm, because the validation shows the replay missing a large part of the real policy effect. The static question on apps the history covers cannot be answered from these logs, because test_challenge contains none (16.3).
+
+### 16.6 What is left for any better seed source on top of the policy (replay on the policy arm's own trajectories; `ws7_replay.py ceiling`)
+| | DeepSeek | gpt-oss | GLM |
+|---|---|---|---|
+| Share of the policy's bill spent on the searches that remain (requests and result tokens) | 12.8% [10.7, 15.0] | 4.9% [3.5, 6.4] | 5.8% [4.2, 7.3] |
+| Ceiling: every remaining search removed for free, bill over the policy's | 0.872 [0.850, 0.893] | 0.951 [0.936, 0.965] | 0.942 [0.927, 0.958] |
+| Tasks with at least one missed tool (used through the wrapper, not declared) | 269 of 412 | 92 of 417 | 145 of 417 |
+| Commonest misses | phone date and time (133), phone search contacts (57), file system show directory (54) | payment card tools (20, 18) | phone date and time (65), payment cards (27) |
+| Replay: add the three commonest misses to every list (in sample, premium 0.10 per 10 tools), over the policy | 1.002 [0.998, 1.007] | 1.018 [1.014, 1.022] | 1.013 [1.009, 1.017] |
+
+- [O] Whatever supplies extra seeds (a user's history, a companion list, a better predictor) can recover at most these shares, and only if it is free and exact. A fixed list of the three commonest misses recovers nothing: the definitions it adds cost what the searches it removes save.
+- [I] This is a ceiling on one term with behaviour held fixed, which the roadmap says cannot close a mechanism. It does bound what a seed source could add to the policy as run, not what a different design could do.
 
 ### 16.4 What is still not closed (in order of what would change a decision)
 | Question | State | Evidence | What would close it (needs the human's authorization) |
@@ -510,7 +522,7 @@ On all tasks, DeepSeek 1.002 against 0.919, gpt-oss 0.943 against 0.904, GLM 1.0
 | Does the DeepSeek saving depend on the period (default's runaway rate, route)? | **Open** | 16.1: ratio 0.98, 0.92, 0.87 over the run; typical tasks alone 1.03, 0.91, 0.94 | The default and the policy on the same tasks on a second day (DeepSeek: A1 on the 90 same-day tasks, about 1,900 requests) |
 | Predictor against a fixed list on apps the history covers | **Open** | 16.3 and 16.5; cannot be replayed from held-out logs (no covered apps) | A fixed-list arm on development-type tasks with leave-scenario-out history |
 | gpt-oss saving (0.904 [0.817, 1.006]) | **Open; probable** | Section 7.2: about 300 scenarios needed; thirds 0.81, 1.05, 0.85 | One or two more passes of both arms on gpt-oss |
-| Cheaper predictor on DeepSeek | **Closable by consequence** (ceiling about 3 to 4%) | 16.2 | Nothing, unless the human wants the 3% |
+| Cheaper predictor on DeepSeek | **Unresolved**; no saving shown; not needed by any decision named here | 16.2 | About 240 scenarios to resolve 3%; the human decides whether it matters |
 | Execution control | **Closed**: no demonstrated function | Section 5 | None needed |
 | Predictor against a fixed list on the design models, held-out | **Bounded by replay, not measured** | 16.5: replay 1.03 to 1.04 of the default (0.99 to 1.08 over the premium range) | A static arm on the design models |
 
