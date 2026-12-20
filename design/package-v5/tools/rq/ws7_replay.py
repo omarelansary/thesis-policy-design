@@ -295,5 +295,30 @@ def retrieval():
     json.dump(out, open(OUT / "E2-replay-retrieval.json", "w"), indent=1)
 
 
+def failshare():
+    """Final policy synthesis (20 Dec; principle 11): how much of each arm's bill is spent on tasks that do not succeed, and how much of that on
+    tasks that never complete (step cap or policy stop) against tasks that complete with a wrong result? This is the room a mechanism aimed at failing tasks
+    (Hwang et al. 2610.21571's text "Insight" memory, a loop guard, a stop rule) could work on; it is an upper bound on a bill share, not a saving (a memory
+    that rescues a task also adds the rest of its run, and success is not replayable). Ratios of sums, scenario-clustered bootstrap (D.boot). Output E5-failure-bill-share.json."""
+    rows = [json.loads(l) for l in open("inputs/rq/ws6/data/taskpasses.jsonl")]
+    out = {}
+    for m, arm in (("deepseek", "a1"), ("deepseek", "pol_nocon"), ("deepseek", "pol"), ("gptoss", "a1"), ("gptoss", "pol"), ("glm", "a1"), ("glm", "pol")):
+        d = {r["task"]: (r["bill"], bool(r["success"]), r["klass"]) for r in rows if r["model"] == m and r["arm"] == arm}
+        keys = sorted(d)
+        tot = lambda ks: sum(d[k][0] for k in ks)
+        fail = lambda ks: sum(d[k][0] for k in ks if not d[k][1])
+        never = lambda ks: sum(d[k][0] for k in ks if not d[k][1] and d[k][2] != "completed")
+        wrong = lambda ks: sum(d[k][0] for k in ks if not d[k][1] and d[k][2] == "completed")
+        out[f"{m}/{arm}"] = {"n_tasks": len(keys), "success_rate": sum(1 for k in keys if d[k][1]) / len(keys),
+                             "failed_tasks": sum(1 for k in keys if not d[k][1]),
+                             "failed_never_completed": sum(1 for k in keys if not d[k][1] and d[k][2] != "completed"),
+                             "failed_completed_wrong": sum(1 for k in keys if not d[k][1] and d[k][2] == "completed"),
+                             "bill_share_failed": D.boot(keys, lambda ks: fail(ks) / tot(ks)),
+                             "bill_share_failed_never_completed": D.boot(keys, lambda ks: never(ks) / tot(ks)),
+                             "bill_share_failed_completed_wrong": D.boot(keys, lambda ks: wrong(ks) / tot(ks))}
+        print(m, arm, json.dumps(out[f"{m}/{arm}"]))
+    json.dump(out, open(OUT / "E5-failure-bill-share.json", "w"), indent=1)
+
+
 if __name__ == "__main__":
-    (delegation() if sys.argv[1:] == ["delegation"] else defshare() if sys.argv[1:] == ["defshare"] else ceiling() if sys.argv[1:] == ["ceiling"] else retrieval() if sys.argv[1:] == ["retrieval"] else main())
+    (failshare() if sys.argv[1:] == ["failshare"] else delegation() if sys.argv[1:] == ["delegation"] else defshare() if sys.argv[1:] == ["defshare"] else ceiling() if sys.argv[1:] == ["ceiling"] else retrieval() if sys.argv[1:] == ["retrieval"] else main())
