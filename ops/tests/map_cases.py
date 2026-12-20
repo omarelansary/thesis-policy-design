@@ -10,13 +10,13 @@ Rules checked (see the map's header): owner blocks balanced and not nested; noth
 block; <details> balanced inside each block; every node line has N:, S:, O: and an arrow; node names unique; no
 conflict markers; every node declares the objectives it serves (Obj:), the candidate contributions it supports (+), challenges (-) or
 informs (~) (Clm:), and why it exists (Why:), where "none" must be written, never left out (nodes of the memory block default to F4 and C5~ with a
-warning until their owner tags them); each of F1-F4 and C1-C5 has exactly one dashboard row with an "[as of DATE]" and [[node name]] citations that
-resolve to one node; a node that supports or challenges a claim is cited in that claim's row; a WARN says when a node changed after the row it feeds
-(git blame; rows are reviewed by touching them); every backticked path after an arrow exists (mem: paths are looked up in the worktree of
+warning until their owner tags them); each of F1-F4 and C1-C5 has exactly one dashboard row (a clickable line, <details><summary><b>F3 ..., and the fold under it) with an "[as of DATE]" or
+"[as of DATE HH:MM]" and [[node name]] citations that resolve to one node; a node that supports or challenges a claim is cited in that claim's row; a WARN says when a node changed after the row it feeds
+(git blame; a row is reviewed by editing it or by moving its [as of DATE HH:MM] stamp to the time of the review, never into the future); every backticked path after an arrow exists (mem: paths are looked up in the worktree of
 branch v5-memory-phase; a missing mem: path is a WARN, because the other session commits on its own schedule).
 Standard library only; no network; no model request.
 """
-import difflib, os, re, subprocess, sys
+import datetime, difflib, os, re, subprocess, sys, time
 
 ROOT = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True).stdout.strip() or os.getcwd()
 MAP = os.path.join(ROOT, "ops", "RESEARCH-MAP.md")
@@ -180,8 +180,8 @@ def check():
     cited = {}
     for key, i in rows.items():
         l = "\n".join(lines[i:rowend[key] + 1])
-        if not re.search(r"\[as of \d{4}-\d{2}-\d{2}\]", l):
-            fails.append(f"line {i+1}: row {key} has no [as of YYYY-MM-DD]")
+        if not re.search(r"\[as of \d{4}-\d{2}-\d{2}( \d{2}:\d{2})?\]", l):
+            fails.append(f"line {i+1}: row {key} has no [as of YYYY-MM-DD] or [as of YYYY-MM-DD HH:MM]")
         cs = CITE.findall(l)
         if not cs:
             fails.append(f"line {i+1}: row {key} cites no node ([[part of a node name]])")
@@ -208,6 +208,16 @@ def check():
     for key, ri in rows.items():
         feeders = [(bt.get(j + 1, 0), n) for j, n, objs, clms, why, l in info if key in objs or any(c[:2] == key for c in clms)]
         rt = max(bt.get(j + 1, 0) for j in range(ri, rowend[key] + 1))
+        for d, hm in re.findall(r"\[as of (\d{4}-\d{2}-\d{2})(?: (\d{2}:\d{2}))?\]", "\n".join(lines[ri:rowend[key] + 1])):
+            try:  # a stamp with a time is the reviewer's sign-off: "I checked this row against its investigations at this time"
+                t = datetime.datetime.strptime(d + " " + (hm or "00:00"), "%Y-%m-%d %H:%M").timestamp()
+            except ValueError:
+                fails.append(f"line {ri+1}: row {key} has an invalid [as of {d} {hm or ''}]")
+                continue
+            if t > time.time() + 120:
+                fails.append(f"line {ri+1}: row {key} is stamped in the future ([as of {d} {hm or ''}])")
+            elif hm:
+                rt = max(rt, t)
         newer = sorted([(t, n) for t, n in feeders if t > rt], reverse=True)
         if newer:
             warns.append(f"row {key} was last edited before {len(newer)} of its investigations: review it, e.g. after [[{newer[0][1][:45]}]]")
