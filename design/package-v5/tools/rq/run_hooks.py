@@ -6,7 +6,8 @@ import hashlib, importlib.util, json, math, pathlib
 
 RQ = pathlib.Path(__file__).resolve().parent
 NAMES = {"config": ("policy_config", "stub_config"), "exposure": ("policy_exposure", "stub_exposure"), "control": ("policy_control", "stub_control")}
-POL_ARMS = ("pol", "pol_noexp", "pol_nocon", "pol_nolay", "pol_noctl", "pol_fixcfg")      # pol_noctl and pol_fixcfg are the names used by the WS4 sampler: aliases of pol_nocon and pol_nolay
+MEM_ARMS = ("pol_mtool", "pol_mproc", "pol_mwrong", "pol_mnote")      # WS8 (AUTH-093): pol_nocon plus a memory file (--mem-file); same components as pol_nocon
+POL_ARMS = ("pol", "pol_noexp", "pol_nocon", "pol_nolay", "pol_noctl", "pol_fixcfg") + MEM_ARMS      # pol_noctl and pol_fixcfg are the names used by the WS4 sampler: aliases of pol_nocon and pol_nolay
 REQUIRED = {"config": "deployment_config", "exposure": "initial_exposure", "control": "Controller"}
 
 
@@ -70,7 +71,7 @@ def effective_components(arm, cfg):
     """Which components are ON for an arm: pol all; pol_noexp no exposure; pol_nocon no control; pol_nolay layout forced to the default message layout."""
     layout = "message" if arm in ("pol_nolay", "pol_fixcfg") else cfg["layout"]
     expose = arm != "pol_noexp" and cfg["exposure"] != "none"
-    control = arm not in ("pol_nocon", "pol_noctl") and cfg["control"] != "off"
+    control = arm not in ("pol_nocon", "pol_noctl") + MEM_ARMS and cfg["control"] != "off"
     return {"layout": layout, "exposure": expose, "control": control}
 
 

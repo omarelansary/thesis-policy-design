@@ -42,12 +42,13 @@ SURFACE_NOTE = ("Tool access in this session: the tools you can call directly ar
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--tag")
-ap.add_argument("--arm", choices=["k0", "a1", "ks", "ps", "a1m", "ca", "h", "ta", "a1s", "a1sp", "pol", "pol_noexp", "pol_nocon", "pol_nolay", "pol_noctl", "pol_fixcfg"], help="pol the policy arm (A1 surface plus the three policy modules); pol_noexp/pol_nocon/pol_nolay switch exposure/control/layout off; h the staged hybrid (predictor, then A1's surface plus the predicted tools; AUTH-047); ca the benchmark's ReAct code agent (no tools declared); k0 all declared; a1 fixed surface; ks catalogue of --size (core + required + random distractors); ps benchmark predicted subset; a1m a1 + seeds from --memory-file")
+ap.add_argument("--arm", choices=["k0", "a1", "ks", "ps", "a1m", "ca", "h", "ta", "a1s", "a1sp", "pol", "pol_noexp", "pol_nocon", "pol_nolay", "pol_noctl", "pol_fixcfg", "pol_mtool", "pol_mproc", "pol_mwrong", "pol_mnote"], help="pol the policy arm (A1 surface plus the three policy modules); pol_noexp/pol_nocon/pol_nolay switch exposure/control/layout off; h the staged hybrid (predictor, then A1's surface plus the predicted tools; AUTH-047); ca the benchmark's ReAct code agent (no tools declared); k0 all declared; a1 fixed surface; ks catalogue of --size (core + required + random distractors); ps benchmark predicted subset; a1m a1 + seeds from --memory-file")
 ap.add_argument("--size", type=int, default=0, help="ks only: declared tools in total")
 ap.add_argument("--dist-seed", type=int, default=20261111, help="ks only: constant of the per-task distractor permutation")
 ap.add_argument("--phase-auth", default=os.environ.get("E_PHASE_AUTH_FILE", ""), help="Stage C live runs: the human's phase authorisation file (JSON; see inputs/stagec/)")
 ap.add_argument("--pad-file", default="", help="a1sp only: JSON {task id: total number of declared non-core tools (needed plus distractors), at most 12}")
 ap.add_argument("--memory-file", default="", help="a1m only: JSON {task id: [seed tool names]} built by build_memory_seeds.py")
+ap.add_argument("--mem-file", default="", help="pol_m* arms only (WS8, AUTH-093; train/dev only): JSON {task: {tools: [names] or null, user_text: str, system_text: str}}; tools replaces the predictor call for that task, the texts are appended to the task message / the system message; a task without an entry runs as pol_nocon")
 ap.add_argument("--split", default="dev", choices=list(run_split.SPLITS), help="dev (default) and train: data root aw-root; test_challenge: the held-out root, only with a frozen task file and --task-file-sha256")
 ap.add_argument("--task-file-sha256", default="", help="sha256 of the task file (required for test_challenge; checked in every split when given)")
 ap.add_argument("--aw-root", default=run_split.DEFAULT_AW_ROOT, help="train/dev AppWorld install (tests use a fake one)")
@@ -111,6 +112,10 @@ PRED_EXTRA = json.loads(args.predictor_extra_body) if args.predictor_extra_body 
 if PRED_EXTRA and not (isinstance(PRED_EXTRA, dict) and POLICY):
     sys.exit("--predictor-extra-body needs a JSON object and a pol* arm; nothing was run")
 HELDOUT = args.split == "test_challenge"
+MEM_ARM = args.arm in run_hooks.MEM_ARMS
+if MEM_ARM != bool(args.mem_file) or (MEM_ARM and HELDOUT):
+    sys.exit("--mem-file goes with the pol_m* arms, and only on train or dev tasks; nothing was run")
+MEM = json.load(open(args.mem_file)) if MEM_ARM else {}
 if args.global_cap > 150.0:
     sys.exit("the global cap may not exceed 150 reference units (AUTH-044; the ScaDS ledger is in reference units, not money; the pilot's AUTH-042 allowed 40); nothing was run")
 if not (args.init_ledger or args.credit or args.funds) and not (args.tag and args.arm and args.model):
@@ -579,6 +584,15 @@ class PilotAgent(SimplifiedFunctionCallingAgent):  # type: ignore[misc]
         super().initialize(world)
         if args.arm == "a1" and args.surface_note:
             self.messages[0]["content"] = self.messages[0]["content"] + "\n\n" + SURFACE_NOTE
+        if MEM_ARM:
+            m_ = MEM.get(CUR["task"]) or {}
+            if m_.get("system_text"):
+                self.messages[0]["content"] = self.messages[0]["content"] + "\n\n" + m_["system_text"]
+            if m_.get("user_text"):
+                if self.messages[-1]["role"] != "user":
+                    raise Stop("the last message before the first request is not the task message; the memory text has no place")
+                self.messages[-1]["content"] = self.messages[-1]["content"] + "\n\n" + m_["user_text"]
+            policy_event({"kind": "memory", "hit": bool(m_), "tools": m_.get("tools"), "user_chars": len(m_.get("user_text") or ""), "system_chars": len(m_.get("system_text") or ""), "source": m_.get("source")})
         CUR["prefix_sha"] = hashlib.sha256(json.dumps(self.messages[:1], sort_keys=True).encode()).hexdigest()[:16]
         if POLICY and COMP["control"]:
             try:
@@ -619,6 +633,11 @@ class PilotAgent(SimplifiedFunctionCallingAgent):  # type: ignore[misc]
         if not COMP["exposure"]:
             policy_event({"kind": "exposure", "exposure": "off", "variant": RUNCFG["exposure"], "ablated": args.arm == "pol_noexp", "declared": []})
             return []
+        if MEM_ARM and (MEM.get(CUR["task"]) or {}).get("tools") is not None:      # memory hit: the remembered list replaces the prediction, no predictor request
+            declared = [n for n in dict.fromkeys(MEM[CUR["task"]]["tools"]) if n in names and n not in core][:args.max_declared]
+            policy_event({"kind": "exposure", "declared": declared, "predictor_used": False, "why": "memory hit"})
+            CUR["policy_info"] = {"exposure": "memory", "predictor_calls": 0, "declared_n": len(declared)}
+            return declared
         cat = [{"name": d["function"]["name"], "app": d["function"]["name"].split("__")[0], "description": d["function"].get("description", ""),
                 "parameters": json.loads(json.dumps(d["function"].get("parameters", {})))} for d in cleaned]
         calls = [0]
@@ -1101,6 +1120,7 @@ credit0 = provider_check("start") if live else None
 meta = dict(tag=args.tag, arm=args.arm, model=args.model, base="(from the environment)", provider=args.provider, seed=args.seed, temperature=args.temperature,
             timeout=args.timeout, max_retries=args.max_retries, sdk_max_retries=0, max_tokens=args.max_tokens, k=args.k,
             surface_note=bool(args.surface_note), size=args.size, dist_seed=args.dist_seed,
+            mem_file_sha256=hashlib.sha256(open(args.mem_file, "rb").read()).hexdigest() if args.mem_file else None,
             memory_file_sha256=hashlib.sha256(open(args.memory_file, "rb").read()).hexdigest() if args.memory_file else None, price=args.price, global_cap=args.global_cap, task_cap=args.task_cap, reserve=args.reserve,
             reasoning_effort=args.reasoning_effort or None, reasoning_enabled=args.reasoning_enabled, predictor_extra_body=PRED_EXTRA or None,
             extra_body_provider={"order": [args.provider], "allow_fallbacks": False}, tasks=ids,
