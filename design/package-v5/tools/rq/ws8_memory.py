@@ -6,7 +6,7 @@
   ws8_memory.py notes MODEL               lessons distilled from the source runs, cross-fitted over two scenario halves (2 model requests), then the pol_mnote file
   ws8_memory.py screen MODEL CAND         predictor-only calls: does memory in the predictor's INPUT improve the prediction?
   ws8_memory.py screenscore               coverage, size and billed units per candidate, paired with the base prediction
-MODEL: dsflash | gptoss."""
+MODEL: dsflash | gptoss | glmflash (added 2026-12-22, INT-T-179)."""
 import ast, collections, concurrent.futures as cf, glob, hashlib, json, math, os, pathlib, random, re, sys
 PK = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PK / "tools/rq"))
@@ -15,7 +15,7 @@ import ws7_predictor_screen as W7
 W8 = PK / "inputs/rq/ws8"
 DATA = pathlib.Path.home() / "r3-work/aw-root/data"
 DEMO_SCEN = {"82e2fac", "29caf6f", "d0b1f43"}
-MODELS = {"dsflash": ("ds", "deepseek-ai/DeepSeek-V4.1-Flash"), "gptoss": ("gp", "openai/gpt-oss-120b")}
+MODELS = {"dsflash": ("ds", "deepseek-ai/DeepSeek-V4.1-Flash"), "gptoss": ("gp", "openai/gpt-oss-120b"), "glmflash": ("gl", "zai-org/GLM-5.3-Flash")}
 RUNS = PK / "inputs/pilot/local/runs-ws8"
 STOP = set("a an the of in on to for from with and or my me i is are be as at by it its this that all any have has do not no you your please into if".split())
 scen = lambda t: t.split("_")[0]

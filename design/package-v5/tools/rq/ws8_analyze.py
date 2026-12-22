@@ -33,7 +33,7 @@ def boot(X, Y, T, f):
 
 ratio = lambda k: (lambda P: sum(a[k] for a, _ in P) / max(1e-9, sum(b[k] for _, b in P))); diff = lambda P: 100 * sum(a["ok"] - b["ok"] for a, b in P) / len(P)
 res = {}
-for m, name in (("ds", "DeepSeek"), ("gp", "gpt-oss")):
+for m, name in (("ds", "DeepSeek"), ("gp", "gpt-oss"), ("gl", "GLM")):
     D = {a: load(m, a, "t") for a in ["pol_nocon"] + ARMS}; src = load(m, "pol_nocon", "s"); print(f"\n== {name}: source sessions {len(src)}, completed {sum(x['end'] == 'completed_called' for x in src.values())}, solved {sum(x['ok'] for x in src.values())}")
     for a in D:
         v = list(D[a].values())
