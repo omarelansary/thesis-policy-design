@@ -1,0 +1,20 @@
+[
+ {
+  "half": 0,
+  "sessions": 23,
+  "notes": "1. Always set `page_limit`\u202f\u2264\u202f20; use pagination (increment `page_index`) until the returned list is empty.  \n2. Retrieve and store a valid login token once; reuse it for all subsequent calls to the same app.  \n3. Verify credentials from `supervisor__show_account_passwords()` match the required `username`\u202f+\u202f`password` fields (no extra parameters).  \n4. Before calling a removal API, confirm the item exists in the library to avoid \u201cnot in your library\u201d errors.  \n5. For payment or transfer actions, first check balance and available payment cards; abort if insufficient funds.  \n6. When searching contacts or messages, include a proper `page_limit` and filter by relationship or number to stay within limits.  \n7. Do not pass unexpected arguments (e.g., `access_token` to `spotify__show_song`); use only documented parameters.  \n8. Combine multiple filters in a single `search_*` call when possible (e.g., genre\u202f+\u202fmin_follower_count) to reduce calls.  \n9. Cache IDs (artist, album, song, alarm, file) after first retrieval to avoid repeated lookups.  \n10. For file\u2011system moves/compressions, verify the target directory exists and you have write permission before the operation.  \n11. When liking or rating items, check current status first to skip redundant API calls.  \n12. For simple_note login, use only `username` and `password`; omit any `email` field to prevent parameter errors.",
+  "prompt": 5679,
+  "cached": 64,
+  "completion": 592,
+  "reasoning": 264
+ },
+ {
+  "half": 1,
+  "sessions": 23,
+  "notes": "- Always set `page_limit`\u202f\u2264\u202f20; higher values cause validation errors and waste calls.  \n- Retrieve full paginated lists first, then process items locally to avoid repeated page requests.  \n- Cache IDs (song, album, playlist, artist) after first lookup to prevent duplicate `show_*` calls.  \n- Verify login succeeded before any subsequent API calls; re\u2011login if token is missing or expired.  \n- Use `allow_if_exists:true` when creating directories/files to skip unnecessary existence checks.  \n- Before creating a playlist or folder, check if it already exists to avoid redundant `create_*` calls.  \n- Filter out already\u2011followed artists or liked songs locally to prevent \u201calready following\u201d errors.  \n- Batch similar actions (e.g., adding many songs to a playlist) in loops after gathering all IDs.  \n- Confirm file paths exist with `file_exists` before attempting `show_file` or `download`.  \n- When downloading, skip items flagged as already downloaded to reduce failed calls.  \n- Handle pagination consistently: loop until `has_more`/empty result rather than fixed page count.  \n- Log and retry only when error indicates token expiration; otherwise treat as permanent failure.",
+  "prompt": 6040,
+  "cached": 64,
+  "completion": 367,
+  "reasoning": 109
+ }
+]

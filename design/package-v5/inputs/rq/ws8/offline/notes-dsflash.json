@@ -1,0 +1,20 @@
+[
+ {
+  "half": 0,
+  "sessions": 23,
+  "notes": "Fetch credentials once via supervisor, then log in to each needed app; reuse session and avoid repeated profile/password calls.\nCall phone__get_current_date_and_time with no arguments; never pass access_token to no-parameter APIs.\nUse exact required parameter names for file move/copy and payment creation; missing fields cause validation errors.\nPaginate every list/search with page_index/page_limit until empty or short page; set page_limit explicitly.\nSearch filters may be incomplete or ignored; verify results and fall back to unfiltered pagination with local filtering.\nUse show_contact_relationships then search_contacts(relationship) with pagination; resolve emails before Venmo user search.\nCheck Venmo balance/card funds before create_transaction; use user_email for payment requests and verify pending status.\nFor Venmo social feed/transactions, fetch transaction details before filtering or liking; use date/direction filters and paginate.\nFor Spotify libraries, fetch all pages of library, liked, downloaded separately; private playlists may fail show_playlist\u2014use library/search.\nCheck existing Spotify reviews before rating; use show_song_privates for play counts and verify sort_by.\nFor file-system metadata, list directory first and open only relevant files; compress_directory can delete source via delete_directory.\nVerify bulk changes by re-listing/checking state before supervisor__complete_task; include answer for question tasks.",
+  "prompt": 7161,
+  "cached": 0,
+  "completion": 6831,
+  "reasoning": 6548
+ },
+ {
+  "half": 1,
+  "sessions": 23,
+  "notes": "1. Call supervisor__show_profile and show_account_passwords first; if context unclear, show_active_task; use named login arguments to avoid order errors.\n2. Use phone__get_current_date_and_time for date-relative filters; do not assume today's date.\n3. Paginated list calls need page_index and page_limit; page_limit alone returns first page; continue until empty or repeated.\n4. Spotify library listings are paginated; combine song, album, playlist, and liked libraries; fetch item details and dedupe by IDs.\n5. spotify__show_playlist may fail for non-public playlists without an access token; check access or use library data instead of retrying.\n6. spotify__search_songs supports filters such as genre, album_id, and sort_by; use filters before fetching many song details.\n7. Spotify mutations are per item: create playlist, then add/follow/like/download by ID; check existing state, verify afterward, and before complete_task.\n8. Venmo list calls support direction, date, status, user, and pagination filters; use them to narrow before acting.\n9. Venmo requests need user_email; transactions need receiver and payment card; comments and likes are separate calls; verify results.\n10. Resolve people via phone contacts relationships and text search; use Venmo friend/user search; verify sent or received records.\n11. File-system paths should be like ~/... not /~/...; use recursive directory listing and verify written files afterward.\n12. Simple Note: search paginated, show note for full content, update with note_id and full content, then re-show to verify.",
+  "prompt": 7372,
+  "cached": 0,
+  "completion": 3041,
+  "reasoning": 2701
+ }
+]

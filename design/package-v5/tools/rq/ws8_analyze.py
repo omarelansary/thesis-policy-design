@@ -4,14 +4,17 @@ Bill = (prompt-cached)+0.08*cached+4*completion over every billed request of the
 import collections, glob, json, os, pathlib, random, sys
 PK = pathlib.Path(__file__).resolve().parents[2]; RUNS = PK / "inputs/pilot/local/runs-ws8"; W8 = PK / "inputs/rq/ws8"
 B = int(sys.argv[1]) if len(sys.argv) > 1 else 4000
+RESC = json.load(open(W8 / "offline/rescore.json")) if (W8 / "offline/rescore.json").exists() else {}
 ARMS = ["pol_mtool", "pol_mproc", "pol_mwrong", "pol_mnote"]
 
 
 def load(m, arm, kind):
     out = {}
     for d in sorted(glob.glob(str(RUNS / f"sc{m}-m8{kind}?-{arm}-p1-c*"))):
-        if not os.path.exists(d + "/stats.json") or not os.path.exists(d + "/evaluation.json"): continue
-        st = json.load(open(d + "/stats.json"))["tasks"]; ev = json.load(open(d + "/evaluation.json"))["individual"]; bill = collections.Counter(); req = collections.Counter(); srch = collections.Counter(); pred = collections.Counter(); out_t = collections.Counter(); cached = collections.Counter(); prompt = collections.Counter()
+        if not os.path.exists(d + "/stats.json"): continue
+        resc = RESC.get(os.path.basename(d), {})      # folders stopped before grading, graded offline (ws8_rescore.py)
+        if not os.path.exists(d + "/evaluation.json") and not resc: continue
+        st = json.load(open(d + "/stats.json"))["tasks"]; ev = json.load(open(d + "/evaluation.json"))["individual"] if os.path.exists(d + "/evaluation.json") else resc; bill = collections.Counter(); req = collections.Counter(); srch = collections.Counter(); pred = collections.Counter(); out_t = collections.Counter(); cached = collections.Counter(); prompt = collections.Counter()
         for l in open(d + "/trace/calls.jsonl"):
             r = json.loads(l)
             if r["status"] != "ok": continue

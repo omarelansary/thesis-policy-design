@@ -24,7 +24,10 @@ phase() { # kind
 }
 say "waiting for the predictor tests"; while pgrep -f "ws8_memory.py screen $M" >/dev/null; do sleep 10; done; sleep 5; while pgrep -f "ws8_memory.py screen $M" >/dev/null; do sleep 10; done
 phase source || exit 2
+if [ -s $L/mem-$M.sha256 ] && sha256sum --status -c $L/mem-$M.sha256; then say "memory files unchanged, kept (a resume must not redraw the notes)"
+else
 (cd $P && python3 -I tools/rq/ws8_memory.py build $M && python3 -I tools/rq/ws8_memory.py notes $M) > $L/build-$M.log 2>&1 || { say "building the memory failed"; tail -5 $L/build-$M.log; exit 3; }
 sha256sum $W/plans/mem-$M-*.json > $L/mem-$M.sha256; say "memory built"
+fi
 phase test || exit 4
 say "done"
