@@ -6,7 +6,8 @@ import hashlib, importlib.util, json, math, pathlib
 
 RQ = pathlib.Path(__file__).resolve().parent
 NAMES = {"config": ("policy_config", "stub_config"), "exposure": ("policy_exposure", "stub_exposure"), "control": ("policy_control", "stub_control")}
-MEM_ARMS = ("pol_mtool", "pol_mproc", "pol_mwrong", "pol_mnote")      # WS8 (AUTH-093): pol_nocon plus a memory file (--mem-file); same components as pol_nocon
+CHECK_ARMS = ("pol_full", "pol_mwchk")      # WS8 amendment 4 (INT-T-181): a memory file plus the check step (policy_waste_guard, early-search recheck); pol_full = the four-step policy, pol_mwchk = a wrong list with the check
+MEM_ARMS = ("pol_mtool", "pol_mproc", "pol_mwrong", "pol_mnote") + CHECK_ARMS      # WS8 (AUTH-093): pol_nocon plus a memory file (--mem-file); same components as pol_nocon
 POL_ARMS = ("pol", "pol_noexp", "pol_nocon", "pol_nolay", "pol_noctl", "pol_fixcfg") + MEM_ARMS      # pol_noctl and pol_fixcfg are the names used by the WS4 sampler: aliases of pol_nocon and pol_nolay
 REQUIRED = {"config": "deployment_config", "exposure": "initial_exposure", "control": "Controller"}
 

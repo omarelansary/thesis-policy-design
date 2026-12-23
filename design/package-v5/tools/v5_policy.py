@@ -42,11 +42,12 @@ SURFACE_NOTE = ("Tool access in this session: the tools you can call directly ar
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--tag")
-ap.add_argument("--arm", choices=["k0", "a1", "ks", "ps", "a1m", "ca", "h", "ta", "a1s", "a1sp", "pol", "pol_noexp", "pol_nocon", "pol_nolay", "pol_noctl", "pol_fixcfg", "pol_mtool", "pol_mproc", "pol_mwrong", "pol_mnote"], help="pol the policy arm (A1 surface plus the three policy modules); pol_noexp/pol_nocon/pol_nolay switch exposure/control/layout off; h the staged hybrid (predictor, then A1's surface plus the predicted tools; AUTH-047); ca the benchmark's ReAct code agent (no tools declared); k0 all declared; a1 fixed surface; ks catalogue of --size (core + required + random distractors); ps benchmark predicted subset; a1m a1 + seeds from --memory-file")
+ap.add_argument("--arm", choices=["k0", "a1", "ks", "ps", "a1m", "ca", "h", "ta", "a1s", "a1sp", "pol", "pol_noexp", "pol_nocon", "pol_nolay", "pol_noctl", "pol_fixcfg", "pol_mtool", "pol_mproc", "pol_mwrong", "pol_mnote", "pol_full", "pol_mwchk"], help="pol the policy arm (A1 surface plus the three policy modules); pol_noexp/pol_nocon/pol_nolay switch exposure/control/layout off; h the staged hybrid (predictor, then A1's surface plus the predicted tools; AUTH-047); ca the benchmark's ReAct code agent (no tools declared); k0 all declared; a1 fixed surface; ks catalogue of --size (core + required + random distractors); ps benchmark predicted subset; a1m a1 + seeds from --memory-file")
 ap.add_argument("--size", type=int, default=0, help="ks only: declared tools in total")
 ap.add_argument("--dist-seed", type=int, default=20261111, help="ks only: constant of the per-task distractor permutation")
 ap.add_argument("--phase-auth", default=os.environ.get("E_PHASE_AUTH_FILE", ""), help="Stage C live runs: the human's phase authorisation file (JSON; see inputs/stagec/)")
 ap.add_argument("--pad-file", default="", help="a1sp only: JSON {task id: total number of declared non-core tools (needed plus distractors), at most 12}")
+ap.add_argument("--check-params", default="", help="check-step arms only: JSON overriding the guard defaults (policy_waste_guard.DEFAULT) and recheck_until")
 ap.add_argument("--memory-file", default="", help="a1m only: JSON {task id: [seed tool names]} built by build_memory_seeds.py")
 ap.add_argument("--mem-file", default="", help="pol_m* arms only (WS8, AUTH-093; train/dev only): JSON {task: {tools: [names] or null, user_text: str, system_text: str}}; tools replaces the predictor call for that task, the texts are appended to the task message / the system message; a task without an entry runs as pol_nocon")
 ap.add_argument("--split", default="dev", choices=list(run_split.SPLITS), help="dev (default) and train: data root aw-root; test_challenge: the held-out root, only with a frozen task file and --task-file-sha256")
@@ -116,6 +117,10 @@ MEM_ARM = args.arm in run_hooks.MEM_ARMS
 if MEM_ARM != bool(args.mem_file) or (MEM_ARM and HELDOUT):
     sys.exit("--mem-file goes with the pol_m* arms, and only on train or dev tasks; nothing was run")
 MEM = json.load(open(args.mem_file)) if MEM_ARM else {}
+CHECK = args.arm in run_hooks.CHECK_ARMS      # the check step: wasted batches are named to the model, an early search after a memory hit asks the predictor
+CHECK_P = {"recheck_until": 5, **(json.loads(args.check_params) if args.check_params else {})}
+if args.check_params and not CHECK:
+    sys.exit("--check-params goes with the arms that have the check step; nothing was run")
 if args.global_cap > 150.0:
     sys.exit("the global cap may not exceed 150 reference units (AUTH-044; the ScaDS ledger is in reference units, not money; the pilot's AUTH-042 allowed 40); nothing was run")
 if not (args.init_ledger or args.credit or args.funds) and not (args.tag and args.arm and args.model):
@@ -506,7 +511,7 @@ _LAST_SENT = [0.0]
 _OUT_WIN = []                                              # (time, completion tokens) of the last minute
 CUR = {"task": None, "task_spend": 0.0, "run_spend": 0.0, "calls": 0, "fail_streak": 0, "surface": None, "called": [], "queries": [],
        "declared": None, "appended": [], "mock_step": 0, "last_prompt": 80000, "events": 0, "gaps": [],
-       "ctl": None, "ctl_calls": [], "ctl_by_id": {}, "agent_reqs": 0, "t_prompt": 0, "t_cached": 0, "t_out": 0, "t_last_out": 0, "t0": 0.0, "ctl_n": {}, "policy_info": None}
+       "ctl": None, "ctl_calls": [], "ctl_by_id": {}, "agent_reqs": 0, "t_prompt": 0, "t_cached": 0, "t_out": 0, "t_last_out": 0, "t0": 0.0, "ctl_n": {}, "policy_info": None, "guard": None, "rechecked": False}
 BASE_USAGE = json.load(open(BASELINE))["usage"] if (live and not PHASE) else None
 
 
@@ -531,6 +536,7 @@ from appworld_agents.code.common.usage_tracker import Usage  # noqa: E402
 from appworld_agents.code.simplified.function_calling_agent import SimplifiedFunctionCallingAgent  # noqa: E402
 from appworld_agents.code.simplified.react_code_agent import SimplifiedReActCodeAgent  # noqa: E402
 import fixed_surface as FS  # noqa: E402
+import policy_waste_guard as WASTE  # noqa: E402
 
 NAME_OK = re.compile(r"^[a-z][a-z0-9_]*__[a-z][a-z0-9_]*$")
 ARRAY = args.arm == "ta" or (POLICY and COMP["layout"] == "array")      # native append of discovered definitions to the tools array (TA); pol with layout "array" behaves like TA on top of its declared tools
@@ -594,6 +600,8 @@ class PilotAgent(SimplifiedFunctionCallingAgent):  # type: ignore[misc]
                 self.messages[-1]["content"] = self.messages[-1]["content"] + "\n\n" + m_["user_text"]
             policy_event({"kind": "memory", "hit": bool(m_), "tools": m_.get("tools"), "user_chars": len(m_.get("user_text") or ""), "system_chars": len(m_.get("system_text") or ""), "source": m_.get("source")})
         CUR["prefix_sha"] = hashlib.sha256(json.dumps(self.messages[:1], sort_keys=True).encode()).hexdigest()[:16]
+        if CHECK:
+            self._install_check()
         if POLICY and COMP["control"]:
             try:
                 CUR["ctl"] = POLICY_MODS["control"].Controller(copy.deepcopy(RUNCFG["control_params"]))
@@ -628,12 +636,52 @@ class PilotAgent(SimplifiedFunctionCallingAgent):  # type: ignore[misc]
                 lm.generate = generate
                 lm._v5_policy_hook = True
 
-    def _policy_exposure(self, cleaned, names, core):
+    def _install_check(self):
+        """Check step, alarm 1: before each agent request the guard sees the calls so far; on a wasted batch one message is appended and the output cap is lowered from then on."""
+        CUR["guard"] = WASTE.WasteGuard({k: v for k, v in CHECK_P.items() if k != "recheck_until"})
+        lm = self.language_model
+        if getattr(lm, "_v5_check_hook", False):
+            return
+        gen = lm.generate
+
+        def generate(messages, tools=None, cache_control_at=None, **kw):
+            g = CUR.get("guard")
+            if g is not None and CUR["declared"] is not None:
+                d = g.before_request({"step": CUR["agent_reqs"], "calls": CUR["ctl_calls"]})
+                if d["action"] == "inject":
+                    messages.append({"role": "user", "content": d["message"]})
+                    policy_event({"kind": "check", "alarm": "wasted", "step": CUR["agent_reqs"], "reason": d["reason"]})
+                if d["max_tokens"] is not None:
+                    kw["max_tokens"] = min(d["max_tokens"], args.max_tokens)
+            return gen(messages, tools=tools, cache_control_at=cache_control_at, **kw)
+        lm.generate = generate
+        lm._v5_check_hook = True
+
+    def _recheck(self):
+        """Check step, alarm 2: the agent searches within its first requests although a memory gave it its tools. The predictor is asked now; what it adds is shown as text with the search result (tool list and cached prefix unchanged)."""
+        if not CHECK or CUR.get("rechecked") or not (MEM.get(CUR["task"]) or {}).get("tools") or CUR["agent_reqs"] > CHECK_P["recheck_until"]:
+            return ""
+        CUR["rechecked"], held, info = True, CUR["declared"], CUR["policy_info"]
+        CUR["declared"] = None      # the predictor request carries no tools and is not an agent request, as at task start
+        try:
+            cleaned = list(self._cleaned_by_name.values())
+            pred = self._policy_exposure(cleaned, set(self._cleaned_by_name), set(self.surface.core), use_memory=False)
+        finally:
+            CUR["declared"] = held
+        CUR["policy_info"] = {**(info or {}), "predictor_calls": 1, "rechecked": True}
+        new = [n for n in pred if n not in self.surface.core and n not in self.surface.shown]
+        self.surface.shown.update(new)
+        policy_event({"kind": "check", "alarm": "early search", "step": CUR["agent_reqs"], "predicted": pred, "added": new})
+        if not new:
+            return ""
+        return f"\n\nThe tools you started with may not fit this task. These were predicted for it; call them with {CALL}:\n" + json.dumps([self._cleaned_by_name[n] for n in new], sort_keys=True)
+
+    def _policy_exposure(self, cleaned, names, core, use_memory=True):
         """Arm pol: initial_exposure once per task, before the first agent request. Returns the declared non-core tool names."""
         if not COMP["exposure"]:
             policy_event({"kind": "exposure", "exposure": "off", "variant": RUNCFG["exposure"], "ablated": args.arm == "pol_noexp", "declared": []})
             return []
-        if MEM_ARM and (MEM.get(CUR["task"]) or {}).get("tools") is not None:      # memory hit: the remembered list replaces the prediction, no predictor request
+        if use_memory and MEM_ARM and (MEM.get(CUR["task"]) or {}).get("tools") is not None:      # memory hit: the remembered list replaces the prediction, no predictor request
             declared = [n for n in dict.fromkeys(MEM[CUR["task"]]["tools"]) if n in names and n not in core][:args.max_declared]
             policy_event({"kind": "exposure", "declared": declared, "predictor_used": False, "why": "memory hit"})
             CUR["policy_info"] = {"exposure": "memory", "predictor_calls": 0, "declared_n": len(declared)}
@@ -778,6 +826,7 @@ class PilotAgent(SimplifiedFunctionCallingAgent):  # type: ignore[misc]
                 names = list(self.surface.searches[-1][1]) if self.surface.searches else []
                 CUR["queries"].append({"query": q, "returned": names})
                 ev["returned"] = len(names)
+                p["text"] = str(p["text"]) + self._recheck()
             if p["kind"] == "run":
                 inner = p["inner"]
                 ev.update(inner=inner, shown_before=inner in self.surface.shown or inner in self.surface.core, needed=is_needed(inner, CUR["task"]))
@@ -1120,6 +1169,7 @@ credit0 = provider_check("start") if live else None
 meta = dict(tag=args.tag, arm=args.arm, model=args.model, base="(from the environment)", provider=args.provider, seed=args.seed, temperature=args.temperature,
             timeout=args.timeout, max_retries=args.max_retries, sdk_max_retries=0, max_tokens=args.max_tokens, k=args.k,
             surface_note=bool(args.surface_note), size=args.size, dist_seed=args.dist_seed,
+            check_params=(dict(WASTE.DEFAULT, **CHECK_P) if CHECK else None), check_sha256=hashlib.sha256(pathlib.Path(WASTE.__file__).read_bytes()).hexdigest() if CHECK else None,
             mem_file_sha256=hashlib.sha256(open(args.mem_file, "rb").read()).hexdigest() if args.mem_file else None,
             memory_file_sha256=hashlib.sha256(open(args.memory_file, "rb").read()).hexdigest() if args.memory_file else None, price=args.price, global_cap=args.global_cap, task_cap=args.task_cap, reserve=args.reserve,
             reasoning_effort=args.reasoning_effort or None, reasoning_enabled=args.reasoning_enabled, predictor_extra_body=PRED_EXTRA or None,
@@ -1158,7 +1208,7 @@ with AppWorld.initializer(update_defaults=True, experiment_name=exp, **agent.app
                 code = 3
                 break
         CUR.update(task_prompt=0, task=tid, task_spend=0.0, called=[], queries=[], mock_step=0, surface=None, declared=None, declared_names=[], seeds=[], appended=[], expected=None, predicted_n=None,
-                   ctl=None, ctl_calls=[], ctl_by_id={}, agent_reqs=0, t_prompt=0, t_cached=0, t_out=0, t_last_out=0, t0=now(), ctl_n={}, policy_info=None)
+                   ctl=None, ctl_calls=[], ctl_by_id={}, agent_reqs=0, t_prompt=0, t_cached=0, t_out=0, t_last_out=0, t0=now(), ctl_n={}, policy_info=None, guard=None, rechecked=False)
         t0, c0, s0 = now(), CUR["calls"], CUR["run_spend"]
         rec = {"index": i, "exception": None}
         try:
