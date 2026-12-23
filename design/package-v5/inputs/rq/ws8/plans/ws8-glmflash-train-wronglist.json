@@ -1,0 +1,44 @@
+{
+ "name": "ws8-glmflash-train-wronglist",
+ "split": "train",
+ "task_file": "design/package-v5/inputs/rq/ws8/plans/tasks-train-test.json",
+ "runs_root": "design/package-v5/inputs/pilot/local/runs-ws8",
+ "tag_prefix": "sc",
+ "phase_label": "m8wt",
+ "arms": [
+  "pol_mwrong"
+ ],
+ "passes": 1,
+ "chunk": 4,
+ "harness_args": [
+  "--route-r",
+  "0.08",
+  "--route-output-weight",
+  "4.0"
+ ],
+ "arm_args": {
+  "pol_mwrong": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--loo-history",
+   "--policy-mode",
+   "v0",
+   "--mem-file",
+   "design/package-v5/inputs/rq/ws8/plans/mem-glmflash-wronglist.json"
+  ]
+ },
+ "models": {
+  "glmflash": {
+   "phase_file": "~/.e-probe/ws8-glmflash-train.json",
+   "price": "0.2,0.02,0.6",
+   "min_interval": 8,
+   "processes": 1,
+   "ceiling": 16000
+  }
+ },
+ "est_requests_per_task": {
+  "glmflash": {
+   "pol_mwrong": 22
+  }
+ }
+}
