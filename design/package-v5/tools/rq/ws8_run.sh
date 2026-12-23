@@ -11,8 +11,13 @@ import run_drive as R
 p=R.load_plan(sys.argv[1]); m=list(p["models"])[0]; print(sum(len(set(u["ids"])-R.done_all(p,u["tag"])) for u in R.units(p,m)))
 PY
 }
+online() { # ScaDS needs the university VPN: wait for the route (no key, no model request) instead of burning rounds
+  curl -s -o /dev/null -m 10 https://llm.scads.ai/v1/models && return 0
+  say "ScaDS not reachable (VPN?), waiting"; until curl -s -o /dev/null -m 10 https://llm.scads.ai/v1/models; do sleep 60; done; say "ScaDS reachable again"
+}
 phase() { # kind
   for try in $(seq 1 15); do
+    online
     A=$(left $W/plans/ws8-$M-train-$1.json); B=$(left $W/plans/ws8-$M-dev-$1.json); say "$1: tasks left train $A dev $B (round $try)"
     [ "$A" = 0 ] && [ "$B" = 0 ] && return 0
     for f in "$PH"/STOP-*; do [ -e "$f" ] && { sleep 150; mv "$f" "$PH/cleared-$(date -u +%Y%m%dT%H%M%SZ)-$(basename "$f")"; }; done
