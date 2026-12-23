@@ -200,5 +200,25 @@ def screenscore():
     json.dump(out, open(W8 / "screen/score.json", "w"), indent=1)
 
 
+def compact(mt, threshold=0.5):
+    """Amendment 4: one test session per scenario, a store that holds half of the scenarios, the real switch; and the wrong list for the same tasks. No model request."""
+    runs = source_runs(mt); done = {t: v for t, v in runs.items() if v[1]["terminated"] == "completed_called"}; rng = random.Random(20261223); full, wrong, tasks_, half = {}, {}, {}, set()
+    for sp in ("train", "dev"):
+        S = sorted({scen(t) for t in ids(sp)}); half |= set(rng.sample(S, len(S) // 2)); tasks_[sp] = [s + "_" + rng.choice("23") for s in S]
+    store = [t for t in sorted(done) if scen(t) in half and procedure(t, *done[t])[0]]; sim = Sim(store); W = json.load(open(W8 / f"plans/mem-{mt}-wronglist.json"))
+    for sp, L in tasks_.items():
+        json.dump({"split": sp, "kind": "compact", "rule": "one later session per scenario, _2 or _3 by seed 20261223", "tasks": L}, open(W8 / f"plans/tasks-{sp}-compact.json", "w"), indent=1)
+        for t in L:
+            v, w = sim.rank(t)[0]; wrong[t] = W[t]
+            if v >= threshold: full[t] = {"tools": procedure(w, *done[w])[0], "source": w, "similarity": round(v, 3)}
+    T = tasks_["train"] + tasks_["dev"]; meta = {"model": mt, "threshold": threshold, "store_scenarios": sorted(half), "returning": [t for t in T if scen(t) in {scen(x) for x in store}], "fired_right": [t for t in full if scen(t) == scen(full[t]["source"])], "fired_wrong": [t for t in full if scen(t) != scen(full[t]["source"])]}
+    json.dump(full, open(W8 / f"plans/mem-{mt}-full.json", "w"), indent=1); json.dump(wrong, open(W8 / f"plans/mem-{mt}-wrong46.json", "w"), indent=1); json.dump(meta, open(W8 / f"plans/compact-{mt}.json", "w"), indent=1)
+    for sp in ("train", "dev"):
+        p = json.load(open(W8 / f"plans/ws8-{mt}-{sp}-test.json")); A = p["arm_args"]["pol_nocon"]; m = lambda x: A + ["--mem-file", f"design/package-v5/inputs/rq/ws8/plans/mem-{mt}-{x}.json"]
+        p.update(name=f"ws8-{mt}-{sp}-compact", task_file=f"design/package-v5/inputs/rq/ws8/plans/tasks-{sp}-compact.json", phase_label="m8c" + sp[0], arms=["pol_nocon", "pol_full", "pol_mwrong", "pol_mwchk"], arm_args={"pol_nocon": A, "pol_full": m("full"), "pol_mwrong": m("wrong46"), "pol_mwchk": m("wrong46")}, est_requests_per_task={mt: dict.fromkeys(["pol_nocon", "pol_full", "pol_mwrong", "pol_mwchk"], 22)})
+        p["models"][mt].update(phase_file=f"~/.e-probe/ws8c-{mt}-{sp}.json", processes=1); json.dump(p, open(W8 / f"plans/ws8-{mt}-{sp}-compact.json", "w"), indent=1)
+    print(mt, "tasks", len(T), "store", len(store), "returning", len(meta["returning"]), "switch fired right", len(meta["fired_right"]), "wrong", len(meta["fired_wrong"]))
+
+
 if __name__ == "__main__":
-    a = sys.argv[1:]; {"tasks": tasks, "gate": gate, "build": build, "notes": notes, "screen": screen, "screenscore": screenscore}[a[0]](*a[1:])
+    a = sys.argv[1:]; {"tasks": tasks, "gate": gate, "build": build, "notes": notes, "screen": screen, "screenscore": screenscore, "compact": compact}[a[0]](*a[1:])

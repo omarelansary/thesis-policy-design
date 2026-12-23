@@ -1,0 +1,75 @@
+{
+ "name": "ws8-dsflash-dev-compact",
+ "split": "dev",
+ "task_file": "design/package-v5/inputs/rq/ws8/plans/tasks-dev-compact.json",
+ "runs_root": "design/package-v5/inputs/pilot/local/runs-ws8",
+ "tag_prefix": "sc",
+ "phase_label": "m8cd",
+ "arms": [
+  "pol_nocon",
+  "pol_full",
+  "pol_mwrong",
+  "pol_mwchk"
+ ],
+ "passes": 1,
+ "chunk": 4,
+ "harness_args": [
+  "--route-r",
+  "0.08",
+  "--route-output-weight",
+  "4.0"
+ ],
+ "arm_args": {
+  "pol_nocon": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--loo-history",
+   "--policy-mode",
+   "v0"
+  ],
+  "pol_full": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--loo-history",
+   "--policy-mode",
+   "v0",
+   "--mem-file",
+   "design/package-v5/inputs/rq/ws8/plans/mem-dsflash-full.json"
+  ],
+  "pol_mwrong": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--loo-history",
+   "--policy-mode",
+   "v0",
+   "--mem-file",
+   "design/package-v5/inputs/rq/ws8/plans/mem-dsflash-wrong46.json"
+  ],
+  "pol_mwchk": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--loo-history",
+   "--policy-mode",
+   "v0",
+   "--mem-file",
+   "design/package-v5/inputs/rq/ws8/plans/mem-dsflash-wrong46.json"
+  ]
+ },
+ "models": {
+  "dsflash": {
+   "phase_file": "~/.e-probe/ws8c-dsflash-dev.json",
+   "price": "0.2,0.02,0.6",
+   "min_interval": 8,
+   "processes": 1,
+   "ceiling": 16000
+  }
+ },
+ "est_requests_per_task": {
+  "dsflash": {
+   "pol_nocon": 22,
+   "pol_full": 22,
+   "pol_mwrong": 22,
+   "pol_mwchk": 22
+  }
+ }
+}
