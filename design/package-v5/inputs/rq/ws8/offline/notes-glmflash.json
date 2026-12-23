@@ -1,0 +1,20 @@
+[
+ {
+  "half": 0,
+  "sessions": 23,
+  "notes": "1. Start every task by fetching profile and account passwords from supervisor, then log in only to apps the task needs.\n2. Most list endpoints are paginated; pass page_limit generously and advance page_index until results are empty to avoid missing items.\n3. Use built-in filters (min_follower_count, min_play_count, sort_by, date ranges) instead of paging through everything and filtering manually.\n4. Get current date via phone before any today/this month/this year filtering or date-based renaming.\n5. Identify people via phone contacts (relationship or query search); use venmo user search only to obtain emails for transactions.\n6. Check payment card validity and balance before creating transactions; expired or underfunded cards cause repeated failures.\n7. Never repeat an identical failing call; read the error and switch approach (different card, parameters, or source).\n8. Venmo social feed accepts only paging parameters; filter by date or person yourself after fetching.\n9. File system: show_directory with recursive=true returns the whole tree; compress_directory can delete the source directory in the same call.\n10. Per-item detail calls (show_song, show_file) multiply fast; plan filters first and fetch details only for items passing them.\n11. Verify mutations with a read call (queue, alarms, directory) before completing; pass answer argument to complete_task for questions.\n12. Spotify song library, album library, and playlists are separate listings; fetch each independently when a task spans them.",
+  "prompt": 4925,
+  "cached": 0,
+  "completion": 1860,
+  "reasoning": 1558
+ },
+ {
+  "half": 1,
+  "sessions": 23,
+  "notes": "- Always start with supervisor__show_profile then show_account_passwords for credentials; login to each app before calling its functions.\n- List endpoints are paginated (page_index, page_limit); fetch every page before analyzing\u2014one page is rarely complete.\n- Prefer filtered queries over paging everything: search_songs(genre, album_id, sort_by), show_transactions(user_email, direction, min/max_created_at), show_sent_payment_requests(status), search_notes(query).\n- Per-item details (release date, play count, genre, duration) require show_song/show_album/show_playlist/show_note/show_artist\u2014one call per item; plan for this.\n- Accessing your own private playlists via show_playlist fails (\"not public\"); use show_playlist_privates instead.\n- Call phone__get_current_date_and_time first for any date-range task (last N days, this year) to compute correct min/max filters.\n- Find people via phone__search_contacts(relationship) or venmo__search_users(query); find conversations via phone__search_text_messages(query) instead of browsing.\n- Check venmo balance and payment cards before create_transaction; insufficient balance fails\u2014pass payment_card_id to pay by card.\n- In file system, create parent directory (recursive) before create_file; verify saved content with show_file afterward.\n- Verify mutations with a read call before finishing; complete_task takes answer only for question tasks; irreversible actions (delete_account) go last.\n- show_song_queue and show_current_song return full results without paging; use them for queue-wide or currently-playing tasks.\n- Deduplicate songs by id across song library, albums, and playlists; album and playlist contents require separate fetches.",
+  "prompt": 5392,
+  "cached": 0,
+  "completion": 2428,
+  "reasoning": 2091
+ }
+]
