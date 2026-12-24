@@ -1,0 +1,1023 @@
+{
+ "07b42fd_1": {
+  "source": "07b42fd_1",
+  "session_changes": 1,
+  "rounds": [
+   {
+    "prompt": 1523,
+    "cached": 0,
+    "completion": 1243,
+    "difference": null
+   }
+  ],
+  "does": "Logs into Spotify and follows every artist of a given genre that has at least a given number of followers, for tasks of the kind 'Follow all the <genre> artists on Spotify that have at least <N> followers'.",
+  "args": {
+   "genre": "string, the artist genre to search for (e.g. 'classical')",
+   "min_follower_count": "integer, minimum number of followers an artist must have to be followed"
+  },
+  "args_here": {
+   "genre": "classical",
+   "min_follower_count": 22
+  },
+  "code": "def run(args):\n    genre = args[\"genre\"]\n    min_follower_count = args[\"min_follower_count\"]\n\n    # Get login credentials\n    profile = supervisor__show_profile()\n    passwords = supervisor__show_account_passwords()\n    spotify_password = None\n    for account in passwords:\n        if account[\"account_name\"] == \"spotify\":\n            spotify_password = account[\"password\"]\n            break\n    if spotify_password is None:\n        raise RuntimeError(\"No spotify password found in supervisor accounts.\")\n\n    # Login to Spotify\n    login = spotify__login(username=profile[\"email\"], password=spotify_password)\n    access_token = login[\"access_token\"]\n\n    # Search all pages for artists of the genre with enough followers and follow them\n    page_index = 0\n    followed = []\n    while True:\n        page = spotify__search_artists(\n            genre=genre,\n            min_follower_count=min_follower_count,\n            page_index=page_index,\n            page_limit=20,\n        )\n        if not page:\n            break\n        for artist in page:\n            artist_id = artist[\"artist_id\"]\n            spotify__follow_artist(artist_id=artist_id, access_token=access_token)\n            followed.append(artist_id)\n        page_index += 1\n\n    return None\n",
+  "kept": true
+ },
+ "0d8a4ee_1": {
+  "source": "0d8a4ee_1",
+  "session_changes": 2,
+  "rounds": [
+   {
+    "prompt": 3195,
+    "cached": 0,
+    "completion": 5888,
+    "difference": null
+   }
+  ],
+  "does": "For tasks like 'send this message to my parents and siblings, who do not have a venmo account', logs into the phone and Venmo apps, finds all contacts with the given relationships, checks Venmo for each contact's email, and texts the given message to those without a Venmo account.",
+  "args": {
+   "relationships": "list of strings: contact-book relationship labels of the intended recipients (e.g. 'parent', 'sibling')",
+   "message": "string: the text message content to send to each recipient"
+  },
+  "args_here": {
+   "relationships": [
+    "parent",
+    "sibling"
+   ],
+   "message": "Please get on venmo."
+  },
+  "code": "def run(args):\n    message = args[\"message\"]\n    relationships = args[\"relationships\"]\n\n    # Look up supervisor identity and app passwords.\n    profile = supervisor__show_profile()\n    passwords = {\n        entry[\"account_name\"]: entry[\"password\"]\n        for entry in supervisor__show_account_passwords()\n    }\n\n    # Log in to the phone app (username is the phone number).\n    phone_token = phone__login(\n        username=profile[\"phone_number\"],\n        password=passwords[\"phone\"],\n    )[\"access_token\"]\n\n    # Log in to Venmo (username is the email).\n    venmo_token = venmo__login(\n        username=profile[\"email\"],\n        password=passwords[\"venmo\"],\n    )[\"access_token\"]\n\n    def contacts_by_relationship(relationship):\n        \"\"\"Return every contact with the given relationship, reading all pages.\"\"\"\n        contacts = []\n        page_index = 0\n        while True:\n            page = phone__search_contacts(\n                access_token=phone_token,\n                relationship=relationship,\n                query=\"\",\n                page_index=page_index,\n                page_limit=20,\n            )\n            if not page:\n                break\n            contacts.extend(page)\n            page_index += 1\n        return contacts\n\n    def venmo_search_all(query):\n        \"\"\"Return every Venmo user matching the query, reading all pages.\"\"\"\n        users = []\n        page_index = 0\n        while True:\n            page = venmo__search_users(\n                access_token=venmo_token,\n                query=query,\n                page_index=page_index,\n                page_limit=20,\n            )\n            if not page:\n                break\n            users.extend(page)\n            page_index += 1\n        return users\n\n    def has_venmo_account(contact):\n        \"\"\"True if a Venmo user is registered with this contact's email.\"\"\"\n        email = contact[\"email\"]\n        full_name = (contact[\"first_name\"] + \" \" + contact[\"last_name\"]).strip()\n        for query in (full_name, email):\n            for user in venmo_search_all(query):\n                if user.get(\"email\") == email:\n                    return True\n        return False\n\n    # Gather the recipients, deduplicated across relationships.\n    recipients = {}\n    for relationship in relationships:\n        for contact in contacts_by_relationship(relationship):\n            recipients[contact[\"contact_id\"]] = contact\n\n    # Text the message to every recipient who does not have a Venmo account.\n    for contact in recipients.values():\n        if not has_venmo_account(contact):\n            phone__send_text_message(\n                access_token=phone_token,\n                message=message,\n                phone_number=contact[\"phone_number\"],\n            )\n\n    return None\n",
+  "kept": true
+ },
+ "229360a_1": {
+  "source": "229360a_1",
+  "session_changes": 16,
+  "rounds": [
+   {
+    "prompt": 4669,
+    "cached": 0,
+    "completion": 4956,
+    "difference": null
+   }
+  ],
+  "does": "Logs into Spotify and cleans up the libraries by removing every song from the song library that is neither liked nor downloaded and every album from the album library that is neither liked nor fully downloaded (all of its songs downloaded), while leaving the playlist library untouched.",
+  "args": {},
+  "args_here": {},
+  "code": "def run(args):\n    # Look up the supervisor's profile and app passwords, then log in to Spotify.\n    profile = supervisor__show_profile()\n    passwords = supervisor__show_account_passwords()\n    spotify_password = None\n    for account in passwords:\n        if account.get(\"account_name\") == \"spotify\":\n            spotify_password = account.get(\"password\")\n            break\n    if spotify_password is None:\n        raise RuntimeError(\"Spotify password not found in supervisor account passwords.\")\n\n    login = spotify__login(username=profile[\"email\"], password=spotify_password)\n    token = login[\"access_token\"]\n\n    def fetch_all(fetch_page):\n        \"\"\"Read every page of a paginated list until an empty page is returned.\"\"\"\n        items = []\n        page_index = 0\n        while True:\n            page = fetch_page(page_index=page_index, page_limit=20)\n            if not page:\n                break\n            items.extend(page)\n            page_index += 1\n        return items\n\n    # Gather all needed data before making any changes.\n    library_songs = fetch_all(\n        lambda page_index, page_limit: spotify__show_song_library(\n            access_token=token, page_index=page_index, page_limit=page_limit\n        )\n    )\n    liked_songs = fetch_all(\n        lambda page_index, page_limit: spotify__show_liked_songs(\n            access_token=token, page_index=page_index, page_limit=page_limit\n        )\n    )\n    downloaded_songs = fetch_all(\n        lambda page_index, page_limit: spotify__show_downloaded_songs(\n            access_token=token, page_index=page_index, page_limit=page_limit\n        )\n    )\n    library_albums = fetch_all(\n        lambda page_index, page_limit: spotify__show_album_library(\n            access_token=token, page_index=page_index, page_limit=page_limit\n        )\n    )\n    liked_albums = fetch_all(\n        lambda page_index, page_limit: spotify__show_liked_albums(\n            access_token=token, page_index=page_index, page_limit=page_limit\n        )\n    )\n\n    liked_song_ids = {song[\"song_id\"] for song in liked_songs}\n    downloaded_song_ids = {song[\"song_id\"] for song in downloaded_songs}\n    liked_album_ids = {album[\"album_id\"] for album in liked_albums}\n\n    # Song library: keep a song only if it is liked or downloaded.\n    for song in library_songs:\n        song_id = song[\"song_id\"]\n        if song_id not in liked_song_ids and song_id not in downloaded_song_ids:\n            spotify__remove_song_from_library(song_id=song_id, access_token=token)\n\n    # Album library: keep an album only if it is liked or fully downloaded\n    # (an album counts as downloaded when all of its songs are downloaded).\n    for album in library_albums:\n        album_id = album[\"album_id\"]\n        album_song_ids = album.get(\"song_ids\") or []\n        fully_downloaded = all(\n            song_id in downloaded_song_ids for song_id in album_song_ids\n        )\n        if album_id not in liked_album_ids and not fully_downloaded:\n            spotify__remove_album_from_library(album_id=album_id, access_token=token)\n\n    # The playlist library is intentionally left as is.\n    return None\n",
+  "kept": true
+ },
+ "23cf851_1": {
+  "source": "23cf851_1",
+  "session_changes": 0,
+  "rounds": [
+   {
+    "prompt": 1911,
+    "cached": 0,
+    "completion": 4444,
+    "difference": null
+   }
+  ],
+  "does": "Logs into Venmo, fetches all transactions of the supervisor in a given direction and time period, and returns the total of a chosen numeric field (e.g. total likes of everything sent this month).",
+  "args": {
+   "direction": "which transactions to include: \"sent\" or \"received\"",
+   "period": "time range of the transactions, e.g. \"this_month\", \"last_month\", \"this_year\", \"this_week\", \"today\", \"yesterday\", \"last_week\", \"last_year\"",
+   "metric": "name of the transaction field to sum, e.g. \"like_count\""
+  },
+  "args_here": {
+   "direction": "sent",
+   "period": "this_month",
+   "metric": "like_count"
+  },
+  "code": "import calendar\nfrom datetime import date, datetime, timedelta\n\n\ndef run(args):\n    direction = args.get(\"direction\", \"sent\")\n    period = str(args.get(\"period\", \"this_month\")).strip().lower().replace(\" \", \"_\")\n    metric = args.get(\"metric\", \"like_count\")\n\n    # Current date from the phone\n    now = phone__get_current_date_and_time()\n    date_text = str(now[\"date\"]).strip()\n    today = None\n    for fmt in (\"%A, %B %d, %Y\", \"%A, %B %d,%Y\", \"%B %d, %Y\", \"%Y-%m-%d\"):\n        try:\n            today = datetime.strptime(date_text, fmt).date()\n            break\n        except ValueError:\n            continue\n    if today is None:\n        raise ValueError(\"Cannot parse current date: \" + date_text)\n\n    # Resolve the period to a min/max date range (inclusive)\n    if period in (\"this_month\", \"current_month\"):\n        min_date = today.replace(day=1)\n        max_date = date(today.year, today.month, calendar.monthrange(today.year, today.month)[1])\n    elif period in (\"last_month\", \"previous_month\"):\n        last_prev = today.replace(day=1) - timedelta(days=1)\n        min_date = last_prev.replace(day=1)\n        max_date = last_prev\n    elif period in (\"this_year\", \"current_year\"):\n        min_date = date(today.year, 1, 1)\n        max_date = date(today.year, 12, 31)\n    elif period in (\"last_year\", \"previous_year\"):\n        min_date = date(today.year - 1, 1, 1)\n        max_date = date(today.year - 1, 12, 31)\n    elif period == \"today\":\n        min_date = today\n        max_date = today\n    elif period == \"yesterday\":\n        y = today - timedelta(days=1)\n        min_date = y\n        max_date = y\n    elif period == \"this_week\":\n        min_date = today - timedelta(days=today.weekday())\n        max_date = min_date + timedelta(days=6)\n    elif period == \"last_week\":\n        max_date = today - timedelta(days=today.weekday() + 1)\n        min_date = max_date - timedelta(days=6)\n    else:\n        raise ValueError(\"Unknown period: \" + period)\n\n    # Look up login credentials\n    profile = supervisor__show_profile()\n    accounts = supervisor__show_account_passwords()\n    venmo_password = None\n    for account in accounts:\n        if account.get(\"account_name\") == \"venmo\":\n            venmo_password = account.get(\"password\")\n            break\n    if venmo_password is None:\n        raise ValueError(\"No venmo password found\")\n\n    login = venmo__login(username=profile[\"email\"], password=venmo_password)\n    token = login[\"access_token\"]\n\n    # Read every page of transactions and sum the requested field\n    total = 0\n    page_index = 0\n    while True:\n        page = venmo__show_transactions(\n            access_token=token,\n            direction=direction,\n            min_created_at=min_date.isoformat(),\n            max_created_at=max_date.isoformat(),\n            page_index=page_index,\n            page_limit=20,\n            sort_by=\"+created_at\",\n        )\n        if not page:\n            break\n        for transaction in page:\n            value = transaction.get(metric, 0)\n            if isinstance(value, (int, float)):\n                total += value\n        page_index += 1\n\n    return total\n",
+  "kept": true
+ },
+ "27e1026_1": {
+  "source": "27e1026_1",
+  "session_changes": 0,
+  "rounds": [
+   {
+    "prompt": 3456,
+    "cached": 0,
+    "completion": 6895,
+    "difference": null
+   }
+  ],
+  "does": "Logs into the supervisor's Spotify account, pages through the entire song, album and playlist libraries, fetches the details of every unique song reachable from those three libraries, and returns the title of the song with the oldest release date.",
+  "args": {},
+  "args_here": {},
+  "code": "def run(args):\n    # Look up the supervisor's login information and log into Spotify.\n    profile = supervisor__show_profile()\n    passwords = supervisor__show_account_passwords()\n    spotify_password = None\n    for entry in passwords:\n        if entry.get(\"account_name\") == \"spotify\":\n            spotify_password = entry.get(\"password\")\n            break\n    login = spotify__login(username=profile[\"email\"], password=spotify_password)\n    access_token = login[\"access_token\"]\n\n    # Read every page of a library listing until a page comes back empty.\n    def read_all_pages(listing_function):\n        items = []\n        page_index = 0\n        while True:\n            page = listing_function(\n                access_token=access_token, page_index=page_index, page_limit=20\n            )\n            if not page:\n                break\n            items.extend(page)\n            page_index += 1\n        return items\n\n    song_library = read_all_pages(spotify__show_song_library)\n    album_library = read_all_pages(spotify__show_album_library)\n    playlist_library = read_all_pages(spotify__show_playlist_library)\n\n    # Collect every unique song id reachable from the three libraries.\n    song_ids = []\n    seen_ids = set()\n\n    def add_song_id(song_id):\n        if song_id is not None and song_id not in seen_ids:\n            seen_ids.add(song_id)\n            song_ids.append(song_id)\n\n    for song in song_library:\n        add_song_id(song.get(\"song_id\"))\n    for album in album_library:\n        for song_id in album.get(\"song_ids\") or []:\n            add_song_id(song_id)\n    for playlist in playlist_library:\n        for song_id in playlist.get(\"song_ids\") or []:\n            add_song_id(song_id)\n\n    # Fetch each unique song's details and keep the one with the oldest release date.\n    oldest_song = None\n    for song_id in song_ids:\n        details = spotify__show_song(song_id=song_id)\n        release_date = details.get(\"release_date\")\n        if release_date is None:\n            continue\n        if oldest_song is None or release_date < oldest_song[\"release_date\"]:\n            oldest_song = details\n\n    if oldest_song is None:\n        return None\n    return oldest_song[\"title\"]\n",
+  "kept": true
+ },
+ "287e338_1": {
+  "source": "287e338_1",
+  "session_changes": 0,
+  "rounds": [
+   {
+    "prompt": 1382,
+    "cached": 0,
+    "completion": 2232,
+    "difference": null
+   }
+  ],
+  "does": "Logs into the supervisor's Spotify account, reads all pages of personalized song recommendations, and returns the name of the artist that appears in the most recommended songs (for tasks of the kind 'name the artist most recommended to me on Spotify').",
+  "args": {},
+  "args_here": {},
+  "code": "def run(args):\n    # Look up the supervisor's email (used as the Spotify username)\n    profile = supervisor__show_profile()\n    username = profile[\"email\"]\n\n    # Look up the Spotify password from the stored account passwords\n    spotify_password = None\n    for account in supervisor__show_account_passwords():\n        if account[\"account_name\"] == \"spotify\":\n            spotify_password = account[\"password\"]\n            break\n    if spotify_password is None:\n        raise RuntimeError(\"Spotify password not found in supervisor accounts.\")\n\n    # Log in to Spotify\n    login = spotify__login(username=username, password=spotify_password)\n    access_token = login[\"access_token\"]\n\n    # Read every page of recommendations until a page comes back empty\n    recommendations = []\n    page_index = 0\n    while True:\n        page = spotify__show_recommendations(\n            access_token=access_token,\n            page_index=page_index,\n            page_limit=20,\n        )\n        if not page:\n            break\n        recommendations.extend(page)\n        page_index += 1\n\n    # Count how many recommended songs feature each artist\n    counts = {}      # artist id -> [name, count]\n    first_seen = []  # artist ids in order of first appearance (for tie-breaking)\n    for song in recommendations:\n        for artist in song.get(\"artists\") or []:\n            artist_id = artist[\"id\"]\n            if artist_id not in counts:\n                counts[artist_id] = [artist[\"name\"], 0]\n                first_seen.append(artist_id)\n            counts[artist_id][1] += 1\n\n    if not counts:\n        return None\n\n    # Artist with the highest count; ties go to the artist seen first\n    best_id = max(first_seen, key=lambda aid: counts[aid][1])\n    return counts[best_id][0]\n",
+  "kept": true
+ },
+ "2a163ab_1": {
+  "source": "2a163ab_1",
+  "session_changes": 4,
+  "rounds": [
+   {
+    "prompt": 2414,
+    "cached": 0,
+    "completion": 3022,
+    "difference": null
+   }
+  ],
+  "does": "Logs into the phone and Venmo apps, finds all contacts with the given relationship, then likes every transaction on the Venmo social feed that is dated today and involves one of those contacts; for tasks of the kind 'like all Venmo transactions from today involving my <relationship>'.",
+  "args": {
+   "relationship": "relationship label used to filter the phone contact book, string (e.g. 'roommate')"
+  },
+  "args_here": {
+   "relationship": "roommate"
+  },
+  "code": "from datetime import datetime\n\n\ndef run(args):\n    relationship = args[\"relationship\"]\n\n    # Supervisor profile and app passwords for logging in\n    profile = supervisor__show_profile()\n    passwords = supervisor__show_account_passwords()\n    password_by_account = {p[\"account_name\"]: p[\"password\"] for p in passwords}\n\n    # Today's date in ISO format (YYYY-MM-DD)\n    now = phone__get_current_date_and_time()\n    today = datetime.strptime(now[\"date\"], \"%A, %B %d, %Y\").strftime(\"%Y-%m-%d\")\n\n    # Logins: phone app uses phone number, venmo uses email\n    phone_token = phone__login(\n        username=profile[\"phone_number\"],\n        password=password_by_account[\"phone\"],\n    )[\"access_token\"]\n    venmo_token = venmo__login(\n        username=profile[\"email\"],\n        password=password_by_account[\"venmo\"],\n    )[\"access_token\"]\n\n    # Collect all contacts with the requested relationship (read every page)\n    roommate_emails = set()\n    roommate_names = set()\n    page_index = 0\n    while True:\n        page = phone__search_contacts(\n            access_token=phone_token,\n            relationship=relationship,\n            page_index=page_index,\n            page_limit=20,\n        )\n        if not page:\n            break\n        for contact in page:\n            email = (contact.get(\"email\") or \"\").strip().lower()\n            if email:\n                roommate_emails.add(email)\n            full_name = (\n                contact.get(\"first_name\", \"\") + \" \" + contact.get(\"last_name\", \"\")\n            ).strip().lower()\n            if full_name:\n                roommate_names.add(full_name)\n        page_index += 1\n\n    # Walk the whole social feed and like today's transactions involving roommates\n    page_index = 0\n    while True:\n        feed = venmo__show_social_feed(\n            access_token=venmo_token,\n            page_index=page_index,\n            page_limit=20,\n        )\n        if not feed:\n            break\n        for tx in feed:\n            created_date = str(tx.get(\"created_at\", \"\"))[:10]\n            if created_date != today:\n                continue\n            involves_roommate = False\n            for person in (tx.get(\"sender\"), tx.get(\"receiver\")):\n                if not person:\n                    continue\n                email = (person.get(\"email\") or \"\").strip().lower()\n                name = (person.get(\"name\") or \"\").strip().lower()\n                if (email and email in roommate_emails) or (\n                    name and name in roommate_names\n                ):\n                    involves_roommate = True\n                    break\n            if involves_roommate:\n                venmo__like_transaction(\n                    transaction_id=tx[\"transaction_id\"],\n                    access_token=venmo_token,\n                )\n        page_index += 1\n\n    return None\n",
+  "kept": true
+ },
+ "22cc237_1": {
+  "source": "22cc237_1",
+  "session_changes": 3,
+  "rounds": [
+   {
+    "prompt": 5622,
+    "cached": 0,
+    "completion": 16384,
+    "difference": "the two blocks were not found"
+   },
+   {
+    "prompt": 5673,
+    "cached": 4608,
+    "completion": 16384,
+    "difference": "the two blocks were not found"
+   }
+  ],
+  "kept": false
+ },
+ "34d9492_1": {
+  "source": "34d9492_1",
+  "session_changes": 45,
+  "rounds": [
+   {
+    "prompt": 3452,
+    "cached": 0,
+    "completion": 8666,
+    "difference": "3 changes of the session are missing, for example [\"file_system__create_directory\", {\"directory_path\": \"~/photographs/vacations/Petra\"}]; [\"file_system__create_directory\", {\"directory_path\": \"~/photographs/vacations/Budapest\"}]; [\"file_system__create_directory\", {\"directory_path\": \"~/photographs/vacations/Amsterdam\"}]\n3 changes were made that the session did not make, for example [\"file_system__create_directory\", {\"allow_if_exists\": true, \"directory_path\": \"~/photographs/vacations/Petra\"}]; [\"file_system__create_directory\", {\"allow_if_exists\": true, \"directory_path\": \"~/photographs/vacations/Budapest\"}]; [\"file_system__create_directory\", {\"allow_if_exists\": true, \"directory_path\": \"~/photographs/vacations/Amsterdam\"}]"
+   },
+   {
+    "prompt": 4597,
+    "cached": 2304,
+    "completion": 1317,
+    "difference": null
+   }
+  ],
+  "does": "Organizes the files in a given directory into sub-directories named after vacation spots, classifying each file by the month (of the current year) it was created and sending all remaining files to a default spot.",
+  "args": {
+   "directory": "string, path of the directory containing the files to organize (absolute or starting with '~/')",
+   "month_to_spot": "object mapping month names (of the current year) to the vacation-spot sub-directory name for files created in that month",
+   "default_spot": "string, sub-directory name for files created in any other month or any other year"
+  },
+  "args_here": {
+   "directory": "~/photographs/vacations/",
+   "month_to_spot": {
+    "February": "Petra",
+    "March": "Budapest"
+   },
+   "default_spot": "Amsterdam"
+  },
+  "code": "import re\n\nMONTH_NAMES = {\n    \"january\": 1, \"february\": 2, \"march\": 3, \"april\": 4, \"may\": 5, \"june\": 6,\n    \"july\": 7, \"august\": 8, \"september\": 9, \"october\": 10, \"november\": 11, \"december\": 12,\n}\n\n\ndef run(args):\n    directory = args[\"directory\"].rstrip(\"/\")\n    month_to_spot = args[\"month_to_spot\"]\n    default_spot = args[\"default_spot\"]\n\n    # Resolve \"this year\" via the phone's current date.\n    now = phone__get_current_date_and_time()\n    current_year = int(re.search(r\"\\b(\\d{4})\\b\", now[\"date\"]).group(1))\n\n    # Log in to the file system app.\n    profile = supervisor__show_profile()\n    username = profile.get(\"email\") or profile.get(\"email_address\") or profile.get(\"username\")\n    passwords = supervisor__show_account_passwords()\n    fs_password = next(p[\"password\"] for p in passwords if p[\"account_name\"] == \"file_system\")\n    token = file_system__login(username=username, password=fs_password)[\"access_token\"]\n\n    # Months (as numbers) that map to each vacation spot.\n    months_by_spot = {}\n    for month_value, spot in month_to_spot.items():\n        key = str(month_value).strip().lower()\n        number = MONTH_NAMES[key] if key in MONTH_NAMES else int(key)\n        months_by_spot.setdefault(spot, set()).add(number)\n\n    # List the files directly inside the directory (not recursive).\n    listing = file_system__show_directory(\n        directory_path=directory, entry_type=\"files\", recursive=False, access_token=token\n    )\n    if isinstance(listing, dict):\n        entries = next((v for v in listing.values() if isinstance(v, list)), [])\n    else:\n        entries = listing\n\n    file_paths = []\n    for entry in entries:\n        entry = str(entry)\n        if entry.endswith(\"/\"):\n            continue\n        if not entry.startswith(\"/\") and not entry.startswith(\"~/\"):\n            entry = directory + \"/\" + entry\n        file_paths.append(entry)\n\n    # Classify each file by the year and month of its creation date.\n    moves = []\n    for source in file_paths:\n        info = file_system__show_file(file_path=source, access_token=token)\n        created_at = str(info.get(\"created_at\", \"\"))\n        spot = default_spot\n        match = re.match(r\"(\\d{4})-(\\d{1,2})\", created_at)\n        if match and int(match.group(1)) == current_year:\n            created_month = int(match.group(2))\n            for candidate, months in months_by_spot.items():\n                if created_month in months:\n                    spot = candidate\n                    break\n        filename = source.rsplit(\"/\", 1)[-1]\n        moves.append((source, directory + \"/\" + spot + \"/\" + filename))\n\n    # Create every destination sub-directory, then move the files into place.\n    for spot in list(months_by_spot.keys()) + [default_spot]:\n        file_system__create_directory(directory_path=directory + \"/\" + spot, access_token=token)\n    for source, destination in moves:\n        file_system__move_file(\n            source_file_path=source, destination_file_path=destination, access_token=token\n        )\n\n    return None\n",
+  "kept": true
+ },
+ "37a8675_1": {
+  "source": "37a8675_1",
+  "session_changes": 1,
+  "rounds": [
+   {
+    "prompt": 3127,
+    "cached": 0,
+    "completion": 7007,
+    "difference": null
+   }
+  ],
+  "does": "Sends a given amount of money privately on Venmo to the contact with a given phone number, looking up the supervisor's logins, resolving the contact's email via the phone's contact book, and paying from the Venmo balance or, if that is insufficient, the first non-expired payment card that works.",
+  "args": {
+   "amount": "amount of money to send, in dollars (number)",
+   "phone_number": "receiver's phone number as a string of digits, e.g. '2192158297'",
+   "private": "whether the transaction should be private (boolean)"
+  },
+  "args_here": {
+   "amount": 91,
+   "phone_number": "2192158297",
+   "private": true
+  },
+  "code": "def run(args):\n    amount = args[\"amount\"]\n    phone_number = str(args[\"phone_number\"])\n    private = args.get(\"private\", True)\n\n    # Look up supervisor identity and app passwords, then log in to phone and Venmo.\n    profile = supervisor__show_profile()\n    passwords = {entry[\"account_name\"]: entry[\"password\"]\n                 for entry in supervisor__show_account_passwords()}\n    phone_token = phone__login(username=profile[\"phone_number\"],\n                               password=passwords[\"phone\"])[\"access_token\"]\n    venmo_token = venmo__login(username=profile[\"email\"],\n                               password=passwords[\"venmo\"])[\"access_token\"]\n\n    # Find the contact whose phone number matches exactly, searching page by page.\n    receiver_email = None\n    page_index = 0\n    while receiver_email is None:\n        page = phone__search_contacts(access_token=phone_token,\n                                      query=phone_number,\n                                      page_index=page_index,\n                                      page_limit=20)\n        if not page:\n            break\n        for contact in page:\n            if str(contact.get(\"phone_number\")) == phone_number:\n                receiver_email = contact[\"email\"]\n                break\n        page_index += 1\n    if receiver_email is None:\n        raise ValueError(\"No contact found with phone number \" + phone_number)\n\n    def attempt(payment_card_id):\n        params = {\"access_token\": venmo_token,\n                  \"receiver_email\": receiver_email,\n                  \"amount\": amount,\n                  \"private\": private}\n        if payment_card_id is not None:\n            params[\"payment_card_id\"] = payment_card_id\n        venmo__create_transaction(**params)\n\n    # First try paying from the Venmo balance (no payment card).\n    try:\n        attempt(None)\n        return None\n    except Exception:\n        pass\n\n    # Balance was insufficient: pay with one of the Venmo payment cards.\n    # Skip cards that have already expired relative to today's date.\n    now = phone__get_current_date_and_time()\n    month_names = [\"January\", \"February\", \"March\", \"April\", \"May\", \"June\",\n                   \"July\", \"August\", \"September\", \"October\", \"November\",\n                   \"December\"]\n    date_parts = now[\"date\"].replace(\",\", \"\").split()\n    today = (int(date_parts[3]), month_names.index(date_parts[1]) + 1)\n\n    last_error = None\n    for card in venmo__show_payment_cards(access_token=venmo_token):\n        if (card[\"expiry_year\"], card[\"expiry_month\"]) < today:\n            continue\n        try:\n            attempt(card[\"payment_card_id\"])\n            return None\n        except Exception as error:\n            last_error = error\n    if last_error is not None:\n        raise last_error\n    raise RuntimeError(\"No usable payment card found to cover the transaction\")\n",
+  "kept": true
+ },
+ "302c169_1": {
+  "source": "302c169_1",
+  "session_changes": 4,
+  "rounds": [
+   {
+    "prompt": 2007,
+    "cached": 0,
+    "completion": 5031,
+    "difference": null
+   }
+  ],
+  "does": "For vacation-preparation tasks, it logs into the phone app, moves the go-to-sleep alarm later by the requested amount of time, and disables every other alarm.",
+  "args": {
+   "delay_minutes": "how many minutes later to move the go-to-sleep alarm (integer, e.g. 60 for one hour)"
+  },
+  "args_here": {
+   "delay_minutes": 60
+  },
+  "code": "def run(args):\n    delay_minutes = int(args[\"delay_minutes\"])\n\n    # Log in to the phone app (username is the supervisor's phone number)\n    profile = supervisor__show_profile()\n    passwords = supervisor__show_account_passwords()\n    phone_password = next(p[\"password\"] for p in passwords if p[\"account_name\"] == \"phone\")\n    token = phone__login(username=profile[\"phone_number\"], password=phone_password)[\"access_token\"]\n\n    # Read every page of the alarm list until a page is empty\n    alarms = []\n    page_index = 0\n    while True:\n        page = phone__show_alarms(access_token=token, page_index=page_index, page_limit=20)\n        if not page:\n            break\n        alarms.extend(page)\n        page_index += 1\n\n    # Identify the go-to-sleep alarm(s) by their label\n    keywords = (\"sleep\", \"bed\")\n    sleep_ids = set()\n    for alarm in alarms:\n        label = (alarm.get(\"label\") or \"\").lower()\n        if any(k in label for k in keywords):\n            sleep_ids.add(alarm[\"alarm_id\"])\n\n    # Fallback: if no label matches, treat the latest alarm of the day as the go-to-sleep alarm\n    if not sleep_ids and alarms:\n        def minutes_of(a):\n            hh, mm = a[\"time\"].split(\":\")\n            return int(hh) * 60 + int(mm)\n        latest = max(alarms, key=minutes_of)\n        sleep_ids.add(latest[\"alarm_id\"])\n\n    # Move the go-to-sleep alarm later by the requested delay (wrapping past midnight)\n    for alarm in alarms:\n        if alarm[\"alarm_id\"] in sleep_ids:\n            hh, mm = alarm[\"time\"].split(\":\")\n            total = (int(hh) * 60 + int(mm) + delay_minutes) % (24 * 60)\n            new_time = \"{:02d}:{:02d}\".format(total // 60, total % 60)\n            phone__update_alarm(alarm_id=alarm[\"alarm_id\"], access_token=token, time=new_time)\n\n    # Disable every other alarm that is still enabled\n    for alarm in alarms:\n        if alarm[\"alarm_id\"] in sleep_ids:\n            continue\n        if alarm.get(\"enabled\"):\n            phone__update_alarm(alarm_id=alarm[\"alarm_id\"], access_token=token, enabled=False)\n\n    return None\n",
+  "kept": true
+ },
+ "396c5a2_1": {
+  "source": "396c5a2_1",
+  "session_changes": 1,
+  "rounds": [
+   {
+    "prompt": 2799,
+    "cached": 0,
+    "completion": 4919,
+    "difference": null
+   }
+  ],
+  "does": "For tasks of the kind 'add all songs by a given artist that have been played more than a given number of times to my Spotify player queue': it looks up the Spotify login, finds the artist by name, collects all their songs with a play count over the threshold, and adds each one to the queue.",
+  "args": {
+   "artist_name": "exact name of the artist whose songs should be queued (string)",
+   "play_count_threshold": "play count threshold; only songs played strictly more than this many times are added (integer, number of plays)"
+  },
+  "args_here": {
+   "artist_name": "Lily Moon",
+   "play_count_threshold": 980
+  },
+  "code": "def run(args):\n    artist_name = str(args[\"artist_name\"]).strip()\n    play_count_threshold = args[\"play_count_threshold\"]\n\n    # Look up the supervisor's profile and app passwords, then log in to Spotify.\n    profile = supervisor__show_profile()\n    email = None\n    if isinstance(profile, dict):\n        for key in (\"email\", \"email_address\", \"user_email\", \"username\"):\n            if profile.get(key):\n                email = profile[key]\n                break\n    if not email:\n        raise RuntimeError(\"Could not find the supervisor's email in the profile.\")\n\n    passwords = supervisor__show_account_passwords()\n    spotify_password = None\n    for entry in passwords:\n        if entry.get(\"account_name\") == \"spotify\":\n            spotify_password = entry.get(\"password\")\n            break\n    if not spotify_password:\n        raise RuntimeError(\"Could not find the Spotify password.\")\n\n    login = spotify__login(username=email, password=spotify_password)\n    access_token = login[\"access_token\"]\n\n    # Find the artist by name, reading every page of the search results.\n    artist_id = None\n    page_index = 0\n    while artist_id is None:\n        page = spotify__search_artists(query=artist_name, page_index=page_index, page_limit=20)\n        if not page:\n            break\n        for artist in page:\n            if str(artist.get(\"name\", \"\")).strip().lower() == artist_name.lower():\n                artist_id = artist[\"artist_id\"]\n                break\n        page_index += 1\n    if artist_id is None:\n        raise RuntimeError(\"Artist not found: %s\" % artist_name)\n\n    # Collect every song by this artist whose play count is over the threshold.\n    song_ids = []\n    page_index = 0\n    while True:\n        page = spotify__search_songs(\n            artist_id=artist_id,\n            min_play_count=play_count_threshold,\n            page_index=page_index,\n            page_limit=20,\n        )\n        if not page:\n            break\n        for song in page:\n            performer_ids = [a.get(\"id\") for a in song.get(\"artists\", [])]\n            if (\n                artist_id in performer_ids\n                and song.get(\"play_count\", 0) > play_count_threshold\n                and song[\"song_id\"] not in song_ids\n            ):\n                song_ids.append(song[\"song_id\"])\n        page_index += 1\n\n    # Add each matching song to the music player queue.\n    for song_id in song_ids:\n        spotify__add_to_queue(access_token=access_token, song_id=song_id)\n\n    # Verify by reading the resulting queue.\n    spotify__show_song_queue(access_token=access_token)\n    return None\n",
+  "kept": true
+ },
+ "383cbac_1": {
+  "source": "383cbac_1",
+  "session_changes": 0,
+  "rounds": [
+   {
+    "prompt": 1787,
+    "cached": 0,
+    "completion": 12415,
+    "difference": null
+   }
+  ],
+  "does": "Logs into the supervisor's Venmo, reads every page of the social feed, sums all of yesterday's dinner payments made to the manager (transactions whose description mentions the venue, excluding the user's own) and adds the user's own share to answer how much the manager paid in total for the group meal.",
+  "args": {
+   "venue": "name of the restaurant/venue of the group meal exactly as written in the task (string)",
+   "my_share": "the user's own share of the bill in US dollars (number)"
+  },
+  "args_here": {
+   "venue": "Azure Harbor Bistro",
+   "my_share": 38
+  },
+  "code": "from datetime import datetime, timedelta\n\n\ndef run(args):\n    venue = str(args[\"venue\"])\n    my_share = float(args[\"my_share\"])\n\n    # --- current date from the phone -> yesterday as YYYY-MM-DD ---\n    now = phone__get_current_date_and_time()\n    date_str = now[\"date\"] if isinstance(now, dict) else str(now)\n    current_date = None\n    for fmt in (\"%A, %B %d, %Y\", \"%A, %B %d %Y\", \"%B %d, %Y\", \"%A %B %d, %Y\",\n                \"%Y-%m-%d\", \"%m/%d/%Y\", \"%d/%m/%Y\", \"%A, %d %B %Y\", \"%d %B %Y\"):\n        try:\n            current_date = datetime.strptime(str(date_str).strip(), fmt)\n            break\n        except ValueError:\n            continue\n    if current_date is None:\n        current_date = datetime.fromisoformat(str(date_str).strip())\n    yesterday = (current_date - timedelta(days=1)).strftime(\"%Y-%m-%d\")\n\n    # --- venmo login (email as username, password from supervisor) ---\n    profile = supervisor__show_profile()\n    my_email = str(profile[\"email\"]).strip().lower()\n    passwords = supervisor__show_account_passwords()\n    venmo_password = None\n    for entry in passwords:\n        if str(entry.get(\"account_name\", \"\")).lower() == \"venmo\":\n            venmo_password = entry.get(\"password\")\n            break\n    login = venmo__login(username=profile[\"email\"], password=venmo_password)\n    token = login[\"access_token\"]\n\n    # --- read the whole social feed, page by page, until an empty page ---\n    transactions = []\n    page_index = 0\n    while page_index < 100:\n        try:\n            page = venmo__show_social_feed(access_token=token,\n                                           page_index=page_index,\n                                           page_limit=20)\n        except Exception:\n            break\n        if not page:\n            break\n        transactions.extend(page)\n        page_index += 1\n\n    # --- keep yesterday's transactions that were not sent by me ---\n    y_txs = []\n    for t in transactions:\n        created = str(t.get(\"created_at\", \"\"))[:10]\n        sender = str(t.get(\"sender\", {}).get(\"email\", \"\")).strip().lower()\n        if created == yesterday and sender != my_email:\n            y_txs.append(t)\n\n    # --- identify the dinner payments via the venue name in the description ---\n    venue_l = venue.strip().lower()\n    v_words = [w for w in venue_l.replace(\",\", \" \").split() if w]\n\n    dinner = []\n    for t in y_txs:\n        desc = str(t.get(\"description\", \"\")).lower()\n        if venue_l and venue_l in desc:\n            dinner.append(t)\n    if not dinner and v_words:\n        for t in y_txs:\n            desc = str(t.get(\"description\", \"\")).lower()\n            if all(w in desc for w in v_words):\n                dinner.append(t)\n    if not dinner and v_words:\n        need = 1 if len(v_words) == 1 else 2\n        best = 0\n        for t in y_txs:\n            desc = str(t.get(\"description\", \"\")).lower()\n            overlap = sum(1 for w in v_words if w in desc)\n            if overlap > best:\n                best = overlap\n        if best >= need:\n            for t in y_txs:\n                desc = str(t.get(\"description\", \"\")).lower()\n                if sum(1 for w in v_words if w in desc) == best:\n                    dinner.append(t)\n\n    if dinner:\n        # the manager is the common receiver of the dinner payments\n        counts = {}\n        for t in dinner:\n            r = str(t.get(\"receiver\", {}).get(\"email\", \"\")).strip().lower()\n            counts[r] = counts.get(r, 0) + 1\n        manager = max(counts, key=counts.get)\n        total = 0.0\n        for t in dinner:\n            r = str(t.get(\"receiver\", {}).get(\"email\", \"\")).strip().lower()\n            if r == manager:\n                total += float(t[\"amount\"])\n    else:\n        # fallback: the manager is the receiver with the most payments yesterday\n        groups = {}\n        for t in y_txs:\n            r = str(t.get(\"receiver\", {}).get(\"email\", \"\")).strip().lower()\n            groups.setdefault(r, []).append(t)\n        total = 0.0\n        if groups:\n            for t in max(groups.values(), key=len):\n                total += float(t[\"amount\"])\n\n    # manager's total payment = coworkers' payments on the feed + my own share\n    answer = total + my_share\n    if abs(answer - round(answer)) < 1e-9:\n        return int(round(answer))\n    return round(answer, 2)\n",
+  "kept": true
+ },
+ "3c13f5a_1": {
+  "source": "3c13f5a_1",
+  "session_changes": 3,
+  "rounds": [
+   {
+    "prompt": 2818,
+    "cached": 0,
+    "completion": 12544,
+    "difference": null
+   }
+  ],
+  "does": "For tasks of splitting an already-paid household bill with close contacts: it locates the receipt for the given bill type and month in the file system, reads its total, looks up all phone contacts with the given relationship, and sends each of them a Venmo payment request for an equal share (total divided by number of contacts plus the supervisor) with the given description note.",
+  "args": {
+   "bill_type": "category of the bill, matching the sub-folder name under the bills directory in the file system, e.g. 'electricity' (string)",
+   "description": "note text attached to every Venmo payment request (string)",
+   "relationship": "relationship value used to filter the phone contacts of the people who share the bill, e.g. 'roommate' (string)",
+   "month": "which month's bill to split: 'last' = the month before the current one, 'this' = current month, or an explicit 'YYYY-MM' (string)"
+  },
+  "args_here": {
+   "bill_type": "electricity",
+   "description": "For electricity bill.",
+   "relationship": "roommate",
+   "month": "last"
+  },
+  "code": "import re\nfrom datetime import datetime\n\n\ndef run(args):\n    bill_type = str(args[\"bill_type\"]).lower()\n    description = args[\"description\"]\n    relationship = args[\"relationship\"]\n    month_spec = str(args.get(\"month\", \"last\")).lower()\n\n    # --- Supervisor profile and app passwords ---\n    profile = supervisor__show_profile()\n    email = profile[\"email\"]\n    phone_number = profile[\"phone_number\"]\n    passwords = {\n        entry[\"account_name\"]: entry[\"password\"]\n        for entry in supervisor__show_account_passwords()\n    }\n\n    # --- Log in to the apps we need ---\n    fs_token = file_system__login(\n        username=email, password=passwords[\"file_system\"]\n    )[\"access_token\"]\n    phone_token = phone__login(\n        username=phone_number, password=passwords[\"phone\"]\n    )[\"access_token\"]\n    venmo_token = venmo__login(\n        username=email, password=passwords[\"venmo\"]\n    )[\"access_token\"]\n\n    # --- Work out which month's bill to use ---\n    def current_date():\n        now = phone__get_current_date_and_time()\n        return datetime.strptime(now[\"date\"], \"%A, %B %d, %Y\").date()\n\n    if re.fullmatch(r\"\\d{4}-\\d{2}\", month_spec):\n        month_str = month_spec\n    elif month_spec in (\"this\", \"current\"):\n        d = current_date()\n        month_str = \"%04d-%02d\" % (d.year, d.month)\n    else:  # \"last\" -> the month before the current one\n        d = current_date()\n        year, month = (d.year - 1, 12) if d.month == 1 else (d.year, d.month - 1)\n        month_str = \"%04d-%02d\" % (year, month)\n\n    # --- Helpers for directory listings ---\n    def path_of(entry):\n        return entry[\"path\"] if isinstance(entry, dict) else str(entry)\n\n    def name_of(path):\n        return path.rstrip(\"/\").rsplit(\"/\", 1)[-1]\n\n    # --- Locate the bill receipt file ---\n    dir_listings = file_system__show_directory(\n        access_token=fs_token, directory_path=\"/\", recursive=True, entry_type=\"directories\"\n    )\n    dir_paths = [path_of(entry) for entry in dir_listings]\n    bills_dir = None\n    for path in dir_paths:\n        if name_of(path).lower() == \"bills\":\n            bills_dir = path\n            break\n    if bills_dir is None:\n        for path in dir_paths:\n            if \"bill\" in name_of(path).lower():\n                bills_dir = path\n                break\n\n    if bills_dir is not None:\n        file_listings = file_system__show_directory(\n            access_token=fs_token, directory_path=bills_dir, recursive=True, entry_type=\"files\"\n        )\n    else:\n        file_listings = file_system__show_directory(\n            access_token=fs_token, directory_path=\"/\", recursive=True, entry_type=\"files\"\n        )\n\n    matches = []\n    for entry in file_listings:\n        path = path_of(entry)\n        if month_str not in name_of(path):\n            continue\n        scope = path[len(bills_dir):] if bills_dir and path.startswith(bills_dir) else path\n        if bill_type in scope.lower():\n            matches.append(path)\n    if not matches:\n        raise RuntimeError(\"No %s bill file found for %s\" % (bill_type, month_str))\n    exact = [p for p in matches if name_of(p) == month_str + \".txt\"]\n    bill_file = (exact or matches)[0]\n\n    # --- Read the receipt and extract the total amount ---\n    bill = file_system__show_file(access_token=fs_token, file_path=bill_file)\n    content = bill[\"content\"] if isinstance(bill, dict) else str(bill)\n    m = re.search(\n        r\"Total(?:\\s*Amount)?\\s*(?:=>|:)?\\s*\\$?\\s*([0-9][0-9,]*(?:\\.[0-9]+)?)\",\n        content,\n        re.IGNORECASE,\n    )\n    if not m:\n        raise RuntimeError(\"Could not read the total amount from \" + bill_file)\n    total = float(m.group(1).replace(\",\", \"\"))\n\n    # --- Look up every contact with the given relationship (all pages) ---\n    people = []\n    seen_ids = set()\n    page_index = 0\n    while True:\n        page = phone__search_contacts(\n            access_token=phone_token,\n            relationship=relationship,\n            page_index=page_index,\n            page_limit=20,\n        )\n        if isinstance(page, dict):\n            page = page.get(\"results\", [])\n        if not page:\n            break\n        for contact in page:\n            cid = contact.get(\"contact_id\")\n            if cid not in seen_ids:\n                seen_ids.add(cid)\n                people.append(contact)\n        page_index += 1\n    if not people:\n        raise RuntimeError(\"No contacts with relationship '%s' found\" % relationship)\n\n    # --- Split the total equally between the contacts and the supervisor ---\n    share = round(total / (len(people) + 1), 2)\n\n    # --- Send one Venmo payment request per contact ---\n    for person in people:\n        venmo__create_payment_request(\n            access_token=venmo_token,\n            user_email=person[\"email\"],\n            amount=share,\n            description=description,\n        )\n\n    return None\n",
+  "kept": true
+ },
+ "3ab5b8b_1": {
+  "source": "3ab5b8b_1",
+  "session_changes": 43,
+  "rounds": [
+   {
+    "prompt": 2622,
+    "cached": 0,
+    "completion": 4514,
+    "difference": null
+   }
+  ],
+  "does": "Logs into the supervisor's Spotify account, collects every song from all playlists they have liked, and downloads each song that is not already downloaded (task kind: 'download all songs from my liked Spotify playlists').",
+  "args": {},
+  "args_here": {},
+  "code": "def run(args):\n    # Look up the supervisor's identity and app passwords to log in.\n    profile = supervisor__show_profile()\n    email = profile[\"email\"]\n\n    passwords = supervisor__show_account_passwords()\n    spotify_password = None\n    for account in passwords:\n        if account.get(\"account_name\") == \"spotify\":\n            spotify_password = account.get(\"password\")\n            break\n    if not spotify_password:\n        raise RuntimeError(\"Spotify password not found in supervisor accounts.\")\n\n    # Log in to Spotify.\n    login = spotify__login(username=email, password=spotify_password)\n    access_token = login[\"access_token\"]\n\n    # Gather every song id from every liked playlist, reading pages until empty.\n    wanted_song_ids = set()\n    page_index = 0\n    while True:\n        playlists = spotify__show_liked_playlists(\n            access_token=access_token,\n            page_index=page_index,\n            page_limit=20,\n        )\n        if not playlists:\n            break\n        for playlist in playlists:\n            for song_id in (playlist.get(\"song_ids\") or []):\n                wanted_song_ids.add(song_id)\n        page_index += 1\n\n    # Find which songs are already downloaded so they can be skipped.\n    downloaded_song_ids = set()\n    page_index = 0\n    while True:\n        downloaded = spotify__show_downloaded_songs(\n            access_token=access_token,\n            page_index=page_index,\n            page_limit=20,\n        )\n        if not downloaded:\n            break\n        for song in downloaded:\n            downloaded_song_ids.add(song[\"song_id\"])\n        page_index += 1\n\n    # Download every not-yet-downloaded song from the liked playlists.\n    for song_id in sorted(wanted_song_ids):\n        if song_id in downloaded_song_ids:\n            continue\n        spotify__download_song(song_id=song_id, access_token=access_token)\n\n    return None\n",
+  "kept": true
+ },
+ "4fab96f_1": {
+  "source": "4fab96f_1",
+  "session_changes": 7,
+  "rounds": [
+   {
+    "prompt": 2832,
+    "cached": 0,
+    "completion": 4238,
+    "difference": null
+   }
+  ],
+  "does": "Logs into Venmo and the phone, finds all contacts with a given relationship, and sends a Venmo reminder for every sent payment request to those contacts that is still pending (neither approved nor denied) for at least a given number of days.",
+  "args": {
+   "relationship": "contact-book relationship that defines the recipient group (string), e.g. 'roommate'",
+   "min_days": "minimum age in days a payment request must have been awaiting approval/denial before a reminder is sent (integer, days)"
+  },
+  "args_here": {
+   "relationship": "roommate",
+   "min_days": 30
+  },
+  "code": "import datetime\n\n\ndef run(args):\n    min_days = args[\"min_days\"]\n    relationship = args[\"relationship\"]\n\n    # --- Logins ---\n    profile = supervisor__show_profile()\n    passwords = {\n        p[\"account_name\"]: p[\"password\"] for p in supervisor__show_account_passwords()\n    }\n\n    venmo_token = venmo__login(\n        username=profile[\"email\"], password=passwords[\"venmo\"]\n    )[\"access_token\"]\n    phone_token = phone__login(\n        username=profile[\"phone_number\"], password=passwords[\"phone\"]\n    )[\"access_token\"]\n\n    # --- Current date ---\n    now = phone__get_current_date_and_time()\n    today = datetime.datetime.strptime(now[\"date\"], \"%A, %B %d, %Y\").date()\n\n    # --- Collect contacts with the given relationship (all pages) ---\n    roommate_emails = set()\n    roommate_names = set()\n    page = 0\n    while True:\n        contacts = phone__search_contacts(\n            access_token=phone_token,\n            relationship=relationship,\n            page_index=page,\n            page_limit=20,\n        )\n        if not contacts:\n            break\n        for c in contacts:\n            if c.get(\"email\"):\n                roommate_emails.add(c[\"email\"].strip().lower())\n            full_name = (c.get(\"first_name\", \"\") + \" \" + c.get(\"last_name\", \"\")).strip()\n            if full_name:\n                roommate_names.add(full_name.lower())\n        page += 1\n\n    # --- Go through all pending sent payment requests (all pages) ---\n    page = 0\n    while True:\n        requests = venmo__show_sent_payment_requests(\n            access_token=venmo_token,\n            status=\"pending\",\n            page_index=page,\n            page_limit=20,\n        )\n        if not requests:\n            break\n        for req in requests:\n            # Must be neither approved nor denied\n            if req.get(\"approved_at\") is not None or req.get(\"denied_at\") is not None:\n                continue\n\n            # Receiver must be one of the contacts with the given relationship\n            receiver = req.get(\"receiver\") or {}\n            email = (receiver.get(\"email\") or \"\").strip().lower()\n            name = (receiver.get(\"name\") or \"\").strip().lower()\n            if email not in roommate_emails and name not in roommate_names:\n                continue\n\n            # Pending for at least min_days (measured from creation)\n            created = datetime.datetime.strptime(\n                req[\"created_at\"], \"%Y-%m-%dT%H:%M:%S\"\n            ).date()\n            age_days = (today - created).days\n            if age_days >= min_days:\n                venmo__remind_payment_request(\n                    access_token=venmo_token,\n                    payment_request_id=req[\"payment_request_id\"],\n                )\n        page += 1\n\n    return None\n",
+  "kept": true
+ },
+ "50e1ac9_1": {
+  "source": "50e1ac9_1",
+  "session_changes": 0,
+  "rounds": [
+   {
+    "prompt": 5100,
+    "cached": 0,
+    "completion": 12679,
+    "difference": null
+   }
+  ],
+  "does": "Logs into the supervisor's Spotify account, gathers every song appearing in the song, album and playlist libraries, and returns a comma-separated list of the titles of the N most-played songs of a given genre among them.",
+  "args": {
+   "genre": "string, the music genre to rank songs by, case-insensitive (e.g. 'r&b', 'jazz')",
+   "top": "integer, how many top most-played song titles to list"
+  },
+  "args_here": {
+   "genre": "r&b",
+   "top": 4
+  },
+  "code": "def run(args):\n    genre_query = str(args[\"genre\"]).strip().lower()\n    top_n = int(args[\"top\"])\n\n    # Log in to Spotify using the supervisor's credentials.\n    profile = supervisor__show_profile()\n    passwords = supervisor__show_account_passwords()\n    spotify_password = None\n    for account in passwords:\n        if account.get(\"account_name\") == \"spotify\":\n            spotify_password = account.get(\"password\")\n    login = spotify__login(username=profile[\"email\"], password=spotify_password)\n    access_token = login[\"access_token\"]\n\n    # Collect every song id that appears in the song, album or playlist library.\n    library_song_ids = set()\n\n    page_index = 0\n    while True:\n        page = spotify__show_song_library(access_token=access_token,\n                                          page_index=page_index, page_limit=20)\n        if not page:\n            break\n        for song in page:\n            if song.get(\"song_id\") is not None:\n                library_song_ids.add(song[\"song_id\"])\n        page_index += 1\n\n    page_index = 0\n    while True:\n        page = spotify__show_album_library(access_token=access_token,\n                                           page_index=page_index, page_limit=20)\n        if not page:\n            break\n        for album in page:\n            for song_id in album.get(\"song_ids\") or []:\n                library_song_ids.add(song_id)\n        page_index += 1\n\n    page_index = 0\n    while True:\n        page = spotify__show_playlist_library(access_token=access_token,\n                                              page_index=page_index, page_limit=20)\n        if not page:\n            break\n        for playlist in page:\n            for song_id in playlist.get(\"song_ids\") or []:\n                library_song_ids.add(song_id)\n        page_index += 1\n\n    # Match the requested genre against the app's genre list (case-insensitive).\n    genre_name = None\n    for genre in spotify__show_genres():\n        if str(genre).strip().lower() == genre_query:\n            genre_name = genre\n            break\n\n    genre_songs = []\n    if genre_name is not None:\n        # Fetch all songs of this genre (with their play counts) via search,\n        # then keep only the ones that belong to one of the libraries.\n        songs_by_id = {}\n        page_index = 0\n        while True:\n            page = spotify__search_songs(genre=genre_name,\n                                         page_index=page_index, page_limit=20)\n            if not page:\n                break\n            for song in page:\n                songs_by_id[song.get(\"song_id\")] = song\n            page_index += 1\n        genre_songs = [songs_by_id[sid] for sid in library_song_ids\n                       if sid in songs_by_id]\n\n    if not genre_songs:\n        # Fallback: look up every library song individually and match its genre\n        # (also covers genres whose exact name is not in the genre list).\n        for song_id in sorted(library_song_ids):\n            try:\n                details = spotify__show_song(song_id=song_id)\n            except Exception:\n                continue\n            if str(details.get(\"genre\") or \"\").strip().lower() == genre_query:\n                genre_songs.append(details)\n\n    # Rank by play count, most played first; break ties alphabetically.\n    genre_songs.sort(key=lambda s: (-(s.get(\"play_count\") or 0),\n                                    str(s.get(\"title\") or \"\").lower()))\n    top_titles = [str(s[\"title\"]) for s in genre_songs[:top_n] if s.get(\"title\")]\n    return \", \".join(top_titles)\n",
+  "kept": true
+ },
+ "4ec8de5_1": {
+  "source": "4ec8de5_1",
+  "session_changes": 0,
+  "rounds": [
+   {
+    "prompt": 3208,
+    "cached": 0,
+    "completion": 13569,
+    "difference": null
+   }
+  ],
+  "does": "Counts the unique Spotify songs that appear either in the user's song library or on albums in the user's album library and were released in a given set of years relative to the current year (e.g. this year, last year, or this or last year).",
+  "args": {
+   "year_offsets": "list of integers, year offsets relative to the current year whose releases are counted; 0 means the current year, -1 the previous year (e.g. [0, -1] for this or last year)"
+  },
+  "args_here": {
+   "year_offsets": [
+    0,
+    -1
+   ]
+  },
+  "code": "import re\n\n\ndef run(args):\n    # Work out which years the question covers, relative to today's year.\n    now = phone__get_current_date_and_time()\n    this_year = int(re.search(r\"\\d{4}\", now[\"date\"]).group())\n    offsets = args[\"year_offsets\"]\n    if isinstance(offsets, int):\n        offsets = [offsets]\n    target_years = {this_year + offset for offset in offsets}\n\n    # Log in to Spotify with the supervisor's credentials.\n    profile = supervisor__show_profile()\n    passwords = supervisor__show_account_passwords()\n    spotify_password = next(p[\"password\"] for p in passwords\n                            if p[\"account_name\"] == \"spotify\")\n    login = spotify__login(username=profile[\"email\"], password=spotify_password)\n    token = login[\"access_token\"]\n\n    # Read the whole song library, page by page, until a page is empty.\n    library_songs = []\n    page_index = 0\n    while True:\n        page = spotify__show_song_library(access_token=token,\n                                          page_index=page_index,\n                                          page_limit=20)\n        if not page:\n            break\n        library_songs.extend(page)\n        page_index += 1\n\n    # Read the whole album library, page by page, until a page is empty.\n    albums = []\n    page_index = 0\n    while True:\n        page = spotify__show_album_library(access_token=token,\n                                           page_index=page_index,\n                                           page_limit=20)\n        if not page:\n            break\n        albums.extend(page)\n        page_index += 1\n\n    # Release year per unique song id. Songs on an album in the album library\n    # take the album's release date.\n    song_years = {}\n    for album in albums:\n        release_date = album.get(\"release_date\")\n        if not release_date:\n            continue\n        year = int(str(release_date)[:4])\n        for song_id in album.get(\"song_ids\") or []:\n            song_years[song_id] = year\n\n    # Every song in the song library gets its exact release date from its details.\n    for song in library_songs:\n        detail = spotify__show_song(song_id=song[\"song_id\"])\n        release_date = detail.get(\"release_date\")\n        if release_date:\n            song_years[song[\"song_id\"]] = int(str(release_date)[:4])\n        elif song[\"song_id\"] not in song_years:\n            song_years[song[\"song_id\"]] = None\n\n    # Count the unique songs released in the target years.\n    return sum(1 for year in song_years.values() if year in target_years)\n",
+  "kept": true
+ },
+ "57c3486_1": {
+  "source": "57c3486_1",
+  "session_changes": 86,
+  "rounds": [
+   {
+    "prompt": 4205,
+    "cached": 0,
+    "completion": 2427,
+    "difference": null
+   }
+  ],
+  "does": "Logs into Spotify, fetches every artist the supervisor follows, then searches and likes every song by each followed artist (skipping songs already liked), for tasks of the kind 'like all the songs from the artists I follow on Spotify'.",
+  "args": {},
+  "args_here": {},
+  "code": "def run(args):\n    # Get supervisor credentials and find the Spotify password\n    profile = supervisor__show_profile()\n    passwords = supervisor__show_account_passwords()\n    spotify_password = None\n    for account in passwords:\n        if account[\"account_name\"] == \"spotify\":\n            spotify_password = account[\"password\"]\n            break\n    if spotify_password is None:\n        raise RuntimeError(\"Spotify password not found in supervisor accounts\")\n\n    # Login to Spotify\n    login = spotify__login(username=profile[\"email\"], password=spotify_password)\n    access_token = login[\"access_token\"]\n\n    # Collect all followed artists, reading every page until an empty page\n    artists = []\n    page_index = 0\n    while True:\n        page = spotify__show_following_artists(\n            access_token=access_token, page_index=page_index, page_limit=20\n        )\n        if not page:\n            break\n        artists.extend(page)\n        page_index += 1\n\n    # Collect already-liked song ids so we never like a song twice\n    liked_song_ids = set()\n    page_index = 0\n    while True:\n        page = spotify__show_liked_songs(\n            access_token=access_token, page_index=page_index, page_limit=20\n        )\n        if not page:\n            break\n        for song in page:\n            liked_song_ids.add(song[\"song_id\"])\n        page_index += 1\n\n    # For each followed artist, search all their songs (every page) and like each one\n    for artist in artists:\n        artist_id = artist[\"artist_id\"]\n        page_index = 0\n        while True:\n            songs = spotify__search_songs(\n                artist_id=artist_id, page_index=page_index, page_limit=20\n            )\n            if not songs:\n                break\n            for song in songs:\n                song_id = song[\"song_id\"]\n                if song_id not in liked_song_ids:\n                    spotify__like_song(song_id=song_id, access_token=access_token)\n                    liked_song_ids.add(song_id)\n            page_index += 1\n\n    return None\n",
+  "kept": true
+ },
+ "60d0b5b_1": {
+  "source": "60d0b5b_1",
+  "session_changes": 1,
+  "rounds": [
+   {
+    "prompt": 2935,
+    "cached": 0,
+    "completion": 10238,
+    "difference": "1 changes of the session are missing, for example [\"venmo__create_transaction\", {\"amount\": 77, \"description\": \"Refund for accidental payment request\", \"payment_card_id\": 258, \"receiver_email\": \"robertmartinez@gmail.com\"}]\n1 changes were made that the session did not make, for example [\"venmo__create_transaction\", {\"amount\": 74.0, \"description\": \"Refund for accidental payment request\", \"receiver_email\": \"robertmartinez@gmail.com\"}]"
+   },
+   {
+    "prompt": 4094,
+    "cached": 2304,
+    "completion": 16384,
+    "difference": "the two blocks were not found"
+   }
+  ],
+  "does": "For tasks asking to pay back an accidental, already-approved Venmo payment request: it logs into Venmo, finds the most recent approved payment request the user sent to the given person, and sends that amount back to them, paying from the Venmo balance or, if it is insufficient, with the first non-expired payment card.",
+  "args": {
+   "name": "Name (first name or full name) of the person whose approved payment request should be refunded, string"
+  },
+  "args_here": {
+   "name": "Robert"
+  },
+  "code": "import re\nfrom datetime import date\n\n\ndef _password_for(passwords, account_name):\n    for entry in passwords:\n        if entry.get(\"account_name\") == account_name:\n            return entry.get(\"password\")\n    raise ValueError(\"No password found for account '%s'\" % account_name)\n\n\ndef _today(phone_token):\n    \"\"\"Best-effort today's date as datetime.date, or None if unavailable.\"\"\"\n    results = []\n    try:\n        results.append(phone__get_current_date_and_time())\n    except Exception:\n        pass\n    if phone_token is not None:\n        try:\n            results.append(phone__get_current_date_and_time(access_token=phone_token))\n        except Exception:\n            pass\n    for info in results:\n        if isinstance(info, dict):\n            if \"current_date\" in info:\n                text = str(info[\"current_date\"])\n            else:\n                text = \" \".join(str(v) for v in info.values())\n        else:\n            text = str(info)\n        match = re.search(r\"(\\d{4})-(\\d{2})-(\\d{2})\", text)\n        if match:\n            try:\n                return date(int(match.group(1)), int(match.group(2)), int(match.group(3)))\n            except ValueError:\n                pass\n    return None\n\n\ndef run(args):\n    person_name = str(args[\"name\"]).strip().lower()\n\n    profile = supervisor__show_profile()\n    passwords = supervisor__show_account_passwords()\n\n    token = venmo__login(\n        username=profile[\"email\"],\n        password=_password_for(passwords, \"venmo\"),\n    )[\"access_token\"]\n\n    phone_token = None\n    try:\n        phone_token = phone__login(\n            username=str(profile[\"phone_number\"]),\n            password=_password_for(passwords, \"phone\"),\n        )[\"access_token\"]\n    except Exception:\n        phone_token = None\n\n    # Read every page of sent payment requests (approved only) and keep\n    # the ones addressed to the given person.\n    matching = []\n    page_index = 0\n    while True:\n        page = venmo__show_sent_payment_requests(\n            access_token=token,\n            status=\"approved\",\n            page_index=page_index,\n            page_limit=20,\n        )\n        if not page:\n            break\n        for request in page:\n            receiver_name = str(request[\"receiver\"][\"name\"]).lower()\n            if person_name in receiver_name:\n                matching.append(request)\n        page_index += 1\n\n    if not matching:\n        raise ValueError(\n            \"No approved sent payment request to '%s' was found\" % args[\"name\"]\n        )\n\n    # The last (most recent) request sent to this person.\n    last_request = max(\n        matching,\n        key=lambda r: (r[\"created_at\"], r[\"payment_request_id\"]),\n    )\n    amount = last_request[\"amount\"]\n    receiver_email = last_request[\"receiver\"][\"email\"]\n    description = \"Refund for accidental payment request\"\n\n    # Pay from the Venmo balance first.\n    balance_error = None\n    try:\n        venmo__create_transaction(\n            access_token=token,\n            receiver_email=receiver_email,\n            amount=amount,\n            description=description,\n        )\n        return None\n    except Exception as exc:\n        balance_error = exc\n\n    # Balance was insufficient: pay with the first non-expired payment card.\n    today = _today(phone_token)\n    cards = venmo__show_payment_cards(access_token=token)\n\n    def is_expired(card):\n        if today is None:\n            return False\n        year = card.get(\"expiry_year\")\n        month = card.get(\"expiry_month\")\n        if year is None or month is None:\n            return False\n        return (int(year), int(month)) < (today.year, today.month)\n\n    usable = [card for card in cards if not is_expired(card)] or list(cards)\n\n    last_error = None\n    for card in usable:\n        try:\n            venmo__create_transaction(\n                access_token=token,\n                receiver_email=receiver_email,\n                amount=amount,\n                description=description,\n                payment_card_id=card[\"payment_card_id\"],\n            )\n            return None\n        except Exception as exc:\n            last_error = exc\n\n    raise (last_error if last_error is not None else balance_error)\n",
+  "kept": false
+ },
+ "6104387_1": {
+  "source": "6104387_1",
+  "session_changes": 3,
+  "rounds": [
+   {
+    "prompt": 6496,
+    "cached": 0,
+    "completion": 4985,
+    "difference": "it stopped with an error:\nExecution failed. Traceback:\nUsage of the following function is not allowed: csv.writer.\n3 changes of the session are missing, for example [\"file_system__create_directory\", {\"directory_path\": \"~/backups\", \"recursive\": true}]; [\"file_system__create_file\", {\"content\": \"Title,Artists\\nSummer's End,Ethan Wallace\\nTrapped in a Daydream,Nova Harmony\\nSailing on the Sea of Dreams,Silent Thunder\\nNeon Reverie,Violet Cascade\\nFragile Bonds,Jasper Skye\\nEternal Solitude,Hazel Winter|Ava Morgan\\nDancing Through the Veil of Dreams,Noah Bennett\\nDestiny's Game,Aria Sterling\\nLonging for Another Chance,Aria Sterling\\nThe Unbearable Lightness of Loss,Zoe Mitchell\\nIn the Chambers of My Mind,Jasper Skye\\nMortal Coil,Zoe Mitchell\\nJourney Through the Unknown,Hazel Winter|Ava Morgan\\nCaught in a Web of Lies,Hazel Winter|Ava Morgan\\nPhantom Pain,Hazel Winter|Ava Morgan\\nTime's Hold,Aria Sterling\\nCherry Blossom Tears,Aria Sterling\\nWhispers of the Enchanted Forest,Aria Sterling\\nLonely Skies,Aria Sterling\\nThe Silence Between Us,Aria Sterling\\nBleeding Sun,Aria Sterling\\nUnearthed Secrets,Aria Sterling\\nWandering the Streets Alone,Felix Blackwood\\nEchoes of the Whispering Wind,Felix Blackwood\\nLost in the Twilight of Hope,Felix Blackwood\\nWhispers of the Soul,Mia Sullivan|Carter Knight\\nA Love That Never Was,Mia Sullivan|Carter Knight\\nFleeting Touch,Mia Sullivan|Carter Knight\\nOn the Border of Reality,Lily Moon|Zoey James\\nWalking Through the Valley of Shadows,Lily Moon|Zoey James\\nWhispers of the Heart,Lily Moon|Zoey James\\nHeartstrings Symphony,Ava Morgan\\nTangled Lies,Ava Morgan\\nDistant Love,Ava Morgan\\nSilver Lining,Ava Morgan\\nReflections in a Pool of Regret,Jasper Skye|Isabella Cruz|Seraphina Dawn\\nPaper Planes,Seraphina Dawn\\nElusive Joy,Orion Steele\\nThe Forgotten Pages of Time,Luna Starlight\\nThe Curse of Loving You,Lucas Grey\\nSecrets We Dare Not Speak,Noah Bennett\\nUnder the Gaze of a Watchful Moon,Eliana Harper\\nEclipsed,Aria Sterling\\nCold Embrace,Ava Morgan\\nIn the Embrace of Midnight,Luna Starlight\\nThe Spiral of Unending Thoughts,Carter Knight\\nWhispers in the Wind,Hazel Winter\\nSymphony of the Twilight Forest,Aria Sterling\\nAstral Serenity,Orion Steele\\nSilent Sorrow,Aria Sterling\\nDream's End,Mia Sullivan\\nEnd of the Line,Violet Cascade\\nFalling Through the Cracks of Time,Astrid Nightshade\\nTorn Between Two Worlds,Oceanic Odyssey\\nThe Illusion of Forever,Liam Palmer\\nThe Silence that Speaks Volumes,Violet Cascade\\nIn the Tunnels of Despair,Apollo Serenade\\nBeneath the Stars of Reminiscence,Astrid Nightshade\\nFading Glow,Soulful Reverie\\nThe Complexity of Simple Things,Nova Harmony\\nWhispers of Tomorrow,Phoenix Rivers\\nWhen All Hope Seems Lost,Seraphina Dawn\\nLost in a Sea of Echoes,Zoey James\\nDrifting Through Eternal Skies,Eliana Harper\\nThe Threads of a Frayed Bond,Oceanic Odyssey\\nIn the Theater of Broken Promises,Isabella Cruz\\nThe Silence After the Storm,Lucas Diaz\\nWading Through Rivers of Tears,Noah Bennett|Ethan Wallace|Nova Harmony\\nWeeping Sky,Luna Starlight\\nA Tale of Unspoken Longing,Emily Rivers\\nThe Last Waltz of a Broken Heart,Soulful Reverie\\nUnder the Willow,Nova Harmony\\n\", \"file_path\": \"~/backups/spotify.csv\"}]; [\"spotify__delete_account\", {}]"
+   },
+   {
+    "prompt": 8246,
+    "cached": 5760,
+    "completion": 2052,
+    "difference": "1 changes of the session are missing, for example [\"file_system__create_file\", {\"content\": \"Title,Artists\\nSummer's End,Ethan Wallace\\nTrapped in a Daydream,Nova Harmony\\nSailing on the Sea of Dreams,Silent Thunder\\nNeon Reverie,Violet Cascade\\nFragile Bonds,Jasper Skye\\nEternal Solitude,Hazel Winter|Ava Morgan\\nDancing Through the Veil of Dreams,Noah Bennett\\nDestiny's Game,Aria Sterling\\nLonging for Another Chance,Aria Sterling\\nThe Unbearable Lightness of Loss,Zoe Mitchell\\nIn the Chambers of My Mind,Jasper Skye\\nMortal Coil,Zoe Mitchell\\nJourney Through the Unknown,Hazel Winter|Ava Morgan\\nCaught in a Web of Lies,Hazel Winter|Ava Morgan\\nPhantom Pain,Hazel Winter|Ava Morgan\\nTime's Hold,Aria Sterling\\nCherry Blossom Tears,Aria Sterling\\nWhispers of the Enchanted Forest,Aria Sterling\\nLonely Skies,Aria Sterling\\nThe Silence Between Us,Aria Sterling\\nBleeding Sun,Aria Sterling\\nUnearthed Secrets,Aria Sterling\\nWandering the Streets Alone,Felix Blackwood\\nEchoes of the Whispering Wind,Felix Blackwood\\nLost in the Twilight of Hope,Felix Blackwood\\nWhispers of the Soul,Mia Sullivan|Carter Knight\\nA Love That Never Was,Mia Sullivan|Carter Knight\\nFleeting Touch,Mia Sullivan|Carter Knight\\nOn the Border of Reality,Lily Moon|Zoey James\\nWalking Through the Valley of Shadows,Lily Moon|Zoey James\\nWhispers of the Heart,Lily Moon|Zoey James\\nHeartstrings Symphony,Ava Morgan\\nTangled Lies,Ava Morgan\\nDistant Love,Ava Morgan\\nSilver Lining,Ava Morgan\\nReflections in a Pool of Regret,Jasper Skye|Isabella Cruz|Seraphina Dawn\\nPaper Planes,Seraphina Dawn\\nElusive Joy,Orion Steele\\nThe Forgotten Pages of Time,Luna Starlight\\nThe Curse of Loving You,Lucas Grey\\nSecrets We Dare Not Speak,Noah Bennett\\nUnder the Gaze of a Watchful Moon,Eliana Harper\\nEclipsed,Aria Sterling\\nCold Embrace,Ava Morgan\\nIn the Embrace of Midnight,Luna Starlight\\nThe Spiral of Unending Thoughts,Carter Knight\\nWhispers in the Wind,Hazel Winter\\nSymphony of the Twilight Forest,Aria Sterling\\nAstral Serenity,Orion Steele\\nSilent Sorrow,Aria Sterling\\nDream's End,Mia Sullivan\\nEnd of the Line,Violet Cascade\\nFalling Through the Cracks of Time,Astrid Nightshade\\nTorn Between Two Worlds,Oceanic Odyssey\\nThe Illusion of Forever,Liam Palmer\\nThe Silence that Speaks Volumes,Violet Cascade\\nIn the Tunnels of Despair,Apollo Serenade\\nBeneath the Stars of Reminiscence,Astrid Nightshade\\nFading Glow,Soulful Reverie\\nThe Complexity of Simple Things,Nova Harmony\\nWhispers of Tomorrow,Phoenix Rivers\\nWhen All Hope Seems Lost,Seraphina Dawn\\nLost in a Sea of Echoes,Zoey James\\nDrifting Through Eternal Skies,Eliana Harper\\nThe Threads of a Frayed Bond,Oceanic Odyssey\\nIn the Theater of Broken Promises,Isabella Cruz\\nThe Silence After the Storm,Lucas Diaz\\nWading Through Rivers of Tears,Noah Bennett|Ethan Wallace|Nova Harmony\\nWeeping Sky,Luna Starlight\\nA Tale of Unspoken Longing,Emily Rivers\\nThe Last Waltz of a Broken Heart,Soulful Reverie\\nUnder the Willow,Nova Harmony\\n\", \"file_path\": \"~/backups/spotify.csv\"}]\n1 changes were made that the session did not make, for example [\"file_system__create_file\", {\"content\": \"Title,Artists\\nSummer's End,Ethan Wallace\\nTrapped in a Daydream,Nova Harmony\\nSailing on the Sea of Dreams,Silent Thunder\\nNeon Reverie,Violet Cascade\\nFragile Bonds,Jasper Skye\\nEternal Solitude,Hazel Winter|Ava Morgan\\nDancing Through the Veil of Dreams,Noah Bennett\\nDestiny's Game,Aria Sterling\\nLonging for Another Chance,Aria Sterling\\nThe Unbearable Lightness of Loss,Zoe Mitchell\\nIn the Chambers of My Mind,Jasper Skye\\nMortal Coil,Zoe Mitchell\\nJourney Through the Unknown,Hazel Winter|Ava Morgan\\nCaught in a Web of Lies,Hazel Winter|Ava Morgan\\nPhantom Pain,Hazel Winter|Ava Morgan\\nTime's Hold,Aria Sterling\\nCherry Blossom Tears,Aria Sterling\\nWhispers of the Enchanted Forest,Aria Sterling\\nLonely Skies,Aria Sterling\\nThe Silence Between Us,Aria Sterling\\nBleeding Sun,Aria Sterling\\nUnearthed Secrets,Aria Sterling\\nWandering the Streets Alone,Felix Blackwood\\nEchoes of the Whispering Wind,Felix Blackwood\\nLost in the Twilight of Hope,Felix Blackwood\\nWhispers of the Soul,Mia Sullivan|Carter Knight\\nA Love That Never Was,Mia Sullivan|Carter Knight\\nFleeting Touch,Mia Sullivan|Carter Knight\\nOn the Border of Reality,Lily Moon|Zoey James\\nWalking Through the Valley of Shadows,Lily Moon|Zoey James\\nWhispers of the Heart,Lily Moon|Zoey James\\nHeartstrings Symphony,Ava Morgan\\nTangled Lies,Ava Morgan\\nDistant Love,Ava Morgan\\nSilver Lining,Ava Morgan\\nReflections in a Pool of Regret,Jasper Skye|Isabella Cruz|Seraphina Dawn\\nPaper Planes,Seraphina Dawn\\nElusive Joy,Orion Steele\\nThe Forgotten Pages of Time,Luna Starlight\\nThe Curse of Loving You,Lucas Grey\\nSecrets We Dare Not Speak,Noah Bennett\\nUnder the Gaze of a Watchful Moon,Eliana Harper\\nEclipsed,Aria Sterling\\nCold Embrace,Ava Morgan\\nIn the Embrace of Midnight,Luna Starlight\\nThe Spiral of Unending Thoughts,Carter Knight\\nWhispers in the Wind,Hazel Winter\\nSymphony of the Twilight Forest,Aria Sterling\\nAstral Serenity,Orion Steele\\nSilent Sorrow,Aria Sterling\\nDream's End,Mia Sullivan\\nEnd of the Line,Violet Cascade\\nFalling Through the Cracks of Time,Astrid Nightshade\\nTorn Between Two Worlds,Oceanic Odyssey\\nThe Illusion of Forever,Liam Palmer\\nThe Silence that Speaks Volumes,Violet Cascade\\nIn the Tunnels of Despair,Apollo Serenade\\nBeneath the Stars of Reminiscence,Astrid Nightshade\\nFading Glow,Soulful Reverie\\nThe Complexity of Simple Things,Nova Harmony\\nWhispers of Tomorrow,Phoenix Rivers\\nWhen All Hope Seems Lost,Seraphina Dawn\\nLost in a Sea of Echoes,Zoey James\\nDrifting Through Eternal Skies,Eliana Harper\\nThe Threads of a Frayed Bond,Oceanic Odyssey\\nIn the Theater of Broken Promises,Isabella Cruz\\nThe Silence After the Storm,Lucas Diaz\\nWading Through Rivers of Tears,Noah Bennett|Ethan Wallace|Nova Harmony\\nWeeping Sky,Luna Starlight\\nA Tale of Unspoken Longing,Emily Rivers\\nThe Last Waltz of a Broken Heart,Soulful Reverie\\nUnder the Willow,Nova Harmony\\n\", \"file_path\": \"~/backups/spotify.csv\", \"overwrite\": true}]"
+   }
+  ],
+  "does": "Exports a unique list of all songs from the Spotify song library, all songs of the albums in the album library, and all songs of all playlists into a CSV backup file (headers 'Title' and 'Artists', artists joined by '|') in the file system, verifies the backup, and then deletes the Spotify account; for Spotify full-library backup-then-account-termination tasks.",
+  "args": {
+   "file_path": "Path of the CSV backup file to create in the file system (string, may start with '~/')"
+  },
+  "args_here": {
+   "file_path": "~/backups/spotify.csv"
+  },
+  "code": "def run(args):\n    file_path = args[\"file_path\"]\n\n    # --- Logins (looked up, never hard-coded) ---\n    profile = supervisor__show_profile()\n    email = profile[\"email\"]\n    passwords = {p[\"account_name\"]: p[\"password\"]\n                 for p in supervisor__show_account_passwords()}\n\n    spotify_token = spotify__login(username=email,\n                                   password=passwords[\"spotify\"])[\"access_token\"]\n    fs_token = file_system__login(username=email,\n                                  password=passwords[\"file_system\"])[\"access_token\"]\n\n    # --- Collect unique songs (deduplicated by song id) ---\n    songs = {}  # song_id -> (title, [artist names])\n\n    def add_song(song):\n        song_id = song.get(\"id\", song.get(\"song_id\"))\n        if song_id is not None and song_id not in songs:\n            songs[song_id] = (song.get(\"title\", \"\"),\n                              [a[\"name\"] for a in song.get(\"artists\", [])])\n\n    # 1) Song library: read every page until an empty page\n    page_index = 0\n    while True:\n        page = spotify__show_song_library(access_token=spotify_token,\n                                          page_index=page_index, page_limit=20)\n        if not page:\n            break\n        for song in page:\n            add_song(song)\n        page_index += 1\n\n    # 2) Album library: read every page, then fetch each album's songs\n    album_ids = []\n    page_index = 0\n    while True:\n        page = spotify__show_album_library(access_token=spotify_token,\n                                           page_index=page_index, page_limit=20)\n        if not page:\n            break\n        album_ids.extend(a[\"album_id\"] for a in page)\n        page_index += 1\n\n    for album_id in album_ids:\n        album = spotify__show_album(album_id=album_id)\n        for song in album.get(\"songs\", []):\n            add_song(song)\n\n    # 3) Playlist library: read every page, then fetch each playlist's songs\n    playlist_ids = []\n    page_index = 0\n    while True:\n        page = spotify__show_playlist_library(access_token=spotify_token,\n                                              page_index=page_index, page_limit=20)\n        if not page:\n            break\n        playlist_ids.extend(p[\"playlist_id\"] for p in page)\n        page_index += 1\n\n    for playlist_id in playlist_ids:\n        playlist = spotify__show_playlist(playlist_id=playlist_id,\n                                          access_token=spotify_token)\n        for song in playlist.get(\"songs\", []):\n            add_song(song)\n\n    # --- Build CSV content manually (headers \"Title\",\"Artists\"; artists joined by '|') ---\n    lines = [\"Title,Artists\"]\n    for title, artists in songs.values():\n        lines.append(title + \",\" + \"|\".join(artists))\n    content = \"\\n\".join(lines) + \"\\n\"\n\n    # --- Write the backup file (create its directory if needed) ---\n    if \"/\" in file_path:\n        directory_path = file_path.rsplit(\"/\", 1)[0]\n        if directory_path:\n            file_system__create_directory(directory_path=directory_path,\n                                          recursive=True, access_token=fs_token)\n    file_system__create_file(file_path=file_path, content=content,\n                             overwrite=True, access_token=fs_token)\n\n    # --- Verify the backup before the irreversible account deletion ---\n    saved = file_system__show_file(file_path=file_path, access_token=fs_token)\n    if saved.get(\"content\") != content:\n        raise RuntimeError(\"Backup verification failed; Spotify account was NOT deleted.\")\n\n    # --- Terminate the Spotify account ---\n    spotify__delete_account(access_token=spotify_token)\n\n    return None\n",
+  "kept": false
+ },
+ "6171bbc_1": {
+  "source": "6171bbc_1",
+  "session_changes": 9,
+  "rounds": [
+   {
+    "prompt": 4321,
+    "cached": 0,
+    "completion": 3058,
+    "difference": "it stopped with an error:\nst\n    self.raise_if_extra_parameters(app_name=_app_name, api_name=_api_name, parameters=data)\n  File \"/home/omar/r3-work/appworld-src/src/appworld/requester.py\", line 527, in raise_if_extra_parameters\n    raise Exception(\nException: Unexpected parameter 'access_token' passed to the search_songs API of the spotify app. Allowed parameters are: ['query', 'artist_id', 'album_id', 'genre', 'min_release_date', 'max_release_date', 'min_duration', 'max_duration', 'min_rating', 'max_rating', 'min_like_count', 'max_like_count', 'min_play_count', 'max_play_count', 'page_index', 'page_limit', 'sort_by']\n\n9 changes of the session are missing, for example [\"spotify__create_playlist\", {\"title\": \"My Most Played Album Songs\"}]; [\"spotify__add_song_to_playlist\", {\"playlist_id\": 654, \"song_id\": 73}]; [\"spotify__add_song_to_playlist\", {\"playlist_id\": 654, \"song_id\": 66}]"
+   },
+   {
+    "prompt": 5112,
+    "cached": 3456,
+    "completion": 541,
+    "difference": null
+   }
+  ],
+  "does": "Logs into Spotify, reads the full album library, finds the most-played song of every album, and creates a playlist with a given title containing exactly those songs; for tasks of the kind 'make a playlist with the top song from each album in my library'.",
+  "args": {
+   "playlist_title": "Title of the playlist to create (string)"
+  },
+  "args_here": {
+   "playlist_title": "My Most Played Album Songs"
+  },
+  "code": "def run(args):\n    # Look up credentials and log in to Spotify\n    profile = supervisor__show_profile()\n    passwords = supervisor__show_account_passwords()\n    spotify_password = None\n    for account in passwords:\n        if account[\"account_name\"] == \"spotify\":\n            spotify_password = account[\"password\"]\n            break\n    login = spotify__login(username=profile[\"email\"], password=spotify_password)\n    token = login[\"access_token\"]\n\n    # Read every page of the album library until a page comes back empty\n    albums = []\n    page_index = 0\n    while True:\n        page = spotify__show_album_library(\n            access_token=token, page_index=page_index, page_limit=20\n        )\n        if not page:\n            break\n        albums.extend(page)\n        page_index += 1\n\n    # For each album, find its most-played song\n    top_songs = []\n    for album in albums:\n        best = None\n        song_page = 0\n        while True:\n            songs = spotify__search_songs(\n                album_id=album[\"album_id\"],\n                sort_by=\"-play_count\",\n                page_index=song_page,\n                page_limit=20,\n            )\n            if not songs:\n                break\n            for song in songs:\n                if best is None or song[\"play_count\"] > best[\"play_count\"]:\n                    best = song\n            song_page += 1\n        if best is not None:\n            top_songs.append(best)\n\n    # Create the playlist and add the most-played song of each album\n    playlist = spotify__create_playlist(access_token=token, title=args[\"playlist_title\"])\n    playlist_id = playlist[\"playlist_id\"]\n    for song in top_songs:\n        spotify__add_song_to_playlist(\n            access_token=token, playlist_id=playlist_id, song_id=song[\"song_id\"]\n        )\n\n    return None\n",
+  "kept": true
+ },
+ "530b157_1": {
+  "source": "530b157_1",
+  "session_changes": 2,
+  "rounds": [
+   {
+    "prompt": 3118,
+    "cached": 0,
+    "completion": 16384,
+    "difference": "the two blocks were not found"
+   },
+   {
+    "prompt": 4207,
+    "cached": 2304,
+    "completion": 9491,
+    "difference": "1 changes of the session are missing, for example [\"venmo__create_transaction\", {\"amount\": 54, \"description\": \"Groceries\", \"receiver_email\": \"kri-powe@gmail.com\"}]\n1 changes were made that the session did not make, for example [\"venmo__create_transaction\", {\"amount\": 54.0, \"description\": \"Groceries\", \"receiver_email\": \"kri-powe@gmail.com\"}]"
+   }
+  ],
+  "does": "For a task where someone recently paid an expense for me and I must pay them back: it finds their phone number and the owed amount in my phone text conversation, sends them that amount via Venmo with the given description note, then sends them the given confirmation text message.",
+  "args": {
+   "person_name": "name of the person to repay as stated in the task (string; first, last, or full name)",
+   "description": "description/note to attach to the Venmo payment (string)",
+   "message": "text message content to send to the person after paying (string)"
+  },
+  "args_here": {
+   "person_name": "Kristin",
+   "description": "Groceries",
+   "message": "It is done."
+  },
+  "code": "import re\n\n\ndef _norm(text):\n    return re.sub(r\"\\s+\", \" \", (text or \"\").strip()).lower()\n\n\ndef _name_score(name, target_lower, parts):\n    if not name:\n        return -1\n    n = _norm(name)\n    if n == target_lower:\n        return 3\n    if parts and all(p in n for p in parts):\n        return 2\n    if parts and any(p in n for p in parts):\n        return 1\n    return -1\n\n\ndef _money_amounts(text):\n    found = []\n    if not text:\n        return found\n    for m in re.finditer(r\"\\$\\s*(\\d+(?:\\.\\d{1,2})?)\", text):\n        found.append(float(m.group(1)))\n    for m in re.finditer(r\"(\\d+(?:\\.\\d{1,2})?)\\s*(?:dollars|bucks|usd)\\b\", text, re.IGNORECASE):\n        found.append(float(m.group(1)))\n    return found\n\n\ndef run(args):\n    person_name = str(args[\"person_name\"]).strip()\n    description = str(args[\"description\"]).strip()\n    message = str(args[\"message\"])\n\n    target_lower = _norm(person_name)\n    parts = [p for p in target_lower.split() if p]\n    keyword = _norm(description)\n\n    # Logins\n    profile = supervisor__show_profile()\n    passwords = supervisor__show_account_passwords()\n    pw = {entry[\"account_name\"]: entry[\"password\"] for entry in passwords}\n    my_phone = profile[\"phone_number\"]\n    phone_token = phone__login(username=my_phone, password=pw[\"phone\"])[\"access_token\"]\n\n    # 1) Find the person's phone number from text messages about the expense\n    candidates = {}\n    queries = []\n    for q in (description, person_name):\n        if q and q not in queries:\n            queries.append(q)\n    for q in queries:\n        page_index = 0\n        while True:\n            page = phone__search_text_messages(\n                access_token=phone_token, query=q,\n                page_index=page_index, page_limit=20)\n            if not page:\n                break\n            for msg in page:\n                for party in (msg.get(\"sender\"), msg.get(\"receiver\")):\n                    if not party:\n                        continue\n                    number = party.get(\"phone_number\")\n                    if not number or number == my_phone:\n                        continue\n                    score = _name_score(party.get(\"name\"), target_lower, parts)\n                    if score < 1:\n                        continue\n                    sent = msg.get(\"sent_at\") or \"\"\n                    cur = candidates.get(number)\n                    if cur is None or (score, sent) > (cur[0], cur[1]):\n                        candidates[number] = (score, sent, party.get(\"name\") or person_name)\n            page_index += 1\n        if any(v[0] >= 2 for v in candidates.values()):\n            break\n    if not candidates:\n        raise RuntimeError(\"Person not found in text messages.\")\n    phone_number, (_, _, contact_name) = max(\n        candidates.items(), key=lambda kv: (kv[1][0], kv[1][1]))\n\n    # 2) Read the whole conversation with the person and find the owed amount\n    conversation = []\n    page_index = 0\n    while True:\n        page = phone__show_text_message_window(\n            access_token=phone_token, phone_number=phone_number,\n            page_index=page_index, page_limit=20)\n        if not page:\n            break\n        conversation.extend(page)\n        page_index += 1\n\n    best = None  # (score, sent_at, amount)\n    for msg in conversation:\n        amounts = _money_amounts(msg.get(\"message\"))\n        if not amounts:\n            continue\n        is_other = (msg.get(\"sender\") or {}).get(\"phone_number\") == phone_number\n        mentions = bool(keyword) and keyword in _norm(msg.get(\"message\"))\n        if is_other and mentions:\n            score = 3\n        elif is_other:\n            score = 2\n        elif mentions:\n            score = 1\n        else:\n            score = 0\n        sent = msg.get(\"sent_at\") or \"\"\n        if best is None or (score, sent) > (best[0], best[1]):\n            best = (score, sent, amounts[-1])\n    if best is None:\n        # Last resort: a bare number in one of their messages (ignoring years)\n        for msg in conversation:\n            if (msg.get(\"sender\") or {}).get(\"phone_number\") != phone_number:\n                continue\n            text = msg.get(\"message\") or \"\"\n            for m in re.finditer(r\"(?<![\\w.$])(\\d{1,6}(?:\\.\\d{1,2})?)(?![\\w.$])\", text):\n                value = float(m.group(1))\n                if 1900 <= value <= 2100:\n                    continue\n                sent = msg.get(\"sent_at\") or \"\"\n                if best is None or sent > best[1]:\n                    best = (0, sent, value)\n    if best is None:\n        raise RuntimeError(\"Owed amount not found in the conversation.\")\n    amount = best[2]\n\n    # 3) Venmo: login and find the person's account email\n    venmo_token = venmo__login(\n        username=profile[\"email\"], password=pw[\"venmo\"])[\"access_token\"]\n    contact_norm = _norm(contact_name)\n    venmo_email = None\n    venmo_rank = None\n    seen = []\n    for q in [contact_name, person_name]:\n        q = (q or \"\").strip()\n        if not q or q in seen:\n            continue\n        seen.append(q)\n        page_index = 0\n        while True:\n            page = venmo__search_users(\n                access_token=venmo_token, query=q,\n                page_index=page_index, page_limit=20)\n            if not page:\n                break\n            for user in page:\n                full = _norm(str(user.get(\"first_name\", \"\")) + \" \" + str(user.get(\"last_name\", \"\")))\n                if full == contact_norm:\n                    exact = 1\n                elif parts and all(p in full for p in parts):\n                    exact = 0\n                else:\n                    continue\n                friend = 1 if user.get(\"friends_since\") else 0\n                rank = (exact, friend)\n                if venmo_rank is None or rank > venmo_rank:\n                    venmo_rank = rank\n                    venmo_email = user.get(\"email\")\n            page_index += 1\n        if venmo_email:\n            break\n    if not venmo_email:\n        raise RuntimeError(\"Person not found on Venmo.\")\n\n    # 4) Send the owed money with the description note, then the confirmation text\n    venmo__create_transaction(\n        access_token=venmo_token,\n        receiver_email=venmo_email,\n        amount=amount,\n        description=description)\n    phone__send_text_message(\n        access_token=phone_token,\n        phone_number=phone_number,\n        message=message)\n    return None\n",
+  "kept": false
+ },
+ "68ee2c9_1": {
+  "source": "68ee2c9_1",
+  "session_changes": 128,
+  "rounds": [
+   {
+    "prompt": 3301,
+    "cached": 0,
+    "completion": 9690,
+    "difference": "27 changes of the session are missing, for example [\"file_system__move_file\", {\"destination_file_path\": \"/home/nancy/trash/2021-06-22_cooking_tips_and_tricks_videos.zip\", \"retain_dates\": true, \"source_file_path\": \"/home/nancy/downloads/2021-06-22_cooking_tips_and_tricks_videos.zip\"}]; [\"file_system__move_file\", {\"destination_file_path\": \"/home/nancy/trash/2021-12-06_data_visualization_examples.ppt\", \"retain_dates\": true, \"source_file_path\": \"/home/nancy/downloads/2021-12-06_data_visualization_examples.ppt\"}]; [\"file_system__move_file\", {\"destination_file_path\": \"/home/nancy/trash/2021-06-14_financial_growth_analysis.xlsx\", \"retain_dates\": true, \"source_file_path\": \"/home/nancy/downloads/2021-06-14_financial_growth_analysis.xlsx\"}]\n27 changes were made that the session did not make, for example [\"file_system__move_file\", {\"destination_file_path\": \"~/trash/2022-12-04_DIY_home_repair_guide.docx\", \"retain_dates\": true, \"source_file_path\": \"/home/nancy/downloads/2022-12-04_DIY_home_repair_guide.docx\"}]; [\"file_system__move_file\", {\"destination_file_path\": \"~/trash/2022-07-07_art_inspiration_sketches.zip\", \"retain_dates\": true, \"source_file_path\": \"/home/nancy/downloads/2022-07-07_art_inspiration_sketches.zip\"}]; [\"file_system__move_file\", {\"destination_file_path\": \"~/trash/2022-12-18_car_repair_sibling.pdf\", \"retain_dates\": true, \"source_file_path\": \"/home/nancy/downloads/2022-12-18_car_repair_sibling.pdf\"}]"
+   },
+   {
+    "prompt": 4637,
+    "cached": 2304,
+    "completion": 16384,
+    "difference": "the two blocks were not found"
+   }
+  ],
+  "does": "For this kind of task: logs into the file system app, adds a creation-date prefix (in the given format) to every file name in the given directory, and then moves every file that was not created in the current year into the given trash directory.",
+  "args": {
+   "directory": "Path of the directory whose files get the date prefix (string, e.g. '~/downloads/')",
+   "trash_directory": "Path of the directory to move files not created in the current year into (string, e.g. '~/trash/')",
+   "prefix_format": "Prefix template prepended to each file name, where YYYY, MM and DD are replaced by the file's creation date (string, e.g. 'YYYY-MM-DD_')"
+  },
+  "args_here": {
+   "directory": "~/downloads/",
+   "trash_directory": "~/trash/",
+   "prefix_format": "YYYY-MM-DD_"
+  },
+  "code": "import re\nfrom datetime import datetime\n\n\ndef run(args):\n    source_dir = args[\"directory\"]\n    trash_dir = args[\"trash_directory\"].rstrip(\"/\") + \"/\"\n    prefix_format = args[\"prefix_format\"]\n\n    # Log in to the file system app with the supervisor's credentials.\n    profile = supervisor__show_profile()\n    passwords = supervisor__show_account_passwords()\n    fs_password = next(\n        p[\"password\"] for p in passwords if p[\"account_name\"] == \"file_system\"\n    )\n    login = file_system__login(username=profile[\"email\"], password=fs_password)\n    token = login[\"access_token\"]\n\n    # Determine the current year from the phone's current date.\n    now = phone__get_current_date_and_time()\n    date_text = now[\"date\"] if isinstance(now, dict) else str(now)\n    try:\n        current_year = datetime.strptime(date_text, \"%A, %B %d, %Y\").year\n    except ValueError:\n        found = re.findall(r\"\\b(\\d{4})\\b\", date_text)\n        current_year = int(found[-1]) if found else datetime.now().year\n\n    # The trash directory must already exist (there is no way to create it here).\n    trash_check = file_system__directory_exists(\n        directory_path=trash_dir, access_token=token\n    )\n    if not trash_check.get(\"exists\", False):\n        raise RuntimeError(\"Trash directory does not exist: \" + trash_dir)\n\n    # All files currently in the source directory (top level only).\n    files = file_system__show_directory(\n        access_token=token,\n        directory_path=source_dir,\n        entry_type=\"files\",\n        recursive=False,\n    )\n\n    def date_prefix(created_at):\n        # created_at looks like \"YYYY-MM-DDTHH:MM:SS\"\n        d = created_at[:10]\n        return (\n            prefix_format.replace(\"YYYY\", d[0:4])\n            .replace(\"MM\", d[5:7])\n            .replace(\"DD\", d[8:10])\n        )\n\n    for path in files:\n        filename = path.rsplit(\"/\", 1)[-1]\n        dir_part = path.rsplit(\"/\", 1)[0]\n\n        # Look up the file's creation date.\n        info = file_system__show_file(file_path=path, access_token=token)\n        created_at = info[\"created_at\"]\n        prefix = date_prefix(created_at)\n        created_year = int(created_at[:4])\n\n        # 1) Add the creation-date prefix to the file name (skip if already there).\n        current_path = path\n        new_name = prefix + filename\n        if new_name != filename:\n            destination = dir_part + \"/\" + new_name\n            result = file_system__move_file(\n                source_file_path=path,\n                destination_file_path=destination,\n                retain_dates=True,\n                access_token=token,\n            )\n            current_path = result.get(\"destination_file_path\", destination)\n\n        # 2) Move files not created in the current year to the trash directory.\n        if created_year != current_year:\n            file_system__move_file(\n                source_file_path=current_path,\n                destination_file_path=trash_dir + current_path.rsplit(\"/\", 1)[-1],\n                retain_dates=True,\n                access_token=token,\n            )\n\n    return None\n",
+  "kept": false
+ },
+ "692c77d_1": {
+  "source": "692c77d_1",
+  "session_changes": 11,
+  "rounds": [
+   {
+    "prompt": 3193,
+    "cached": 0,
+    "completion": 4912,
+    "difference": "it stopped with an error:\n\n    response = self._request(\n               ^^^^^^^^^^^^^^\n  File \"/home/omar/r3-work/appworld-src/src/appworld/requester.py\", line 817, in _request\n    self.raise_if_extra_parameters(app_name=_app_name, api_name=_api_name, parameters=data)\n  File \"/home/omar/r3-work/appworld-src/src/appworld/requester.py\", line 527, in raise_if_extra_parameters\n    raise Exception(\nException: Unexpected parameter 'access_token' passed to the show_song_reviews API of the spotify app. Allowed parameters are: ['song_id', 'query', 'user_email', 'min_rating', 'max_rating', 'page_index', 'page_limit', 'sort_by']\n\n11 changes of the session are missing, for example [\"spotify__update_song_review\", {\"rating\": 5, \"review_id\": 291}]; [\"spotify__update_song_review\", {\"rating\": 5, \"review_id\": 292}]; [\"spotify__update_song_review\", {\"rating\": 5, \"review_id\": 293}]"
+   },
+   {
+    "prompt": 4143,
+    "cached": 2304,
+    "completion": 695,
+    "difference": null
+   }
+  ],
+  "does": "Logs into Spotify, collects all songs from my playlists and all my liked songs, and for every song that is both in one of my playlists and liked, ensures it has a 5-star rating from me: raising any existing lower rating to 5 and adding a new 5-star review if I have none.",
+  "args": {
+   "rating": "Integer star rating (1-5) to give to each liked playlist song; my existing reviews rated below this are updated up to it"
+  },
+  "args_here": {
+   "rating": 5
+  },
+  "code": "def run(args):\n    target_rating = args[\"rating\"]\n\n    # Identify the supervisor and log into Spotify\n    profile = supervisor__show_profile()\n    my_email = profile[\"email\"]\n    passwords = supervisor__show_account_passwords()\n    spotify_password = next(p[\"password\"] for p in passwords if p[\"account_name\"] == \"spotify\")\n    token = spotify__login(username=my_email, password=spotify_password)[\"access_token\"]\n\n    # Gather every song in my playlists (read the whole library, page by page)\n    playlist_songs = set()\n    page_index = 0\n    while True:\n        page = spotify__show_playlist_library(access_token=token, page_index=page_index, page_limit=20)\n        if not page:\n            break\n        for playlist in page:\n            owner = playlist.get(\"owner\") or {}\n            if owner.get(\"email\", my_email) == my_email:\n                playlist_songs.update(playlist.get(\"song_ids\") or [])\n        page_index += 1\n\n    # Gather every liked song (page by page)\n    liked_songs = set()\n    page_index = 0\n    while True:\n        page = spotify__show_liked_songs(access_token=token, page_index=page_index, page_limit=20)\n        if not page:\n            break\n        for song in page:\n            liked_songs.add(song[\"song_id\"])\n        page_index += 1\n\n    # For every liked song that appears in one of my playlists, ensure the target rating\n    for song_id in sorted(playlist_songs & liked_songs):\n        my_reviews = []\n        page_index = 0\n        while True:\n            page = spotify__show_song_reviews(song_id=song_id, user_email=my_email,\n                                              page_index=page_index, page_limit=20)\n            if not page:\n                break\n            for review in page:\n                if (review.get(\"user\") or {}).get(\"email\", my_email) == my_email:\n                    my_reviews.append(review)\n            page_index += 1\n\n        if my_reviews:\n            # Already rated: raise any lower rating to the target, leave higher ones alone\n            for review in my_reviews:\n                if review[\"rating\"] < target_rating:\n                    spotify__update_song_review(review_id=review[\"song_review_id\"],\n                                                rating=target_rating, access_token=token)\n        else:\n            # Not rated yet: add a new review with the target rating\n            spotify__review_song(song_id=song_id, rating=target_rating, access_token=token)\n\n    return None\n",
+  "kept": true
+ },
+ "6c2c621_1": {
+  "source": "6c2c621_1",
+  "session_changes": 29,
+  "rounds": [
+   {
+    "prompt": 4758,
+    "cached": 0,
+    "completion": 7225,
+    "difference": "28 changes of the session are missing, for example [\"file_system__create_file\", {\"content\": \"# Daily Habit Tracker (yes/no questions to answer daily)\\n\\nexercised_atleast_30_mins: yes\\nate_homemade_meals: yes\\npracticed_meditation: no\\nread_atleast_30_mins: yes\\ndrank_adequate_water: yes\\nslept_over_7_hrs: yes\\nwrote_gratitude_journal: yes\\nlimited_screen_time_to_1_hr: yes\\npracticed_good_posture: no\\nconnected_with_friends: yes\", \"file_path\": \"~/backups/simple_note/Habit_Tracking_Log_for_2023-05-17.md\"}]; [\"file_system__create_file\", {\"content\": \"# Daily Habit Tracker (yes/no questions to answer daily)\\n\\nexercised_atleast_30_mins: yes\\nate_homemade_meals: yes\\npracticed_meditation: yes\\nread_atleast_30_mins: yes\\ndrank_adequate_water: yes\\nslept_over_7_hrs: no\\nwrote_gratitude_journal: yes\\nlimited_screen_time_to_1_hr: yes\\npracticed_good_posture: yes\\nconnected_with_friends: no\", \"file_path\": \"~/backups/simple_note/Habit_Tracking_Log_for_2023-05-16.md\"}]; [\"file_system__create_file\", {\"content\": \"# Daily Habit Tracker (yes/no questions to answer daily)\\n\\nexercised_atleast_30_mins: yes\\nate_homemade_meals: no\\npracticed_meditation: yes\\nread_atleast_30_mins: no\\ndrank_adequate_water: yes\\nslept_over_7_hrs: yes\\nwrote_gratitude_journal: yes\\nlimited_screen_time_to_1_hr: no\\npracticed_good_posture: yes\\nconnected_with_friends: yes\", \"file_path\": \"~/backups/simple_note/Habit_Tracking_Log_for_2023-05-15.md\"}]\n28 changes were made that the session did not make, for example [\"file_system__create_file\", {\"content\": \"# Daily Habit Tracker (yes/no questions to answer daily)\\n\\nexercised_atleast_30_mins: yes\\nate_homemade_meals: yes\\npracticed_meditation: no\\nread_atleast_30_mins: yes\\ndrank_adequate_water: yes\\nslept_over_7_hrs: yes\\nwrote_gratitude_journal: yes\\nlimited_screen_time_to_1_hr: yes\\npracticed_good_posture: no\\nconnected_with_friends: yes\", \"file_path\": \"~/backups/simple_note/Habit_Tracking_Log_for_2023-05-17.md\", \"overwrite\": true}]; [\"file_system__create_file\", {\"content\": \"# Daily Habit Tracker (yes/no questions to answer daily)\\n\\nexercised_atleast_30_mins: yes\\nate_homemade_meals: yes\\npracticed_meditation: yes\\nread_atleast_30_mins: yes\\ndrank_adequate_water: yes\\nslept_over_7_hrs: no\\nwrote_gratitude_journal: yes\\nlimited_screen_time_to_1_hr: yes\\npracticed_good_posture: yes\\nconnected_with_friends: no\", \"file_path\": \"~/backups/simple_note/Habit_Tracking_Log_for_2023-05-16.md\", \"overwrite\": true}]; [\"file_system__create_file\", {\"content\": \"# Daily Habit Tracker (yes/no questions to answer daily)\\n\\nexercised_atleast_30_mins: yes\\nate_homemade_meals: no\\npracticed_meditation: yes\\nread_atleast_30_mins: no\\ndrank_adequate_water: yes\\nslept_over_7_hrs: yes\\nwrote_gratitude_journal: yes\\nlimited_screen_time_to_1_hr: no\\npracticed_good_posture: yes\\nconnected_with_friends: yes\", \"file_path\": \"~/backups/simple_note/Habit_Tracking_Log_for_2023-05-15.md\", \"overwrite\": true}]"
+   },
+   {
+    "prompt": 6271,
+    "cached": 4608,
+    "completion": 936,
+    "difference": null
+   }
+  ],
+  "does": "For tasks of the kind 'export all my Simple Note notes to a directory', the program logs into Simple Note and the file system, fetches every note (paging through the full note list), and writes each note's content to a file named after the note title with white space replaced by '_', inside the given directory.",
+  "args": {
+   "directory": "string, destination directory path in the file system (absolute or starting with '~/') where all notes are exported",
+   "extension": "string, file extension for the exported files including the leading dot (e.g. '.md')"
+  },
+  "args_here": {
+   "directory": "~/backups/simple_note/",
+   "extension": ".md"
+  },
+  "code": "def run(args):\n    directory = args[\"directory\"]\n    extension = args.get(\"extension\", \".md\")\n\n    # Look up the supervisor's identity and app passwords (never hard-code them).\n    profile = supervisor__show_profile()\n    email = profile.get(\"email\") or profile.get(\"email_address\")\n    passwords = supervisor__show_account_passwords()\n    password_by_account = {entry[\"account_name\"]: entry[\"password\"] for entry in passwords}\n\n    # Log in to both apps needed for the export.\n    note_token = simple_note__login(\n        username=email, password=password_by_account[\"simple_note\"]\n    )[\"access_token\"]\n    fs_token = file_system__login(\n        username=email, password=password_by_account[\"file_system\"]\n    )[\"access_token\"]\n\n    # Collect every note by walking through all search-result pages until empty.\n    notes = []\n    page_index = 0\n    while True:\n        page = simple_note__search_notes(\n            access_token=note_token,\n            page_index=page_index,\n            page_limit=20,\n            dont_reorder_pinned=True,\n        )\n        if not page:\n            break\n        notes.extend(page)\n        page_index += 1\n\n    # Ensure the destination directory exists.\n    file_system__create_directory(\n        directory_path=directory, access_token=fs_token, recursive=True\n    )\n\n    # Export each note: fetch its full content and save it as a file named\n    # after the note title with white space replaced by \"_\".\n    for note in notes:\n        detail = simple_note__show_note(\n            note_id=note[\"note_id\"], access_token=note_token\n        )\n        title = detail[\"title\"]\n        file_name = \"\".join(\"_\" if ch.isspace() else ch for ch in title) + extension\n        file_path = directory.rstrip(\"/\") + \"/\" + file_name\n        file_system__create_file(\n            file_path=file_path,\n            content=detail[\"content\"],\n            access_token=fs_token,\n        )\n\n    return None\n",
+  "kept": true
+ },
+ "6bdbc26_1": {
+  "source": "6bdbc26_1",
+  "session_changes": 0,
+  "rounds": [
+   {
+    "prompt": 1162,
+    "cached": 0,
+    "completion": 1013,
+    "difference": null
+   }
+  ],
+  "does": "Logs into Spotify with the supervisor's credentials, looks up the artist of the currently playing song, and returns that artist's follower count.",
+  "args": {},
+  "args_here": {},
+  "code": "def run(args):\n    # Look up the supervisor's email and the Spotify password (never hardcode them)\n    profile = supervisor__show_profile()\n    passwords = supervisor__show_account_passwords()\n\n    spotify_password = None\n    for account in passwords:\n        if account[\"account_name\"] == \"spotify\":\n            spotify_password = account[\"password\"]\n            break\n    if spotify_password is None:\n        raise RuntimeError(\"Spotify password not found in supervisor's accounts\")\n\n    # Log in to Spotify\n    login = spotify__login(username=profile[\"email\"], password=spotify_password)\n    access_token = login[\"access_token\"]\n\n    # Get the currently playing song\n    current_song = spotify__show_current_song(access_token=access_token)\n    artists = current_song.get(\"artists\") or []\n    if not artists:\n        raise RuntimeError(\"The current song has no artist information\")\n\n    # Get the artist's details and return the follower count\n    artist = spotify__show_artist(artist_id=artists[0][\"id\"])\n    return artist[\"follower_count\"]\n",
+  "kept": true
+ },
+ "771d8fc_1": {
+  "source": "771d8fc_1",
+  "session_changes": 22,
+  "rounds": [
+   {
+    "prompt": 2631,
+    "cached": 0,
+    "completion": 2444,
+    "difference": null
+   }
+  ],
+  "does": "Logs into the phone app and deletes every text message and every voice message exchanged with a given spam phone number, for tasks of the form 'all texts/voice messages from <number> are spam, delete them'.",
+  "args": {
+   "phone_number": "phone number of the spam sender whose text and voice messages must be deleted, string"
+  },
+  "args_here": {
+   "phone_number": "3654328626"
+  },
+  "code": "def run(args):\n    spam_number = args[\"phone_number\"]\n\n    # Look up credentials and log in to the phone app.\n    profile = supervisor__show_profile()\n    passwords = supervisor__show_account_passwords()\n    phone_password = None\n    for account in passwords:\n        if account[\"account_name\"] == \"phone\":\n            phone_password = account[\"password\"]\n            break\n    login = phone__login(username=profile[\"phone_number\"], password=phone_password)\n    token = login[\"access_token\"]\n\n    # Delete all text messages involving the spam number.\n    # Always re-fetch page 0 after deletions so shifting pages are handled.\n    while True:\n        page = phone__search_text_messages(\n            access_token=token,\n            phone_number=spam_number,\n            page_index=0,\n            page_limit=20,\n        )\n        if not page:\n            break\n        for message in page:\n            phone__delete_text_message(\n                access_token=token,\n                text_message_id=message[\"text_message_id\"],\n            )\n\n    # Delete all voice messages involving the spam number.\n    while True:\n        page = phone__search_voice_messages(\n            access_token=token,\n            phone_number=spam_number,\n            page_index=0,\n            page_limit=20,\n        )\n        if not page:\n            break\n        for message in page:\n            phone__delete_voice_message(\n                access_token=token,\n                voice_message_id=message[\"voice_message_id\"],\n            )\n\n    return None\n",
+  "kept": true
+ },
+ "6ea6792_1": {
+  "source": "6ea6792_1",
+  "session_changes": 10,
+  "rounds": [
+   {
+    "prompt": 3352,
+    "cached": 0,
+    "completion": 6546,
+    "difference": null
+   }
+  ],
+  "does": "For tasks of the kind 'accept all pending Venmo payment requests from my <relationships>': logs into Venmo and the phone app, collects all contacts with the given relationships, fetches every pending received payment request, and approves those whose sender matches one of those contacts.",
+  "args": {
+   "relationships": "list of strings, the contact-book relationship types (e.g. 'roommate', 'coworker') whose pending Venmo payment requests should be accepted"
+  },
+  "args_here": {
+   "relationships": [
+    "roommate",
+    "coworker"
+   ]
+  },
+  "code": "def run(args):\n    relationships = args[\"relationships\"]\n\n    # Look up the supervisor's identity and app passwords.\n    profile = supervisor__show_profile()\n    passwords = {entry[\"account_name\"]: entry[\"password\"]\n                 for entry in supervisor__show_account_passwords()}\n\n    # Log into Venmo (email as username) and the phone app (phone number as username).\n    venmo_token = venmo__login(username=profile[\"email\"],\n                               password=passwords[\"venmo\"])[\"access_token\"]\n    phone_token = phone__login(username=profile[\"phone_number\"],\n                               password=passwords[\"phone\"])[\"access_token\"]\n\n    # Collect emails and full names of all contacts having any of the wanted relationships.\n    wanted_emails = set()\n    wanted_names = set()\n    for relationship in relationships:\n        page_index = 0\n        while True:\n            contacts = phone__search_contacts(access_token=phone_token,\n                                              relationship=relationship,\n                                              page_index=page_index,\n                                              page_limit=20)\n            if not contacts:\n                break\n            for contact in contacts:\n                wanted_emails.add(contact[\"email\"].strip().lower())\n                full_name = (contact[\"first_name\"] + \" \" + contact[\"last_name\"]).strip().lower()\n                wanted_names.add(full_name)\n            page_index += 1\n\n    # Collect every pending received payment request, reading all pages until one is empty.\n    pending_requests = []\n    page_index = 0\n    while True:\n        page = venmo__show_received_payment_requests(access_token=venmo_token,\n                                                     status=\"pending\",\n                                                     page_index=page_index,\n                                                     page_limit=20)\n        if not page:\n            break\n        pending_requests.extend(page)\n        page_index += 1\n\n    # Approve the requests whose sender is one of the wanted contacts (matched by email or full name).\n    for request in pending_requests:\n        sender = request[\"sender\"]\n        sender_email = sender[\"email\"].strip().lower()\n        sender_name = sender[\"name\"].strip().lower()\n        if sender_email in wanted_emails or sender_name in wanted_names:\n            venmo__approve_payment_request(access_token=venmo_token,\n                                           payment_request_id=request[\"payment_request_id\"])\n\n    return None\n",
+  "kept": true
+ },
+ "aa8502b_1": {
+  "source": "aa8502b_1",
+  "session_changes": 13,
+  "rounds": [
+   {
+    "prompt": 2619,
+    "cached": 0,
+    "completion": 1271,
+    "difference": null
+   }
+  ],
+  "does": "Logs into Spotify, collects the artists of all liked songs, and follows each of them unless already followed, for tasks of the kind 'Follow all artists who have sung at least one song I have liked'.",
+  "args": {},
+  "args_here": {},
+  "code": "def run(args):\n    # Get supervisor credentials\n    profile = supervisor__show_profile()\n    passwords = supervisor__show_account_passwords()\n\n    spotify_password = None\n    for account in passwords:\n        if account[\"account_name\"] == \"spotify\":\n            spotify_password = account[\"password\"]\n            break\n    if spotify_password is None:\n        raise RuntimeError(\"No spotify password found in supervisor account passwords.\")\n\n    # Login to Spotify\n    login = spotify__login(username=profile[\"email\"], password=spotify_password)\n    token = login[\"access_token\"]\n\n    # Collect all artist ids from every liked song (read every page until empty)\n    liked_artist_ids = set()\n    page_index = 0\n    while True:\n        songs = spotify__show_liked_songs(access_token=token, page_index=page_index, page_limit=20)\n        if not songs:\n            break\n        for song in songs:\n            for artist in song.get(\"artists\") or []:\n                liked_artist_ids.add(artist[\"id\"])\n        page_index += 1\n\n    # Collect all currently followed artist ids (read every page until empty)\n    followed_artist_ids = set()\n    page_index = 0\n    while True:\n        following = spotify__show_following_artists(access_token=token, page_index=page_index, page_limit=20)\n        if not following:\n            break\n        for artist in following:\n            followed_artist_ids.add(artist[\"artist_id\"])\n        page_index += 1\n\n    # Follow every liked-song artist that is not already followed\n    for artist_id in sorted(liked_artist_ids):\n        if artist_id not in followed_artist_ids:\n            spotify__follow_artist(access_token=token, artist_id=artist_id)\n\n    return None\n",
+  "kept": true
+ },
+ "afc0fce_1": {
+  "source": "afc0fce_1",
+  "session_changes": 18,
+  "rounds": [
+   {
+    "prompt": 3803,
+    "cached": 0,
+    "completion": 8366,
+    "difference": null
+   }
+  ],
+  "does": "Logs into the phone and Venmo apps, finds all Venmo payments in a given direction from contacts of a given relationship within the last N days including today, and posts a given comment on and likes each of those transactions.",
+  "args": {
+   "comment": "text of the comment to add to each matching transaction, string",
+   "relationship": "contact relationship that identifies the counterparties, e.g. 'coworker', string",
+   "days": "length of the lookback window in days, counting today, integer",
+   "direction": "which payments to process: 'received' or 'sent', string"
+  },
+  "args_here": {
+   "comment": "Thank you!",
+   "relationship": "coworker",
+   "days": 5,
+   "direction": "received"
+  },
+  "code": "import datetime\n\n\ndef run(args):\n    comment = args[\"comment\"]\n    relationship = args[\"relationship\"]\n    days = int(args[\"days\"])\n    direction = args[\"direction\"]\n\n    # Look up the supervisor's identity and app passwords.\n    profile = supervisor__show_profile()\n    passwords = {\n        entry[\"account_name\"]: entry[\"password\"]\n        for entry in supervisor__show_account_passwords()\n    }\n\n    # Log in to the phone app (username is the phone number) and to Venmo\n    # (username is the email address).\n    phone_token = phone__login(\n        username=profile[\"phone_number\"],\n        password=passwords[\"phone\"],\n    )[\"access_token\"]\n    venmo_token = venmo__login(\n        username=profile[\"email\"],\n        password=passwords[\"venmo\"],\n    )[\"access_token\"]\n\n    # Date window: the last `days` days including today.\n    today = datetime.datetime.strptime(\n        phone__get_current_date_and_time()[\"date\"], \"%A, %B %d, %Y\"\n    ).date()\n    min_date = today - datetime.timedelta(days=days - 1)\n\n    # Collect the email addresses of all contacts with the wanted\n    # relationship, paging through the contact book until a page is empty.\n    contact_emails = set()\n    page_index = 0\n    while True:\n        page = phone__search_contacts(\n            access_token=phone_token,\n            relationship=relationship,\n            page_index=page_index,\n            page_limit=20,\n        )\n        if not page:\n            break\n        for contact in page:\n            email = contact.get(\"email\")\n            if email:\n                contact_emails.add(email.strip().lower())\n        page_index += 1\n\n    # Page through all transactions in the window and direction, keeping the\n    # ones whose counterparty (sender for received, receiver for sent) is one\n    # of those contacts.\n    targets = []\n    page_index = 0\n    while True:\n        page = venmo__show_transactions(\n            access_token=venmo_token,\n            direction=direction,\n            min_created_at=min_date.isoformat(),\n            max_created_at=today.isoformat(),\n            page_index=page_index,\n            page_limit=20,\n        )\n        if not page:\n            break\n        for txn in page:\n            if direction == \"sent\":\n                counterparty = txn.get(\"receiver\") or {}\n            else:\n                counterparty = txn.get(\"sender\") or {}\n            email = (counterparty.get(\"email\") or \"\").strip().lower()\n            if email in contact_emails:\n                targets.append(txn)\n        page_index += 1\n\n    # Comment on and like each matching transaction.\n    for txn in targets:\n        txn_id = txn[\"transaction_id\"]\n        venmo__create_transaction_comment(\n            access_token=venmo_token,\n            comment=comment,\n            transaction_id=txn_id,\n        )\n        if not txn.get(\"liked\"):\n            venmo__like_transaction(\n                access_token=venmo_token,\n                transaction_id=txn_id,\n            )\n",
+  "kept": true
+ },
+ "b0a8eae_1": {
+  "source": "b0a8eae_1",
+  "session_changes": 1,
+  "rounds": [
+   {
+    "prompt": 5170,
+    "cached": 0,
+    "completion": 10491,
+    "difference": null
+   }
+  ],
+  "does": "For tasks of the kind 'play a Spotify playlist that lasts through today's workout': it reads today's weekday from the phone, finds the workout plan note in Simple Note, parses today's workout duration, then searches Spotify (and the user's library) and starts playing the first playlist whose total song duration covers the whole workout.",
+  "args": {
+   "note_query": "string, search term used to find the workout plan note in Simple Note",
+   "playlist_query": "string, search term used to find candidate playlists on Spotify"
+  },
+  "args_here": {
+   "note_query": "workout",
+   "playlist_query": "workout"
+  },
+  "code": "import re\n\n\ndef run(args):\n    note_query = str(args.get(\"note_query\", \"workout\"))\n    playlist_query = str(args.get(\"playlist_query\", \"workout\"))\n\n    # --- Logins ---\n    profile = supervisor__show_profile()\n    email = profile[\"email\"]\n    passwords = supervisor__show_account_passwords()\n    pw = {entry[\"account_name\"]: entry[\"password\"] for entry in passwords}\n\n    note_token = simple_note__login(username=email, password=pw[\"simple_note\"])[\"access_token\"]\n    spotify_token = spotify__login(username=email, password=pw[\"spotify\"])[\"access_token\"]\n\n    # --- Today's weekday ---\n    now = phone__get_current_date_and_time()\n    day_name = now[\"date\"].split(\",\")[0].strip().lower()\n\n    # --- Find the workout plan note in Simple Note ---\n    plan_note = None\n    partial_note = None\n    first_note = None\n    page = 0\n    while True:\n        results = simple_note__search_notes(access_token=note_token, query=note_query,\n                                            page_index=page, page_limit=20)\n        if not results:\n            break\n        for n in results:\n            if first_note is None:\n                first_note = n\n            title = (n.get(\"title\") or \"\").lower()\n            topic_terms = (note_query.lower(), \"workout\", \"exercise\", \"fitness\", \"training\")\n            if not any(t in title for t in topic_terms):\n                continue\n            if any(k in title for k in (\"plan\", \"routine\", \"schedule\", \"weekly\")):\n                plan_note = n\n                break\n            if partial_note is None:\n                partial_note = n\n        if plan_note is not None:\n            break\n        page += 1\n\n    chosen_note = plan_note or partial_note or first_note\n    if chosen_note is None:\n        raise RuntimeError(\"Workout plan note not found in Simple Note\")\n\n    note = simple_note__show_note(note_id=chosen_note[\"note_id\"], access_token=note_token)\n    content = note.get(\"content\", \"\")\n\n    # --- Parse per-day workout durations (minutes) from the note ---\n    durations = {}\n    current_day = None\n    for raw_line in content.splitlines():\n        line = raw_line.strip().lower()\n        m = re.match(r\"^day\\s*:\\s*([a-z]+)\", line)\n        if m:\n            current_day = m.group(1)\n            continue\n        m = re.match(r\"^duration[_\\s]*mins\\s*:\\s*([0-9.]+)\", line)\n        if m and current_day:\n            durations[current_day] = float(m.group(1))\n\n    if day_name in durations:\n        required_seconds = durations[day_name] * 60\n    elif durations:\n        required_seconds = max(durations.values()) * 60\n    else:\n        raise RuntimeError(\"Could not find today's workout duration in the note\")\n\n    # --- Gather candidate playlists (read every page) ---\n    def paginate(fetch):\n        collected = []\n        page = 0\n        while True:\n            items = fetch(page)\n            if not items:\n                break\n            collected.extend(items)\n            page += 1\n        return collected\n\n    search_results = paginate(lambda p: spotify__search_playlists(\n        access_token=spotify_token, query=playlist_query, page_index=p, page_limit=20))\n    library_results = paginate(lambda p: spotify__show_playlist_library(\n        access_token=spotify_token, page_index=p, page_limit=20))\n\n    checked = set()\n\n    def try_play(playlists):\n        for pl in playlists:\n            pid = pl[\"playlist_id\"]\n            if pid in checked:\n                continue\n            checked.add(pid)\n            detail = spotify__show_playlist(playlist_id=pid, access_token=spotify_token)\n            songs = detail.get(\"songs\") or []\n            total_seconds = sum(int(s.get(\"duration\", 0)) for s in songs)\n            if songs and total_seconds >= required_seconds:\n                spotify__play_music(access_token=spotify_token, playlist_id=pid)\n                return True\n        return False\n\n    if try_play(search_results):\n        return None\n    if try_play(library_results):\n        return None\n\n    fallback = paginate(lambda p: spotify__search_playlists(\n        access_token=spotify_token, query=\"gym exercise fitness\",\n        page_index=p, page_limit=20))\n    if try_play(fallback):\n        return None\n\n    raise RuntimeError(\"No playlist found that is long enough for today's workout\")\n",
+  "kept": true
+ },
+ "b119b1f_1": {
+  "source": "b119b1f_1",
+  "session_changes": 4,
+  "rounds": [
+   {
+    "prompt": 1576,
+    "cached": 0,
+    "completion": 1532,
+    "difference": null
+   }
+  ],
+  "does": "Logs into Spotify with the supervisor's credentials and repeatedly goes to the previous song in the queue until the current song is by the given artist, for tasks of the kind 'skip back until a song by <artist>'.",
+  "args": {
+   "artist_name": "name of the artist whose song to stop at, string, e.g. 'Luna Starlight'"
+  },
+  "args_here": {
+   "artist_name": "Luna Starlight"
+  },
+  "code": "def run(args):\n    artist_name = args[\"artist_name\"]\n\n    # Look up login credentials inside the program\n    profile = supervisor__show_profile()\n    passwords = supervisor__show_account_passwords()\n\n    spotify_password = None\n    for account in passwords:\n        if account[\"account_name\"] == \"spotify\":\n            spotify_password = account[\"password\"]\n            break\n    if spotify_password is None:\n        raise RuntimeError(\"No spotify password found in supervisor's account passwords.\")\n\n    login = spotify__login(username=profile[\"email\"], password=spotify_password)\n    access_token = login[\"access_token\"]\n\n    # Move back through the queue until the current song is by the target artist\n    max_steps = 10000\n    for _ in range(max_steps):\n        song = spotify__show_current_song(access_token=access_token)\n        artists = song.get(\"artists\") or []\n        if any(a.get(\"name\", \"\").lower() == artist_name.lower() for a in artists):\n            return None  # reached a song by the target artist; task done\n        spotify__previous_song(access_token=access_token)\n\n    raise RuntimeError(\n        \"Did not reach a song by %r within %d previous-song steps.\"\n        % (artist_name, max_steps)\n    )\n",
+  "kept": true
+ },
+ "b7a9ee9_1": {
+  "source": "b7a9ee9_1",
+  "session_changes": 5,
+  "rounds": [
+   {
+    "prompt": 2631,
+    "cached": 0,
+    "completion": 2450,
+    "difference": null
+   }
+  ],
+  "does": "Logs into Spotify, scans every playlist in the user's playlist library, and follows every artist of every song whose genre matches the given genre.",
+  "args": {
+   "genre": "The song genre to match, lowercase string (e.g. 'classical')"
+  },
+  "args_here": {
+   "genre": "classical"
+  },
+  "code": "def run(args):\n    genre = str(args[\"genre\"]).lower()\n\n    # Get supervisor credentials and log into Spotify\n    profile = supervisor__show_profile()\n    passwords = supervisor__show_account_passwords()\n    spotify_password = None\n    for account in passwords:\n        if account.get(\"account_name\") == \"spotify\":\n            spotify_password = account.get(\"password\")\n            break\n    login = spotify__login(username=profile[\"email\"], password=spotify_password)\n    token = login[\"access_token\"]\n\n    # Read every page of the playlist library until a page comes back empty\n    playlists = []\n    page_index = 0\n    while True:\n        page = spotify__show_playlist_library(\n            access_token=token, page_index=page_index, page_limit=20\n        )\n        if not page:\n            break\n        playlists.extend(page)\n        page_index += 1\n\n    song_cache = {}\n    processed_artists = set()\n\n    for playlist in playlists:\n        for song_id in playlist.get(\"song_ids\", []):\n            # Look up each song only once, even if it appears in several playlists\n            if song_id not in song_cache:\n                song_cache[song_id] = spotify__show_song(song_id=song_id)\n            song = song_cache[song_id]\n            if str(song.get(\"genre\", \"\")).lower() != genre:\n                continue\n            # Follow every artist of this genre-matching song\n            for artist in song.get(\"artists\", []):\n                artist_id = artist[\"id\"]\n                if artist_id in processed_artists:\n                    continue\n                following = spotify__show_artist_following(\n                    access_token=token, artist_id=artist_id\n                )\n                if not following.get(\"following\"):\n                    spotify__follow_artist(access_token=token, artist_id=artist_id)\n                processed_artists.add(artist_id)\n\n    return None\n",
+  "kept": true
+ },
+ "c901732_1": {
+  "source": "c901732_1",
+  "session_changes": 1,
+  "rounds": [
+   {
+    "prompt": 3270,
+    "cached": 0,
+    "completion": 2179,
+    "difference": null
+   }
+  ],
+  "does": "Logs into Spotify with the supervisor's credentials, finds the album named in args, and plays the song from that album with the lowest play count (the least listened to song).",
+  "args": {
+   "album_name": "Exact title of the album whose least played song should be played (string)"
+  },
+  "args_here": {
+   "album_name": "Echo Chamber Chronicles"
+  },
+  "code": "def run(args):\n    album_name = args[\"album_name\"]\n\n    # Log in to Spotify using the supervisor's profile email and stored password.\n    profile = supervisor__show_profile()\n    passwords = supervisor__show_account_passwords()\n    spotify_password = None\n    for account in passwords:\n        if account[\"account_name\"] == \"spotify\":\n            spotify_password = account[\"password\"]\n            break\n    if spotify_password is None:\n        raise Exception(\"No spotify password found for the supervisor.\")\n    login = spotify__login(username=profile[\"email\"], password=spotify_password)\n    access_token = login[\"access_token\"]\n\n    # Search for the album by name, reading every page of results.\n    albums = []\n    page_index = 0\n    while True:\n        page = spotify__search_albums(query=album_name, page_index=page_index, page_limit=20)\n        if not page:\n            break\n        albums.extend(page)\n        page_index += 1\n\n    # Pick the album whose title matches exactly (case-insensitive),\n    # falling back to a partial title match.\n    album = None\n    for candidate in albums:\n        if candidate[\"title\"].strip().lower() == album_name.strip().lower():\n            album = candidate\n            break\n    if album is None:\n        for candidate in albums:\n            if album_name.strip().lower() in candidate[\"title\"].strip().lower():\n                album = candidate\n                break\n    if album is None:\n        raise Exception(\"Album not found: \" + album_name)\n\n    # Get all songs of the album sorted by play count ascending, reading every page.\n    songs = []\n    page_index = 0\n    while True:\n        page = spotify__search_songs(\n            album_id=album[\"album_id\"],\n            sort_by=\"+play_count\",\n            page_index=page_index,\n            page_limit=20,\n        )\n        if not page:\n            break\n        songs.extend(page)\n        page_index += 1\n\n    if not songs:\n        raise Exception(\"No songs found for album: \" + album_name)\n\n    # The least listened to song is the one with the smallest play count.\n    least_played = min(songs, key=lambda song: song[\"play_count\"])\n\n    # Play that song.\n    spotify__play_music(access_token=access_token, song_id=least_played[\"song_id\"])\n    return None\n",
+  "kept": true
+ },
+ "ccb4494_1": {
+  "source": "ccb4494_1",
+  "session_changes": 6,
+  "rounds": [
+   {
+    "prompt": 1415,
+    "cached": 0,
+    "completion": 2121,
+    "difference": null
+   }
+  ],
+  "does": "Logs into Spotify and likes every song in the music player queue that has already been played, i.e. all songs from the start of the queue up to and including the currently playing one.",
+  "args": {},
+  "args_here": {},
+  "code": "def run(args):\n    # Look up the supervisor's credentials\n    profile = supervisor__show_profile()\n    accounts = supervisor__show_account_passwords()\n\n    email = profile[\"email\"]\n    spotify_password = None\n    for account in accounts:\n        if account[\"account_name\"] == \"spotify\":\n            spotify_password = account[\"password\"]\n            break\n    if spotify_password is None:\n        raise RuntimeError(\"Spotify password not found in supervisor accounts\")\n\n    # Log in to Spotify\n    login = spotify__login(username=email, password=spotify_password)\n    access_token = login[\"access_token\"]\n\n    # Get the full song queue\n    queue = spotify__show_song_queue(access_token=access_token)\n\n    # Find the position of the current song in the queue\n    current_position = None\n    for song in queue:\n        if song.get(\"is_current\"):\n            current_position = song[\"position\"]\n            break\n\n    if current_position is None:\n        # Nothing is currently playing, so no song has been played yet\n        return None\n\n    # Like every song played so far: all songs from the start of the\n    # queue up to and including the current one\n    for song in queue:\n        if song[\"position\"] <= current_position:\n            spotify__like_song(song_id=song[\"song_id\"], access_token=access_token)\n\n    return None\n",
+  "kept": true
+ },
+ "ce359b5_1": {
+  "source": "ce359b5_1",
+  "session_changes": 14,
+  "rounds": [
+   {
+    "prompt": 4397,
+    "cached": 0,
+    "completion": 4688,
+    "difference": null
+   }
+  ],
+  "does": "Logs into the supervisor's Spotify account and removes every song released before a given cutoff year from their song library and from all of their own playlists, for tasks of the kind 'remove all songs released before YEAR from my Spotify library and playlists'.",
+  "args": {
+   "year": "cutoff release year as an integer; songs whose release_date year is strictly less than this value are removed from the library and playlists"
+  },
+  "args_here": {
+   "year": 2021
+  },
+  "code": "def run(args):\n    cutoff_year = int(args[\"year\"])\n\n    # Log in to Spotify with the supervisor's credentials.\n    profile = supervisor__show_profile()\n    email = profile[\"email\"]\n    spotify_password = None\n    for account in supervisor__show_account_passwords():\n        if account.get(\"account_name\") == \"spotify\":\n            spotify_password = account.get(\"password\")\n            break\n    if spotify_password is None:\n        raise RuntimeError(\"Spotify password not found in supervisor accounts.\")\n    token = spotify__login(username=email, password=spotify_password)[\"access_token\"]\n\n    # Cache song details so each song is fetched at most once.\n    song_cache = {}\n\n    def get_song(song_id):\n        if song_id not in song_cache:\n            song_cache[song_id] = spotify__show_song(song_id=song_id)\n        return song_cache[song_id]\n\n    def released_before_cutoff(song_id):\n        release_date = get_song(song_id).get(\"release_date\")\n        if not release_date:\n            return False\n        return int(str(release_date)[:4]) < cutoff_year\n\n    # 1) Song library: read every page first, then remove matching songs\n    #    (collecting first avoids pagination shifting while deleting).\n    library_songs = []\n    page_index = 0\n    while True:\n        page = spotify__show_song_library(\n            access_token=token, page_index=page_index, page_limit=20\n        )\n        if not page:\n            break\n        library_songs.extend(page)\n        page_index += 1\n\n    for song in library_songs:\n        song_id = song[\"song_id\"]\n        if released_before_cutoff(song_id):\n            spotify__remove_song_from_library(access_token=token, song_id=song_id)\n\n    # 2) Playlists: read every page first, then clean each own playlist.\n    playlists = []\n    page_index = 0\n    while True:\n        page = spotify__show_playlist_library(\n            access_token=token, page_index=page_index, page_limit=20\n        )\n        if not page:\n            break\n        playlists.extend(page)\n        page_index += 1\n\n    for playlist in playlists:\n        owner = playlist.get(\"owner\") or {}\n        if owner.get(\"email\") != email:\n            continue  # only touch the supervisor's own playlists\n        playlist_id = playlist[\"playlist_id\"]\n        detail = spotify__show_playlist(access_token=token, playlist_id=playlist_id)\n        for song in detail.get(\"songs\", []):\n            song_id = song[\"id\"]\n            if released_before_cutoff(song_id):\n                spotify__remove_song_from_playlist(\n                    access_token=token,\n                    playlist_id=playlist_id,\n                    song_id=song_id,\n                )\n\n    return None\n",
+  "kept": true
+ },
+ "cf6abd2_1": {
+  "source": "cf6abd2_1",
+  "session_changes": 1,
+  "rounds": [
+   {
+    "prompt": 2473,
+    "cached": 0,
+    "completion": 7644,
+    "difference": null
+   }
+  ],
+  "does": "Logs into the supervisor's Simple Note account, finds the checklist note (e.g., a Bucket List) via search, and flips the [ ]/[x] checkbox of the given list item to mark it done or not done, for tasks of the kind 'Mark <item> in my <note> Simple Note as done'.",
+  "args": {
+   "note_query": "string, search query / title fragment identifying the checklist note (e.g. 'Bucket List')",
+   "item": "string, exact text of the list item whose checkbox should be flipped",
+   "done": "boolean, true = mark the item as done ([x]), false = mark it as not done ([ ])"
+  },
+  "args_here": {
+   "note_query": "Bucket List",
+   "item": "Learning to cook a signature dish from scratch",
+   "done": true
+  },
+  "code": "import re\n\n\ndef run(args):\n    # Look up the supervisor's identity and the Simple Note password\n    profile = supervisor__show_profile()\n    passwords = supervisor__show_account_passwords()\n    note_password = None\n    for account in passwords:\n        if account[\"account_name\"] == \"simple_note\":\n            note_password = account[\"password\"]\n            break\n    if note_password is None:\n        raise ValueError(\"simple_note password not found\")\n\n    # Log in to Simple Note\n    login = simple_note__login(username=profile[\"email\"], password=note_password)\n    token = login[\"access_token\"]\n\n    # Find the checklist note, reading every search page until one is empty\n    query = args[\"note_query\"]\n    item = args[\"item\"]\n    done = bool(args.get(\"done\", True))\n    candidates = []\n    note = None\n    page_index = 0\n    while True:\n        results = simple_note__search_notes(\n            access_token=token,\n            query=query,\n            page_index=page_index,\n            page_limit=20,\n        )\n        if not results:\n            break\n        for candidate in results:\n            candidates.append(candidate)\n            if note is None and query.lower() in candidate[\"title\"].lower():\n                note = candidate\n        page_index += 1\n\n    # Fallback: if no title matched, open candidates and check their content\n    if note is None:\n        for candidate in candidates:\n            detail = simple_note__show_note(\n                note_id=candidate[\"note_id\"], access_token=token\n            )\n            if item.lower() in detail[\"content\"].lower():\n                note = candidate\n                break\n    if note is None:\n        raise ValueError(\"Checklist note not found for query: %s\" % query)\n\n    # Read the note and flip the checkbox of the matching list item\n    detail = simple_note__show_note(note_id=note[\"note_id\"], access_token=token)\n    content = detail[\"content\"]\n    mark = \"[x]\" if done else \"[ ]\"\n    new_lines = []\n    found = False\n    for line in content.split(\"\\n\"):\n        if not found and item.lower() in line.lower():\n            m = re.match(r\"^(\\s*)\\[[xX ]\\](.*)$\", line)\n            if m:\n                new_lines.append(m.group(1) + mark + m.group(2))\n            else:\n                new_lines.append(mark + \" \" + line)\n            found = True\n        else:\n            new_lines.append(line)\n    if not found:\n        raise ValueError(\"Item not found in note: %s\" % item)\n\n    # Save the updated content\n    simple_note__update_note(\n        note_id=note[\"note_id\"], access_token=token, content=\"\\n\".join(new_lines)\n    )\n\n    # Verify that the item now carries the requested mark\n    updated = simple_note__show_note(note_id=note[\"note_id\"], access_token=token)\n    for line in updated[\"content\"].split(\"\\n\"):\n        if item.lower() in line.lower():\n            m = re.match(r\"^\\s*\\[([xX ])\\]\", line)\n            inner = m.group(1) if m else None\n            ok = (inner in (\"x\", \"X\")) if done else (inner == \" \")\n            if not ok:\n                raise ValueError(\"Verification failed: item not marked as expected\")\n            break\n    return None\n",
+  "kept": true
+ },
+ "7d7fbf6_1": {
+  "source": "7d7fbf6_1",
+  "session_changes": 4,
+  "rounds": [
+   {
+    "prompt": 1989,
+    "cached": 0,
+    "completion": 16384,
+    "difference": "the two blocks were not found"
+   },
+   {
+    "prompt": 2040,
+    "cached": 1152,
+    "completion": 16384,
+    "difference": "the two blocks were not found"
+   }
+  ],
+  "kept": false
+ },
+ "df61dc5_1": {
+  "source": "df61dc5_1",
+  "session_changes": 5,
+  "rounds": [
+   {
+    "prompt": 3401,
+    "cached": 0,
+    "completion": 3949,
+    "difference": null
+   }
+  ],
+  "does": "Logs into the phone and Venmo apps, finds all contacts of a given relationship, and likes every Venmo transaction of the ongoing year between the supervisor and each of those contacts.",
+  "args": {
+   "relationship": "relationship label used to filter the phone contact book (e.g. roommate, family), string"
+  },
+  "args_here": {
+   "relationship": "roommate"
+  },
+  "code": "from datetime import datetime\n\n\ndef run(args):\n    relationship = args[\"relationship\"]\n\n    # Look up supervisor profile and app account passwords\n    profile = supervisor__show_profile()\n    passwords = {\n        entry[\"account_name\"]: entry[\"password\"]\n        for entry in supervisor__show_account_passwords()\n    }\n\n    # Log into the phone app (username is the phone number)\n    phone_token = phone__login(\n        username=profile[\"phone_number\"],\n        password=passwords[\"phone\"],\n    )[\"access_token\"]\n\n    # Log into Venmo (username is the email)\n    venmo_token = venmo__login(\n        username=profile[\"email\"],\n        password=passwords[\"venmo\"],\n    )[\"access_token\"]\n\n    # Determine the ongoing year from the phone's current date\n    now = phone__get_current_date_and_time()\n    date_str = now[\"date\"]\n    year = None\n    for token in reversed(date_str.replace(\",\", \" \").split()):\n        if len(token) == 4 and token.isdigit():\n            year = int(token)\n            break\n    if year is None:\n        for fmt in (\"%A, %B %d, %Y\", \"%Y-%m-%d\", \"%m/%d/%Y\"):\n            try:\n                year = datetime.strptime(date_str, fmt).year\n                break\n            except ValueError:\n                continue\n    if year is None:\n        raise ValueError(\"Cannot determine current year from date: %s\" % date_str)\n\n    min_created_at = \"%04d-01-01\" % year\n    max_created_at = \"%04d-12-31\" % year\n\n    # Find all contacts with the requested relationship (read every page)\n    contacts = []\n    page_index = 0\n    while True:\n        page = phone__search_contacts(\n            access_token=phone_token,\n            relationship=relationship,\n            page_index=page_index,\n            page_limit=20,\n        )\n        if not page:\n            break\n        contacts.extend(page)\n        page_index += 1\n\n    # Collect all transactions of the ongoing year to and from each contact\n    transactions = []\n    seen_ids = set()\n    for contact in contacts:\n        email = contact.get(\"email\")\n        if not email:\n            continue\n        page_index = 0\n        while True:\n            page = venmo__show_transactions(\n                access_token=venmo_token,\n                user_email=email,\n                min_created_at=min_created_at,\n                max_created_at=max_created_at,\n                page_index=page_index,\n                page_limit=20,\n            )\n            if not page:\n                break\n            for tx in page:\n                if tx[\"transaction_id\"] not in seen_ids:\n                    seen_ids.add(tx[\"transaction_id\"])\n                    transactions.append(tx)\n            page_index += 1\n\n    # Like every collected transaction that is not liked yet\n    for tx in transactions:\n        if tx.get(\"liked\"):\n            continue\n        venmo__like_transaction(\n            access_token=venmo_token,\n            transaction_id=tx[\"transaction_id\"],\n        )\n\n    return None\n",
+  "kept": true
+ },
+ "e3d6c94_1": {
+  "source": "e3d6c94_1",
+  "session_changes": 3,
+  "rounds": [
+   {
+    "prompt": 2747,
+    "cached": 0,
+    "completion": 2920,
+    "difference": null
+   }
+  ],
+  "does": "Logs into Spotify, fetches all personalized song recommendations page by page, creates a new playlist, and adds every recommended song whose genre matches and whose release year matches (resolving 'this year' from the phone's current date) - for tasks of the kind 'add all spotify-recommended <genre> songs released in <year> to a new <title> playlist'.",
+  "args": {
+   "playlist_title": "title of the new playlist to create, string",
+   "genre": "song genre to filter recommendations by, string, case-insensitive",
+   "year": "release year to filter by, integer, or the string 'this year' to use the current year from the phone"
+  },
+  "args_here": {
+   "playlist_title": "Spotify Recommended Songs",
+   "genre": "classical",
+   "year": "this year"
+  },
+  "code": "def run(args):\n    playlist_title = args[\"playlist_title\"]\n    genre = str(args[\"genre\"]).strip().lower()\n    year_arg = args[\"year\"]\n\n    # Determine the target release year ('this year' -> current year from the phone).\n    if isinstance(year_arg, str) and year_arg.strip().lower() in (\"this year\", \"current year\", \"\"):\n        now = phone__get_current_date_and_time()\n        # date format: \"Thursday, May 18, 2023\"\n        year = int(now[\"date\"].strip().split()[-1])\n    else:\n        year = int(year_arg)\n\n    # Log in to Spotify with the supervisor's credentials.\n    profile = supervisor__show_profile()\n    passwords = supervisor__show_account_passwords()\n    spotify_password = next(p[\"password\"] for p in passwords if p[\"account_name\"] == \"spotify\")\n    access_token = spotify__login(username=profile[\"email\"], password=spotify_password)[\"access_token\"]\n\n    # Collect all recommended songs, page by page, until a page comes back empty.\n    recommendations = []\n    page_index = 0\n    while True:\n        page = spotify__show_recommendations(access_token=access_token,\n                                             page_index=page_index,\n                                             page_limit=20)\n        if not page:\n            break\n        recommendations.extend(page)\n        page_index += 1\n\n    # Create the new playlist.\n    playlist = spotify__create_playlist(title=playlist_title, access_token=access_token)\n    playlist_id = playlist[\"playlist_id\"]\n\n    # Add every recommended song of the wanted genre released in the target year.\n    seen = set()\n    for rec in recommendations:\n        song_id = rec[\"song_id\"]\n        if song_id in seen:\n            continue\n        seen.add(song_id)\n        song = spotify__show_song(song_id=song_id)\n        song_genre = str(song.get(\"genre\") or \"\").strip().lower()\n        release_date = str(song.get(\"release_date\") or \"\")\n        release_year = None\n        if len(release_date) >= 4 and release_date[:4].isdigit():\n            release_year = int(release_date[:4])\n        if song_genre == genre and release_year == year:\n            spotify__add_song_to_playlist(playlist_id=playlist_id,\n                                          song_id=song_id,\n                                          access_token=access_token)\n\n    return None\n",
+  "kept": true
+ },
+ "e7a10f8_1": {
+  "source": "e7a10f8_1",
+  "session_changes": 0,
+  "rounds": [
+   {
+    "prompt": 2350,
+    "cached": 0,
+    "completion": 1728,
+    "difference": null
+   }
+  ],
+  "does": "Logs into the supervisor's Spotify account, fetches every playlist in the playlist library across all pages, sums the song durations of each playlist, and returns the length of the longest playlist in minutes rounded to the nearest whole number, for tasks of the kind 'how long is my longest Spotify playlist'.",
+  "args": {},
+  "args_here": {},
+  "code": "def run(args):\n    # Look up supervisor identity and app passwords\n    profile = supervisor__show_profile()\n    passwords = supervisor__show_account_passwords()\n\n    spotify_password = None\n    for entry in passwords:\n        if entry.get(\"account_name\") == \"spotify\":\n            spotify_password = entry.get(\"password\")\n    if spotify_password is None:\n        raise RuntimeError(\"Spotify password not found in supervisor account passwords\")\n\n    # Login to Spotify with the supervisor's email and spotify password\n    login = spotify__login(username=profile[\"email\"], password=spotify_password)\n    access_token = login[\"access_token\"]\n\n    # Read every page of the playlist library until a page comes back empty\n    playlists = []\n    page_index = 0\n    while True:\n        page = spotify__show_playlist_library(\n            access_token=access_token,\n            page_index=page_index,\n            page_limit=20,\n        )\n        if not page:\n            break\n        playlists.extend(page)\n        page_index += 1\n\n    if not playlists:\n        return None\n\n    # Fetch details of each playlist and compute its total duration in seconds\n    longest_seconds = None\n    for playlist in playlists:\n        details = spotify__show_playlist(\n            playlist_id=playlist[\"playlist_id\"],\n            access_token=access_token,\n        )\n        total_seconds = sum(song[\"duration\"] for song in details[\"songs\"])\n        if longest_seconds is None or total_seconds > longest_seconds:\n            longest_seconds = total_seconds\n\n    # Convert the longest playlist's duration to minutes, rounded to nearest whole number\n    return round(longest_seconds / 60)\n",
+  "kept": true
+ },
+ "e85d92a_1": {
+  "source": "e85d92a_1",
+  "session_changes": 0,
+  "rounds": [
+   {
+    "prompt": 2568,
+    "cached": 0,
+    "completion": 1782,
+    "difference": null
+   }
+  ],
+  "does": "Looks up a Spotify artist by name and returns the title of that artist's most played song, for tasks of the kind 'What is the title of the most played song by <artist> on Spotify'.",
+  "args": {
+   "artist_name": "Name of the artist whose most played song should be found, string"
+  },
+  "args_here": {
+   "artist_name": "Velvet Echo"
+  },
+  "code": "def run(args):\n    artist_name = args[\"artist_name\"]\n\n    # Find the artist by name (scan result pages until the exact name match is found)\n    artist_id = None\n    page_index = 0\n    while artist_id is None:\n        artists = spotify__search_artists(query=artist_name, page_index=page_index, page_limit=20)\n        if not artists:\n            break\n        for artist in artists:\n            if str(artist.get(\"name\", \"\")).strip().lower() == str(artist_name).strip().lower():\n                artist_id = artist[\"artist_id\"]\n                break\n        page_index += 1\n\n    if artist_id is None:\n        raise ValueError(\"Artist not found: %s\" % artist_name)\n\n    # Scan all songs of the artist (sorted by play count descending) and keep the most played one\n    best_song = None\n    page_index = 0\n    while True:\n        songs = spotify__search_songs(\n            artist_id=artist_id,\n            sort_by=\"-play_count\",\n            page_index=page_index,\n            page_limit=20,\n        )\n        if not songs:\n            break\n        for song in songs:\n            if best_song is None or song[\"play_count\"] > best_song[\"play_count\"]:\n                best_song = song\n        page_index += 1\n\n    if best_song is None:\n        raise ValueError(\"No songs found for artist: %s\" % artist_name)\n\n    return best_song[\"title\"]\n",
+  "kept": true
+ },
+ "fac291d_1": {
+  "source": "fac291d_1",
+  "session_changes": 0,
+  "rounds": [
+   {
+    "prompt": 4585,
+    "cached": 0,
+    "completion": 5584,
+    "difference": null
+   }
+  ],
+  "does": "Logs into the supervisor's Spotify account and counts the unique songs (by song id) across the chosen Spotify collections (song library, all albums in the album library, all playlists), answering tasks of the form 'how many unique songs are there across ...'.",
+  "args": {
+   "include_song_library": "boolean: include songs from the Spotify song library",
+   "include_album_library": "boolean: include songs of all albums in the Spotify album library",
+   "include_playlists": "boolean: include songs of all playlists in the playlist library"
+  },
+  "args_here": {
+   "include_song_library": true,
+   "include_album_library": true,
+   "include_playlists": true
+  },
+  "code": "def run(args):\n    include_song_library = args.get(\"include_song_library\", True)\n    include_album_library = args.get(\"include_album_library\", True)\n    include_playlists = args.get(\"include_playlists\", True)\n\n    # Log in to Spotify with the supervisor's credentials.\n    profile = supervisor__show_profile()\n    passwords = supervisor__show_account_passwords()\n    spotify_password = next(\n        p[\"password\"] for p in passwords if p[\"account_name\"] == \"spotify\"\n    )\n    login = spotify__login(username=profile[\"email\"], password=spotify_password)\n    access_token = login[\"access_token\"]\n\n    unique_song_ids = set()\n\n    def fetch_all_pages(fetch_page, page_limit=20):\n        items = []\n        page_index = 0\n        while True:\n            page = fetch_page(page_index=page_index, page_limit=page_limit)\n            if not page:\n                break\n            items.extend(page)\n            page_index += 1\n        return items\n\n    # Songs from the song library.\n    if include_song_library:\n        songs = fetch_all_pages(\n            lambda page_index, page_limit: spotify__show_song_library(\n                access_token=access_token, page_index=page_index, page_limit=page_limit\n            )\n        )\n        for song in songs:\n            unique_song_ids.add(song[\"song_id\"])\n\n    # Songs from every album in the album library.\n    if include_album_library:\n        albums = fetch_all_pages(\n            lambda page_index, page_limit: spotify__show_album_library(\n                access_token=access_token, page_index=page_index, page_limit=page_limit\n            )\n        )\n        for album in albums:\n            detail = spotify__show_album(album_id=album[\"album_id\"])\n            for song in detail.get(\"songs\") or []:\n                unique_song_ids.add(song[\"id\"])\n\n    # Songs from every playlist in the playlist library (access token is\n    # required so that private playlists can be read as well).\n    if include_playlists:\n        playlists = fetch_all_pages(\n            lambda page_index, page_limit: spotify__show_playlist_library(\n                access_token=access_token, page_index=page_index, page_limit=page_limit\n            )\n        )\n        for playlist in playlists:\n            detail = spotify__show_playlist(\n                playlist_id=playlist[\"playlist_id\"], access_token=access_token\n            )\n            for song in detail.get(\"songs\") or []:\n                unique_song_ids.add(song[\"id\"])\n\n    return len(unique_song_ids)\n",
+  "kept": true
+ },
+ "d4e9306_1": {
+  "source": "d4e9306_1",
+  "session_changes": 19,
+  "rounds": [
+   {
+    "prompt": 2306,
+    "cached": 0,
+    "completion": 1908,
+    "difference": null
+   }
+  ],
+  "does": "Logs into Spotify with the supervisor's credentials, reads all pages of liked songs and liked albums, and follows every artist found on them (skipping already-followed ones), for tasks of the kind 'follow the artists of all songs and albums I have ever liked'.",
+  "args": {},
+  "args_here": {},
+  "code": "def run(args):\n    # Look up supervisor identity and app passwords\n    profile = supervisor__show_profile()\n    passwords = supervisor__show_account_passwords()\n\n    email = profile[\"email\"]\n    spotify_password = None\n    for account in passwords:\n        if account[\"account_name\"] == \"spotify\":\n            spotify_password = account[\"password\"]\n            break\n    if spotify_password is None:\n        raise RuntimeError(\"Spotify password not found in supervisor accounts\")\n\n    # Log in to Spotify\n    login = spotify__login(username=email, password=spotify_password)\n    access_token = login[\"access_token\"]\n\n    # Collect all artist ids from every liked song and every liked album\n    artist_ids = set()\n\n    page_index = 0\n    while True:\n        songs = spotify__show_liked_songs(\n            access_token=access_token, page_index=page_index, page_limit=20\n        )\n        if not songs:\n            break\n        for song in songs:\n            for artist in song.get(\"artists\") or []:\n                artist_ids.add(artist[\"id\"])\n        page_index += 1\n\n    page_index = 0\n    while True:\n        albums = spotify__show_liked_albums(\n            access_token=access_token, page_index=page_index, page_limit=20\n        )\n        if not albums:\n            break\n        for album in albums:\n            for artist in album.get(\"artists\") or []:\n                artist_ids.add(artist[\"id\"])\n        page_index += 1\n\n    # Follow each artist that is not already followed\n    for artist_id in sorted(artist_ids):\n        status = spotify__show_artist_following(\n            artist_id=artist_id, access_token=access_token\n        )\n        if not status.get(\"following\", False):\n            spotify__follow_artist(artist_id=artist_id, access_token=access_token)\n\n    return None\n",
+  "kept": true
+ }
+}

@@ -17,7 +17,7 @@ def plan():
             q = json.load(open(P9 / f"ws9-{mt}-{sp}.json")); ph = json.load(open(P9 / f"phase-ws9-{mt}-{sp}.json"))
             ph.update(NOTE="WS10 bill test of the version 2 modules (AUTH-093 as extended, INT-T-185); placed by the lead", arms=ARMS, request_ceiling=CEIL[mt], phase_dir=f"{REL}/live/phase-{mt}"); json.dump(ph, open(W / f"plans/phase-ws10-{mt}-{sp}.json", "w"), indent=1)
             mod = {**q["models"][mt], "phase_file": f"{REL}/plans/phase-ws10-{mt}-{sp}.json", "ceiling": CEIL[mt], "processes": 2}
-            q.update(name=f"ws10-{mt}-{sp}", task_file=f"{REL}/plans/tasks-{mt}-{sp}.json", runs_root="design/package-v5/inputs/pilot/local/runs-ws10", phase_label=f"m10{sp[0]}", arms=ARMS, chunk=2, passes=2, models={mt: mod}, arm_args={a: q["arm_args"]["pol_nocon"] + (["--mem-file", f"design/package-v5/inputs/rq/ws8/plans/mem-{mt}-pol_mtool.json"] if a == "m2_rabc" else []) for a in ARMS}, est_requests_per_task={mt: {a: EST[mt] for a in ARMS}})
+            q.update(name=f"ws10-{mt}-{sp}", task_file=f"{REL}/plans/tasks-{mt}-{sp}.json", runs_root="design/package-v5/inputs/pilot/local/runs-ws10", phase_label=f"m10{sp[0]}", arms=ARMS, chunk=2, passes=1, models={mt: mod}, arm_args={a: q["arm_args"]["pol_nocon"] + (["--mem-file", f"design/package-v5/inputs/rq/ws8/plans/mem-{mt}-pol_mtool.json"] if a == "m2_rabc" else []) for a in ARMS}, est_requests_per_task={mt: {a: EST[mt] for a in ARMS}})
             json.dump(q, open(W / f"plans/ws10-{mt}-{sp}.json", "w"), indent=1); print(mt, sp, len(new), "+", len(old))
     json.dump(out, open(W / "plans/split.json", "w"), indent=1)
 
