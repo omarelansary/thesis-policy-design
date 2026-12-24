@@ -1,0 +1,153 @@
+### A. new input: really new text vs text sent before but not served from the cache (share of bill); reasoning share of output
+ds pol_nocon t first request 4% new text 19% cache misses 18% | reasoning 47% of output | bill if no miss: 0.822
+ds pol_mtool t first request 3% new text 22% cache misses 16% | reasoning 41% of output | bill if no miss: 0.843
+ds pol_nocon c first request 5% new text 23% cache misses 0% | reasoning 45% of output | bill if no miss: 0.998
+ds pol_full c first request 5% new text 25% cache misses 0% | reasoning 40% of output | bill if no miss: 0.998
+gp pol_nocon t first request 6% new text 13% cache misses 21% | reasoning 85% of output | bill if no miss: 0.787
+gp pol_mtool t first request 6% new text 14% cache misses 22% | reasoning 86% of output | bill if no miss: 0.782
+gl pol_nocon t first request 9% new text 21% cache misses 13% | reasoning 45% of output | bill if no miss: 0.871
+gl pol_mtool t first request 7% new text 24% cache misses 12% | reasoning 39% of output | bill if no miss: 0.883
+gl pol_nocon c first request 7% new text 23% cache misses 7% | reasoning 47% of output | bill if no miss: 0.935
+gl pol_full c first request 4% new text 24% cache misses 6% | reasoning 31% of output | bill if no miss: 0.940
+
+### B. v0 twice: what changed between the two runs (per task)
+ds bill 110123 -> 85555 | ds req 16 -> 15 | ds prompt 362429 -> 299230 | ds cached 314244 -> 274355 | ds out 9200 -> 9683 | ds calls 43 -> 44 | ds chars 47129 -> 40023 | ds model_s 56 -> 38 | ratio at equal cache rate 0.901
+   largest [('2a163ab_3', 585658, 164022, 0, 1, 50, 23), ('b0a8eae_3', 359696, 94210, 1, 1, 37, 20), ('3c13f5a_3', 249740, 36771, 1, 1, 29, 9), ('383cbac_3', 181659, 295347, 1, 0, 19, 50), ('22cc237_3', 108400, 212456, 1, 1, 14, 28)] w/o 3 largest 0.941
+gl bill 56142 -> 50564 | gl req 9 -> 9 | gl prompt 102364 -> 91273 | gl cached 77985 -> 72200 | gl out 6381 -> 6429 | gl calls 35 -> 32 | gl chars 19002 -> 18217 | gl model_s 28 -> 31 | ratio at equal cache rate 0.944
+   largest [('692c77d_3', 128872, 87975, 1, 1, 10, 11), ('afc0fce_2', 132060, 99606, 0, 1, 50, 15), ('4ec8de5_3', 80510, 53497, 1, 1, 10, 8), ('6c2c621_3', 161214, 185185, 1, 1, 11, 11), ('6104387_2', 115598, 92426, 1, 0, 11, 10)] w/o 3 largest 0.93
+
+### C. Recall right list vs v0 (92 tasks): when does it help? groups
+   ds list has every needed tool n 69 bill 0.930 [0.860, 1.000] turns 0.914 cheaper in 70% median ratio 0.847
+   ds list misses a needed tool n 23 bill 0.765 [0.572, 0.986] turns 0.836 cheaper in 78% median ratio 0.811
+   ds cheaper half (size judged by other runs) n 46 bill 0.705 [0.584, 0.817] turns 0.825 cheaper in 83% median ratio 0.731
+   ds dearer half n 46 bill 0.953 [0.841, 1.071] turns 0.937 cheaper in 61% median ratio 0.982
+   change by part, % of v0 bill: {'predictor': -3.8, 'search': -1.0, 'login/setup': -2.1, 'work': -4.8, 'finish': 0.4, 'text only': 0.0, 'cut answer': 0.1}
+   gp list has every needed tool n 43 bill 0.919 [0.786, 1.034] turns 0.871 cheaper in 58% median ratio 0.937
+   gp list misses a needed tool n 49 bill 0.909 [0.764, 1.048] turns 0.954 cheaper in 53% median ratio 0.993
+   gp cheaper half (size judged by other runs) n 46 bill 0.865 [0.695, 1.036] turns 0.912 cheaper in 63% median ratio 0.920
+   gp dearer half n 46 bill 0.937 [0.826, 1.032] turns 0.919 cheaper in 48% median ratio 1.004
+   change by part, % of v0 bill: {'predictor': -3.0, 'search': 1.2, 'login/setup': -1.9, 'work': -5.5, 'finish': 1.7, 'text only': -1.1, 'cut answer': 0.0}
+   gl list has every needed tool n 54 bill 0.923 [0.837, 1.001] turns 0.810 cheaper in 80% median ratio 0.853
+   gl list misses a needed tool n 38 bill 1.191 [0.879, 1.807] turns 1.101 cheaper in 68% median ratio 0.933
+   gl cheaper half (size judged by other runs) n 46 bill 0.875 [0.788, 0.971] turns 0.894 cheaper in 83% median ratio 0.825
+   gl dearer half n 46 bill 1.073 [0.892, 1.380] turns 0.938 cheaper in 67% median ratio 0.907
+   change by part, % of v0 bill: {'predictor': -5.0, 'search': 2.8, 'login/setup': -1.6, 'work': 7.9, 'finish': -0.5, 'text only': 0.0, 'cut answer': -1.4}
+
+### D. v1 against v0 in the compact run, change by part (% of v0 bill)
+   ds pol_full pol_nocon {'predictor': -2.7, 'search': -5.0, 'login/setup': -3.2, 'work': 4.7, 'finish': 0.1, 'text only': 0.0, 'cut answer': 0.0} median ratio 0.947 cheaper in 29
+   ds pol_mwchk pol_mwrong {'predictor': 4.0, 'search': 0.3, 'login/setup': 6.0, 'work': 6.8, 'finish': -0.7, 'text only': 0.0, 'cut answer': 0.0} median ratio 1.062 cheaper in 14
+   gl pol_full pol_nocon {'predictor': -2.4, 'search': 1.1, 'login/setup': -2.5, 'work': 1.5, 'finish': 1.0, 'text only': 0.0, 'cut answer': 13.4} median ratio 0.938 cheaper in 31
+   gl pol_mwchk pol_mwrong {'predictor': 0.7, 'search': -2.5, 'login/setup': -2.5, 'work': -56.2, 'finish': 0.4, 'text only': 0.0, 'cut answer': -15.5} median ratio 0.972 cheaper in 25
+
+### E. how tasks fail: checks failed (v0 and v1)
+ds pol_nocon t 4 [(('step_cap', 'answer and data wrong'), 2), (('completed_called', 'data wrong or missing'), 2)]
+       4fab96f_2 step_cap turns 50 bill 237815 ['assert answers match.', 'assert model changes match venmo.Notification']
+       6c2c621_3 completed_called turns 28 bill 255035 ["assert all added file_system.File records' contents match values of private_data.file_path_to_content (strip).", "assert all added file_system.File records' path to content mapping match that of private_data.file_path_to_con"]
+       2a163ab_3 step_cap turns 50 bill 585658 ['assert answers match.', 'assert model changes match venmo.Transaction, venmo.TransactionLike']
+       76f2c72_2 completed_called turns 44 bill 344381 ['assert no model changes.']
+ds pol_mtool t 4 [(('completed_called', 'data wrong or missing'), 3), (('step_cap', 'answer and data wrong'), 1)]
+       3ab5b8b_2 completed_called turns 11 bill 73274 ['assert added downloaded song_ids match private_data.to_download_song_ids (ignore_order=True)', 'assert all added downloaded song_ids are in private_data.library_song_ids']
+       6c2c621_3 completed_called turns 30 bill 209685 ["assert all added file_system.File records' contents match values of private_data.file_path_to_content (strip).", "assert all added file_system.File records' path to content mapping match that of private_data.file_path_to_con"]
+       2a163ab_3 step_cap turns 49 bill 577125 ['assert answers match.', 'assert model changes match venmo.Transaction, venmo.TransactionLike']
+       76f2c72_2 completed_called turns 48 bill 376052 ['assert no model changes.']
+ds pol_nocon c 1 [(('step_cap', 'answer wrong'), 1)]
+       383cbac_3 step_cap turns 50 bill 295347 ['assert answers match.']
+ds pol_full c 2 [(('completed_called', 'data wrong or missing'), 1), (('step_cap', 'answer and data wrong'), 1)]
+       6c2c621_3 completed_called turns 26 bill 201649 ["assert all added file_system.File records' contents match values of private_data.file_path_to_content (strip).", "assert all added file_system.File records' path to content mapping match that of private_data.file_path_to_con"]
+       2a163ab_3 step_cap turns 49 bill 467135 ['assert answers match.', 'assert model changes match venmo.Transaction, venmo.TransactionLike']
+gp pol_nocon t 52 [(('completed_called', 'data wrong or missing'), 27), (('step_cap', 'answer and data wrong'), 11), (('step_cap', 'answer wrong'), 10), (('completed_called', 'answer wrong'), 4)]
+gp pol_mtool t 49 [(('completed_called', 'data wrong or missing'), 24), (('step_cap', 'answer and data wrong'), 10), (('step_cap', 'answer wrong'), 9), (('completed_called', 'answer wrong'), 4), (('completed_called', 'graded offline'), 2)]
+gl pol_nocon t 4 [(('completed_called', 'data wrong or missing'), 2), (('step_cap', 'answer and data wrong'), 1), (('step_cap', 'answer wrong'), 1)]
+       3ab5b8b_3 completed_called turns 9 bill 48175 ['assert added downloaded song_ids match private_data.to_download_song_ids (ignore_order=True)', 'assert all added downloaded song_ids are in private_data.liked_song_ids']
+       afc0fce_2 step_cap turns 50 bill 132060 ['assert answers match.', 'assert model changes match venmo.Transaction, venmo.TransactionLike, venmo.TransactionComment']
+       76f2c72_2 step_cap turns 50 bill 125943 ['assert answers match.']
+       60d0b5b_2 completed_called turns 9 bill 31694 ['assert the added transaction has amount private_data.accident_cost.']
+gl pol_mtool t 6 [(('completed_called', 'data wrong or missing'), 4), (('step_cap', 'answer and data wrong'), 1), (('completed_called', 'answer wrong'), 1)]
+       3ab5b8b_3 completed_called turns 9 bill 41405 ['assert added downloaded song_ids match private_data.to_download_song_ids (ignore_order=True)', 'assert all added downloaded song_ids are in private_data.library_song_ids']
+       6171bbc_3 step_cap turns 49 bill 513043 ['assert answers match.', 'assert model changes match spotify.Playlist, spotify.PlaylistSong.']
+       2a163ab_3 completed_called turns 11 bill 65129 ['assert set of all new transaction likes (obtained via models.changed_records) is identical to set of private_d']
+       07b42fd_3 completed_called turns 7 bill 14893 ['assert answers match.']
+       60d0b5b_2 completed_called turns 8 bill 36773 ['assert the added transaction has amount private_data.accident_cost.']
+       60d0b5b_3 completed_called turns 6 bill 14715 ['assert the added transaction has amount private_data.accident_cost.']
+gl pol_nocon c 3 [(('completed_called', 'data wrong or missing'), 3)]
+       3ab5b8b_3 completed_called turns 10 bill 36733 ['assert added downloaded song_ids match private_data.to_download_song_ids (ignore_order=True)', 'assert all added downloaded song_ids are in private_data.liked_song_ids']
+       60d0b5b_2 completed_called turns 10 bill 33633 ['assert the added transaction has amount private_data.accident_cost.']
+       6104387_2 completed_called turns 10 bill 92426 ['make a dict of song_title_to_artist_names from the csv_lines and assert it matches private_data.song_title_to_', 'assert keys of song_title_to_artist_names match keys of private_data.song_title_to_artist_names (ignore_order,']
+gl pol_full c 3 [(('completed_called', 'data wrong or missing'), 3)]
+       3ab5b8b_3 completed_called turns 11 bill 51823 ['assert added downloaded song_ids match private_data.to_download_song_ids (ignore_order=True)', 'assert all added downloaded song_ids are in private_data.liked_song_ids']
+       2a163ab_3 completed_called turns 10 bill 49717 ['assert set of all new transaction likes (obtained via models.changed_records) is identical to set of private_d']
+       60d0b5b_2 completed_called turns 7 bill 19291 ['assert the added transaction has amount private_data.accident_cost.']
+### cache misses: how big, after what pause, by hour
+DeepSeek t requests 5014 with more than half of the known text missed: 6.2% {'10-30s': '438 req, 7% missed', '5-10s': '3416 req, 6% missed', '<5s': '982 req, 8% missed', '>30s': '178 req, 6% missed'}
+    by hour (UTC): 22T13:7% 22T14:7% 22T15:7% 22T16:7% 22T17:7% 22T18:4% 22T19:0%
+DeepSeek c requests 1969 with more than half of the known text missed: 0.0% {'10-30s': '77 req, 0% missed', '5-10s': '1429 req, 0% missed', '<5s': '455 req, 0% missed', '>30s': '8 req, 0% missed'}
+    by hour (UTC): 23T23:0% 24T00:0% 24T01:0% 24T02:0% 24T03:0%
+gpt-oss t requests 9410 with more than half of the known text missed: 5.4% {'10-30s': '1199 req, 4% missed', '5-10s': '7510 req, 5% missed', '<5s': '540 req, 18% missed', '>30s': '161 req, 6% missed'}
+    by hour (UTC): 22T13:4% 22T14:5% 22T15:6% 22T16:5% 22T17:6% 22T18:3% 22T19:8% 22T20:5% 22T21:5% 22T22:5% 22T23:6% 23T00:6% 23T01:5% 23T02:6% 23T04:8% 23T05:9% 23T06:6%
+GLM t requests 2721 with more than half of the known text missed: 4.1% {'10-30s': '95 req, 9% missed', '5-10s': '1892 req, 3% missed', '<5s': '381 req, 5% missed', '>30s': '353 req, 10% missed'}
+    by hour (UTC): 22T20:14% 22T21:16% 22T22:7% 22T23:14% 23T01:11% 23T02:7% 23T04:6% 23T05:19% 23T06:0% 23T07:0% 23T08:0% 23T09:0% 23T10:0% 23T11:0% 23T12:0% 23T13:0% 23T15:0%
+GLM c requests 1063 with more than half of the known text missed: 0.0% {'10-30s': '68 req, 0% missed', '5-10s': '738 req, 0% missed', '<5s': '167 req, 0% missed', '>30s': '90 req, 0% missed'}
+    by hour (UTC): 23T16:0% 23T17:0% 23T18:0% 23T19:0% 23T21:0% 23T22:0% 23T23:0%
+### login tokens written by the model
+ds pol_nocon t matched requests 1141 of 1361 | coef (const, per call, per token-char, per other char) [15.025, 28.034, 0.768, 0.32] R2 1.00 | calls with login token 53%, token length 153 chars = about 117 tokens | share of all output tokens 34%, output cost alone as share of these requests' bill 12% | all copies, input included: 13% of the whole bill
+ds pol_full c matched requests 574 of 649 | coef (const, per call, per token-char, per other char) [12.063, 28.384, 0.787, 0.309] R2 0.99 | calls with login token 54%, token length 155 chars = about 121 tokens | share of all output tokens 35%, output cost alone as share of these requests' bill 14% | all copies, input included: 18% of the whole bill
+gp pol_nocon t matched requests 2333 of 2493 | coef (const, per call, per token-char, per other char) [22.972, 0, 0.004, 0.001] R2 0.00 | calls with login token 54%, token length 153 chars = about 0 tokens | share of all output tokens 0%, output cost alone as share of these requests' bill 0% | all copies, input included: 0% of the whole bill
+gl pol_nocon t matched requests 755 of 777 | coef (const, per call, per token-char, per other char) [42.162, 10.302, 0.697, 0.275] R2 1.00 | calls with login token 55%, token length 156 chars = about 108 tokens | share of all output tokens 37%, output cost alone as share of these requests' bill 15% | all copies, input included: 17% of the whole bill
+gl pol_full c matched requests 334 of 371 | coef (const, per call, per token-char, per other char) [45.54, 10.486, 0.71, 0.265] R2 0.99 | calls with login token 58%, token length 156 chars = about 110 tokens | share of all output tokens 37%, output cost alone as share of these requests' bill 18% | all copies, input included: 18% of the whole bill
+
+### calls per turn, and outcome against the number of calls a task needs
+DeepSeek calls per turn: 1: 56%, 2-4: 31%, 5-9: 4%, 10+: 9%
+gpt-oss calls per turn: 1: 100%, 2-4: 0%, 5-9: 0%, 10+: 0%
+GLM calls per turn: 1: 55%, 2-4: 34%, 5-9: 4%, 10+: 7%
+tasks where DeepSeek made 0-15 calls: n 23 solved gpt-oss 18, GLM 23, DeepSeek 23 | gpt-oss calls 11, turns 14, step cap 1
+tasks where DeepSeek made 16-30 calls: n 22 solved gpt-oss 10, GLM 20, DeepSeek 22 | gpt-oss calls 20, turns 23, step cap 1
+tasks where DeepSeek made 31-60 calls: n 25 solved gpt-oss 10, GLM 24, DeepSeek 23 | gpt-oss calls 27, turns 30, step cap 3
+tasks where DeepSeek made 61-9999 calls: n 22 solved gpt-oss 2, GLM 21, DeepSeek 20 | gpt-oss calls 44, turns 46, step cap 16
+
+### Recall and v1 if the server never lost the cache (every request finds the previous request's text)
+ds pol_mtool t measured 0.888 [0.796, 0.967] no lost cache 0.911 [0.822, 0.990]
+ds pol_mproc t measured 0.844 [0.729, 0.977] no lost cache 0.877 [0.757, 1.012]
+ds pol_mwrong t measured 1.163 [1.050, 1.286] no lost cache 1.178 [1.061, 1.303]
+ds pol_full c measured 0.938 [0.786, 1.168] no lost cache 0.938 [0.785, 1.168]
+gp pol_mtool t measured 0.914 [0.814, 1.004] no lost cache 0.908 [0.814, 0.990]
+gp pol_mproc t measured 0.992 [0.870, 1.158] no lost cache 0.978 [0.880, 1.100]
+gp pol_mwrong t measured 1.125 [0.983, 1.287] no lost cache 1.061 [0.948, 1.184]
+gl pol_mtool t measured 1.022 [0.883, 1.254] no lost cache 1.036 [0.887, 1.283]
+gl pol_mproc t measured 0.944 [0.785, 1.168] no lost cache 0.945 [0.794, 1.168]
+gl pol_mwrong t measured 7.661 [3.754, 12.551] no lost cache 7.948 [3.912, 13.062]
+gl pol_full c measured 1.122 [0.863, 1.613] no lost cache 1.129 [0.854, 1.658]
+DeepSeek v0 twice, no lost cache 0.945
+### gpt-oss: total output fitted on token characters and other argument characters (one call per turn)
+coef [100.209, 0.514, 0.218] token of 153 chars = 79 | output share 28% | all copies 9% of the bill
+
+### tasks finished but wrong: was a needed tool never called? how much work was done against a solved run of another model
+DeepSeek finished but wrong 2 with a needed tool never called 0 | calls relative to the leanest solved run: wrong 1.19 solved 1.2 | solved runs that also skip a listed needed tool 31 of 88
+gpt-oss finished but wrong 31 with a needed tool never called 23 | calls relative to the leanest solved run: wrong 0.95 solved 1.1 | solved runs that also skip a listed needed tool 18 of 40
+GLM finished but wrong 2 with a needed tool never called 2 | calls relative to the leanest solved run: wrong 0.61 solved 1.0 | solved runs that also skip a listed needed tool 33 of 88
+[('assert answers match.', 4), ('assert all receiver ids of added notifications match keys of private_data.v', 2), ('assert added downloaded song_ids match private_data.to_download_song_ids (i', 2), ('assert set of updated transaction ids match exactly to private_data.to_like', 2), ('prepare start_file_path_to_content and end_file_path_to_content from start ', 2), ('assert set of updated payment request ids match exactly to private_data.to_', 2), ('assert user_id_to_share obtained from added_payment_requests matches the pr', 2), ('assert model changes match spotify.Playlist, spotify.PlaylistSong.', 2), ('assert the added transaction has amount private_data.accident_cost.', 2), ('assert model changes match venmo.Transaction, phone.GlobalTextMessage, phon', 1), ('assert model changes match venmo.Notification, venmo.Transaction ignoring v', 1), ('assert model changes match spotify.SongReview.', 1)]
+
+### loops at the 50-turn limit: the most repeated tool
+DeepSeek 2 [('tools__search', 1), ('venmo__show_social_feed', 1)]
+gpt-oss 21 [('spotify__show_song', 12), ('file_system__show_file', 3), ('spotify__like_song', 2), ('simple_note__show_note', 2), ('tools__call', 1), ('venmo__like_transaction', 1)]
+GLM 2 [('phone__get_current_date_and_time', 1), ('gmail__login', 1)]
+
+### noise: sum ratio against geometric mean of per-task ratios
+DeepSeek pol_nocon c typical-task ratio 0.791 [0.686, 0.899] sum ratio 0.777 sd log 0.47 -> tasks for 10%: 161, 5%: 680
+GLM pol_nocon c typical-task ratio 0.897 [0.853, 0.939] sum ratio 0.901 sd log 0.17 -> tasks for 10%: 20, 5%: 85
+DeepSeek pol_full c typical-task ratio 0.912 [0.806, 1.030] sum ratio 0.938 sd log 0.42 -> tasks for 10%: 124, 5%: 522
+GLM pol_full c typical-task ratio 0.950 [0.834, 1.110] sum ratio 1.122 sd log 0.49 -> tasks for 10%: 171, 5%: 724
+DeepSeek pol_mtool t typical-task ratio 0.829 [0.755, 0.914] sum ratio 0.888 sd log 0.44 -> tasks for 10%: 135, 5%: 572
+gpt-oss pol_mtool t typical-task ratio 0.883 [0.788, 0.977] sum ratio 0.914 sd log 0.51 -> tasks for 10%: 186, 5%: 786
+GLM pol_mtool t typical-task ratio 0.893 [0.822, 0.978] sum ratio 1.022 sd log 0.36 -> tasks for 10%: 94, 5%: 399
+DeepSeek pol_mproc t typical-task ratio 0.827 [0.740, 0.933] sum ratio 0.844 sd log 0.47 -> tasks for 10%: 158, 5%: 667
+gpt-oss pol_mproc t typical-task ratio 0.908 [0.815, 1.012] sum ratio 0.992 sd log 0.53 -> tasks for 10%: 198, 5%: 840
+GLM pol_mproc t typical-task ratio 0.817 [0.748, 0.890] sum ratio 0.944 sd log 0.37 -> tasks for 10%: 98, 5%: 415
+
+### time: model seconds per task and per turn (the rest of the wall time is our own request spacing)
+('ds', 'pol_nocon', 'c') median task 31 s, slowest 131 s, per turn 2.5 s, output tokens per second 252
+('ds', 'pol_full', 'c') median task 30 s, slowest 98 s, per turn 2.3 s, output tokens per second 250
+('gp', 'pol_nocon', 't') median task 38 s, slowest 131 s, per turn 1.5 s, output tokens per second 107
+('gl', 'pol_nocon', 'c') median task 24 s, slowest 99 s, per turn 3.5 s, output tokens per second 208
+('gl', 'pol_full', 'c') median task 23 s, slowest 275 s, per turn 3.8 s, output tokens per second 236
+('gl', 'pol_mwrong', 'c') median task 35 s, slowest 2410 s, per turn 8.5 s, output tokens per second 257
+('gl', 'pol_mwchk', 'c') median task 21 s, slowest 110 s, per turn 3.3 s, output tokens per second 241
