@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 """Policy version 2, test harness (WS9; INT-T-184). The frozen harness tools/v5_policy.py is not edited: this loader checks its hash, adds the module hooks to its source in memory, and runs it.
-Arms: m2_<letters> = v0 (pol_nocon) plus the modules named by the letters (a = login names, b = gather, c = no-progress stop; see tools/rq/policy_modules_v2.py). pol_nocon runs through the same loader with no module on.
+Arms: m2_rabc = v1 plus all three; the other m2_<letters> = v0 (pol_nocon) plus the modules named by the letters (a = login names, b = gather, c = no-progress stop; see tools/rq/policy_modules_v2.py). pol_nocon runs through the same loader with no module on.
 Same command line, phase gate, ledger, limiter and logs as the frozen harness. Module events go to trace/policy.jsonl (kind "module"), counters to stats.json (field "modules")."""
 import hashlib, json, pathlib, sys
 
@@ -12,12 +12,14 @@ import policy_modules_v2 as M2, run_hooks, fixed_surface as _FS  # noqa: E402
 raw = BASE.read_bytes()
 if hashlib.sha256(raw).hexdigest()[:16] != BASE_SHA: sys.exit("the frozen harness has changed; nothing was run")
 src = raw.decode()
-ARMS2 = ("m2_a", "m2_b", "m2_c", "m2_ab", "m2_abc")
+ARMS2 = ("m2_a", "m2_b", "m2_c", "m2_ab", "m2_abc", "m2_rabc")
 ARM = sys.argv[sys.argv.index("--arm") + 1] if "--arm" in sys.argv else ""
 if ARM not in ARMS2 + ("pol_nocon",): sys.exit("this loader runs the m2_* arms and pol_nocon only; nothing was run")
 if "test_challenge" in sys.argv: sys.exit("version 2 is not authorised on held-out tasks; nothing was run")
-MOD = M2.Modules(ARM[3:].upper() if ARM.startswith("m2_") else "")
+V1 = ARM == "m2_rabc"      # v1 (Recall and Check, as in pol_full) plus the modules; needs --mem-file
+MOD = M2.Modules(ARM[3:].upper().replace("R", "") if ARM.startswith("m2_") else "")
 run_hooks.POL_ARMS = run_hooks.POL_ARMS + ARMS2
+if V1: run_hooks.MEM_ARMS += (ARM,); run_hooks.CHECK_ARMS += (ARM,)
 _eff = run_hooks.effective_components
 run_hooks.effective_components = lambda arm, cfg: _eff("pol_nocon" if arm in ARMS2 else arm, cfg)      # the same components as v0
 
@@ -53,7 +55,7 @@ def patch(old, new):
     src = src.replace(old, new)
 
 
-patch('"pol_full", "pol_mwchk"], help="pol', '"pol_full", "pol_mwchk", "m2_a", "m2_b", "m2_c", "m2_ab", "m2_abc"], help="pol')
+patch('"pol_full", "pol_mwchk"], help="pol', '"pol_full", "pol_mwchk", "m2_a", "m2_b", "m2_c", "m2_ab", "m2_abc", "m2_rabc"], help="pol')
 patch('want = 0 if CUR["declared"] is None else 17 + len(CUR["seeds"]) + (len(CUR["appended"]) if ARRAY else 0)', 'want = 0 if CUR["declared"] is None else 17 + ("B" in V2.on) + len(CUR["seeds"]) + (len(CUR["appended"]) if ARRAY else 0)')
 patch('        if CHECK:\n            self._install_check()\n', '''        V2.reset(); CUR["v2_names"] = {}; CUR["v2_cut"] = False
         if "C" in V2.on: V2_HOOK(self.language_model)
@@ -120,4 +122,4 @@ if __name__ == "__main__":
     _FS.FixedSurface = Surface2
     G = {"__name__": "__main__", "__file__": str(BASE), "V2": MOD, "V2_HOOK": hook, "V2_OUT": on_outputs, "V2_GATHER": M2.GATHER, "V2_MOCK": mock_steps,
          "V2_SHA": [hashlib.sha256(pathlib.Path(f).read_bytes()).hexdigest() for f in (__file__, M2.__file__)]}
-    exec(compile(src, str(BASE), "exec"), G)
+    exec(compile(src, "<v5_policy with the version 2 hooks>", "exec"), G)      # not the name of a real file: the grader reads source lines of real files and would look in the wrong place

@@ -1,0 +1,80 @@
+{
+ "name": "ws10-glmflash-train",
+ "split": "train",
+ "task_file": "design/package-v5/inputs/rq/ws10/plans/tasks-glmflash-train.json",
+ "runs_root": "design/package-v5/inputs/pilot/local/runs-ws10",
+ "tag_prefix": "sc",
+ "phase_label": "m10t",
+ "arms": [
+  "pol_nocon",
+  "m2_a",
+  "m2_b",
+  "m2_abc",
+  "m2_rabc"
+ ],
+ "passes": 1,
+ "chunk": 2,
+ "harness_args": [
+  "--route-r",
+  "0.08",
+  "--route-output-weight",
+  "4.0"
+ ],
+ "arm_args": {
+  "pol_nocon": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--loo-history",
+   "--policy-mode",
+   "v0"
+  ],
+  "m2_a": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--loo-history",
+   "--policy-mode",
+   "v0"
+  ],
+  "m2_b": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--loo-history",
+   "--policy-mode",
+   "v0"
+  ],
+  "m2_abc": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--loo-history",
+   "--policy-mode",
+   "v0"
+  ],
+  "m2_rabc": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--loo-history",
+   "--policy-mode",
+   "v0",
+   "--mem-file",
+   "design/package-v5/inputs/rq/ws8/plans/mem-glmflash-pol_mtool.json"
+  ]
+ },
+ "models": {
+  "glmflash": {
+   "phase_file": "design/package-v5/inputs/rq/ws10/plans/phase-ws10-glmflash-train.json",
+   "price": "0.2,0.02,0.6",
+   "min_interval": 8,
+   "processes": 2,
+   "ceiling": 7000
+  }
+ },
+ "est_requests_per_task": {
+  "glmflash": {
+   "pol_nocon": 12,
+   "m2_a": 12,
+   "m2_b": 12,
+   "m2_abc": 12,
+   "m2_rabc": 12
+  }
+ }
+}

@@ -8,7 +8,7 @@ import collections, hashlib, json, re
 
 GATHER = "tools__gather"
 READS = re.compile(r"__(show|search)_")      # AppWorld's reading verbs; an MCP deployment would use the server's own read-only mark
-P = {"max_calls": 200, "max_chars": 20000, "stop_after": 3, "cap": 4096, "max_messages": 2}
+P = {"max_calls": 200, "max_chars": 20000, "show_all": 6000, "stop_after": 3, "cap": 4096, "max_messages": 2}
 STOP_MSG = ("Your last {k} steps brought nothing new: every result was empty, an error, or something you already had. Do not repeat them. "
             "Decide what is still missing, then use a different tool (tools__search finds more), different arguments, or finish the task with what you have.")
 
@@ -29,9 +29,10 @@ def gather_def(call):
 
 # The program that runs inside the task's own sandbox. Its last line carries the counters; the harness removes that line before the agent sees the result.
 PROGRAM = '''
-def _v2_gather(fn, calls, pages, fields, max_calls, max_chars):
+def _v2_gather(fn, calls, pages, fields, max_calls, max_chars, show_all):
     import json
-    n, raw, stopped, out, known, missing = 0, 0, "", [], set(), set(fields)
+    J = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":"))
+    n, raw, stopped, full, known, missing, errors = 0, 0, "", [], set(), set(fields), []
     def pick(o, path):
         for i, k in enumerate(path):
             if isinstance(o, list):
@@ -41,10 +42,7 @@ def _v2_gather(fn, calls, pages, fields, max_calls, max_chars):
             o = o[k]
         return o
     def cut(r):
-        if not isinstance(r, dict):
-            return r
-        known.update(r)
-        if not fields:
+        if not isinstance(r, dict) or not fields or set(r) == {"error"}:
             return r
         d = {}
         for f in fields:
@@ -64,7 +62,8 @@ def _v2_gather(fn, calls, pages, fields, max_calls, max_chars):
             try:
                 r = fn(**(dict(args, page_index=page) if pages else args))
             except Exception as e:
-                got.append({"error": str(e)[-300:]})
+                errors.append(str(e)[:400])
+                got.append({"error": errors[-1]})
                 break
             r = json.loads(json.dumps(r, default=str))
             if isinstance(r, str):
@@ -73,29 +72,53 @@ def _v2_gather(fn, calls, pages, fields, max_calls, max_chars):
                 except ValueError:
                     pass
             raw += len(json.dumps(r, indent=1, ensure_ascii=False))
-            if isinstance(r, list):
-                got += [cut(v) for v in r]
-            else:
-                got.append(cut(r))
+            for v in r if isinstance(r, list) else [r]:
+                known.update(v if isinstance(v, dict) else ())
+                got.append(v)
             if not pages or not r or not isinstance(r, list):
                 break
             page += 1
-        single = len(got) == 1 and not pages
-        out.append({"for": extra, "result": got[0] if single else got} if extra else (got[0] if single else got))
+        full.append((extra, got))
+        if len(errors) == n == 3 and len(set(errors)) == 1:
+            stopped = "stopped: the first 3 calls failed with the same error"
         if stopped:
             break
-    res = out[0] if len(calls) == 1 and not calls[0][0] else out
-    text = json.dumps(res, ensure_ascii=False, separators=(",", ":"))
-    notes = [stopped] if stopped else []
-    if len(text) > max_chars:
-        text = text[:max_chars]
-        notes.append("cut at %d characters: ask for fewer fields or fewer items" % max_chars)
+    def shape(f):
+        out = []
+        for extra, got in full:
+            g = [f(v) for v in got]
+            g = g[0] if len(g) == 1 and not pages else g
+            out.append({"for": extra, "result": g} if extra else g)
+        return out[0] if len(calls) == 1 and not calls[0][0] else out
+    res, notes, example = shape(cut), [stopped] if stopped else [], ""
     if fields and known and missing:
-        notes.append("no such field: %s; the records have: %s" % (", ".join(sorted(missing)), ", ".join(sorted(known))))
+        every = J(shape(lambda v: v))
+        if len(every) <= show_all:
+            res = shape(lambda v: v)
+            notes.append("no such field: %s; so every field is shown" % ", ".join(sorted(missing)))
+        else:
+            notes.append("no such field: %s; the records have: %s" % (", ".join(sorted(missing)), ", ".join(sorted(known))))
+            example = next((J(v)[:1500] for _, g in full for v in g if isinstance(v, dict) and set(v) != {"error"}), "")
     elif fields and known - {f.split(".")[0] for f in fields}:
         notes.append("fields left out: " + ", ".join(sorted(known - {f.split(".")[0] for f in fields})))
-    print(text + ("\\n[" + "; ".join(notes) + "]" if notes else ""))
-    print("##V2" + json.dumps({"calls": n, "raw_chars": raw, "missing": len(missing), "stopped": bool(notes and (stopped or "cut at" in notes[0]))}))
+    text, short = J(res), False
+    if len(text) > max_chars:
+        short = True
+        if isinstance(res, list):
+            size, keep = 2, 0
+            for v in res:
+                size += len(J(v)) + 1
+                if size > max_chars:
+                    break
+                keep += 1
+            text = J(res[:keep])
+            rest = [v["for"] for v in res[keep:] if isinstance(v, dict) and "for" in v]
+            notes.append("only the first %d of %d are shown, complete; %s" % (keep, len(res), "not shown: " + J(rest)[:600] if rest else "ask for fewer fields or a narrower range"))
+        else:
+            text = text[:max_chars]
+            notes.append("cut at %d characters" % max_chars)
+    print(text + ("\\n[" + "; ".join(notes) + "]" if notes else "") + ("\\none full record: " + example if example else ""))
+    print("##V2" + json.dumps({"calls": n, "raw_chars": raw, "missing": len(missing) if known else 0, "errors": len(errors), "stopped": bool(stopped or short)}))
 '''
 
 
@@ -136,9 +159,10 @@ class Modules:
         if bad: self.n["B_refused"] += 1; return None, "error: " + bad
         props = definition["function"]["parameters"].get("properties", {}); pages = pages and "page_index" in props
         if pages and "page_limit" in props and "page_limit" not in args: args = dict(args, page_limit=props["page_limit"].get("maximum", 20))
-        calls = [(x, {**args, **x}) for x in each] or [({}, args)]; calls = [(x, self.real(c)) for x, c in calls]
+        drop = {"access_token"} - set(props); self.n["B_login_argument_dropped"] += any(k in {**args, **x} for k in drop for x in each or [{}])
+        calls = [(x, {**args, **x}) for x in each] or [({}, args)]; calls = [({k: v for k, v in x.items() if k != "access_token"}, self.real({k: v for k, v in c.items() if k not in drop})) for x, c in calls]
         self.n["B_used"] += 1
-        return PROGRAM + f"_v2_gather({name}, {calls!r}, {pages!r}, {fields!r}, {self.p['max_calls']}, {self.p['max_chars']})\n", None
+        return PROGRAM + f"_v2_gather({name}, {calls!r}, {pages!r}, {fields!r}, {self.p['max_calls']}, {self.p['max_chars']}, {self.p['show_all']})\n", None
 
     # ---- every result, before the agent sees it
     def result(self, name, text):
@@ -189,17 +213,21 @@ def test():
         b = io.StringIO()
         with contextlib.redirect_stdout(b): exec(code, dict(env))
         return m.result(GATHER, b.getvalue())
-    t, i = run({"name": "venmo__show_feed", "arguments": {"access_token": "venmo_token"}, "all_pages": True, "fields": ["id", "sender.name"]}, {"page_index": {}, "page_limit": {"maximum": 20}})
+    t, i = run({"name": "venmo__show_feed", "arguments": {"access_token": "venmo_token"}, "all_pages": True, "fields": ["id", "sender.name"]}, {"page_index": {}, "access_token": {}, "page_limit": {"maximum": 20}})
     body, note = t.split("\n["); r = json.loads(body); assert len(r) == 60 and r[0] == {"id": 0, "sender.name": "p0"} and i["calls"] == 4 and seen[0] == (tok, 0, 20) and "note" in note, t[:200]
     t, i = run({"name": "notes__show_note", "arguments": {}, "for_each": [{"note_id": 1}, {"note_id": 9}, {"note_id": 2}], "fields": ["title"]}, {"note_id": {}})
     r = json.loads(t.split("\n[")[0]); assert r[0] == {"for": {"note_id": 1}, "result": {"title": "t1"}} and "409" in r[1]["result"]["error"] and r[2]["result"]["title"] == "t2", t
-    t, i = run({"name": "notes__show_note", "arguments": {"note_id": 1}, "fields": ["titel"]}, {"note_id": {}}); assert "no such field: titel" in t and "title" in t and i["missing"] == 1
+    t, i = run({"name": "notes__show_note", "arguments": {"note_id": 1}, "fields": ["titel"]}, {"note_id": {}}); assert "no such field: titel; so every field is shown" in t and json.loads(t.split("\n[")[0])["title"] == "t1" and i["missing"] == 1
     t, i = run({"name": "notes__show_note", "arguments": {"note_id": 1}, "fields": []}, {"note_id": {}}); assert json.loads(t)["content"] == "c" * 500
     assert run({"name": "venmo__delete_x", "arguments": {}, "fields": []}, {})[0].startswith("error") and run({"name": "venmo__show_feed", "arguments": [1], "fields": []}, {})[0].startswith("error")
-    big = Modules("B", {"max_calls": 2, "max_chars": 100}); code, _ = big.gather({"name": "venmo__show_feed", "arguments": {"access_token": "x"}, "all_pages": True, "fields": []}, {"function": {"parameters": {"properties": {"page_index": {}}}}})
+    big = Modules("B", {"max_calls": 2, "max_chars": 100}); code, _ = big.gather({"name": "venmo__show_feed", "arguments": {"access_token": "x"}, "all_pages": True, "fields": []}, {"function": {"parameters": {"properties": {"page_index": {}, "access_token": {}}}}})
     b = io.StringIO()
     with contextlib.redirect_stdout(b): exec(code, dict(env))
-    assert "stopped after 2 calls" in b.getvalue() and "cut at 100" in b.getvalue()
+    assert "stopped after 2 calls" in b.getvalue() and "only the first 0 of 10" in b.getvalue()
+    t, i = run({"name": "notes__show_note", "arguments": {}, "for_each": [{"note_id": k} for k in range(100, 160)], "fields": []}, {"note_id": {}}); r = json.loads(t.split("\n[")[0]); assert 30 < len(r) < 60 and "result" in r[-1] and f'not shown: [{{"note_id":{100 + len(r)}}}' in t and i["stopped"]      # cut between records, the rest is named
+    t, i = run({"name": "venmo__show_feed", "arguments": {"access_token": "venmo_token"}, "all_pages": True, "fields": ["id", "status"]}, {"page_index": {}, "access_token": {}, "page_limit": {"maximum": 60}}); assert "the records have: id, note, sender" in t and "one full record: {" in t
+    def x__show_y(k): raise Exception("Response status code is 422: Invalid parameter: bad_name " + "z" * 900)
+    env["x__show_y"] = x__show_y; t, i = run({"name": "x__show_y", "arguments": {"access_token": "venmo_token"}, "for_each": [{"k": 1, "access_token": "venmo_token"}] + [{"k": k} for k in range(2, 30)], "fields": ["a"]}, {"k": {}}); assert "Invalid parameter: bad_name" in t and i["calls"] == 3 and "same error" in t and "venmo_token" not in t, t[:300]
     c = Modules("C"); R = lambda txt, n="a__show_x", e=False: [(n, n, "", txt, e)]
     assert c.step(R("[1]")) == 0 and c.step(R("[1]")) == 1 and c.step(R("[]")) == 2 and c.before_request() == (None, None)
     assert c.step(R("Traceback", e=True)) == 3; msg, cap = c.before_request(); assert "last 3 steps" in msg and cap == 4096
