@@ -4,7 +4,7 @@
   ws10_run.py run MODEL     dsflash | glmflash; resumable; a model that reaches its request ceiling stops there"""
 import json, pathlib, random, sys, threading, time
 HERE = pathlib.Path(__file__).resolve().parent; PK = HERE.parents[1]; W = PK / "inputs/rq/ws10"; sys.path.insert(0, str(HERE)); REL = "design/package-v5/inputs/rq/ws10"
-ARMS = ["pol_nocon", "m2_a", "m2_b", "m2_abc", "m2_rabc"]; CEIL = {"dsflash": 2400, "glmflash": 7000}; EST = {"dsflash": 18, "glmflash": 12}
+ARMS = ["pol_nocon", "m2_a", "m2_b", "m2_abc", "m2_rabc"]; CEIL = {"dsflash": 100000, "glmflash": 100000}; EST = {"dsflash": 18, "glmflash": 12}
 
 
 def plan():
@@ -17,7 +17,7 @@ def plan():
             q = json.load(open(P9 / f"ws9-{mt}-{sp}.json")); ph = json.load(open(P9 / f"phase-ws9-{mt}-{sp}.json"))
             ph.update(NOTE="WS10 bill test of the version 2 modules (AUTH-093 as extended, INT-T-185); placed by the lead", arms=ARMS, request_ceiling=CEIL[mt], phase_dir=f"{REL}/live/phase-{mt}"); json.dump(ph, open(W / f"plans/phase-ws10-{mt}-{sp}.json", "w"), indent=1)
             mod = {**q["models"][mt], "phase_file": f"{REL}/plans/phase-ws10-{mt}-{sp}.json", "ceiling": CEIL[mt], "processes": 2}
-            q.update(name=f"ws10-{mt}-{sp}", task_file=f"{REL}/plans/tasks-{mt}-{sp}.json", runs_root="design/package-v5/inputs/pilot/local/runs-ws10", phase_label=f"m10{sp[0]}", arms=ARMS, chunk=2, models={mt: mod}, arm_args={a: q["arm_args"]["pol_nocon"] + (["--mem-file", f"design/package-v5/inputs/rq/ws8/plans/mem-{mt}-pol_mtool.json"] if a == "m2_rabc" else []) for a in ARMS}, est_requests_per_task={mt: {a: EST[mt] for a in ARMS}})
+            q.update(name=f"ws10-{mt}-{sp}", task_file=f"{REL}/plans/tasks-{mt}-{sp}.json", runs_root="design/package-v5/inputs/pilot/local/runs-ws10", phase_label=f"m10{sp[0]}", arms=ARMS, chunk=2, passes=2, models={mt: mod}, arm_args={a: q["arm_args"]["pol_nocon"] + (["--mem-file", f"design/package-v5/inputs/rq/ws8/plans/mem-{mt}-pol_mtool.json"] if a == "m2_rabc" else []) for a in ARMS}, est_requests_per_task={mt: {a: EST[mt] for a in ARMS}})
             json.dump(q, open(W / f"plans/ws10-{mt}-{sp}.json", "w"), indent=1); print(mt, sp, len(new), "+", len(old))
     json.dump(out, open(W / "plans/split.json", "w"), indent=1)
 
