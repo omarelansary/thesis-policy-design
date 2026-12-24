@@ -1434,3 +1434,8 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - **Result.** `design/package-v5/inputs/rq/ws10/RESULTS-2026-12-24.md`. By the rule written before the test, login names, Gather and Recall with Check are kept. Bill against v0: all three modules 0.788 and 0.736; with Recall and Check 0.679 and 0.663 (DeepSeek, GLM).
 - **Open point the rule does not catch.** GLM solves fewer tasks with login names (all 92 tasks, both comparisons together: -0.049 [-0.092, -0.011]; analysis chosen after seeing the results). One case is a login loop, the others are not explained.
 - **Not frozen.** Version 2 is not frozen until the human has seen this point. No further test was started.
+
+## WD-193 (2026-12-24): faults and limits found from the logs (WS10, WS11)
+- **C has a fault** (every login counts as progress). A corrected rule was replayed on 920 stored runs; the module file is not changed yet. A statement in the first version of the WS10 results (C's message did not help) was wrong and is corrected there.
+- **Saved programs.** Programs without arguments: right in 30 of 30 later tasks with the same wording, wrong in 14 of 14 with other wording, never with an error (`design/package-v5/inputs/rq/ws11/ANALYSIS-2026-12-24.md`). An error cannot be the trigger for falling back.
+- **Proposed next, waiting for the human:** correct C, then one small test of module D (can the model tell whether a saved program fits).
