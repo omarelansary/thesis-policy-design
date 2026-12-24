@@ -1443,3 +1443,7 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 ## WD-194 (2026-12-24): module C corrected, small test of saved programs fixed before any request (INT-T-190)
 - C: only the first login to an app counts as progress; module tests and 49 offline checks pass. Not yet used in an agent run.
 - Test: `design/package-v5/inputs/rq/ws11/PROTOCOL-FIT-2026-12-24.md`, 184 short requests (all 92 later tasks per model, so that tasks without a program of their own kind are included; the lead had said about 160).
+
+## WD-195 (2026-12-24): saved programs stay outside version 2
+- `design/package-v5/inputs/rq/ws11/RESULTS-FIT-2026-12-24.md`. By the rule written before the test: DeepSeek solved 51 with programs against 53 without on the same tasks, GLM 54 against 52. Two mistakes without an error, both from one program.
+- **Proposed version 2, waiting for the human's freeze:** v1 (Recall, Predict, Search, Check) + login names + Gather + corrected stop, same for every model, with GLM's possible loss with login names stated. The corrected stop has not been used in an agent run.

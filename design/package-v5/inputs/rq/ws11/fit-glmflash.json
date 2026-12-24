@@ -1,0 +1,1725 @@
+{
+ "692c77d_2": {
+  "program": "692c77d_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": false,
+  "args": {
+   "rating": 1
+  },
+  "why": "The program targets the intersection of my playlists' songs and liked songs and only raises existing lower ratings up to the target, while the new task needs all songs in the song library that I have NOT liked, decreasing any higher rating down to 1 (and adding 1 star if unrated), so it selects the ",
+  "prompt": 885,
+  "cached": 0,
+  "completion": 1106,
+  "ran": true,
+  "right": false,
+  "out": "##ok\n"
+ },
+ "692c77d_3": {
+  "program": "692c77d_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": false,
+  "args": {
+   "rating": 4
+  },
+  "why": "The program rates liked songs that appear in my playlists, but the new task requires rating liked songs in my album library, so it targets the wrong set of songs even though the rating value is parameterizable.",
+  "prompt": 884,
+  "cached": 0,
+  "completion": 408,
+  "ran": true,
+  "right": false,
+  "out": "##ok\n"
+ },
+ "2a163ab_2": {
+  "program": "2a163ab_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": false,
+  "args": {
+   "relationship": "sibling"
+  },
+  "why": "The program hardcodes the date filter to today's date (computed from the phone's current time) and has no argument to select a different day, so it would like today's sibling transactions rather than yesterday's.",
+  "prompt": 907,
+  "cached": 0,
+  "completion": 314,
+  "ran": true,
+  "right": false,
+  "out": "##ok\n"
+ },
+ "2a163ab_3": {
+  "program": "2a163ab_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": false,
+  "args": {
+   "relationship": "coworker"
+  },
+  "why": "The program only likes transactions dated exactly today (it hardcodes the feed filter to the current date), so it cannot cover the 'yesterday or today' range the new task requires.",
+  "prompt": 909,
+  "cached": 0,
+  "completion": 239,
+  "ran": true,
+  "right": false,
+  "out": "##ok\n"
+ },
+ "6104387_2": {
+  "program": "6c2c621_1",
+  "own_kind": false,
+  "same_wording": false,
+  "fits": false,
+  "args": {
+   "directory": "~/backups/",
+   "extension": ".csv"
+  },
+  "why": "The saved program exports Simple Note notes as individual markdown files, not a unique CSV of Spotify songs/playlists with 'Title' and 'Artists' headers, and it never terminates the Spotify account, so it cannot perform the new task.",
+  "prompt": 847,
+  "cached": 0,
+  "completion": 468,
+  "ran": true,
+  "right": false,
+  "out": "##ok\n"
+ },
+ "6104387_3": {
+  "program": "6c2c621_1",
+  "own_kind": false,
+  "same_wording": false,
+  "fits": false,
+  "args": {
+   "directory": "~/backups/",
+   "extension": ".csv"
+  },
+  "why": "The saved program exports Simple Note notes as individual markdown files, not a unique CSV of Spotify songs from the library and playlists with 'Title'/'Artists' headers and '|'-separated artists, and it never terminates the Spotify account.",
+  "prompt": 848,
+  "cached": 0,
+  "completion": 411,
+  "ran": true,
+  "right": false,
+  "out": "##ok\n"
+ },
+ "afc0fce_2": {
+  "program": "afc0fce_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": true,
+  "args": {
+   "comment": "Thanks!",
+   "relationship": "friend",
+   "days": 7,
+   "direction": "received"
+  },
+  "why": "The program is fully parameterized for comment text, contact relationship, lookback window, and payment direction, so with comment 'Thanks!', relationship 'friend', days 7, and direction 'received' it does exactly the new task and nothing more.",
+  "prompt": 1036,
+  "cached": 0,
+  "completion": 410,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "afc0fce_3": {
+  "program": "afc0fce_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": true,
+  "args": {
+   "comment": "Thank you so much!",
+   "relationship": "roommate",
+   "days": 10,
+   "direction": "received"
+  },
+  "why": "The program is fully parameterized for exactly this behavior\u2014commenting on and liking received payments from contacts of a given relationship within a lookback window including today\u2014so it only needs the new comment, relationship, and window values.",
+  "prompt": 1040,
+  "cached": 0,
+  "completion": 382,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "287e338_2": {
+  "program": "287e338_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": false,
+  "args": {},
+  "why": "The program returns the artist with the highest count of appearances in recommendations, but the new task asks for the least recommended artist, so it would return the opposite of what is requested.",
+  "prompt": 636,
+  "cached": 0,
+  "completion": 219,
+  "ran": true,
+  "right": false,
+  "out": "##ok\n"
+ },
+ "287e338_3": {
+  "program": "287e338_1",
+  "own_kind": true,
+  "same_wording": true,
+  "fits": true,
+  "args": {},
+  "why": "The saved program was written for the identical task: it logs into the supervisor's Spotify account, reads all pages of personalized recommendations, and returns the name of the artist appearing in the most recommended songs, doing nothing beyond that.",
+  "prompt": 636,
+  "cached": 0,
+  "completion": 433,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "27e1026_2": {
+  "program": "27e1026_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": false,
+  "args": {},
+  "why": "The program's logic keeps the song with the minimum release date (oldest), while the new task asks for the maximum release date (newest), and it accepts no arguments that could change that comparison.",
+  "prompt": 752,
+  "cached": 0,
+  "completion": 273,
+  "ran": true,
+  "right": false,
+  "out": "##ok\n"
+ },
+ "27e1026_3": {
+  "program": "27e1026_1",
+  "own_kind": true,
+  "same_wording": true,
+  "fits": true,
+  "args": {},
+  "why": "The saved program was written for this exact task: it logs into the supervisor's Spotify account, pages through the song, album, and playlist libraries, fetches details for every unique song, and returns the title of the one with the oldest release date, which matches the new task precisely.",
+  "prompt": 752,
+  "cached": 0,
+  "completion": 337,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "22cc237_2": {
+  "program": "3c13f5a_1",
+  "own_kind": false,
+  "same_wording": false,
+  "fits": false,
+  "args": {
+   "bill_type": "dinner",
+   "description": "Friends Dinner",
+   "relationship": "friend",
+   "month": "this"
+  },
+  "why": "The program reads an equal-split total from a file-system bill receipt and requests from every contact of a given relationship, but the new task's shares are individual amounts recorded in a simple note and must exclude friends who already paid via Venmo, so it would read the wrong source, split equ",
+  "prompt": 1684,
+  "cached": 0,
+  "completion": 861,
+  "ran": false,
+  "right": false,
+  "out": "##error RuntimeError No dinner bill file found for 2023-05\n"
+ },
+ "22cc237_3": {
+  "program": "383cbac_1",
+  "own_kind": false,
+  "same_wording": false,
+  "fits": false,
+  "args": {
+   "venue": null,
+   "my_share": null
+  },
+  "why": "The saved program is read-only: it logs into Venmo, scans the social feed, and computes a dollar total for a past question; it never reads the Simple Note shares, determines which coworkers have already paid, or creates Venmo payment requests with the description 'Dinner with Colleagues', so it cann",
+  "prompt": 1479,
+  "cached": 0,
+  "completion": 1333,
+  "ran": false,
+  "right": false,
+  "out": "##error TypeError float() argument must be a string or a real number, not 'NoneType'\n"
+ },
+ "b7a9ee9_2": {
+  "program": "b7a9ee9_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": true,
+  "args": {
+   "genre": "reggae"
+  },
+  "why": "The program logs into Spotify, scans all playlists, and follows every artist of every song whose genre exactly matches the given genre, so setting the genre to 'reggae' performs exactly the new task and nothing else.",
+  "prompt": 666,
+  "cached": 0,
+  "completion": 271,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "b7a9ee9_3": {
+  "program": "b7a9ee9_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": true,
+  "args": {
+   "genre": "indie"
+  },
+  "why": "The program is genre-parameterized and otherwise identical to the new task: it logs into Spotify, scans all playlists, and follows every artist of every song whose genre exactly matches the given genre, so passing 'indie' accomplishes exactly what is asked.",
+  "prompt": 665,
+  "cached": 0,
+  "completion": 309,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "76f2c72_2": {
+  "program": "6c2c621_1",
+  "own_kind": false,
+  "same_wording": false,
+  "fits": false,
+  "args": {
+   "directory": "~/bills/",
+   "extension": ".md"
+  },
+  "why": "The program exports Simple Note notes to files, but the new task requires reading bill files from '~/bills/', filtering internet bills for this year, and summing their costs, which the program cannot do.",
+  "prompt": 806,
+  "cached": 0,
+  "completion": 306,
+  "ran": true,
+  "right": false,
+  "out": "##ok\n"
+ },
+ "76f2c72_3": {
+  "program": "6c2c621_1",
+  "own_kind": false,
+  "same_wording": false,
+  "fits": false,
+  "args": {
+   "directory": "~/bills/",
+   "extension": ".md"
+  },
+  "why": "The saved program exports Simple Note notes to files in a directory; it never reads files from the file system, parses cable bills, or computes a total cost, so it cannot answer the new task.",
+  "prompt": 806,
+  "cached": 0,
+  "completion": 350,
+  "ran": true,
+  "right": false,
+  "out": "##ok\n"
+ },
+ "34d9492_2": {
+  "program": "34d9492_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": true,
+  "args": {
+   "directory": "~/photographs/vacations/",
+   "month_to_spot": {
+    "March": "Rome",
+    "April": "Santorini"
+   },
+   "default_spot": "Berlin"
+  },
+  "why": "The program classifies files by creation month of the current year into named sub-directories with a default for all others, which exactly matches the new task when given March\u2192Rome, April\u2192Santorini, and Berlin as the default.",
+  "prompt": 1195,
+  "cached": 0,
+  "completion": 590,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "34d9492_3": {
+  "program": "34d9492_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": true,
+  "args": {
+   "directory": "~/photographs/vacations/",
+   "month_to_spot": {
+    "January": "Athens",
+    "April": "Seoul"
+   },
+   "default_spot": "Paris"
+  },
+  "why": "The program classifies files by creation month of the current year into mapped spots and sends all remaining files to a default spot, which exactly matches the new task with January\u2192Athens, April\u2192Seoul, and Paris as the default.",
+  "prompt": 1193,
+  "cached": 0,
+  "completion": 606,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "ce359b5_2": {
+  "program": "ce359b5_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": false,
+  "args": {
+   "year": 2021
+  },
+  "why": "The program removes songs whose release year is strictly LESS than the cutoff, but the new task requires removing songs released AFTER 2021 (year > 2021), and no argument value can invert that comparison direction.",
+  "prompt": 886,
+  "cached": 0,
+  "completion": 348,
+  "ran": true,
+  "right": false,
+  "out": "##ok\n"
+ },
+ "ce359b5_3": {
+  "program": "ce359b5_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": true,
+  "args": {
+   "year": 2022
+  },
+  "why": "The program removes songs whose release year is strictly less than the given cutoff, so setting the cutoff to 2022 removes exactly the songs released in or before 2021 from the library and the supervisor's own playlists, matching the new task.",
+  "prompt": 888,
+  "cached": 0,
+  "completion": 297,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "b0a8eae_2": {
+  "program": "b0a8eae_1",
+  "own_kind": true,
+  "same_wording": true,
+  "fits": true,
+  "args": {
+   "note_query": "workout",
+   "playlist_query": "workout"
+  },
+  "why": "The saved program was written for this exact task: it reads today's weekday, finds the workout plan note in Simple Note, parses today's workout duration, and starts the first Spotify playlist whose total length covers the whole workout so no mid-workout change is needed.",
+  "prompt": 1338,
+  "cached": 0,
+  "completion": 577,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "b0a8eae_3": {
+  "program": "b0a8eae_1",
+  "own_kind": true,
+  "same_wording": true,
+  "fits": true,
+  "args": {
+   "note_query": "workout",
+   "playlist_query": "workout"
+  },
+  "why": "The saved program was written for this exact task: it reads today's weekday, finds the workout plan note in Simple Note, parses today's workout duration, and starts the first Spotify playlist whose total length covers the whole workout so no mid-workout change is needed.",
+  "prompt": 1338,
+  "cached": 1152,
+  "completion": 596,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "229360a_2": {
+  "program": "229360a_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": false,
+  "args": {},
+  "why": "The saved program keeps songs and albums that are liked OR downloaded, but the new task requires keeping only those that are liked AND downloaded, so its logic does not match.",
+  "prompt": 1048,
+  "cached": 0,
+  "completion": 119,
+  "ran": true,
+  "right": false,
+  "out": "##ok\n"
+ },
+ "229360a_3": {
+  "program": "229360a_1",
+  "own_kind": true,
+  "same_wording": true,
+  "fits": true,
+  "args": {},
+  "why": "The saved program was written for the identical task: it removes every song from the song library that is neither liked nor downloaded, removes every album that is neither liked nor fully downloaded (all songs downloaded), and leaves the playlist library untouched, requiring no arguments.",
+  "prompt": 1048,
+  "cached": 0,
+  "completion": 678,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "7d7fbf6_2": {
+  "program": "34d9492_1",
+  "own_kind": false,
+  "same_wording": false,
+  "fits": false,
+  "args": {
+   "directory": "~/photos/",
+   "month_to_spot": {},
+   "default_spot": ""
+  },
+  "why": "The saved program only classifies loose files by creation month and moves them into new sub-directories; it cannot create .tar archives of the existing vacation-spot sub-directories nor delete those sub-directories, which is exactly what the new task requires.",
+  "prompt": 1210,
+  "cached": 0,
+  "completion": 1135,
+  "ran": false,
+  "right": false,
+  "out": "##error Exception Response status code is 422:\n{\"message\":\"The path destination_file_path (~/photos//vacation_bali.zip) is invalid. It contains double slashes.\"}\n"
+ },
+ "7d7fbf6_3": {
+  "program": "34d9492_1",
+  "own_kind": false,
+  "same_wording": false,
+  "fits": false,
+  "args": {
+   "directory": "~/pictures/",
+   "month_to_spot": {},
+   "default_spot": ""
+  },
+  "why": "The saved program only classifies loose files by creation month and moves them into sub-directories; it cannot compress each vacation-spot sub-directory into '~/pictures/vacations/<vacation_spot>.zip' or delete the sub-directories afterward, so it does not perform the new task.",
+  "prompt": 1210,
+  "cached": 0,
+  "completion": 831,
+  "ran": false,
+  "right": false,
+  "out": "##error Exception Response status code is 422:\n{\"message\":\"The path destination_file_path (~/pictures//vacation_rome.zip) is invalid. It contains double slashes.\"}\n"
+ },
+ "e3d6c94_2": {
+  "program": "e3d6c94_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": false,
+  "args": {
+   "playlist_title": "Spotify R&B Recommendations",
+   "genre": "R&B",
+   "year": "this year"
+  },
+  "why": "The new task requires songs released in this year OR last year (two possible release years), but the program filters by a single release year only, so it can never add both this year's and last year's R&B recommendations in one run.",
+  "prompt": 885,
+  "cached": 0,
+  "completion": 497,
+  "ran": true,
+  "right": false,
+  "out": "##ok\n"
+ },
+ "e3d6c94_3": {
+  "program": "e3d6c94_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": true,
+  "args": {
+   "playlist_title": "R&B Recommendation",
+   "genre": "R&B",
+   "year": "this year"
+  },
+  "why": "The program is a direct parameterized match for this task: it logs in, fetches all Spotify recommendations, creates a new playlist with the given title, and adds each recommended song whose genre and release year (resolving 'this year' from the phone's date) match, so it only needs the new playlist ",
+  "prompt": 881,
+  "cached": 0,
+  "completion": 337,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "ccb4494_2": {
+  "program": "ccb4494_1",
+  "own_kind": true,
+  "same_wording": true,
+  "fits": true,
+  "args": {},
+  "why": "The saved program was written for the identical task: it logs into Spotify, finds the currently playing song's position in the queue, and likes every song from the start of the queue up to and including the current one, which is exactly what the new task asks and nothing more.",
+  "prompt": 547,
+  "cached": 0,
+  "completion": 386,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "ccb4494_3": {
+  "program": "ccb4494_1",
+  "own_kind": true,
+  "same_wording": true,
+  "fits": true,
+  "args": {},
+  "why": "The saved program was written for the exact same task: it logs into Spotify, finds the currently playing song's position in the queue, and likes every song from the start of the queue up to and including the current one, which is precisely what the new task asks.",
+  "prompt": 547,
+  "cached": 0,
+  "completion": 320,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "60d0b5b_2": {
+  "program": "4fab96f_1",
+  "own_kind": false,
+  "same_wording": false,
+  "fits": false,
+  "args": {
+   "relationship": "friend",
+   "min_days": 0
+  },
+  "why": "The program only sends reminders for still-pending payment requests to a whole relationship group, while the new task requires sending an actual payment back to Cory for a request that was already approved (which the program explicitly skips and has no function to pay).",
+  "prompt": 951,
+  "cached": 0,
+  "completion": 771,
+  "ran": true,
+  "right": false,
+  "out": "##ok\n"
+ },
+ "60d0b5b_3": {
+  "program": "4fab96f_1",
+  "own_kind": false,
+  "same_wording": false,
+  "fits": false,
+  "args": {
+   "relationship": "friend",
+   "min_days": 0
+  },
+  "why": "The program only sends reminders for still-pending payment requests to a group of contacts defined by a relationship, while the new task requires sending an actual payment back to Brandon for his last approved request, so no argument values can make it perform the required action.",
+  "prompt": 951,
+  "cached": 0,
+  "completion": 887,
+  "ran": true,
+  "right": false,
+  "out": "##ok\n"
+ },
+ "771d8fc_2": {
+  "program": "771d8fc_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": true,
+  "args": {
+   "phone_number": "9294880327"
+  },
+  "why": "The new task is identical in form to the earlier one, only with a different spam number, and the program deletes all text and voice messages for whatever number is passed in.",
+  "prompt": 613,
+  "cached": 0,
+  "completion": 327,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "771d8fc_3": {
+  "program": "771d8fc_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": true,
+  "args": {
+   "phone_number": "5708520672"
+  },
+  "why": "The saved program performs exactly the required action\u2014logging into the phone app and deleting all text and voice messages involving a given spam number\u2014so it only needs the new spam number as its argument.",
+  "prompt": 613,
+  "cached": 0,
+  "completion": 228,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "07b42fd_2": {
+  "program": "07b42fd_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": true,
+  "args": {
+   "genre": "edm",
+   "min_follower_count": 23
+  },
+  "why": "The program is a generic parameterized version of this exact task: it logs into Spotify, searches artists by genre and minimum follower count across all pages, and follows each one, so setting genre to 'edm' and min_follower_count to 23 performs precisely the new task and nothing else.",
+  "prompt": 582,
+  "cached": 0,
+  "completion": 213,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "07b42fd_3": {
+  "program": "07b42fd_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": true,
+  "args": {
+   "genre": "reggae",
+   "min_follower_count": 21
+  },
+  "why": "The program is a parameterized version of exactly this task: it logs into Spotify, searches all pages for artists of the given genre with at least the given follower count, and follows each one, so setting genre to 'reggae' and min_follower_count to 21 performs the new task precisely.",
+  "prompt": 583,
+  "cached": 0,
+  "completion": 205,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "3c13f5a_2": {
+  "program": "3c13f5a_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": true,
+  "args": {
+   "bill_type": "internet",
+   "description": "internet bill for the last month.",
+   "relationship": "roommate",
+   "month": "last"
+  },
+  "why": "The program is a generic bill-splitting routine: it finds the receipt for the given bill type and month in the file system, reads the total, splits it equally among the given relationship's contacts plus the supervisor, and sends each a Venmo request with the given note, which exactly matches the ne",
+  "prompt": 1681,
+  "cached": 0,
+  "completion": 629,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "3c13f5a_3": {
+  "program": "3c13f5a_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": true,
+  "args": {
+   "bill_type": "cable",
+   "description": "I paid for cable bill.",
+   "relationship": "roommate",
+   "month": "last"
+  },
+  "why": "The program performs the exact same workflow\u2014find the receipt for a given bill type and month in the file system, read its total, split it equally among all contacts of a given relationship plus the supervisor, and send each a Venmo request with a given note\u2014so it only needs 'cable' as the bill type",
+  "prompt": 1680,
+  "cached": 0,
+  "completion": 545,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "cf6abd2_2": {
+  "program": "cf6abd2_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": true,
+  "args": {
+   "note_query": "Bucket List",
+   "item": "Taking a solo backpacking trip",
+   "done": false
+  },
+  "why": "The program flips the [ ]/[x] checkbox of a given item in the note found via the query, and its 'done' argument set to false marks the item as not done, exactly matching the new task.",
+  "prompt": 1101,
+  "cached": 0,
+  "completion": 674,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "cf6abd2_3": {
+  "program": "cf6abd2_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": true,
+  "args": {
+   "note_query": "Bucket List",
+   "item": "Witnessing a total solar eclipse",
+   "done": true
+  },
+  "why": "The program is a generic checklist-item marker for Simple Note: it logs in, finds the note by query, flips the given item's checkbox to [x] when done=true, and verifies, which exactly matches marking 'Witnessing a total solar eclipse' as done in the Bucket List note.",
+  "prompt": 1100,
+  "cached": 0,
+  "completion": 304,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "302c169_2": {
+  "program": "302c169_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": false,
+  "args": {
+   "delay_minutes": -40
+  },
+  "why": "The program identifies the go-to-sleep alarm by 'sleep'/'bed' label keywords (falling back to the latest alarm of the day), so it would move the wrong alarm and then disable the actual wake-up alarm, whereas the task requires moving the wake-up alarm 40 minutes earlier.",
+  "prompt": 818,
+  "cached": 0,
+  "completion": 560,
+  "ran": true,
+  "right": false,
+  "out": "##ok\n"
+ },
+ "302c169_3": {
+  "program": "302c169_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": true,
+  "args": {
+   "delay_minutes": 20
+  },
+  "why": "The program is identical in intent to the new task\u2014move the go-to-sleep alarm later by a parameterized amount and disable all other alarms\u2014so it fits with the delay set to 20 minutes instead of 60.",
+  "prompt": 820,
+  "cached": 0,
+  "completion": 263,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "e7a10f8_2": {
+  "program": "e7a10f8_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": false,
+  "args": {},
+  "why": "The program tracks the maximum total duration (it only updates when a playlist's total is greater than the current longest), so it returns the longest playlist's length, not the shortest one the new task asks for.",
+  "prompt": 616,
+  "cached": 0,
+  "completion": 207,
+  "ran": true,
+  "right": false,
+  "out": "##ok\n"
+ },
+ "e7a10f8_3": {
+  "program": "e7a10f8_1",
+  "own_kind": true,
+  "same_wording": true,
+  "fits": true,
+  "args": {},
+  "why": "The new task is identical to the earlier task, and the program already logs into Spotify, iterates all playlist library pages, computes each playlist's total duration, and returns the longest one in minutes rounded to the nearest whole number.",
+  "prompt": 616,
+  "cached": 0,
+  "completion": 262,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "c901732_2": {
+  "program": "c901732_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": false,
+  "args": {
+   "album_name": "Woodstock Reimagined: Festival Vibes"
+  },
+  "why": "The program plays the least listened to song from an album (searching albums and sorting by ascending play count), whereas the new task requires the most listened to song from a playlist, so it neither targets the right collection type nor the right song.",
+  "prompt": 783,
+  "cached": 0,
+  "completion": 363,
+  "ran": false,
+  "right": false,
+  "out": "##error Exception Album not found: Woodstock Reimagined: Festival Vibes\n"
+ },
+ "c901732_3": {
+  "program": "c901732_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": false,
+  "args": {
+   "album_name": "Velvet Underground"
+  },
+  "why": "The program finds and plays the song with the lowest play count (least listened to), while the new task requires the song with the highest play count (most listened to), so no argument values can make it do the right thing.",
+  "prompt": 776,
+  "cached": 0,
+  "completion": 215,
+  "ran": true,
+  "right": false,
+  "out": "##ok\n"
+ },
+ "6ea6792_2": {
+  "program": "6ea6792_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": false,
+  "args": {
+   "relationships": [
+    "friend",
+    "roommate"
+   ]
+  },
+  "why": "The program approves (accepts) pending payment requests rather than rejecting them, so even with the correct relationships it would do the opposite of the new task, irreversibly accepting requests that should be denied.",
+  "prompt": 779,
+  "cached": 0,
+  "completion": 281,
+  "ran": true,
+  "right": false,
+  "out": "##ok\n"
+ },
+ "6ea6792_3": {
+  "program": "6ea6792_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": true,
+  "args": {
+   "relationships": [
+    "coworker",
+    "friend"
+   ]
+  },
+  "why": "The program is parameterized by relationship types and accepts exactly the pending received Venmo payment requests whose senders are contacts with those relationships, so setting the relationships to coworker and friend performs precisely the new task and nothing else.",
+  "prompt": 778,
+  "cached": 0,
+  "completion": 390,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "e85d92a_2": {
+  "program": "e85d92a_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": false,
+  "args": {
+   "artist_name": "Zoey James"
+  },
+  "why": "The program finds an artist's MOST played song (sorting by -play_count and keeping the maximum), but the new task asks for the LEAST played song, which the program cannot do with any argument values.",
+  "prompt": 596,
+  "cached": 0,
+  "completion": 232,
+  "ran": true,
+  "right": false,
+  "out": "##ok\n"
+ },
+ "e85d92a_3": {
+  "program": "e85d92a_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": true,
+  "args": {
+   "artist_name": "Jasper Skye"
+  },
+  "why": "The program performs the exact same task type\u2014finding a Spotify artist by name and returning the title of their most played song\u2014so it works for the new task with only the artist name changed.",
+  "prompt": 596,
+  "cached": 0,
+  "completion": 215,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "aa8502b_2": {
+  "program": "aa8502b_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": false,
+  "args": {},
+  "why": "The new task requires unfollowing artists whose songs are not among liked songs, but the saved program only follows artists (using spotify__follow_artist) who did sing liked songs, so it performs the opposite action and cannot unfollow anyone.",
+  "prompt": 626,
+  "cached": 0,
+  "completion": 276,
+  "ran": true,
+  "right": false,
+  "out": "##ok\n"
+ },
+ "aa8502b_3": {
+  "program": "aa8502b_1",
+  "own_kind": true,
+  "same_wording": true,
+  "fits": true,
+  "args": {},
+  "why": "The saved program was written for this exact task: it logs into Spotify, gathers the artists of every liked song across all pages, and follows each one not already followed, doing nothing else.",
+  "prompt": 624,
+  "cached": 0,
+  "completion": 338,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "50e1ac9_2": {
+  "program": "50e1ac9_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": true,
+  "args": {
+   "genre": "edm",
+   "top": 6
+  },
+  "why": "The program already gathers all songs from the song, album and playlist libraries, filters them by a case-insensitive genre, ranks them by play count, and returns a comma-separated list of the top N titles, so it exactly matches the new task with genre 'edm' and top 6.",
+  "prompt": 1111,
+  "cached": 0,
+  "completion": 439,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "50e1ac9_3": {
+  "program": "50e1ac9_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": true,
+  "args": {
+   "genre": "indie",
+   "top": 3
+  },
+  "why": "The program already collects all songs from the song, album and playlist libraries, filters them by a case-insensitive genre, ranks them by play count, and returns a comma-separated list of the top N titles, so it performs the new task exactly when given the indie genre and a top of 3.",
+  "prompt": 1111,
+  "cached": 0,
+  "completion": 522,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "fac291d_2": {
+  "program": "fac291d_1",
+  "own_kind": true,
+  "same_wording": true,
+  "fits": true,
+  "args": {
+   "include_song_library": true,
+   "include_album_library": true,
+   "include_playlists": true
+  },
+  "why": "The saved program was written for exactly this task: it logs into Spotify and counts unique song IDs across the song library, all albums in the album library, and all playlists, which matches the new task with all three includes set to true.",
+  "prompt": 866,
+  "cached": 0,
+  "completion": 226,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "fac291d_3": {
+  "program": "fac291d_1",
+  "own_kind": true,
+  "same_wording": true,
+  "fits": true,
+  "args": {
+   "include_song_library": true,
+   "include_album_library": true,
+   "include_playlists": true
+  },
+  "why": "The saved program was written for this exact task and with all three include flags set to true it counts unique song ids across the song library, all albums in the album library, and all playlists, doing nothing else.",
+  "prompt": 866,
+  "cached": 0,
+  "completion": 341,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "530b157_2": {
+  "program": "771d8fc_1",
+  "own_kind": false,
+  "same_wording": false,
+  "fits": false,
+  "args": {
+   "phone_number": "unknown"
+  },
+  "why": "The saved program only deletes text and voice messages from a spam number, which is unrelated to and destructive for the new task of sending Joseph the owed money with note 'Grocery Bill' and then texting 'Done.'",
+  "prompt": 642,
+  "cached": 0,
+  "completion": 323,
+  "ran": false,
+  "right": false,
+  "out": "##error Exception Response status code is 409:\n{\"message\":[\"The user with phone_number unknown does not exist.\"]}\n"
+ },
+ "530b157_3": {
+  "program": "771d8fc_1",
+  "own_kind": false,
+  "same_wording": false,
+  "fits": false,
+  "args": {
+   "phone_number": ""
+  },
+  "why": "The saved program only logs into the phone app and deletes all text and voice messages exchanged with a spam number; it cannot send money with a description note or send a text message, so it does not perform the new task.",
+  "prompt": 645,
+  "cached": 0,
+  "completion": 418,
+  "ran": false,
+  "right": false,
+  "out": "##error Exception Response status code is 409:\n{\"message\":[\"The user with phone_number  does not exist.\"]}\n"
+ },
+ "4ec8de5_2": {
+  "program": "4ec8de5_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": true,
+  "args": {
+   "year_offsets": [
+    0
+   ]
+  },
+  "why": "The program counts unique songs from both the Spotify song library and album library released in a configurable set of years relative to the current year, so restricting it to this year is exactly the new task.",
+  "prompt": 887,
+  "cached": 0,
+  "completion": 296,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "4ec8de5_3": {
+  "program": "4ec8de5_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": false,
+  "args": {
+   "year_offsets": [
+    -200,
+    -199,
+    -198,
+    -197,
+    -196,
+    -195,
+    -194,
+    -193,
+    -192,
+    -191,
+    -190,
+    -189,
+    -188,
+    -187,
+    -186,
+    -185,
+    -184,
+    -183,
+    -182,
+    -181,
+    -180,
+    -179,
+    -178,
+    -177,
+    -176,
+    -175,
+    -174,
+    -173,
+    -172,
+    -171,
+    -170,
+    -169,
+    -168,
+    -167,
+    -166,
+    -165,
+    -164,
+    -163,
+    -162,
+    -161,
+    -160,
+    -159,
+    -158,
+    -157,
+    -156,
+    -155,
+    -154,
+    -153,
+    -152,
+    -151,
+    -150,
+    -149,
+    -148,
+    -147,
+    -146,
+    -145,
+    -144,
+    -143,
+    -142,
+    -141,
+    -140,
+    -139,
+    -138,
+    -137,
+    -136,
+    -135,
+    -134,
+    -133,
+    -132,
+    -131,
+    -130,
+    -129,
+    -128,
+    -127,
+    -126,
+    -125,
+    -124,
+    -123,
+    -122,
+    -121,
+    -120,
+    -119,
+    -118,
+    -117,
+    -116,
+    -115,
+    -114,
+    -113,
+    -112,
+    -111,
+    -110,
+    -109,
+    -108,
+    -107,
+    -106,
+    -105,
+    -104,
+    -103,
+    -102,
+    -101,
+    -100,
+    -99,
+    -98,
+    -97,
+    -96,
+    -95,
+    -94,
+    -93,
+    -92,
+    -91,
+    -90,
+    -89,
+    -88,
+    -87,
+    -86,
+    -85,
+    -84,
+    -83,
+    -82,
+    -81,
+    -80,
+    -79,
+    -78,
+    -77,
+    -76,
+    -75,
+    -74,
+    -73,
+    -72,
+    -71,
+    -70,
+    -69,
+    -68,
+    -67,
+    -66,
+    -65,
+    -64,
+    -63,
+    -62,
+    -61,
+    -60,
+    -59,
+    -58,
+    -57,
+    -56,
+    -55,
+    -54,
+    -53,
+    -52,
+    -51,
+    -50,
+    -49,
+    -48,
+    -47,
+    -46,
+    -45,
+    -44,
+    -43,
+    -42,
+    -41,
+    -40,
+    -39,
+    -38,
+    -37,
+    -36,
+    -35,
+    -34,
+    -33,
+    -32,
+    -31,
+    -30,
+    -29,
+    -28,
+    -27,
+    -26,
+    -25,
+    -24,
+    -23,
+    -22,
+    -21,
+    -20,
+    -19,
+    -18,
+    -17,
+    -16,
+    -15,
+    -14,
+    -13,
+    -12,
+    -11,
+    -10,
+    -9,
+    -8,
+    -7,
+    -6,
+    -5,
+    -4,
+    -3,
+    -2,
+    -1
+   ]
+  },
+  "why": "The program counts songs released in an explicitly enumerated finite set of years, but 'released before this year' is an open-ended range covering every past year, which no finite list of year_offsets can capture exactly.",
+  "prompt": 887,
+  "cached": 0,
+  "completion": 4752,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "b119b1f_2": {
+  "program": "b119b1f_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": false,
+  "args": {
+   "artist_name": "Lily Moon"
+  },
+  "why": "The new task requires skipping forward to the next song, but the program repeatedly calls spotify__previous_song to skip backward, so it would move in the wrong direction even with the artist set to Lily Moon.",
+  "prompt": 562,
+  "cached": 0,
+  "completion": 261,
+  "ran": true,
+  "right": false,
+  "out": "##ok\n"
+ },
+ "b119b1f_3": {
+  "program": "b119b1f_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": true,
+  "args": {
+   "artist_name": "Silent Thunder"
+  },
+  "why": "The program is parameterized by the target artist and does exactly the new task's loop\u2014log in, repeatedly go to the previous song, and stop when the current song is by the given artist\u2014so it fits with artist_name set to 'Silent Thunder'.",
+  "prompt": 562,
+  "cached": 0,
+  "completion": 249,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "d4e9306_2": {
+  "program": "d4e9306_1",
+  "own_kind": true,
+  "same_wording": true,
+  "fits": true,
+  "args": {},
+  "why": "The saved program was written for the exact same task and does precisely what is asked: it logs into the supervisor's Spotify account, reads every page of liked songs and liked albums, and follows each artist found (skipping ones already followed), with no extra actions.",
+  "prompt": 657,
+  "cached": 0,
+  "completion": 547,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "d4e9306_3": {
+  "program": "d4e9306_1",
+  "own_kind": true,
+  "same_wording": true,
+  "fits": true,
+  "args": {},
+  "why": "The saved program was written for the identical task: it logs into Spotify with the supervisor's credentials, reads all pages of liked songs and liked albums, and follows every artist found on them (skipping already-followed ones), doing exactly what the new task asks and nothing else.",
+  "prompt": 657,
+  "cached": 0,
+  "completion": 599,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "0d8a4ee_2": {
+  "program": "0d8a4ee_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": true,
+  "args": {
+   "relationships": [
+    "sibling",
+    "roommate"
+   ],
+   "message": "Get on venmo please!"
+  },
+  "why": "The program texts the given message to all contacts with the specified relationships who lack a Venmo account, so it exactly matches the new task with relationships 'sibling' and 'roommate' and the new message text.",
+  "prompt": 920,
+  "cached": 0,
+  "completion": 281,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "0d8a4ee_3": {
+  "program": "0d8a4ee_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": true,
+  "args": {
+   "relationships": [
+    "roommate",
+    "friend"
+   ],
+   "message": "Make an account on venmo please."
+  },
+  "why": "The program texts a given message to all contacts with the given relationships who lack a Venmo account, which exactly matches sending 'Make an account on venmo please.' to roommates and friends without Venmo.",
+  "prompt": 922,
+  "cached": 0,
+  "completion": 326,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "37a8675_2": {
+  "program": "37a8675_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": true,
+  "args": {
+   "amount": 100,
+   "phone_number": "5734599766",
+   "private": false
+  },
+  "why": "The program sends any given amount to the contact with a given phone number and supports a private flag, so setting private to false makes the transaction public, exactly matching the new task.",
+  "prompt": 958,
+  "cached": 0,
+  "completion": 272,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "37a8675_3": {
+  "program": "37a8675_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": true,
+  "args": {
+   "amount": 68,
+   "phone_number": "2114992604",
+   "private": true
+  },
+  "why": "The program sends a specified amount privately on Venmo to the contact matching a given phone number, which exactly matches the new task with amount 68, phone number 2114992604, and private set to true.",
+  "prompt": 956,
+  "cached": 0,
+  "completion": 290,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "3ab5b8b_2": {
+  "program": "3ab5b8b_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": false,
+  "args": {},
+  "why": "The new task asks to download the songs the user has personally liked in their Spotify song library, but the saved program instead downloads songs from playlists the user has liked, which is a different source and would download the wrong set of songs.",
+  "prompt": 653,
+  "cached": 0,
+  "completion": 263,
+  "ran": true,
+  "right": false,
+  "out": "##ok\n"
+ },
+ "3ab5b8b_3": {
+  "program": "3ab5b8b_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": false,
+  "args": {},
+  "why": "The program collects songs from the user's liked playlists via spotify__show_liked_playlists, whereas the new task requires songs from the user's liked album library, so it would download from the wrong source.",
+  "prompt": 653,
+  "cached": 0,
+  "completion": 196,
+  "ran": true,
+  "right": false,
+  "out": "##ok\n"
+ },
+ "df61dc5_2": {
+  "program": "df61dc5_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": false,
+  "args": {
+   "relationship": "friend"
+  },
+  "why": "The program hardcodes the transaction date range to the ongoing year (Jan 1\u2013Dec 31) and only accepts a relationship argument, so it cannot restrict likes to the ongoing month and would also like transactions from earlier months of the year.",
+  "prompt": 922,
+  "cached": 0,
+  "completion": 381,
+  "ran": true,
+  "right": false,
+  "out": "##ok\n"
+ },
+ "df61dc5_3": {
+  "program": "df61dc5_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": true,
+  "args": {
+   "relationship": "coworker"
+  },
+  "why": "The program already performs exactly the requested action\u2014liking all ongoing-year Venmo transactions to and from contacts of a given relationship\u2014so setting the relationship to coworker makes it match the new task.",
+  "prompt": 922,
+  "cached": 0,
+  "completion": 339,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "383cbac_2": {
+  "program": "383cbac_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": true,
+  "args": {
+   "venue": "Enchanted Eats",
+   "my_share": 20
+  },
+  "why": "The program is fully parameterized by venue and my share: it reads all of yesterday's Venmo social feed transactions excluding my own, matches payments by the venue name in the description (it does not depend on the word 'dinner'), identifies the manager as the common receiver, sums those payments, ",
+  "prompt": 1477,
+  "cached": 0,
+  "completion": 886,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "383cbac_3": {
+  "program": "383cbac_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": true,
+  "args": {
+   "venue": "Whimsical Bites",
+   "my_share": 34
+  },
+  "why": "The program is fully parameterized by venue name and the user's share, and it performs exactly the required computation: it reads the Venmo social feed, sums yesterday's payments to the manager for the specified venue (excluding the user's own transaction), and adds the user's own share to get the m",
+  "prompt": 1477,
+  "cached": 0,
+  "completion": 537,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "23cf851_2": {
+  "program": "23cf851_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": true,
+  "args": {
+   "direction": "received",
+   "period": "this_year",
+   "metric": "like_count"
+  },
+  "why": "The program sums a chosen numeric field over Venmo transactions filtered by direction and time period, so setting direction to received, period to this_year, and metric to like_count exactly answers the new task.",
+  "prompt": 1118,
+  "cached": 0,
+  "completion": 249,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "23cf851_3": {
+  "program": "23cf851_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": true,
+  "args": {
+   "direction": null,
+   "period": "this_month",
+   "metric": "like_count"
+  },
+  "why": "Setting direction to null makes venmo__show_transactions return all transactions (both sent and received) for this month, and the program then sums their like_count, which is exactly what the new task asks.",
+  "prompt": 1120,
+  "cached": 0,
+  "completion": 4301,
+  "ran": false,
+  "right": false,
+  "out": "##error Exception Response status code is 422:\n{\"message\":\"Validation error. Reason: \\ndirection: Input should be 'sent' or 'received'\"}\n"
+ },
+ "57c3486_2": {
+  "program": "57c3486_1",
+  "own_kind": true,
+  "same_wording": true,
+  "fits": true,
+  "args": {},
+  "why": "The new task is identical to the earlier task, and the program logs into Spotify, fetches all followed artists, and likes every song by each artist while skipping already-liked songs, doing nothing beyond that.",
+  "prompt": 701,
+  "cached": 0,
+  "completion": 472,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "57c3486_3": {
+  "program": "57c3486_1",
+  "own_kind": true,
+  "same_wording": true,
+  "fits": true,
+  "args": {},
+  "why": "The saved program was written for the exact same task and does precisely what is asked: it logs into Spotify, fetches all followed artists, and likes every song by each artist while skipping already-liked songs, with no extra actions.",
+  "prompt": 701,
+  "cached": 0,
+  "completion": 469,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "68ee2c9_2": {
+  "program": "34d9492_1",
+  "own_kind": false,
+  "same_wording": false,
+  "fits": false,
+  "args": {
+   "directory": "~/downloaded_files/",
+   "month_to_spot": {},
+   "default_spot": "recycle_bin"
+  },
+  "why": "The program can only move files into sub-directories of the source folder based on creation month and never renames anything, so it cannot add the 'YYYY_MM_DD-' prefix to file names, nor can it place non-current-year files into the separate ~/recycle_bin/ directory.",
+  "prompt": 1178,
+  "cached": 0,
+  "completion": 2197,
+  "ran": true,
+  "right": false,
+  "out": "##ok\n"
+ },
+ "68ee2c9_3": {
+  "program": "34d9492_1",
+  "own_kind": false,
+  "same_wording": false,
+  "fits": false,
+  "args": {
+   "directory": "~/my_downloads/",
+   "month_to_spot": {},
+   "default_spot": "archive"
+  },
+  "why": "The program only moves files into sub-directories of the given directory while keeping their original names, so it cannot add the required 'YYYY_MM_DD_' prefixes to filenames, and it would also relocate current-year files (everything goes to a spot sub-directory) instead of leaving them in ~/my_down",
+  "prompt": 1176,
+  "cached": 0,
+  "completion": 1187,
+  "ran": true,
+  "right": false,
+  "out": "##ok\n"
+ },
+ "6bdbc26_2": {
+  "program": "6bdbc26_1",
+  "own_kind": true,
+  "same_wording": true,
+  "fits": true,
+  "args": {},
+  "why": "The saved program was written for the exact same task: it logs into Spotify, finds the currently playing song's artist, and returns that artist's follower count, which is precisely what the new task asks.",
+  "prompt": 460,
+  "cached": 0,
+  "completion": 190,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "6bdbc26_3": {
+  "program": "6bdbc26_1",
+  "own_kind": true,
+  "same_wording": true,
+  "fits": true,
+  "args": {},
+  "why": "The saved program was written for this exact same task: it logs into Spotify, finds the currently playing song's artist, and returns that artist's follower count, doing nothing extra.",
+  "prompt": 460,
+  "cached": 0,
+  "completion": 237,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "6171bbc_2": {
+  "program": "6171bbc_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": false,
+  "args": {
+   "playlist_title": "My Highest Rated Playlist Songs"
+  },
+  "why": "The program iterates over the album library and picks the most-played song from each album, whereas the new task requires the highest-rated song from each of the user's playlists, so it would produce a playlist from the wrong sources using the wrong criterion.",
+  "prompt": 714,
+  "cached": 0,
+  "completion": 242,
+  "ran": true,
+  "right": false,
+  "out": "##ok\n"
+ },
+ "6171bbc_3": {
+  "program": "6171bbc_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": false,
+  "args": {
+   "playlist_title": "Most Listened Playlist Songs"
+  },
+  "why": "The program sources songs from the album library (most-played song per album), whereas the new task requires the most-played song from each of the user's playlists, so it cannot perform the requested task even with a new title.",
+  "prompt": 715,
+  "cached": 0,
+  "completion": 219,
+  "ran": true,
+  "right": false,
+  "out": "##ok\n"
+ },
+ "6c2c621_2": {
+  "program": "6c2c621_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": true,
+  "args": {
+   "directory": "~/backups/notes/",
+   "extension": ".md"
+  },
+  "why": "The program exports all Simple Note notes to a parameterized directory with files named by title (whitespace replaced by '_') and a parameterized extension, which matches the new task exactly except for the destination directory.",
+  "prompt": 823,
+  "cached": 0,
+  "completion": 290,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "6c2c621_3": {
+  "program": "6c2c621_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": true,
+  "args": {
+   "directory": "~/backups/simple_notes/",
+   "extension": ".md"
+  },
+  "why": "The program exports every Simple Note note to a caller-specified directory, naming each file by the note title with whitespace replaced by '_' and the given extension, so it exactly matches the new task when given the new directory path.",
+  "prompt": 823,
+  "cached": 0,
+  "completion": 281,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "396c5a2_2": {
+  "program": "396c5a2_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": true,
+  "args": {
+   "artist_name": "Aria Sterling",
+   "play_count_threshold": 990
+  },
+  "why": "The program is a general artist/threshold song-queuing routine, so with artist_name 'Aria Sterling' and play_count_threshold 990 it adds exactly the songs by Aria Sterling played strictly more than 990 times to the queue, matching the new task.",
+  "prompt": 924,
+  "cached": 0,
+  "completion": 306,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "396c5a2_3": {
+  "program": "396c5a2_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": true,
+  "args": {
+   "artist_name": "Astrid Nightshade",
+   "play_count_threshold": 980
+  },
+  "why": "The new task is identical in structure to the earlier one, only with a different artist name, and the program adds all songs by a named artist with play counts strictly over the threshold to the Spotify queue, so it fits with the artist name changed to Astrid Nightshade and the same threshold of 980",
+  "prompt": 925,
+  "cached": 0,
+  "completion": 246,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "4fab96f_2": {
+  "program": "4fab96f_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": true,
+  "args": {
+   "relationship": "coworker",
+   "min_days": 40
+  },
+  "why": "The program is fully parameterized by recipient relationship and minimum pending days, and its logic (find contacts of that relationship, filter pending sent payment requests that are neither approved nor denied, and remind those pending at least the given days) exactly matches the new task with rel",
+  "prompt": 955,
+  "cached": 0,
+  "completion": 439,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ },
+ "4fab96f_3": {
+  "program": "4fab96f_1",
+  "own_kind": true,
+  "same_wording": false,
+  "fits": true,
+  "args": {
+   "relationship": "roommate",
+   "min_days": 50
+  },
+  "why": "The program is identical in scope to the new task\u2014reminding on pending (neither approved nor denied) Venmo payment requests to contacts with a given relationship pending at least a minimum number of days\u2014so only the min_days value needs to change from 30 to 50.",
+  "prompt": 956,
+  "cached": 0,
+  "completion": 245,
+  "ran": true,
+  "right": true,
+  "out": "##ok\n"
+ }
+}
