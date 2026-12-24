@@ -7,7 +7,7 @@ import concurrent.futures as cf, json, os, pathlib, shutil, subprocess, sys
 HERE = pathlib.Path(__file__).resolve().parent; PK = HERE.parents[1]; W = PK / "inputs/rq/ws11"; VENV = os.path.expanduser("~/r3-work/venv/bin/python"); ROOT = os.path.expanduser("~/r3-work/aw-root")
 TAIL = '''
 try:
-    _a = run({})
+    _a = run(ARGS)
     _r = supervisor__complete_task(answer=_a) if _a is not None else supervisor__complete_task()
     print("##ok")
 except Exception as _e:
@@ -18,11 +18,11 @@ except Exception as _e:
 def one(path):
     q = json.load(open(path)); from appworld import AppWorld, update_root; update_root(os.environ["APPWORLD_ROOT"])
     with AppWorld(task_id=q["task"], experiment_name=q["exp"], random_seed=100, raise_on_extra_parameters=True, include_direct_functions=True, direct_function_separator="__") as w:
-        out = w.execute(q["code"] + TAIL); ev = w.evaluate(); print("##R" + json.dumps({"ran": "##ok" in out, "out": out[-300:], "right": bool(ev.success)}))
+        out = w.execute(q["code"] + TAIL.replace("ARGS", repr(q.get("args", {})))); ev = w.evaluate(); print("##R" + json.dumps({"ran": "##ok" in out, "out": out[-300:], "right": bool(ev.success)}))
 
 
 def job(k):
-    mt, s, i, code = k; t = f"{s}_{i}"; tag = f"replay-{mt}-{t}"; f = W / f"programs/{tag}.json"; f.write_text(json.dumps({"task": t, "code": code, "exp": tag})); tmp = W / f"programs/root-{tag}"; tmp.mkdir(exist_ok=True)
+    mt, s, i, code, *a = k; t = f"{s}_{i}"; tag = f"replay-{mt}-{t}"; f = W / f"programs/{tag}.json"; f.write_text(json.dumps({"task": t, "code": code, "exp": tag, "args": a[0] if a else {}})); tmp = W / f"programs/root-{tag}"; tmp.mkdir(exist_ok=True)
     for x in os.listdir(ROOT):
         if x != "experiments" and not (tmp / x).exists(): os.symlink(f"{ROOT}/{x}", tmp / x)
     p = subprocess.run([VENV, "-I", str(HERE / "ws11_replay.py"), "one", str(f)], capture_output=True, text=True, timeout=300, env={"PATH": os.environ["PATH"], "HOME": os.environ["HOME"], "APPWORLD_ROOT": str(tmp)}, cwd=str(tmp)); f.unlink(); shutil.rmtree(tmp, ignore_errors=True)

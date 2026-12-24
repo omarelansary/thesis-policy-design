@@ -1439,3 +1439,7 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - **C has a fault** (every login counts as progress). A corrected rule was replayed on 920 stored runs; the module file is not changed yet. A statement in the first version of the WS10 results (C's message did not help) was wrong and is corrected there.
 - **Saved programs.** Programs without arguments: right in 30 of 30 later tasks with the same wording, wrong in 14 of 14 with other wording, never with an error (`design/package-v5/inputs/rq/ws11/ANALYSIS-2026-12-24.md`). An error cannot be the trigger for falling back.
 - **Proposed next, waiting for the human:** correct C, then one small test of module D (can the model tell whether a saved program fits).
+
+## WD-194 (2026-12-24): module C corrected, small test of saved programs fixed before any request (INT-T-190)
+- C: only the first login to an app counts as progress; module tests and 49 offline checks pass. Not yet used in an agent run.
+- Test: `design/package-v5/inputs/rq/ws11/PROTOCOL-FIT-2026-12-24.md`, 184 short requests (all 92 later tasks per model, so that tasks without a program of their own kind are included; the lead had said about 160).

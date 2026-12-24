@@ -129,7 +129,7 @@ class Modules:
         self.on, self.p = set(on), dict(P, **(params or {})); self.reset()
 
     def reset(self):
-        self.tok, self.seen, self.dry, self.messages, self.n = {}, set(), 0, 0, collections.Counter()
+        self.tok, self.seen, self.dry, self.messages, self.n = {}, set(), 0, 0, collections.Counter(); self.logged = set()
 
     # ---- A
     def real(self, o):
@@ -180,6 +180,9 @@ class Modules:
         for name, inner, args, text, error in results:
             flat = re.sub(r"\s", "", text.split("\n[")[0]); h = hashlib.sha256((inner + text).encode()).hexdigest()
             reading = bool(READS.search(inner)) or name.endswith("__search")
+            if inner.endswith("__login"):      # only the first login to an app is progress (fault found in WS10: GLM logged in again up to the step limit)
+                if not error and inner not in self.logged: new = True; self.logged.add(inner)
+                continue
             if not error and ((not reading) or (flat not in ("[]", "{}", "", "null") and h not in self.seen)): new = True
             self.seen.add(h)
         self.dry = 0 if new and not cut else self.dry + 1
@@ -233,6 +236,8 @@ def test():
     assert c.step(R("Traceback", e=True)) == 3; msg, cap = c.before_request(); assert "last 3 steps" in msg and cap == 4096
     assert c.step(R("[2]")) == 0 and c.before_request() == (None, None)                                   # something new: the limit is lifted
     assert c.step(R("done", "a__like_song")) == 0 and c.step(R("done", "a__like_song")) == 0              # changing something always counts as progress
+    c = Modules("C"); assert [c.step(R(x, "a__login")) for x in ("t1", "t2", "t3", "t4")] == [0, 1, 2, 3] and c.before_request()[0] and c.step(R("t", "b__login")) == 0      # logging in again is no progress
+    c = Modules("C"); assert c.step(R("no", "a__login", e=True)) == 1 and c.step(R("t", "a__login")) == 0
     assert c.step([], cut=True) == 1 and Modules("AB").before_request() == (None, None)
     print("module tests ok")
 
