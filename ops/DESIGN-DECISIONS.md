@@ -1402,3 +1402,8 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - **Record.** `design/package-v5/inputs/rq/ws8/NEXT-MODULES-2026-12-24.md`; measured part `design/package-v5/inputs/rq/ws8/offline/module-room.txt`. Tool results are about 24, 19, 17% of v0's bill; turns and total result text drive it, not single large results.
 - **Proposal (draft).** Login names; one agent-directed tool that runs a call over many items and returns only the requested fields; a runaway stop that reacts to no new information. Each with a switch, counters, ladder and leave-one-out.
 - **Prior work found.** Compiling repeated AppWorld tasks into programs is published with DeepSeek V4.1 Flash (arXiv 2611.36322), so it is not a novelty claim here; recognising the task is not measured there and no fallback is described.
+
+## WD-187 (2026-12-24): version 2 modules built, small use test started (INT-T-184, AUTH-093 as extended)
+- **Built.** A (login names), B (Gather), C (no-progress stop), each with a switch and counters, in `design/package-v5/tools/rq/policy_modules_v2.py`, attached to the frozen harness in memory by `design/package-v5/tools/v5_policy_v2.py`. v0 and v1 are unchanged; 33 offline checks pass.
+- **Test.** `design/package-v5/inputs/rq/ws9/PROTOCOL-2026-12-24.md`: 12 tasks per model chosen by rule (trouble, typical, random; the human's proposal), four arms, v0 run again as the comparison because tasks picked for going badly improve by chance.
+- **Verifier.** Findings SUM-0045, 0046, 0047 now name existing extracts that hold sentences they quote. Left as they are: large raw-data files (untracked) and the agents/ownership count (both checks sit in pinned files, which only the human may change).

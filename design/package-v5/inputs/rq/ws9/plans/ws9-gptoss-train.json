@@ -1,0 +1,69 @@
+{
+ "name": "ws9-gptoss-train",
+ "split": "train",
+ "task_file": "design/package-v5/inputs/rq/ws9/plans/tasks-gptoss-train.json",
+ "runs_root": "design/package-v5/inputs/pilot/local/runs-ws9",
+ "tag_prefix": "sc",
+ "phase_label": "m9t",
+ "arms": [
+  "pol_nocon",
+  "m2_a",
+  "m2_b",
+  "m2_abc"
+ ],
+ "passes": 1,
+ "chunk": 2,
+ "harness_args": [
+  "--route-r",
+  "0.08",
+  "--route-output-weight",
+  "4.0"
+ ],
+ "arm_args": {
+  "pol_nocon": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--loo-history",
+   "--policy-mode",
+   "v0"
+  ],
+  "m2_a": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--loo-history",
+   "--policy-mode",
+   "v0"
+  ],
+  "m2_b": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--loo-history",
+   "--policy-mode",
+   "v0"
+  ],
+  "m2_abc": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--loo-history",
+   "--policy-mode",
+   "v0"
+  ]
+ },
+ "models": {
+  "gptoss": {
+   "phase_file": "design/package-v5/inputs/rq/ws9/plans/phase-ws9-gptoss-train.json",
+   "price": "0.2,0.02,0.6",
+   "min_interval": 8,
+   "processes": 1,
+   "ceiling": 1900
+  }
+ },
+ "est_requests_per_task": {
+  "gptoss": {
+   "pol_nocon": 22,
+   "m2_a": 22,
+   "m2_b": 22,
+   "m2_abc": 22
+  }
+ }
+}

@@ -5,8 +5,9 @@ status: unverified-until-human-checks
 created_by: evidence-steward
 created_utc: 2026-10-27
 thread: T-20261027-119
-evidence: ["design/package-v5/10-p0-university-api-reading.md s2 L19-36, s7 L60-78, s9 L83-103"]
+evidence: ["EXT-0142", "EXT-0087", "EXT-0088", "design/package-v5/10-p0-university-api-reading.md s2 L19-36, s7 L60-78, s9 L83-103"]
 evidence_lines: ["evidence/literature-20261019/v5-lit-pagedattention-2309.06180.txt", "v5-lit-vllm-prefix-caching-design-20261027.txt", "v5-lit-vllm-hybrid-kv-20261027.txt", "v5-lit-gptoss-modelcard-2508.10925.txt", "v5-lit-openai-harmony-20261027.txt", "v5-lit-sglang-radixattention-2312.07104.txt", "v5-lit-sglang-server-args-20261027.txt", "v5-lit-lmcache-2510.09665.txt", "v5-lit-cacheblend-2405.16444.txt", "v5-lit-mooncake-2407.00079.txt", "v5-lit-yearinllmserving-2608.13573.txt", "v5-lit-cacheroute-2608.19677.txt", "v5-openai-prompt-caching-20261022.md", "v5-lit-deepseek-kvcache-20261027.txt"]
+lead_edit: "2026-12-24, lead added existing extracts to the evidence field (INT-T-184): EXT-0142 and EXT-0087 hold the sentences quoted in C13 (multiple of 128; 5 to 10 minutes), EXT-0088 its per-model table; the other rows rest on the stored files in evidence_lines; body unchanged"
 ---
 
 # Batch C: serving-system cache literature against the probe observations (FND-0045)

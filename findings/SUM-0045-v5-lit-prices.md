@@ -5,8 +5,9 @@ status: unverified-until-human-checks
 created_by: evidence-steward
 created_utc: "2026-10-27"
 thread: T-20261027-119
-evidence: []
+evidence: ["EXT-0085"]
 evidence_lines: ["evidence/literature-20261019/v5-lit-deepseek-pricing-20261027.txt", "evidence/literature-20261019/v5-lit-zai-pricing-20261027.txt", "evidence/literature-20261019/v5-lit-zai-cache-20261027.txt", "evidence/literature-20261019/v5-lit-minimax-pricing-20261027.txt", "evidence/literature-20261019/v5-lit-minimax-caching-20261027.md", "evidence/literature-20261019/v5-lit-minimax-anthropic-cache-20261027.txt", "evidence/literature-20261019/v5-lit-alibaba-model-pricing-20261027.txt", "evidence/literature-20261019/v5-lit-alibaba-context-cache-20261027.txt", "evidence/literature-20261019/v5-lit-groq-gptoss120b-20261027.txt", "evidence/literature-20261019/v5-lit-groq-prompt-caching-20261027.txt", "evidence/literature-20261019/v5-lit-fireworks-pricing-20261027.txt", "evidence/literature-20261019/v5-lit-together-pricing-20261027.txt", "evidence/literature-20261019/v5-lit-together-serverless-models-20261027.txt", "evidence/literature-20261019/v5-lit-deepinfra-gptoss120b-20261027.txt", "evidence/literature-20261019/v5-lit-baseten-gptoss120b-20261027.txt", "evidence/literature-20261019/v5-lit-cerebras-gptoss-20261027.txt", "evidence/literature-20261019/v5-lit-wandb-coreweave-gptoss-20261027.txt", "evidence/literature-20261019/v5-lit-aa-caching-20261027.txt", "evidence/literature-20261019/v5-pricepertoken-gpt-oss-120b-20261027.txt"]
+lead_edit: "2026-12-24, lead added existing extracts to the evidence field (INT-T-184): EXT-0085 supports one line only: the Anthropic cache-write price of 1.25 times input named in A15 and in the w rows; every other row rests on the stored files in evidence_lines; body unchanged"
 ---
 
 # FND-0043: batch A, primary price sources, checked against the stored pages (thread T-20261027-119)
