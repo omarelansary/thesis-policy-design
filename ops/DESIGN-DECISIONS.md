@@ -1429,3 +1429,8 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - **Working rule from the human.** Existing logs first, then published academic and engineering evidence, then a test only for what is left and only if it would change a decision; every test is analysed fully before the next is proposed.
 - **Bill test.** The automatic second round (WD-190) is cancelled; round one stays complete (92 tasks, five versions, both models). Protocol, amendment 2.
 - **Module D.** Building step finished: programs kept for 41 of 45 DeepSeek and 39 of 45 GLM sessions (37 and 35 at the first try). This shows that they repeat the original task, not that they work on later ones. No use test before the logs and a focused literature search on when to trust a saved program.
+
+## WD-192 (2026-12-24): bill test read (WS10)
+- **Result.** `design/package-v5/inputs/rq/ws10/RESULTS-2026-12-24.md`. By the rule written before the test, login names, Gather and Recall with Check are kept. Bill against v0: all three modules 0.788 and 0.736; with Recall and Check 0.679 and 0.663 (DeepSeek, GLM).
+- **Open point the rule does not catch.** GLM solves fewer tasks with login names (all 92 tasks, both comparisons together: -0.049 [-0.092, -0.011]; analysis chosen after seeing the results). One case is a login loop, the others are not explained.
+- **Not frozen.** Version 2 is not frozen until the human has seen this point. No further test was started.
