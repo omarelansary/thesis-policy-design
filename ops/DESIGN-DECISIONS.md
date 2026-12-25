@@ -1452,3 +1452,11 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - `design/package-v5/inputs/rq/ws11/ANALYSIS-D-2026-12-25.md`. Correction: the two wrong payments took the user's own later message about an older debt; the building check on the first task passed by coincidence.
 - D stays outside version 2. An improved D (two sessions, a model call where text is interpreted, uncertain payments to the agent) is **proposed only**. Safeguards were replayed after the results were seen.
 - Saving repeated tasks as programs is not new (two 2026 papers on AppWorld); no contribution may be claimed for it.
+
+## WD-197 (2026-12-25): version 2 frozen (approved by the human, INT-T-192)
+- `design/package-v5/inputs/rq/POLICY-VERSIONS-2026-12-24.md`, section "Version 2": v1 + login names + Gather + corrected stop, the same for every model, without saved programs. Code hashes, evidence and the limits to state are there.
+- The corrected stop differs from the one measured in the bill test; held-out confirmation and a comparison with the default agent are not authorized.
+
+## WD-198 (2026-12-25): novelty of the saved-program measurement searched (INT-T-192)
+- `design/package-v5/inputs/rq/ws11/NOVELTY-2026-12-25.md`: 26 searches, 27 works opened. Saving programs, pay-back, the fixes and coding ability are published. Not found: silent wrong runs of saved acting programs on differently worded requests together with the model's own decision beforehand. Our evidence for it is small (two mistakes, one program): a finding, not a main contribution; never "the first".
+- The lead withdraws the recommendation to test an improved D; the human decides.

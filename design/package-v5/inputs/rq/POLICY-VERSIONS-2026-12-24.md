@@ -18,3 +18,28 @@
 **Departure from a frozen rule, by the human's choice.** Protocol section 10 keeps Recall for DeepSeek only. The human wants one policy for every model (INT-T-181, INT-T-182). The saving is still claimed on DeepSeek only.
 
 **Frozen means** no further change under these names; a change makes a version 2. It does not mean validated: v1 has no held-out test and has not been compared with the default agent directly.
+
+# Version 2, frozen 2026-12-25 (approved by the human, INT-T-192)
+
+v2 is v1 plus three modules, **the same for every model**. v0 stays the main policy (the only one with held-out evidence); v1 stays as frozen above.
+
+| Step | What it does |
+|---|---|
+| Recall, Predict, Search, Check | as in v1 |
+| Login names | the agent sees a short name (`venmo_token`); the harness inserts the real token when a call runs |
+| Gather | one extra tool, declared from the start: runs one reading tool over many items or pages and returns only the fields asked for |
+| Stop | after 3 steps that bring nothing new: one message and an output limit of 4,096 tokens until something new arrives; at most 2 messages; the task is never ended. Only the first login to an app counts as something new |
+
+**Outside v2:** saved programs (module D), by the rule set before its test (WD-195, WD-196).
+
+**Harness arm:** `m2_rabc`. **Code** (first 16 characters of SHA-256): `v5_policy_v2.py` ec3b9fe6ae7be390, `rq/policy_modules_v2.py` 67b55b3a07941a25, on top of the v1 files above, unchanged (`v5_policy.py` 42a07a9a8d43bdce, `rq/run_hooks.py` 5649c0467330b315, `rq/ws8_memory.py` 94b3958114d23a80). Module checks at the freeze: 49 of 49.
+
+**Evidence** (development tasks, one round, against v0 side by side; `ws10/RESULTS-2026-12-24.md`): bill 0.679 [0.591, 0.800] DeepSeek, 0.663 [0.581, 0.773] GLM; solved 79 of 80 (v0 79) and 76 of 80 (v0 77). gpt-oss had only the small test of login names, Gather and stop together, without Recall and Check.
+
+**What must be said with it**
+- No held-out test and no comparison with the default agent. Its saving must not be multiplied with v0's.
+- GLM may solve fewer tasks because of login names: -0.049 [-0.092, -0.011] on 92 tasks, seen afterwards, partly unexplained.
+- **The stop rule was corrected after the bill test.** The numbers above were measured with the earlier rule; the corrected one was replayed on 920 logged runs and has not been used in an agent run.
+- The tasks were returning tasks (an earlier session of the same kind existed).
+
+**Frozen means** no further change under this name; a change makes a version 3. It does not mean validated.
