@@ -1469,3 +1469,9 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 ## WD-200 (2026-12-25): failure analysis across all versions (INT-T-194)
 - `design/package-v5/inputs/rq/ws11/FAILURES-2026-12-25.md`; kinds split into discovery and check halves before reading. Stubborn failures are mostly silent: a condition of the request answered from a source that looks right, or a loop.
 - Dropped on the evidence: predictor again after a recall, a gate on wording, a fixed number of repeats. Kept as a candidate for version 3, untested: a condition check before the first changing action. Version 2 unchanged.
+
+## WD-201 (2026-12-25): one objective, an audit of the modules, and a search gate (INT-T-196)
+- `design/package-v5/inputs/rq/OBJECTIVE-AND-AUDIT-2026-12-25.md`: average bill plus cost of failures, no value chosen, break-even reported; proposed, awaits the human. By it, login names on GLM are the weakest choice (break-even about 4.5 average tasks per failure).
+- Audit: for login names and the stop rule the decisive published work entered the records after their test; for saved programs it was known and read too shallowly; for the condition check it was found after the proposal.
+- Rule 11 now has a search gate, checked by `ops/tests/map_cases.py`; rule 12 is the objective.
+- WS12: rules fixed in `ws12/PROTOCOL-2026-12-25.md`; amendment 1 withdraws the 25% limit, before any grade was looked at.

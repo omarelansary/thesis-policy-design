@@ -316,6 +316,11 @@ if __name__ == "__main__":
             sys.exit("usage: --pull OWNER BRANCH [--dry]")
         sys.exit(pull(a[1], a[2], "--dry" in a))
     f, w, n = check()
+    import pathlib      # search gate, RESEARCH-PRINCIPLES rule 11: a test protocol from 2026-12-25 on names the prior art
+    for p in sorted((pathlib.Path(__file__).resolve().parents[2] / "design/package-v5/inputs/rq").rglob("PROTOCOL*.md")):
+        d = re.search(r"(\d{4}-\d\d-\d\d)", p.name)
+        if d and d[1] >= "2026-12-25" and "\n## Prior art" not in p.read_text(errors="replace"):
+            f.append(f"search gate: {p.name} in {p.parent.name} has no '## Prior art' section")
     for x in w:
         print("WARN", x)
     for x in f:
