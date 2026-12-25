@@ -1488,3 +1488,9 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 
 ## WD-204 (2026-12-25): the slim refuting check is dropped (WS12)
 - `design/package-v5/inputs/rq/ws12/RESULTS-2026-12-25.md`: net +1.1, +0.5, -1.2 tasks per 100 (DeepSeek, GLM, gpt-oss) for +62%, +92%, +35% of the bill. On gpt-oss doubts were confirmed as often in right runs as in wrong ones. Rule 1 was met only just; it is a condition, not a reason. No full run.
+
+## WD-205 (2026-12-25): version 3 frozen; comparison of all versions fixed before any request (WS13, WS14; INT-T-200, INT-T-201)
+- `design/package-v5/inputs/rq/ws13/RESULTS-2026-12-25.md`. By the rules set before: the new login value is dropped (won 3 tasks, lost 9); the refusing stop is adopted (all 7 refusals right, both loop tasks solved, no task lost through a refusal). It is a safeguard; it is not shown to solve more tasks.
+- **Version 3 = version 2 with the refusing stop** (`m3_rabk`).
+- The same version solved 6 of 8 GLM tasks on a second run that it had failed in WS10: single losses are mostly not attributable to a module.
+- `design/package-v5/inputs/rq/ws14/PROTOCOL-2026-12-25.md`: default agent, v0, v2, v3 on all 138 practice tasks and three models; bill and solved tasks reported apart; no held-out task.

@@ -1,0 +1,67 @@
+{
+ "name": "ws14-gptoss-dev",
+ "split": "dev",
+ "task_file": "design/package-v5/inputs/rq/ws14/plans/tasks-dev.json",
+ "runs_root": "design/package-v5/inputs/pilot/local/runs-ws14",
+ "tag_prefix": "sc",
+ "phase_label": "m14d",
+ "arms": [
+  "a1",
+  "pol_nocon",
+  "m2_rabc",
+  "m3_rabk"
+ ],
+ "passes": 1,
+ "chunk": 3,
+ "harness_args": [
+  "--route-r",
+  "0.08",
+  "--route-output-weight",
+  "4.0"
+ ],
+ "arm_args": {
+  "a1": [],
+  "pol_nocon": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--loo-history",
+   "--policy-mode",
+   "v0"
+  ],
+  "m2_rabc": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--loo-history",
+   "--policy-mode",
+   "v0",
+   "--mem-file",
+   "design/package-v5/inputs/rq/ws8/plans/mem-gptoss-pol_mtool.json"
+  ],
+  "m3_rabk": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--loo-history",
+   "--policy-mode",
+   "v0",
+   "--mem-file",
+   "design/package-v5/inputs/rq/ws8/plans/mem-gptoss-pol_mtool.json"
+  ]
+ },
+ "models": {
+  "gptoss": {
+   "phase_file": "design/package-v5/inputs/rq/ws14/plans/phase-ws14-gptoss-dev.json",
+   "price": "0.2,0.02,0.6",
+   "min_interval": 8,
+   "processes": 2,
+   "ceiling": 40000
+  }
+ },
+ "est_requests_per_task": {
+  "gptoss": {
+   "a1": 14,
+   "pol_nocon": 14,
+   "m2_rabc": 14,
+   "m3_rabk": 14
+  }
+ }
+}
