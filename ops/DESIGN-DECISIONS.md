@@ -1460,3 +1460,8 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 ## WD-198 (2026-12-25): novelty of the saved-program measurement searched (INT-T-192)
 - `design/package-v5/inputs/rq/ws11/NOVELTY-2026-12-25.md`: 26 searches, 27 works opened. Saving programs, pay-back, the fixes and coding ability are published. Not found: silent wrong runs of saved acting programs on differently worded requests together with the model's own decision beforehand. Our evidence for it is small (two mistakes, one program): a finding, not a main contribution; never "the first".
 - The lead withdraws the recommendation to test an improved D; the human decides.
+
+## WD-199 (2026-12-25): text skill, program or nothing (INT-T-193)
+- `design/package-v5/inputs/rq/ws11/SKILLS-OR-PROGRAMS-2026-12-25.md`: five Sonnet readers; the Sonnet critic stopped at its turn limit without a report, the lead checked and corrected the draft.
+- Hermes does not count repeats; it separates by need for judgement. One example is too few for a program. "Judge Before You Reuse" raises success at about ten times the cost per task on AppWorld and needs pass/fail results. No new module; version 2 unchanged.
+- The bill equation has the same form as in PACE (2610.02932): cite it, claim no novelty for it.
