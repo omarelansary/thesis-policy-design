@@ -77,3 +77,29 @@ Bill against v0; "expected" = product of the two alone. A+B+C stands for A+B, si
 1. The curve is cited to 2507.03834 and health economics; no weight is chosen, bill and solved tasks stay visible beside it.
 2. Use its two rules for checking and for keeping things. No new module comes from this search.
 3. Spend further effort on failures (more runs per task) before more savings.
+
+## 7. The metric on every finished test (2026-12-25, after the fact)
+`tools/rq/net_benefit_all.py`; numbers `inputs/rq/net-benefit-2026-12-25.json`. No request; the running comparison was not read. Net benefit in average task bills per task [95% interval]. "Worth it" uses the point estimates; the intervals say how sure it is.
+
+**v0 against the default agent, held-out tasks** (runs reported on 2026-12-18, only described with the new metric)
+| Model | bill saved | failed | worth it | failure costs 0 | 10 task bills | 100 task bills |
+|---|---|---|---|---|---|---|
+| DeepSeek (408) | 5.8% | 71 vs 77 | always | +0.06 [+0.01, +0.11] | +0.21 [-0.18, +0.58] | +1.53 [-2.16, +5.21] |
+| GLM (411) | 28.9% | 86 vs 264 | always, sure | +0.29 [+0.21, +0.37] | +4.62 [+3.91, +5.33] | +43.6 [+36.7, +50.5] |
+| gpt-oss (403) | 9.1% | 241 vs 272 | always, sure from 3 task bills on | +0.09 [-0.01, +0.18] | +0.86 [+0.19, +1.52] | +7.78 [+1.26, +14.20] |
+
+GLM's gain is mostly rescue from a breakdown of its default agent (WD-207).
+
+**Variants against v0, 92 repeated practice tasks (WS10)**
+| Variant | DeepSeek: saved, failed (v0: 5), worth it | GLM: saved, failed (v0: 5), worth it |
+|---|---|---|
+| names (A) | 13.1%, 2, always | 22.6%, **11, only below 3.5 task bills** |
+| Gather (B) | 15.7%, 2, always | 14.1%, 5, always |
+| A + B + C | 26.1%, 1, always | 26.9%, 8, below 8.3 |
+| version 2 | **35.6%**, 2, always | **34.1%**, 8, below 10.5 |
+
+At 10 task bills per failure all four are above zero with their whole interval on DeepSeek; on GLM no interval at 3 task bills or more excludes zero.
+
+**Memory variants against v0 (WS8):** remembered tools saved 11.0% [3, 20] on DeepSeek with equal failures; on GLM (-2.2%) and gpt-oss (+7.8%) the interval contains zero. Lessons written by the model never saved anything. Remembered tools and steps on gpt-oss: 43 against 51 failures, positive only if a failure costs 30 task bills or more, and only just.
+
+[I] 1. On DeepSeek version 2 is the best variant unless failures are very expensive. 2. On GLM the names cause the doubt; Gather alone saves less, without extra failures. This is a reading after the fact on tasks the modules were built on, and WS13 showed that many single GLM failures do not come back. It is no reason to change version 3 before the running comparison is read. 3. Versions 1 and 3 have no curve against v0 on all tasks yet: version 3 comes from WS14; version 1 only on 46 tasks per model (`pol_full`: DeepSeek +6.2% [-16, 21], GLM -12.2% [-62, 13]), too few to say.
