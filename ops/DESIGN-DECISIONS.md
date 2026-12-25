@@ -1465,3 +1465,7 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - `design/package-v5/inputs/rq/ws11/SKILLS-OR-PROGRAMS-2026-12-25.md`: five Sonnet readers; the Sonnet critic stopped at its turn limit without a report, the lead checked and corrected the draft.
 - Hermes does not count repeats; it separates by need for judgement. One example is too few for a program. "Judge Before You Reuse" raises success at about ten times the cost per task on AppWorld and needs pass/fail results. No new module; version 2 unchanged.
 - The bill equation has the same form as in PACE (2610.02932): cite it, claim no novelty for it.
+
+## WD-200 (2026-12-25): failure analysis across all versions (INT-T-194)
+- `design/package-v5/inputs/rq/ws11/FAILURES-2026-12-25.md`; kinds split into discovery and check halves before reading. Stubborn failures are mostly silent: a condition of the request answered from a source that looks right, or a loop.
+- Dropped on the evidence: predictor again after a recall, a gate on wording, a fixed number of repeats. Kept as a candidate for version 3, untested: a condition check before the first changing action. Version 2 unchanged.
