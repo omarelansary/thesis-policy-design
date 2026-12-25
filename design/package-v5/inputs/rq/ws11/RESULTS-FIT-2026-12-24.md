@@ -1,5 +1,7 @@
 # Can the model tell when a saved program fits? Results, 2026-12-24
 
+> Corrected 2026-12-25: the cause of the two silent mistakes is more exact in `ANALYSIS-D-2026-12-25.md` section 1 (the program took the user's own later message about an older debt). Counts unchanged.
+
 Rules: `PROTOCOL-FIT-2026-12-24.md` (committed before the first request). Tables: `fit-table.txt`, `fit-results.json`; answers and outcomes per task: `fit-dsflash.json`, `fit-glmflash.json`. 184 requests, none lost, all readable; 184 programs run offline.
 
 ## 1. The answers [F]
