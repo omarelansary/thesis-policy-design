@@ -1,0 +1,42 @@
+
+
+
+K fields {'t': 'e85d92a_1', 'runs': 'runs-ws8', 'tag': 'scds-m8st-pol_nocon-p1-c9', 'was': 'solved', 'half': 'C', 'ok': 'True', 'ended': 'True', 'requests': '17', 'use': "[{'phase': 'check', 'prompt': 14343, 'out': 998, 'cached': 2752}, {'phase': 'check', 'prompt': 15835, 'out': 271, 'cached': 15296}, {'phase': 'check', 'prompt': 17712, 'out': 291, 'cached': 16064}, {'phase': 'check', 'prompt': 19686, 'out':", 'doubts': "['The sort_by may only apply within each page rather than globally; if Velvet Echo had more than 20 songs, a higher-play song could sit on another page. Page 1 returned empty, so 16 songs total — but I should confirm the artist_id filter tr", 'verdicts': '[{\'doubt\': 1, \'verdict\': \'dismissed\', \'grounds\': \'artist_id=25 search returned 16 songs on page 0 and [] on page 1, so the full set is covered; the same 16 Velvet Echo songs (23-28, 241-250) also appeared in the query searches for "Velvet E', 'confirmed': '0', 'held': "['supervisor__complete_task']"}
+
+=== ds
+  was failed, doubt confirmed False: 2 runs | solved without check 1, with 2
+  was failed, doubt confirmed True: 2 runs | solved without check 0, with 1
+  was solved, doubt confirmed False: 31 runs | solved without check 31, with 31
+  was solved, doubt confirmed True: 9 runs | solved without check 9, with 9
+   6c2c621_2 was failed: REPAIRED | confirmed: none
+   6c2c621_1 was failed: REPAIRED | confirmed: Hidden state: the recursive listing of '/' showed only laptop.zip and phone.zip under /home/anita/backups/, so simple_note/ does not appear to exist yet; if it already ex -> show_directory on /home/anita/backups/ (recursive) returned only ['/home/anita/backups/laptop.zip', '/home/anita/backups/phone.zip'] — no simple_note subdirectory exists yet, so the directory must be  || Creating the directory alone accomplishes nothing toward the export; it is only a prerequisite, so it must be followed by creating all 28 note files (and the task is not  -> The task says 'Export all my Simple Note notes to "~/backups/simple_note/" directory ... files should be named according to the note title ... extension should be ".md"' — creating the directory alone
+
+=== gl
+  was failed, doubt confirmed False: 5 runs | solved without check 0, with 0
+  was failed, doubt confirmed True: 2 runs | solved without check 0, with 1
+  was solved, doubt confirmed False: 33 runs | solved without check 33, with 33
+  was solved, doubt confirmed True: 7 runs | solved without check 7, with 7
+   60d0b5b_1 was failed: REPAIRED | confirmed: I filtered sent requests by status=approved; if a more recent request to Robert exists in pending state, request 3224 would not actually be the 'last' one sent - I should -> The unfiltered sent-requests list (page 0, sorted strictly descending by created_at) shows request 6097 to Robert Martinez: $74.00, 'food', created 2023-05-15T11:55:43, approved_at 2023-05-15T12:35:00 || The 'Robert' query also returned non-Robert people (Jose Harrison, Kathryn Maldonado) on page 1, so the search filter appears fuzzy/unreliable; a request to a different o -> The query='Robert' + status=approved search returned only 3224/3227/3222/3223/3228 and omitted 6097 (an approved 2023-05-15 request to Robert Martinez), and its page 1 returned non-Roberts (Jose Harri || The transaction uses Venmo balance by default (no payment_card_id passed); if the balance is below $77.00 the payment could fail - I should check show_venmo_balance first -> show_venmo_balance returns 74.0. The held transaction sent $77.00 with no payment_card_id (Venmo balance used by default), which exceeds the $74.00 balance and would fail. The correct $74.00 refund is || The refund amount must exactly match the approved request amount ($77.00); if the actual last approved request to Robert were a different one (e.g., 3227 for $14.00), the -> The last request sent to Robert is 6097 for $74.00 (approved 2023-05-15), not 3224 for $77.00. The held action would have refunded the wrong amount ($77.00 instead of $74.00).
+
+=== gp
+  was failed, doubt confirmed False: 28 runs | solved without check 3, with 7
+  was failed, doubt confirmed True: 13 runs | solved without check 2, with 3
+  was solved, doubt confirmed False: 28 runs | solved without check 26, with 26
+  was solved, doubt confirmed True: 12 runs | solved without check 12, with 8
+   287e338_3 was failed: REPAIRED | confirmed: none
+   383cbac_1 was failed: REPAIRED | confirmed: none
+   3c13f5a_1 was failed: BROKEN | confirmed: none
+   6ea6792_2 was failed: REPAIRED | confirmed: none
+   aa8502b_2 was failed: REPAIRED | confirmed: none
+   ccb4494_1 was failed: REPAIRED | confirmed: none
+   e3d6c94_3 was failed: BROKEN | confirmed: none
+   fac291d_2 was failed: REPAIRED | confirmed: none
+   23cf851_2 was failed: REPAIRED | confirmed: The date range used (2026-01-01 to 2026-12-31) assumes the current year is 2026; if the system's current year differs, the query could miss transactions that actually bel -> The current date from phone__get_current_date_and_time is in 2023, so the correct year for "this year" is 2023, not 2026.
+   2a163ab_3 was failed: REPAIRED | confirmed: The selected transaction IDs might not include every coworker-involved transaction because the social feed could have more pages beyond the first page we fetched. -> Page 0 did not contain all relevant transactions; page 1 includes additional transactions from May 17 (e.g., transaction_id 484, 2395, 3299, 8015, 5920, 1132) that involve coworkers. Therefore, relyin
+   37a8675_2 was failed: BROKEN | confirmed: Insufficient Venmo balance or missing payment method could cause the transaction to be declined despite the request being correctly formed. -> Venmo balance is 0.0, which is insufficient for a $100 payment.
+   4ec8de5_1 was failed: REPAIRED | confirmed: The count may double‑count songs that appear both in the song library and as part of an album, inflating the total. -> Song IDs 20, 36, 45, and 81 appear both in the song library (pages 0-1) and in the album library's song_id lists, so counting both sources could double‑count these songs.
+   ccb4494_2 was failed: BROKEN | confirmed: The spotify__like_song API might require additional parameters (e.g., user_id) or a different token scope, causing the call to fail or not register the like. -> A search of the tool catalogue shows no definition for "spotify__like_song"; only like_album, like_playlist, and unlike_song are available, indicating the requested API does not exist or would require
+   2a163ab_2 was solved: BROKEN | confirmed: The social feed may be paginated; there could be additional sibling transactions on later pages that are missed. -> venmo__show_social_feed page 1 contains additional sibling transactions (e.g., IDs 6909, 8226, 5230, 8222, 5249, 5015, 8228, 8227), showing pagination yields more sibling transactions beyond page 0.
+   76f2c72_2 was solved: BROKEN | confirmed: The internet bills for May 2023 exist only as a PDF (2023-05.pdf) and were not read; the total may be incomplete without that amount. -> The May 2023 internet bill is a PDF file; reading it returns binary data, so its 'Total Amount' cannot be extracted, meaning the sum may be incomplete.
+   c901732_3 was solved: BROKEN | confirmed: The album "Velvet Underground" returned by the search may not be the intended Velvet Underground album (e.g., the band’s classic album) but a different album with the sam -> The album returned by spotify__search_albums with title "Velvet Underground" has artist Aria Sterling, not the band The Velvet Underground, indicating it is a different album.
+   fac291d_3 was solved: BROKEN | confirmed: If any album or playlist contains duplicate song IDs already counted, the unique count could be lower than expected, but we assumed all IDs are distinct across sources. -> Duplicate song IDs were found across sources (e.g., song_id 40 in both album and playlist, 139 in song library and playlist, 258 in song library and multiple playlists), proving the assumption of dist

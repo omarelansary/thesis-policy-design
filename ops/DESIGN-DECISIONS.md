@@ -1485,3 +1485,6 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - `ws13/PROTOCOL-2026-12-25.md`; `tools/v5_policy_v3.py`, `tools/rq/policy_modules_v3.py` (version 2 not edited; its requests are identical through the new loader; `tests/test_v3.py`).
 - Stored runs: exact repeats in 1% of solved runs; all long GLM loops are repeated logins in two tasks, one of them also in v0 with real codes, so a new login value alone is not expected to end them; the refusal is.
 - The test waits until WS12 has ended.
+
+## WD-204 (2026-12-25): the slim refuting check is dropped (WS12)
+- `design/package-v5/inputs/rq/ws12/RESULTS-2026-12-25.md`: net +1.1, +0.5, -1.2 tasks per 100 (DeepSeek, GLM, gpt-oss) for +62%, +92%, +35% of the bill. On gpt-oss doubts were confirmed as often in right runs as in wrong ones. Rule 1 was met only just; it is a condition, not a reason. No full run.
