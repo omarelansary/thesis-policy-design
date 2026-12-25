@@ -3,7 +3,7 @@
   ws14_analyze.py grade MODEL     after MODEL's runs are done: check the stored grades, grade what is missing
   ws14_analyze.py table [partial] main tables; writes inputs/rq/ws14/results.json (partial: prints only, says how much is there)"""
 import collections, json, sys
-import ws10_analyze as Z, ws9_analyze as A
+import ws10_analyze as Z, ws9_analyze as A, net_benefit as NB
 W = Z.PK / "inputs/rq/ws14"; RUNS = Z.PK / "inputs/pilot/local/runs-ws14"; NAME = {"ds": "DeepSeek", "gl": "GLM", "gp": "gpt-oss"}; FULL = {"ds": "dsflash", "gl": "glmflash", "gp": "gptoss"}
 ARMS = ["a1", "pol_nocon", "m2_rabc", "m3_rabk"]; LAB = {"a1": "default", "pol_nocon": "v0", "m2_rabc": "v2", "m3_rabk": "v3"}
 CON = [("pol_nocon", "a1"), ("m2_rabc", "a1"), ("m3_rabk", "a1"), ("m2_rabc", "pol_nocon"), ("m3_rabk", "pol_nocon"), ("m3_rabk", "m2_rabc")]; iv = lambda v: f"{v[0]:.3f} [{v[1]:.3f}, {v[2]:.3f}]"
@@ -26,6 +26,13 @@ def table(T):
                 print(f"   {LAB[a]:8s} solved {v['solved']:3d} | bill {v['bill']:6d} = {v['new']:6d} new + {v['cached']:5d} cached + {v['out']:5d} output | requests {v['requests']:4.1f} | not completed {v['not_completed']}")
             for x, y in CON:
                 c = g["contrasts"][f"{x}/{y}"] = Z.stat(S, x, y); print(f"   {LAB[x]:3s} against {LAB[y]:8s} bill {iv(c['bill'])} | typical {iv(c['typical'])} | solved {iv(c['solved_diff'])} won {c['won_lost'][0]} lost {c['won_lost'][1]}")
+        o["net_benefit"] = {}; print("   NET BENEFIT (metric, amendment 1): share of the bill saved - L x extra failures; L = cost of a failure in average task bills of the second version")
+        for nm in ("new", "repeated", "all"):
+            S = {t: F[t] for t in G[nm]}
+            if len({Z.scen(t) for t in S}) < 3: continue
+            for x, y in CON[:5]:
+                c = o["net_benefit"][f"{nm}: {x}/{y}"] = NB.curve(S, x, y); print(f"    {nm:8s} {LAB[x]} against {LAB[y]:7s} failed {c['failed']} silent {c['silent']} worth it {c['worth_it']} L {c['break_even']:.1f} | " + "  ".join(f"L{L}: {v:+.2f} [{lo:+.2f}, {hi:+.2f}]" for L, v, lo, hi, _ in c["curve"]))
+        for a in ARMS[1:]: q = o.setdefault("sorted", {})[a] = {"both": 0, "neither": 0, "only policy": 0, "only default": 0}; [q.__setitem__(w, q[w] + 1) for x in F.values() for w in [("both" if x["a1"]["ok"] else "only policy") if x[a]["ok"] else ("only default" if x["a1"]["ok"] else "neither")]]; print(f"   {LAB[a]} and default agent:", q)
         k = collections.Counter(); [k.update({f"{LAB[a]}:{q}": w for q, w in x[a]["mod"].items() if isinstance(w, (int, float)) and not isinstance(w, bool)}) for x in F.values() for a in ARMS]; o["counters"] = dict(k); print("   module counters", dict(k))
         R = sorted(t for t in F if F[t]["m3_rabk"]["mod"].get("K_refused")); o["refused"] = R; print("   v3 refused something in", len(R), "tasks:", [(t, F[t]["m3_rabk"]["mod"]["K_refused"], "solved" if F[t]["m3_rabk"]["ok"] else "failed", "v2 solved" if F[t]["m2_rabc"]["ok"] else "v2 failed") for t in R])
         same = {t: a for t, a in F.items() if t not in R}; c = o["noise"] = Z.stat(same, "m3_rabk", "m2_rabc"); print(f"   same program run twice (v3 against v2 where nothing was refused, {len(same)} tasks): bill {iv(c['bill'])} | won {c['won_lost'][0]} lost {c['won_lost'][1]}")

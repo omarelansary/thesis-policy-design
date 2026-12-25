@@ -72,7 +72,8 @@ Bill against v0; "expected" = product of the two alone. A+B+C stands for A+B, si
 - **Agents:** [2608.05519](https://arxiv.org/abs/2608.05519) (part) scores success minus L x cost for one L and cost per success. In four searches no paper was found that shows an agent policy's net benefit over L with intervals. That is "not found in these searches", **not a claim to be first**, and every part is published.
 - **Why not simply use theirs:** we do. What is ours is the application: a tool and memory policy under a bill with cached input, with intervals over kinds of tasks.
 
-## 6. Recommendation (not approved)
-1. Use the net benefit curve as the thesis objective, cited to 2507.03834 and health economics; no weight is chosen, bill and solved tasks stay visible beside it.
+## 6. Decision (INT-T-205)
+**Approved by the human as an evaluation metric, one curve per model, never averaged over models. It is not the thesis objective,** and nothing in the thesis has to prove that it is the right goal. The aim stays: lower the average bill with accuracy nearly the same. Where sections 1 and 4 say "objective", read "metric".
+1. The curve is cited to 2507.03834 and health economics; no weight is chosen, bill and solved tasks stay visible beside it.
 2. Use its two rules for checking and for keeping things. No new module comes from this search.
 3. Spend further effort on failures (more runs per task) before more savings.

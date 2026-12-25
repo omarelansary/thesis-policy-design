@@ -1500,3 +1500,7 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - Trial on stored WS10 runs (`tools/rq/net_benefit.py`): version 2 against v0 breaks even on GLM at 10.5 task bills per failure (about 11 cents), on DeepSeek nowhere. Failures decide, not the saving.
 - Login names and Gather: savings add up on DeepSeek (ratio 1.01 [0.87, 1.19]), may overlap a little on GLM (1.10 [0.98, 1.22]).
 - Declined by the human (INT-T-202, the lead's reading): program fix, step-limit table, gpt-oss follow-up. WS14 rules unchanged.
+
+## WD-207 (2026-12-25): net benefit curve approved as a metric, per model (INT-T-204, INT-T-205)
+- Metric, not thesis objective; never averaged over models. Principle 12 rewritten; WS14 amendment 1 made before any result of that test was looked at.
+- Models: each is compared with itself. Stored v0 runs, 138 practice tasks: 64 mostly failed by gpt-oss only, none by all three. The +0.432 of GLM on held-out tasks is mostly rescue from a breakdown of its default agent (55% of runs without one working app call, share changing over the days) and is not to be a headline. No claim about architecture.

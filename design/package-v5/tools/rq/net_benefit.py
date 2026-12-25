@@ -11,7 +11,7 @@ def rows(F, x, y):
     return list(G.values())
 def nb(R, L): n, bx, by, fx, fy = (sum(r[i] for r in R) for i in range(5)); return (by - bx) / by - L * (fx - fy) / n
 def curve(F, x, y, draws=4000):
-    R = rows(F, x, y); rng = random.Random(7); B = [rng.choices(R, k=len(R)) for _ in range(draws)]; n, bx, by, fx, fy, sx, sy = (sum(r[i] for r in R) for i in range(7)); out = {"tasks": int(n), "saved": 1 - bx / by, "failed": (int(fx), int(fy)), "silent": (int(sx), int(sy)), "break_even": ((by - bx) / by) / ((fx - fy) / n) if fx > fy else math.inf, "curve": []}
+    R = rows(F, x, y); rng = random.Random(7); B = [rng.choices(R, k=len(R)) for _ in range(draws)]; n, bx, by, fx, fy, sx, sy = (sum(r[i] for r in R) for i in range(7)); out = {"tasks": int(n), "saved": 1 - bx / by, "failed": (int(fx), int(fy)), "silent": (int(sx), int(sy)), "break_even": ((by - bx) / by) / ((fx - fy) / n) if (by - bx) * (fx - fy) > 0 else math.inf, "worth_it": "below" if bx < by and fx > fy else "above" if bx > by and fx < fy else "always" if bx <= by else "never", "curve": []}
     for L in GRID: d = sorted(nb(b, L) for b in B); out["curve"].append((L, nb(R, L), d[int(.025 * draws)], d[int(.975 * draws)], sum(v > 0 for v in d) / draws))
     return out
 if __name__ == "__main__":
