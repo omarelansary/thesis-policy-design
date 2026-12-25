@@ -1494,3 +1494,9 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - **Version 3 = version 2 with the refusing stop** (`m3_rabk`).
 - The same version solved 6 of 8 GLM tasks on a second run that it had failed in WS10: single losses are mostly not attributable to a module.
 - `design/package-v5/inputs/rq/ws14/PROTOCOL-2026-12-25.md`: default agent, v0, v2, v3 on all 138 practice tasks and three models; bill and solved tasks reported apart; no held-out task.
+
+## WD-206 (2026-12-25): limitations, search in other fields, objective proposed (INT-T-202, INT-T-203); NOT approved
+- `design/package-v5/inputs/rq/OTHER-FIELDS-2026-12-25.md`. Objective proposed: net benefit = bill saved - L x extra failures, shown over the whole range of L with intervals (health economics; same objective for models in 2507.03834). Same total as WD-201; new is that L is never chosen. The human decides.
+- Trial on stored WS10 runs (`tools/rq/net_benefit.py`): version 2 against v0 breaks even on GLM at 10.5 task bills per failure (about 11 cents), on DeepSeek nowhere. Failures decide, not the saving.
+- Login names and Gather: savings add up on DeepSeek (ratio 1.01 [0.87, 1.19]), may overlap a little on GLM (1.10 [0.98, 1.22]).
+- Declined by the human (INT-T-202, the lead's reading): program fix, step-limit table, gpt-oss follow-up. WS14 rules unchanged.
