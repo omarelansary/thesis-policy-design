@@ -1,0 +1,69 @@
+{
+ "name": "ws13-glmflash-train",
+ "split": "train",
+ "task_file": "design/package-v5/inputs/rq/ws13/plans/tasks-glmflash-train.json",
+ "runs_root": "design/package-v5/inputs/pilot/local/runs-ws13",
+ "tag_prefix": "sc",
+ "phase_label": "m13t",
+ "arms": [
+  "m2_abc",
+  "m3_vbc",
+  "m3_abk",
+  "m3_vbk"
+ ],
+ "passes": 1,
+ "chunk": 2,
+ "harness_args": [
+  "--route-r",
+  "0.08",
+  "--route-output-weight",
+  "4.0"
+ ],
+ "arm_args": {
+  "m2_abc": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--loo-history",
+   "--policy-mode",
+   "v0"
+  ],
+  "m3_vbc": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--loo-history",
+   "--policy-mode",
+   "v0"
+  ],
+  "m3_abk": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--loo-history",
+   "--policy-mode",
+   "v0"
+  ],
+  "m3_vbk": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--loo-history",
+   "--policy-mode",
+   "v0"
+  ]
+ },
+ "models": {
+  "glmflash": {
+   "phase_file": "design/package-v5/inputs/rq/ws13/plans/phase-ws13-glmflash-train.json",
+   "price": "0.2,0.02,0.6",
+   "min_interval": 8,
+   "processes": 2,
+   "ceiling": 20000
+  }
+ },
+ "est_requests_per_task": {
+  "glmflash": {
+   "m2_abc": 14,
+   "m3_vbc": 14,
+   "m3_abk": 14,
+   "m3_vbk": 14
+  }
+ }
+}

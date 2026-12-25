@@ -1480,3 +1480,8 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - `design/package-v5/inputs/rq/AREA-CLOSING-AND-OBJECTIVE-2026-12-25.md`. The simple total (WD-201) was not approved by the human; published work uses nearly the same total and adds a rule per decision.
 - First trial, start list: -1.0%, -0.2%, +0.3% of the bill on kinds not used for fitting; requests that only search are 5.5%, 0.6%, 1.4% of the bill (DeepSeek, GLM, gpt-oss). Start list closed as a source of savings.
 - Proposed version 3: version 2 with a login value that looks real and a stop that refuses the repeated call; the check waits for WS12; programs stay out; no new modules.
+
+## WD-203 (2026-12-25): two repairs of version 2 built, rules fixed before any request (INT-T-199)
+- `ws13/PROTOCOL-2026-12-25.md`; `tools/v5_policy_v3.py`, `tools/rq/policy_modules_v3.py` (version 2 not edited; its requests are identical through the new loader; `tests/test_v3.py`).
+- Stored runs: exact repeats in 1% of solved runs; all long GLM loops are repeated logins in two tasks, one of them also in v0 with real codes, so a new login value alone is not expected to end them; the refusal is.
+- The test waits until WS12 has ended.
