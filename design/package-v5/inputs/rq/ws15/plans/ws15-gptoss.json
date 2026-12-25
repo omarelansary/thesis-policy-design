@@ -1,0 +1,44 @@
+{
+ "name": "ws15-gptoss",
+ "split": "test_challenge",
+ "task_file": "design/package-v5/inputs/rq/ws15/plans/heldout-part1.json",
+ "runs_root": "design/package-v5/inputs/pilot/local/runs-ws15",
+ "tag_prefix": "sc",
+ "phase_label": "h1",
+ "arms": [
+  "m3_rabk"
+ ],
+ "passes": 1,
+ "chunk": 3,
+ "harness_args": [
+  "--route-r",
+  "0.08",
+  "--route-output-weight",
+  "4.0"
+ ],
+ "arm_args": {
+  "m3_rabk": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--policy-mode",
+   "v0",
+   "--mem-file",
+   "design/package-v5/inputs/rq/ws15/plans/mem-gptoss-part1.json"
+  ]
+ },
+ "models": {
+  "gptoss": {
+   "phase_file": "design/package-v5/inputs/rq/ws15/plans/phase-ws15-gptoss.json",
+   "price": "0.2,0.02,0.6",
+   "min_interval": 8,
+   "processes": 4,
+   "ceiling": 10000
+  }
+ },
+ "est_requests_per_task": {
+  "gptoss": {
+   "m3_rabk": 18
+  }
+ },
+ "task_file_sha256": "1f0df6b7a64d86ab504ffa422966843d626055e0dd69d188f3ffc3bda6ced18c"
+}
