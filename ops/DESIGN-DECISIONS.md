@@ -1504,3 +1504,9 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 ## WD-207 (2026-12-25): net benefit curve approved as a metric, per model (INT-T-204, INT-T-205)
 - Metric, not thesis objective; never averaged over models. Principle 12 rewritten; WS14 amendment 1 made before any result of that test was looked at.
 - Models: each is compared with itself. Stored v0 runs, 138 practice tasks: 64 mostly failed by gpt-oss only, none by all three. The +0.432 of GLM on held-out tasks is mostly rescue from a breakdown of its default agent (55% of runs without one working app call, share changing over the days) and is not to be a headline. No claim about architecture.
+
+## WD-208 (2026-12-25): version 3 stays and is the candidate; WS14 comparison finished (INT-T-206 to INT-T-208)
+- 1,656 practice runs. Version 3 against v0: bill 0.676 [0.551, 0.823] DeepSeek, 0.650 [0.571, 0.747] GLM, 0.713 [0.617, 0.828] gpt-oss; solved 135 against 130, 128 against 128, 86 against 65 of 138. Lower bill in the same direction on all three models, for first and repeated tasks. Record: `design/package-v5/inputs/rq/ws14/RESULTS-2026-12-25.md`.
+- Seven runs with a refusal, each read: none was lost because of it, so by the rule fixed before version 3 stays. No gain over version 2 is shown; the repeated-login loop is not cured.
+- Practice tasks only, used for building. No claim about unseen tasks.
+- Held-out tasks cut into three parts by a hash (47, 46, 46 kinds), draft rules in `ws15/`; two locks of our harness (version 2's loader, memory file on held-out tasks) are still in place. Nothing was run; waits for the human's yes.
