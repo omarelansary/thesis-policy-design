@@ -1475,3 +1475,8 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - Audit: for login names and the stop rule the decisive published work entered the records after their test; for saved programs it was known and read too shallowly; for the condition check it was found after the proposal.
 - Rule 11 now has a search gate, checked by `ops/tests/map_cases.py`; rule 12 is the objective.
 - WS12: rules fixed in `ws12/PROTOCOL-2026-12-25.md`; amendment 1 withdraws the 25% limit, before any grade was looked at.
+
+## WD-202 (2026-12-25): area closed module by module; the objective needs a decision rule (INT-T-197, INT-T-198)
+- `design/package-v5/inputs/rq/AREA-CLOSING-AND-OBJECTIVE-2026-12-25.md`. The simple total (WD-201) was not approved by the human; published work uses nearly the same total and adds a rule per decision.
+- First trial, start list: -1.0%, -0.2%, +0.3% of the bill on kinds not used for fitting; requests that only search are 5.5%, 0.6%, 1.4% of the bill (DeepSeek, GLM, gpt-oss). Start list closed as a source of savings.
+- Proposed version 3: version 2 with a login value that looks real and a stop that refuses the repeated call; the check waits for WS12; programs stay out; no new modules.

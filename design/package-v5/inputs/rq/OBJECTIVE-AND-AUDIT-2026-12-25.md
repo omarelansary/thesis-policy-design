@@ -1,6 +1,6 @@
 # One objective, and an audit of what we chose (2026-12-25, INT-T-196)
 
-Draft by the lead, not audited. The objective is a proposal until the human approves it. No new measurement; numbers from the records named.
+Draft by the lead, not audited. **The human did not approve the objective of section 1 (INT-T-197: too simple, needs more search).** It stays here as a reporting aid only. No new measurement; numbers from the records named.
 
 ## 1. The objective
 For a policy p, over a stated mix of tasks (new and returning, short and long):
