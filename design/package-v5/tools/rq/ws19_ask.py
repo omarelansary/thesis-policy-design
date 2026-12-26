@@ -44,7 +44,7 @@ def words(tool, reader, items, mine):
     s = f"Not run yet; this is a check, not an error. {tool} would act on everything that is stored now. {reader} shows: {items}. "
     if not rows: return s + f"If this is what the task asks for, call {tool} again."
     f = [q for q in rows if not {str(v) for k, v in q.items() if k.endswith("_id")} & mine]; name = lambda q: str(next((v for k, v in q.items() if "name" in k or "title" in k), None) or next(iter(q.values())))
-    return s + (f"Not added by you in this task: {'; '.join(name(q) for q in f[:20])}. If the task does not ask for them, take them out first. Then call {tool} again." if f else f"Everything in it was added by you in this task. Call {tool} again to run it.")
+    return s + (f"Not added by you in this task: {'; '.join(name(q) for q in f[:20])}. If the task does not mean these, take them out first or use another way. If it does, call {tool} again." if f else f"Everything in it was added by you in this task. Call {tool} again to run it.")
 if __name__ == "__main__":
     k = sys.argv[1]
     if k == "save":
