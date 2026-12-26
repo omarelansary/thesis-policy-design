@@ -1653,3 +1653,8 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - The human asked where the research plan and checklist stand. The lead had updated the map's rows but not the checklist: the hypothesis table of 25 December still read "running" and "not tested" for finished work, and the roadmap of 6 December did not point to the later state. Corrected.
 - `ops/RESEARCH-MAP.md` now opens a closing checklist per objective, with who must act. It decides nothing.
 - Not touched: block M of the map belongs to the memory session and still shows pilot P as running.
+
+## WD-236 (2026-12-26): which version is the thesis's policy stays open; the lead's recommendation changes (INT-T-236)
+- The human doubts going back to version 3: repairs may belong in the policy even without a measured gain.
+- The lead had recommended version 3. That mixed two kinds of parts: corrections of faults (corrected refusing stop, ids explained, reported unknown fields, clock, stop before an order) belong in whatever a gain test says; parts that cost something (names of other tools in view, a longer start) need a reason.
+- **[I] Recommendation now:** version 5 as frozen is the candidate, named before the final test; version 3 and the default agent run beside it on the same days. Against it: version 5 was never compared with the default agent, and on DeepSeek and GLM its bill may be higher (+9% [-6, +31], +16% [-12, +47]). No version 6 only to remove one part. Not decided.
