@@ -1575,3 +1575,9 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - gpt-oss: version 3 solved 29 of the same tasks before and 19 today, so its gain in solved tasks is not established.
 - **Not decided:** what a next version contains, and any further run. Both need the human.
 - **Prediction for a leaner version 5** (asked by the human, nothing built): `design/package-v5/inputs/rq/ws18/PREDICTION-VERSION-5-2026-12-26.md`. Solved: DeepSeek no change, GLM 0 to +3 points, gpt-oss +4 to +9 points; bill about 0, about 0, 3 to 6% lower.
+
+## WD-221 (2026-12-26): how the agent finds other tools, revised (INT-T-221, AUTH-101)
+- **The human decided: version 5 is not built.**
+- Correction: the names in view did ease the unseen tools on gpt-oss (26 to 7 runs); the earlier count mixed unseen and unused tools.
+- Showing names only when needed is dropped: after the first search it would have shown 12 of 133 missing tools, after the first refusal 52, at the start 99.
+- Cause unchanged since WS16: the description of `tools__search` never says that the list is a selection. Proposed, waiting for the human: test a published wording on stored single steps.

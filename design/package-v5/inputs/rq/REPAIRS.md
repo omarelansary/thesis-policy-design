@@ -6,7 +6,7 @@
 | 9 a refused id names the listing tool | **keep** |
 | 3, 4, 5, 6, 10 plain defects | **keep** |
 | 2 fresh prediction joined to the remembered list | **take out as it is:** dearest part, no gain on DeepSeek and GLM |
-| 1, 8, 11 names of the other tools always in view | **revise:** no clear gain, about 3,000 to 3,800 per task |
+| 1, 8, 11 names of the other tools always in view | **works, but costs 3.5 to 5.4%:** first test whether a proper description of the search tool does the same for almost nothing (`ws18/REACH-REVISION-2026-12-26.md`). Showing the names only when needed: **dropped**, it would come too late in most cases |
 
 These verdicts are the lead's; the human has not decided on a next version. Causes and problems: `PROBLEMS.md`.
 Kept by the lead; one line per idea, updated whenever one is added, tested or dropped (INT-T-213). Last change 2026-12-26. Newest version: 3.

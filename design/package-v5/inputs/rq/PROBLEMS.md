@@ -2,13 +2,13 @@
 Kept by the lead; one place, updated whenever a cause is found, refuted or closed (INT-T-216, AUTH-097). Last change 2026-12-26. Repairs: `REPAIRS.md`. Version 4 is not built; it waits for the human's yes.
 
 ## 0. Status board (read this first)
-State on 2026-12-26, after the short test (`ws18/RESULTS-2026-12-26.md`). **No problem is solved yet.** Two are eased (3 and 4), two repairs cost more than they brought (1 and 2). Rules for a change of state: below the tables.
+State on 2026-12-26, after the short test (`ws18/RESULTS-2026-12-26.md`). **No problem is solved yet.** Three are eased (1, 3 and 4); the repair of 2 cost more than it brought. Rules for a change of state: below the tables.
 Failed runs of version 3 as DeepSeek / GLM / gpt-oss: "practice" = 138 old practice tasks, "part 1" = 141 held-out tasks already read, which now count as practice.
 
 ### 0a. Has a repair, waits for the short test
 | No. | Problem | Practice | Part 1 | Repair (number in `REPAIRS.md`) | What the test must show | After short test | After held-out |
 |---|---|---|---|---|---|---|---|
-| 1 | Needed tool never shown | 1 / 1 / 26 | 2 / 6 / 49 | names of the other tools as text; longer search answer; how to run an unlisted tool (1, 8, 11) | fewer runs in which a needed tool never appears | **no clear change:** gpt-oss 26 against 33 runs of 60; no change on the others; costs about 3,000 to 3,800 per task | open |
+| 1 | Needed tool never shown | 1 / 1 / 26 | 2 / 6 / 49 | names of the other tools as text; longer search answer; how to run an unlisted tool (1, 8, 11) | fewer runs in which a needed tool never appears | **eased on gpt-oss:** tool nowhere in view in 7 against 26 runs of 60 (corrected count), but not more tasks solved; almost no cases on the others; costs 3.5 to 5.4% of the bill | open |
 | 2 | Memory copies incomplete lists | part of 1 | part of 1 | remembered list joined with a fresh one (2) | fewer missing tools on repeated tasks; list and bill not much larger | **no gain on DeepSeek and GLM**, who pay 7,000 and 2,100 per task; gpt-oss 20 against 16 of 40 complete lists | open |
 | 3 | Made-up ids | 0 / 0 / 0 | 0 / 0 / 13 | the refusal names the tool that lists the id (9) | right tool used after a refusal, and the task solved | **eased:** gpt-oss 4 against 17 runs | open |
 | 4 | Ordered without looking at the cart | 0 / 0 / 0 | 0 / 6 / 12 | one stop before an action that cannot be undone (12) | cart corrected; no correct action lost through the stop | **eased:** 5 of 6 wrong carts corrected, no correct order lost | open |
