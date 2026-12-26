@@ -1,5 +1,5 @@
 # All problems: state, root causes, what is left and why
-Kept by the lead; one place, updated whenever a cause is found, refuted or closed (INT-T-216, AUTH-097). Last change 2026-12-26. Repairs: `REPAIRS.md`. Version 4 was built and tested (WS18); version 5 is not to be built for now (INT-T-221).
+Kept by the lead; one place, updated whenever a cause is found, refuted or closed (INT-T-216, AUTH-097). Last change 2026-12-26. Repairs: `REPAIRS.md`. Version 4 was built and tested (WS18); version 5 is built and frozen, its practice run beside version 3 is under way (WS20, INT-T-232).
 
 ## 0. Status board (read this first)
 State on 2026-12-26, after the short test of version 4, the searches of the same day and the reading of all 45 failed runs of version 4 (`ws18/OPEN-CAUSES-2026-12-26.md`). **No problem is solved; that needs untouched held-out tasks.** Repairs: `REPAIRS.md`.
@@ -8,9 +8,9 @@ Failed runs of version 3, 279 tasks, as DeepSeek / GLM / gpt-oss (practice and p
 ### 0a. Open and repairable
 | No. | Problem | Failed runs | Root cause | What version 4 showed | Repair now | Next step |
 |---|---|---|---|---|---|---|
-| 1 | Needed tool never found | 3 / 7 / 75 | the list looks complete; gpt-oss hardly searches | names in view: nowhere in view 26 to 7 runs, not more tasks solved, bill +3.5 to 5.4% | names in view without arguments; own texts and search stop failed their tests (`ws19/RESULTS-2026-12-26.md`) | next version, whole tasks |
+| 1 | Needed tool never found | 3 / 7 / 75 | the list looks complete; gpt-oss hardly searches | names in view: nowhere in view 26 to 7 runs, not more tasks solved, bill +3.5 to 5.4% | names in view without arguments; own texts and search stop failed their tests (`ws19/RESULTS-2026-12-26.md`). **New part of the cause:** the search was silent about tools the agent already has (searched for in 20 of 339 runs of gpt-oss, 9 of DeepSeek, 0 of GLM); it names them now, 41 of 41 in the replay | WS20, whole tasks |
 | 1b | The clock, most missed tool | part of 1 | not in the list; then the date is guessed | same | always loaded | **backed by stored runs**, no test needed |
-| 6 | Steps run out on many equal changes | 0 / 0 / 16 | gpt-oss sends one call per step on every server tried, also with `required` | **6 of its 32 failures, the largest repairable cause left** | a list in `tools__call` (13): used in 75 of 95 stored steps, no more wrong changes than one by one | write how the list is run, code tests, then whole tasks |
+| 6 | Steps run out on many equal changes | 0 / 0 / 16 | gpt-oss sends one call per step on every server tried, also with `required` | **6 of its 32 failures, the largest repairable cause left** | a list in `tools__call` (13): used in 75 of 95 stored steps, no more wrong changes than one by one. Built: every item is tried, finished items are named | WS20, whole tasks |
 | 4 | Ordered with other things in the cart | 0 / 6 / 12 | the call does not show what it acts on | 4 of 6 wrong carts corrected (not 5) | keep the stop; it now says which items the agent did not add: 18 of 18 against 15 on stored stops | next version, whole tasks |
 | 3 | Made-up ids | 0 / 1 / 23 | the refusal does not say where ids come from | runs with a refused id 17 to 4 | keep | none before the next full run |
 | 9 | Our own silent faults | rare | an unknown field or page size was not reported | code tests passed | keep | none |
@@ -19,7 +19,7 @@ Failed runs of version 3, 279 tasks, as DeepSeek / GLM / gpt-oss (practice and p
 ### 0b. Open, no repair now
 | No. | Problem | Failed runs | Why no repair | What could reopen it |
 |---|---|---|---|---|
-| 10 | Own reading of the request | about 20 read | the model's part. A check by the same model **before the first change** did not pay (WS12, on version 0: +1.1, +0.5, -1.2 tasks per 100 for 35 to 92% more bill); a check of facts at the end flags right runs too (WS16). **Half of gpt-oss's failures in version 4** | not the same self-check again; to be decided from the failures of WS20 |
+| 10 | Own reading of the request | about 20 read | the model's part. A check by the same model **before the first change** did not pay (WS12, on version 0: +1.1, +0.5, -1.2 tasks per 100 for 35 to 92% more bill); on gpt-oss it confirmed a doubt in 13 of 41 wrong and 12 of 40 right runs. A check of facts at the end flags right runs too (WS16). **Half of gpt-oss's failures in version 4** | not the same self-check again. **Next: sort the failures of WS20** by the question in section 2a |
 | 5 | File left behind | 13 / 4 / 0 | told about it, DeepSeek still does it; partly strictness of the benchmark | - |
 | 7 | Loops on unlisted tools | 0 / 7 / 0 | GLM sends only listed names on 8 servers; the sentence on `tools__call` helps in 7 of 14 steps and got one run out; 1 against 1 run is too few to tell | goes with 1 |
 | 2 | Memory copies incomplete lists | part of 1 | the repair cost more than it brought; on gpt-oss a fresh prediction is incomplete too (20 of 40 lists complete) | - |
@@ -56,6 +56,7 @@ How they are found: every task that version 3 solves and version 4 fails is read
 | The tool named after a wrong id is the wrong one | 9 | no, 7 of 7 calls succeeded later |
 | **16. GLM repeats reads more often** (refused repeats in 10 runs against 1) | a fault in our refusing stop, and loop 7 | yes, cause found |
 | 17 text overwritten unread, 18 attachment added twice | reading of all failed runs | yes, see 0b |
+| **A list carries out a wrong plan in one step** (13 songs removed after only the first page of two lists had been read) | 13 | once, gpt-oss, trial of version 5; counted in WS20 |
 | GLM writes calls as plain text | open | once in the trial, 0 of 60 in the test |
 
 ## 1. How this is done
@@ -99,6 +100,16 @@ The 41 runs without any counted behaviour were read one by one, most of them wit
 | none of the counted causes: own reading, partial lists, tool in view unused | 7 | 22 | 36 | 65 |
 
 With repair 12 the recommended repairs touch 103 of 194 failed runs (gpt-oss 82, GLM 18, DeepSeek 3); an upper bound. On DeepSeek the largest cause is the leftover file, and no repair for it holds.
+
+### 2a. Problem 10: what is known and the next question (2026-12-26, INT-T-233)
+- **Tried, no gain:** a self-check before the first change (WS12), a check of facts at the end (WS16).
+- **Not every wrong change is a misreading.** The failed trial run of version 5 (`229360a_3`, gpt-oss) stated the rule of the task correctly and then used one page as the whole list. That is problem 9, and a check of the wording would not have caught it.
+- **Question for the failures of WS20, answered by reading, no new requests:** where does the wrong reading begin?
+  - (a) The first plan is already wrong: a reminder of the request shows the model the same words again; little hope [I].
+  - (b) The plan is right and a condition is lost later: a reminder right before the first change could help. **Not tested by us**; SABER's reminder part is the closest evidence.
+  - (c) The data was incomplete: problem 9; the harness can see it without asking the model.
+  - (d) The request allows two readings: only a user could settle it, and our tasks have none.
+- Only if (b) or (c) is frequent, and rarer in solved runs of the same tasks, is a repair worth a test.
 
 ## 3. What they have in common [I]
 | General cause | Problems | Consequence for any repair |
@@ -169,6 +180,8 @@ Read in full unless marked; (s) = partly as a summary, (r) = search result only.
 - **8:** adding up over many items stays hard even when each item is right, 2603.22608 (r).
 - **9:** the same page fault is reported for another AppWorld-type agent (cuga-agent issue 750) (r); no study with numbers found.
 - **1, 2, 3, 7:** WS16 and the ws17 proposal.
+- **10:** SABER (2512.07850, read in full 2026-12-26). [F] Success falls with each changing call too many or too few (odds x0.04 to x0.45), hardly with reading calls (x0.81 to x0.99). Before each change an auxiliary model adds a short reminder of the rules, and a simulated user confirms. Parts alone, Qwen3-Thinking: reminder 58.0 to 68.0 (airline) and 66.9 to 80.8 (retail); confirmation 68.7 and 80.5; both 78.7 and 77.7. **What does not carry over [I]:** the confirming user knows what is wanted, a self-check does not; that may be why it gains where WS12 did not. The reminder repeats long company rules; our tasks have a short request. Old text is summarised and swapped, which would lose the cached input. **Weak points [O]:** no costs, no intervals; parts tested on one model; GPT-5 (retail, original: 77.1 to 76.5) and Claude (retail, corrected: 82.3 to 81.0) lose slightly although the text calls the gains consistent. The grade depends on the end state, so that changing calls predict failure is partly by construction [I].
+- **10:** BlackSwan (2611.02950), a refuting check on AppWorld: 83.9 to 91.1 on GLM at 8.3 times the cost; our slim form (WS12) did not keep the gain.
 - **9:** agents answer anyway in 33.9% of cases when a search returns plausible but useless rows, against 1.2% after an error and 1.8% after an empty answer (8 models, 2612.26750); it tests no notice in the result. Agents never asked for the next page in one tool provider's logs (2608.26130, no notice tested). A total count in the answer cut false "complete" from 19 to 3% for one small model and raised it from 8 to 28% for another (pagination benchmark APIB, 12 cases per cell). **None of the three covers ranked pages that look sorted by date.** The first two were read about three quarters in full, the rest as a summary.
 - **14:** a cost study asks for new, cached and output tokens to be reported apart (2611.22238) (r); scores of agents change with the server's cache (NeurIPS 2026, poster 166927) (r).
 

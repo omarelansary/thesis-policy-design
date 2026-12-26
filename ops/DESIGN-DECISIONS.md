@@ -1623,3 +1623,7 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 ## WD-229 (2026-12-26): correction on problem 10
 - The lead told the human that a cheap check before the first change was untested. **Wrong:** WS12 tested one at exactly this point (344 arms, version 0) and it was dropped. `PROBLEMS.md` and `REPAIRS.md` described it as a check at the end or of the result; corrected.
 - Consequence: the work on problem 10 starts from the failures of WS20, not from that idea. The practice run is not affected.
+
+## WD-230 (2026-12-26): SABER read in full; problem 10 gets a question before any repair (INT-T-233, AUTH-108)
+- Reading and limits: `PROBLEMS.md`, Prior art (10), and `LIBRARY.md`. Its confirmation needs a user who knows the wish; its reminder needs none and was not tested by us.
+- Next: read the failures of WS20 and sort them by where the wrong reading begins (`PROBLEMS.md`, 2a). No repair is proposed before that.

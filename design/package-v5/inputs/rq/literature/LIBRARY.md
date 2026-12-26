@@ -52,8 +52,10 @@ Kept by the lead (INT-T-217). One entry per point of the thesis text. `refs.bib`
 | 2610.09142, AppWorld's tests | AppWorld's tests also miss some side effects | P | limit of our own numbers |
 | 2610.36570, CASEL | checks chosen by consequence and by whether an action can be undone; in a simulation harmful effects fall from 14.75% to 7.02%, success from 48.79% to 47.01%; no real model, effect of the checks assumed | F | the principle behind repair 12 is known; ours: unseen items shown to the same model, measured on real models at the next step |
 | 2609.11957, look before you leap | cheap fixed checks before an action | F | the family our idea belongs to |
+| 2512.07850, SABER | failures go with extra or missing changing calls, hardly with reading calls (3 models, tau-bench). Before each change: a short reminder of the rules, and the **user** confirms. On its corrected benchmark +19.7, +3.1, +8.2 points (airline) and +10.8, +1.6, -1.3 (retail) for Qwen3-Thinking, GPT-5, Claude Sonnet 4; three runs each, no intervals, **no costs** | F | support for guarding only the changing calls. The confirming user knows the wish; our tasks have no user. Limits: `PROBLEMS.md`, Prior art, 10 |
 | 2610.38620, JevAct; 2612.05236, risk-aware | checks before an action help some models and harm others | P | counter-evidence |
 
+> "deviations in non-mutating actions have little to no effect" [2512.07850]
 > "an agent can complete the requested work while also taking an unauthorized side-effecting action" [2610.34167]
 > "All confirmed false positives were unrequested changes" [2610.09142]
 
