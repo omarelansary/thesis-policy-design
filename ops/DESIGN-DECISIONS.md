@@ -1637,3 +1637,8 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - **Found in my own method:** version 3's start texts were in the server's cache from older runs; `compare_check.py` did not look at the first request. Now it does, and it gives the bill with nothing carried over. Added after the result was seen, so both figures are reported.
 - Older numbers checked: version 3 against the default on held-out part 1 15%, 24%, 24% saved instead of 18%, 27%, 29%, intervals still below 0; WS18 conclusion unchanged; memory of tools (WS8), checked roughly, comes out no worse.
 - Nothing is changed in version 5. Whether it replaces version 3 is open: a clear gain on gpt-oss only.
+
+## WD-233 (2026-12-26): problem 10 sorted; proposal waits for the human
+- 52 failed runs of version 5 read: 7 true misreadings, 18 two readings or unexplained grading, 7 incomplete data, 20 others (`design/package-v5/inputs/rq/ws20/PROBLEM-10-2026-12-26.md`).
+- "Five rows taken as all" was found on WS20 and tested on other runs: not a general cause (-0.05 [-0.22, 0.12]).
+- Proposed: close problem 10; test only the filled-in page size, first on stored steps. Nothing built.

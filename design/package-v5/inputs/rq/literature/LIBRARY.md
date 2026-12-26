@@ -7,7 +7,7 @@ Kept by the lead (INT-T-217). One entry per point of the thesis text. `refs.bib`
 | Paper | What it says | Read | We use it for |
 |---|---|---|---|
 | 2612.26750, silent failures | see the quotation; 8 model settings, one search tool | P | support: a plausible incomplete answer is worse than an error |
-| 2608.26130, agents do not paginate | see the quotation; logs of one provider | P | support: "there is a next page" is not enough by itself |
+| 2608.26130, agents do not paginate | see the quotation; logs of one provider; tests only the order inside the first chunk, no larger page, no notice | F | support: "there is a next page" is not enough by itself |
 | 2503.14227, 2406.12307, missing tools | models often do not notice that no fitting tool is there | search result | background; both to be read before they are cited |
 | 2610.41905, completeness of tool search | one missing tool makes a request with several tools fail; tested on AppWorld queries | A | support: why a short list hurts |
 | Anthropic, batch tool (cookbook) | one tool that wraps several calls, for models that send them one at a time; no numbers | F | our helper for equal changes is not a new idea |
