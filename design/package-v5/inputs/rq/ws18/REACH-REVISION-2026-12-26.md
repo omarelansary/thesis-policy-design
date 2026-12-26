@@ -44,6 +44,16 @@ Give the search tool a proper description, with published wording, and see first
 About 60 tokens, far below 1% of the bill. If it is as good as the names, it replaces them. Test: stored steps of gpt-oss at which it gave up, three ways (as it is, description, names), all three models; single steps, no whole tasks.
 **It cannot help** where the tool is in view and not used (14 of the 26 runs in version 4 have such a tool), and it may cost DeepSeek and GLM needless searches.
 
+## 6. The core tools (INT-T-222) [F; `tools/rq/ws18_core.py`, 180 runs of version 3]
+18 tools stand in every request: 15 of AppWorld (9 logins, 6 of the supervisor) and 3 of ours. AppWorld's texts belong to the benchmark and are the same for the default agent; they are not changed.
+| Ours | Calls | Refused | Description |
+|---|---|---|---|
+| `tools__search` | 288 | 0 | **gap:** no word that the list is a selection, which apps, when to search |
+| `tools__call` | 722 | 149, nearly all by the app for wrong content (made-up card ids and card data) | short but complete; **small gap:** it does not say that a found tool must be run through it: 80 direct calls by name were refused (DeepSeek 39, gpt-oss 41). Version 4 simply runs them |
+| `tools__gather` | 314 | 8, all a page size above 20 | complete, with examples |
+
+One trap in AppWorld's own tools: `supervisor__show_payment_cards` and `supervisor__show_addresses` return cards and addresses **without the ids** that an order needs, and nothing says that the ids are in the app. gpt-oss then guesses ids (0, 1). The repair is the help after a refused id (repair 9), not a changed benchmark text.
+
 ## Prior art
 - **Hermes** documentation and pull request 36218, read; https://hermesagent.com/docs/user-guide/features/tool-search , https://github.com/NousResearch/hermes-agent/pull/36218 . Same failure, same repair; pull request open, no measurement. Its listing: name and first sentence, no arguments, names only when over budget, one line per server when still too big. A comment reports 0 of 14 against 13 of 14 first-step uses of a history tool when it was hidden against visible; whole tasks 13 against 14 of 14.
 - **Anthropic** https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool , read: name the tool categories in the system prompt; keep 3 to 5 tools loaded.
