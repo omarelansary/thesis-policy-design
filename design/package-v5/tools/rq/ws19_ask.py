@@ -6,13 +6,14 @@ SEARCH = "Find tools that are not in your list. Your list is only a selection: t
 CALL = "Run one tool by its exact name. Use it for every tool that is not in your own list, such as those found with tools__search. Never invent a tool name: if you do not have it, search first."
 ARG = {"name": "exact tool name, as returned by tools__search", "arguments": "one object with the arguments from that tool's definition"}
 DRY = "Not run: the last two searches found nothing new. Go on with the tools you have; if a part cannot be done with them, say so and finish the rest."
+WHY = 500
 def ask(x, seed=100, **kw):
     b = {k: x[k] for k in ("model", "messages", "tools", "tool_choice", "parallel_tool_calls") if k in x}; b.update(temperature=0, seed=seed, max_tokens=6000, **kw); e = ""
     for w in (0, 5, 15, 30, 45):
         time.sleep(w)
         try:
             r = json.load(urllib.request.urlopen(urllib.request.Request("https://llm.scads.ai/v1/chat/completions", data=json.dumps(b).encode(), headers={"Authorization": "Bearer " + KEY, "Content-Type": "application/json"}), timeout=120)); c = r["choices"][0]; m = c["message"]
-            return {"calls": m.get("tool_calls") or [], "text": (m.get("content") or "")[:400], "why": (m.get("reasoning_content") or "")[-500:], "finish": c.get("finish_reason"), "out": (r.get("usage") or {}).get("completion_tokens")}
+            return {"calls": m.get("tool_calls") or [], "text": (m.get("content") or "")[:400], "why": (m.get("reasoning_content") or "")[-WHY:], "finish": c.get("finish_reason"), "out": (r.get("usage") or {}).get("completion_tokens")}
         except urllib.error.HTTPError as z: e = f"HTTP {z.code} {z.read()[:160]!r}"
         except Exception as z: e = type(z).__name__
         if e.startswith("HTTP 400"): break
