@@ -42,8 +42,10 @@ Kept by the lead (INT-T-217). One entry per point of the thesis text. `refs.bib`
 ## 4. Actions with effects nobody asked for (cart, downloads)
 | Paper | What it says | Read | We use it for |
 |---|---|---|---|
+| 2611.02527, approval of destructive tools | an estimated 90% of destructive tools have no confirmation by the server; a flag the model can set itself is set by the model; no preview and no task success tested | F, appendices as a summary | definition of "cannot be undone" for repair 12; ours: showing the unseen items, measured at the next step |
 | 2610.34167, side effects | 15.2% of runs do something not allowed; a preview costs 2 to 7 points of success | F | support, and the price of our idea |
 | 2610.09142, AppWorld's tests | AppWorld's tests also miss some side effects | P | limit of our own numbers |
+| 2610.36570, CASEL | checks chosen by consequence and by whether an action can be undone; in a simulation harmful effects fall from 14.75% to 7.02%, success from 48.79% to 47.01%; no real model, effect of the checks assumed | F | the principle behind repair 12 is known; ours: unseen items shown to the same model, measured on real models at the next step |
 | 2609.11957, look before you leap | cheap fixed checks before an action | F | the family our idea belongs to |
 | 2610.38620, JevAct; 2612.05236, risk-aware | checks before an action help some models and harm others | P | counter-evidence |
 

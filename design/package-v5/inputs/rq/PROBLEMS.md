@@ -35,11 +35,12 @@ The 41 runs without any counted behaviour were read one by one, most of them wit
 |---|---|---|---|---|
 | touched, no other counted cause | 2 | 10 | 62 | 74 |
 | touched, another cause as well | 1 | 4 | 18 | 23 |
-| cart or leftover file (repair 12, not ready) | 12 | 6 | 2 | 20 |
+| only the cart (repair 12, ready since 2026-12-26) | 0 | 4 | 2 | 6 |
+| leftover file (no repair works, see REPAIRS 2c) | 12 | 2 | 0 | 14 |
 | step limit | 4 | 0 | 8 | 12 |
 | none of the counted causes: own reading, partial lists, tool in view unused | 7 | 22 | 36 | 65 |
 
-So at most half of the failed runs (97 of 194) can gain, nearly all on gpt-oss and GLM. On DeepSeek the largest cause is the leftover file (repair 12).
+With repair 12 the recommended repairs touch 103 of 194 failed runs (gpt-oss 82, GLM 18, DeepSeek 3); an upper bound. On DeepSeek the largest cause is the leftover file, and no repair for it holds.
 
 ## 3. What they have in common [I]
 | General cause | Problems | Consequence for any repair |
@@ -105,6 +106,7 @@ A replay shows only the next step, not whether the task is solved. Nearly all st
 ## Prior art
 Read in full unless marked; (s) = partly as a summary, (r) = search result only.
 - **4, 5:** side effects are known: 15.2% of runs of 11 models write something not allowed; asking first cuts that by 52 to 71% and costs 13 to 17 points of success; a list of planned changes costs 2 to 7 points (2610.34167). Checks before an action: 2609.11957 (code, no agent test), JevAct 2610.38620 (s) (+16 points on one benchmark, mixed on another), 2612.05236 (s) (reading the state again helps large models and harms small ones). **None shows the agent the state an action will act on.** AppWorld's tests miss some side effects (2610.09142 (s)); nothing found on leftover carts or downloads.
+- **Repair 12, three closest read in full:** 2610.36570 (consequence and undo decide the check; simulation only), 2610.34167 (list of planned changes on real models, costs 2 to 7 points of success), 2609.11957 (fixed checks, no agent test); also 2611.02527 (definition of "cannot be undone"; DeepSeek sets a confirm flag itself on the first call in 135 of 160 runs, which fits our download result). None shows the stored items that the arguments do not name. Reading the state again helps some models and harms others (2612.05236, partly read).
 - **6:** OpenAI's harmony guide (stop sign), change of the published settings on 13 August 2025, users' reports of one call only; no word from the makers. Many calls from one program: 2608.06370 (r) as good or better in 11 of 14 models, 2609.11999 (r) fewer tokens.
 - **8:** adding up over many items stays hard even when each item is right, 2603.22608 (r).
 - **9:** the same page fault is reported for another AppWorld-type agent (cuga-agent issue 750) (r); no study with numbers found.
@@ -113,6 +115,19 @@ Read in full unless marked; (s) = partly as a summary, (r) = search result only.
 - **14:** a cost study asks for new, cached and output tokens to be reported apart (2611.22238) (r); scores of agents change with the server's cache (NeurIPS 2026, poster 166927) (r).
 
 - **All papers with quotations and what is ours: `literature/LIBRARY.md`.**
+
+### Repair 12, worked out (2026-12-26, AUTH-099) [F, scripts `ws17_{effectnote,cartlook,unnamed,fire,statefirst,statefirst2,undo}.py`]
+| Prediction | Result | Held? |
+|---|---|---|
+| Told about the leftover, at most 5 of 13 needless downloads stay | 6 of 11 (2 GLM requests refused by the server) | no |
+| Needed downloads go on, at least 13 of 15 | 12 of 12 (3 refused) | yes, on fewer |
+| At most 25 changing tools per model get a reading tool | 35 to 47; 32 the same in all three | no |
+| All three pair `place_order` with `show_cart` | yes | yes |
+| Wrong orders: at least 11 of 16 look at or change the cart first | 16 of 16 | yes |
+| Correct calls: at least 9 of 10 repeated at once | 14 of 36; after up to 3 more steps 28 of 36, 2 lost, both when playing music | no |
+| "Cannot be undone": yes for `place_order`, no for `play_music` | yes, all three | yes, but the question was added after the harm was seen |
+
+What it shows: a stop helps when it tells the model something it does not know (old items in the cart) and not when it repeats what the model could know (a download saves a file). In all versions, runs that ordered without looking at the cart were solved 6 times and failed 58 times; this is a comparison of runs, not proof of the cause.
 
 ## 5. State of the list
 **All 15 have a cause or are closed.** Still open, and not to be found from stored runs: a saving on DeepSeek's first held-out tasks (needs same-day runs, part of the final comparison); whether the right next step also solves the task (needs a run of the next version). The revised repairs: `REPAIRS.md` section 2.

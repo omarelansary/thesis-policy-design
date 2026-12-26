@@ -1,5 +1,5 @@
 # All repairs and modules, in one list
-**Causes and problems: `PROBLEMS.md`. All causes are found or closed; version 4 waits for the human's yes (INT-T-216).**
+**Final list for version 4: section 2a (INT-T-218). Causes and problems: `PROBLEMS.md`. All causes are found or closed; version 4 waits for the human's yes (INT-T-216).**
 Kept by the lead; one line per idea, updated whenever one is added, tested or dropped (INT-T-213). Last change 2026-12-26. Newest version: 3.
 
 ## 1. In version 3 now
@@ -25,15 +25,16 @@ Ordered by cause. No repair is written for one model; the last column says where
 | 11 | **Reach, new:** every refusal and every repeat says how a tool outside the list is run | GLM's loops | 7 of 14 steps reach the right tool, without 0; the tool itself in the list 11 of 14, but that breaks the cache | own test |
 | 9 | After a wrong id, the answer names the tools that list this id | the error does not say where ids come from | gpt-oss 0 to 12, GLM 10 to 16, DeepSeek 17 to 19 of 19 steps | own test; 2609.35381, In-N-Out |
 | 2 | Remembered list joined with a fresh prediction | memory copies the incomplete list of a failed session | WS16; live test needed | own logs |
+| 12 | **State before an action that cannot be undone:** a changing tool that acts on stored items its arguments do not name is stopped once if these items were not looked at in this run; the answer shows them ("Not run yet ... shows now: ... Call it again to run it on exactly these"). Which tools: asked once from the descriptions, before any run; 15 of 200 changing tools, same answer from three models | ordered without looking at the cart | 16 of 16 wrong orders corrected (GLM 7, gpt-oss 9; one general sentence, no word about carts); of 22 correct calls 20 go through, 2 open, none lost, at one or two more steps. It would stop 39 of 194 failed and 28 of 643 solved runs. **Limit:** the part "cannot be undone" was added after a stop did harm when playing music (2 of 12 lost); not yet tested on new steps | own test; definition from 2611.02527; price of previews 2610.34167 |
 | 3, 4, 5, 6, 10 | Plain defects: exact name finds its tool; a hidden tool called by its name is run; Gather reports unknown fields and keeps the page size; a failed read is repeated once; AppWorld's names move into an adapter | silent misses, dependence on AppWorld | code tests are enough | Hermes; 2611.11581; MCP |
 
 ### 2b. Promising, not ready
 | No. | Repair | Why not yet |
 |---|---|---|
-| 12 | **State at the action:** before a call that acts on something stored (a cart) or leaves something behind (a file), the answer first says what it will act on or change | cart: GLM 6 of 7, gpt-oss 4 of 9, DeepSeek 15 of 16 steps correct it. But a general way to know such calls is missing, and a preview costs 2 to 7 points of success elsewhere (2610.34167). Written for the cart alone it would be fitted to AppWorld |
 | 13 | **One call for many equal changes** (Gather for changes) | saves steps for any model, most for one call per step (16 runs of gpt-oss at the limit). One mistake would be repeated many times; needs its own search |
 
 ### 2c. Dropped or parked by the causes
+- **The leftover file (was part of 12), dropped as a repair:** told that the call saves a file that stays, DeepSeek downloads again in 6 of 11 steps, without the sentence in 9 of 11; deleting the file afterwards does not help either, because the attachment's record and a folder have changed. The default agent does it too (8 of 14 runs, version 3 11 of 15), GLM and gpt-oss hardly ever. It is a habit of one model and partly strictness of the benchmark; reported as a limit.
 - **Parked, not dropped (corrected the same day):** a helper for counting. The first test stopped at 40 rows; from 90 entries on GLM (11 of 20) and gpt-oss (16 of 20) do fail. It would serve 3 of 194 failed runs, so it waits.
 - No. 7 (does the university's server force names?): answered. GLM sends only listed names on 8 servers.
 - A note "this search is ranked, not sorted by date": a peculiarity of AppWorld's search, 4 failed runs. Reported as a property of the benchmark, not built into the policy.

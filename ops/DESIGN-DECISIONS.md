@@ -1559,3 +1559,8 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 ## WD-217 (2026-12-26): what the repairs do and do not cover
 - Asked by the human before the short test. The four recommended repairs touch 97 of 194 failed runs (gpt-oss 80, GLM 14, DeepSeek 3); this is an upper bound. DeepSeek's largest cause, the leftover file, needs repair 12, so the lead now recommends to work out a general rule for repair 12 before version 4 is built.
 - Correction: the counting helper is parked, not dropped; the first test stopped at 40 rows.
+
+## WD-218 (2026-12-26): the fifth repair (AUTH-099, INT-T-218)
+- Repair 12 is ready in a general form: a changing tool that acts on stored items its arguments do not name, and that cannot be undone, is stopped once when these items were not looked at. The list of such tools comes from the tool descriptions, before any run. Evidence and failed predictions: `PROBLEMS.md`, section "Repair 12, worked out".
+- The leftover file is dropped from it: no hint worked well enough, and the default agent does the same.
+- No sixth repair is recommended now: one call for many equal changes (13) could serve 8 failed gpt-oss runs, is not searched, and repeats a mistake many times. Version 4 is not built; the human sees the list first.
