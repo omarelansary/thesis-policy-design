@@ -1523,3 +1523,8 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - Idea after the search: names of the other tools of the apps in use, direct calls run, plain answers to every call. Known practice (Hermes), so not a novelty claim. Not built, not tested; the human decides.
 - Record: `design/package-v5/inputs/rq/ws16/ANALYSIS-2026-12-26.md`.
 - **Root causes (same day):** gpt-oss does not search because nothing tells it that its list is a selection; it searches for the app in 98% of cases when the list is visibly empty and in 33 to 48% under version 3; a hint made 17 of 31 search (1.2% without). 102 of its 142 missing tools come from lists remembered from failed sessions. Of the 23 tools not returned, 20 were never asked for and 3 are ranking faults. Singular/plural matching makes the search worse. Proposal: one sentence, names only, exact-name search, remembered list joined with a prediction; the sentence must also go to the default agent.
+
+## WD-211 (2026-12-26): names with arguments, a published prompt, one list of repairs (INT-T-212, INT-T-213)
+- Corrected: "nobody measured it" was wrong. Names and arguments without descriptions reached 87.0 against 87.8% (TSCG 2605.04107). Proposal for unlisted tools: names with all arguments, about 1,160 tokens for the apps in the list. Required arguments alone would have been enough in only 47 to 63% of the first calls.
+- Prompt: Hermes' published sentence with our helper's name; no wording of ours is tested.
+- `design/package-v5/inputs/rq/REPAIRS.md` holds every repair with its state and is kept up to date by the lead. Nothing built; the human decides.
