@@ -43,8 +43,8 @@ def plan():
                 pf = f"{REL}/plans/phase-ws18-{lab}{mt}-{sp}.json"; json.dump(ph, open(PK.parents[1] / pf, "w"), indent=1)
                 for arm in ARMS[:1] if lab else ARMS:
                     p = json.loads(json.dumps(q)); a = q["arm_args"]["m3_rabk"]
-                    p.update(name=f"ws18-{lab}{mt}-{sp}-{arm}", split=sp, task_file=f"{REL}/plans/{lab}tasks-{sp}.json", runs_root="design/package-v5/inputs/pilot/local/runs-ws18", phase_label=("t18" if lab else "m18") + sp[0], arms=[arm], chunk=3, passes=1, arm_args={arm: a}, est_requests_per_task={mt: {arm: 18}},
-                             models={mt: {**q["models"][mt], "phase_file": pf, "ceiling": CEIL, "processes": {"train": 2, "dev": 1, "test_challenge": 3}[sp], "min_interval": 5}})
+                    p.update(name=f"ws18-{lab}{mt}-{sp}-{arm}", split=sp, task_file=f"{REL}/plans/{lab}tasks-{sp}.json", runs_root="design/package-v5/inputs/pilot/local/runs-ws18", phase_label=("t18" if lab else "m18") + {"train": "t", "dev": "d", "test_challenge": "h"}[sp], arms=[arm], chunk=3, passes=1, arm_args={arm: a}, est_requests_per_task={mt: {arm: 18}},
+                             models={mt: {**q["models"][mt], "phase_file": pf, "ceiling": CEIL, "processes": {"train": 1, "dev": 1, "test_challenge": 2 if mt == "gptoss" else 1}[sp], "min_interval": 5}})
                     if h: p["task_file_sha256"] = sha
                     json.dump(p, open(W / f"plans/ws18-{lab}{mt}-{sp}-{arm}.json", "w"), indent=1)
     print(n, "tasks"); print({k: v for k, v in got.items()}, "trial:", trial)
