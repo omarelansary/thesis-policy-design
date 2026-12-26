@@ -1615,3 +1615,7 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - Two search fixes (login argument shown, own tools named), then the freeze: `ws20/FROZEN-V5.json`. Only a code fault may change it, and that is written down.
 - Trial in all: 15 runs on one easy task kind, 14 solved. It shows that the code works, nothing about the version's worth.
 - The practice run waits for the human.
+
+## WD-228 (2026-12-26): practice run started (INT-T-232, AUTH-108)
+- Version 5 as frozen (WD-227) beside version 3, 360 runs, predictions as committed in `ws20/PROTOCOL-2026-12-26.md`.
+- The human was told why problems 10, 5, 2 (repairs tried, no gain) and 6b, 8, 17, 18 (rare or no clear cause) are not in version 5. Problem 10 comes next, from the new failures.
