@@ -1568,3 +1568,9 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 ## WD-219 (2026-12-26): status board of the problems (INT-T-219)
 - `PROBLEMS.md` section 0: what has a repair and waits for the short test, what is left and why, how a state may change, and a table for new problems.
 - Found while filling it: the 138 old practice tasks have no failed run with made-up ids, an unseen cart or a leftover file. The short test needs tasks of held-out part 1 as well (already read, counts as practice), and version 3 again on the same days.
+
+## WD-220 (2026-12-26): short test of version 4 (AUTH-100, INT-T-220)
+- 60 tasks, version 4 first, then version 3, same day. Solved 51/56/28 against 54/55/19 (DeepSeek, GLM, gpt-oss); bill +16%, +25%, -24%. No code fault, nothing changed after the start.
+- **The criterion against the repairs was met** (bill more than 15% higher on two models). The stop before an action that cannot be undone and the help after a refused id did their job; the fresh prediction and the always visible names cost more than they brought on DeepSeek and GLM.
+- gpt-oss: version 3 solved 29 of the same tasks before and 19 today, so its gain in solved tasks is not established.
+- **Not decided:** what a next version contains, and any further run. Both need the human.

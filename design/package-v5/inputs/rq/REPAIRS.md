@@ -1,5 +1,14 @@
 # All repairs and modules, in one list
-**Final list for version 4: section 2a (INT-T-218). Causes and problems: `PROBLEMS.md`. All causes are found or closed; version 4 waits for the human's yes (INT-T-216).**
+**Version 4 was built and tested on 60 tasks (`ws18/RESULTS-2026-12-26.md`). Verdict per repair of section 2a:**
+| Repair | After the short test |
+|---|---|
+| 12 stop before an action that cannot be undone | **keep** |
+| 9 a refused id names the listing tool | **keep** |
+| 3, 4, 5, 6, 10 plain defects | **keep** |
+| 2 fresh prediction joined to the remembered list | **take out as it is:** dearest part, no gain on DeepSeek and GLM |
+| 1, 8, 11 names of the other tools always in view | **revise:** no clear gain, about 3,000 to 3,800 per task |
+
+These verdicts are the lead's; the human has not decided on a next version. Causes and problems: `PROBLEMS.md`.
 Kept by the lead; one line per idea, updated whenever one is added, tested or dropped (INT-T-213). Last change 2026-12-26. Newest version: 3.
 
 ## 1. In version 3 now
@@ -14,7 +23,7 @@ Kept by the lead; one line per idea, updated whenever one is added, tested or dr
 | Stop | message and shorter answers when nothing new comes | v2 | WS10, corrected |
 | Refusing stop | an exact repeat of a read is not run | v3 | WS13, WS14: a safeguard, no gain shown |
 
-## 2. Revised for version 4 on 2026-12-26 (nothing built)
+## 2. Revised for version 4 on 2026-12-26 (built and tested the same day, WS18)
 Ordered by cause. No repair is written for one model; the last column says where it helped at stored steps. How the parts were first described: `ws17/VERSION-4-PROPOSAL-2026-12-26.md`.
 
 ### 2a. Recommended

@@ -2,20 +2,20 @@
 Kept by the lead; one place, updated whenever a cause is found, refuted or closed (INT-T-216, AUTH-097). Last change 2026-12-26. Repairs: `REPAIRS.md`. Version 4 is not built; it waits for the human's yes.
 
 ## 0. Status board (read this first)
-State on 2026-12-26. **No problem is solved yet:** the repairs were only tested on single stored steps. Only a run of version 4 can change a state, by the rules below the tables.
+State on 2026-12-26, after the short test (`ws18/RESULTS-2026-12-26.md`). **No problem is solved yet.** Two are eased (3 and 4), two repairs cost more than they brought (1 and 2). Rules for a change of state: below the tables.
 Failed runs of version 3 as DeepSeek / GLM / gpt-oss: "practice" = 138 old practice tasks, "part 1" = 141 held-out tasks already read, which now count as practice.
 
 ### 0a. Has a repair, waits for the short test
 | No. | Problem | Practice | Part 1 | Repair (number in `REPAIRS.md`) | What the test must show | After short test | After held-out |
 |---|---|---|---|---|---|---|---|
-| 1 | Needed tool never shown | 1 / 1 / 26 | 2 / 6 / 49 | names of the other tools as text; longer search answer; how to run an unlisted tool (1, 8, 11) | fewer runs in which a needed tool never appears | open | open |
-| 2 | Memory copies incomplete lists | part of 1 | part of 1 | remembered list joined with a fresh one (2) | fewer missing tools on repeated tasks; list and bill not much larger | open | open |
-| 3 | Made-up ids | 0 / 0 / 0 | 0 / 0 / 13 | the refusal names the tool that lists the id (9) | right tool used after a refusal, and the task solved | open | open |
-| 4 | Ordered without looking at the cart | 0 / 0 / 0 | 0 / 6 / 12 | one stop before an action that cannot be undone (12) | cart corrected; no correct action lost through the stop | open | open |
-| 7 | Loops | 0 / 2 / 0 | 0 / 5 / 0 | same as 1, mainly the sentence on unlisted tools (11) | fewer repeats of the same call | open | open |
-| 9 | An answer looks complete and is not: **our own part** (unknown field ignored, page size changed) | rare | rare | plain defects (3, 4, 5, 6, 10) | code tests; the messages appear in the runs | open | open |
-| 11 | Needed tool in view, not used | 0 / 2 / 7 | 3 / 8 / 26 | none of its own; mostly a consequence of 1, 3, 4, 7 | falls when those fall; if not, it is a problem of its own | open | open |
-| 15 | Server hiccup | none | none | a failed read is repeated once (part of the defects) | code test only, cannot occur in AppWorld | open | cannot be tested |
+| 1 | Needed tool never shown | 1 / 1 / 26 | 2 / 6 / 49 | names of the other tools as text; longer search answer; how to run an unlisted tool (1, 8, 11) | fewer runs in which a needed tool never appears | **no clear change:** gpt-oss 26 against 33 runs of 60; no change on the others; costs about 3,000 to 3,800 per task | open |
+| 2 | Memory copies incomplete lists | part of 1 | part of 1 | remembered list joined with a fresh one (2) | fewer missing tools on repeated tasks; list and bill not much larger | **no gain on DeepSeek and GLM**, who pay 7,000 and 2,100 per task; gpt-oss 20 against 16 of 40 complete lists | open |
+| 3 | Made-up ids | 0 / 0 / 0 | 0 / 0 / 13 | the refusal names the tool that lists the id (9) | right tool used after a refusal, and the task solved | **eased:** gpt-oss 4 against 17 runs | open |
+| 4 | Ordered without looking at the cart | 0 / 0 / 0 | 0 / 6 / 12 | one stop before an action that cannot be undone (12) | cart corrected; no correct action lost through the stop | **eased:** 5 of 6 wrong carts corrected, no correct order lost | open |
+| 7 | Loops | 0 / 2 / 0 | 0 / 5 / 0 | same as 1, mainly the sentence on unlisted tools (11) | fewer repeats of the same call | **too few:** 1 against 1 run | open |
+| 9 | An answer looks complete and is not: **our own part** (unknown field ignored, page size changed) | rare | rare | plain defects (3, 4, 5, 6, 10) | code tests; the messages appear in the runs | tests passed; rare in the runs | open |
+| 11 | Needed tool in view, not used | 0 / 2 / 7 | 3 / 8 / 26 | none of its own; mostly a consequence of 1, 3, 4, 7 | falls when those fall; if not, it is a problem of its own | not separated from 1 | open |
+| 15 | Server hiccup | none | none | a failed read is repeated once (part of the defects) | code test only, cannot occur in AppWorld | code test passed | cannot be tested |
 
 ### 0b. Left, and why
 | No. | Problem | Practice | Part 1 | Why it is left | What could reopen it |
@@ -41,13 +41,14 @@ Failed runs of version 3 as DeepSeek / GLM / gpt-oss: "practice" = 138 old pract
 How they are found: every task that version 3 solves and version 4 fails is read, and every task whose bill rises most. A new problem gets the next number (16 on) with cause and evidence, like the others.
 | Watch for | Comes from | Seen? |
 |---|---|---|
-| The stop is taken as "done" and the action never happens (2 of 36 steps, both when playing music, which is now excluded) | 12 | not run |
-| Extra steps by the stop push long runs over the limit | 12 | not run |
-| The longer start text costs more than it saves, most on short tasks | 1, 8 | not run |
-| The joined list grows with every task | 2 | not run |
-| The model calls listed names with wrong arguments, because it sees names but not the full definition | 1, 11 | not run |
-| The tool named after a wrong id is the wrong one | 9 | not run |
-| Anything else | | not run |
+| The stop is taken as "done" and the action never happens (2 of 36 steps, both when playing music, which is now excluded) | 12 | no, 0 of 21 stops |
+| Extra steps by the stop push long runs over the limit | 12 | no: runs at the limit 8 against 14 |
+| The longer start text costs more than it saves, most on short tasks | 1, 8 | **yes on DeepSeek and GLM** |
+| The joined list grows with every task | 2 | not tested (3 tasks per kind); the extra prediction itself is the cost |
+| The model calls listed names with wrong arguments, because it sees names but not the full definition | 1, 11 | **yes, small:** DeepSeek 10 calls in 6 runs; refused, the run goes on |
+| The tool named after a wrong id is the wrong one | 9 | no, 7 of 7 calls succeeded later |
+| **16. GLM repeats reads more often** (refused repeats in 10 runs against 1) | cause open | yes |
+| GLM writes calls as plain text | open | once in the trial, 0 of 60 in the test |
 
 ## 1. How this is done
 - **Material:** all 194 failed runs of version 3 (practice 65, held-out part 1 129) of 837; solved runs are the control. Other versions where stated. Scripts: `tools/rq/ws17_*.py`; data: `ws17/live-*.json` (not committed).
