@@ -1601,3 +1601,7 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - In for a next version: a list of equal changes in `tools__call`; clearer words of the stop; names in view, without arguments (the agreed fallback).
 - Out: server setting `required`, own texts for search and call, search stop. My predictions for these three were wrong.
 - Next steps only, no solved tasks. Numbers: `ws19/RESULTS-2026-12-26.md`. No version is built; that needs the human's yes.
+
+## WD-225 (2026-12-26): version 5 built, practice run fixed (INT-T-229, AUTH-105)
+- Built as agreed after WD-224; versions 2 to 4 untouched. The list stops only when its first three items are all refused.
+- Practice run beside version 3 on 60 tasks not used in version 4's test, both versions in turn: `ws20/PROTOCOL-2026-12-26.md`.

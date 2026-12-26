@@ -1,0 +1,54 @@
+{
+ "name": "ws20-glmflash-test_challenge",
+ "split": "test_challenge",
+ "task_file": "design/package-v5/inputs/rq/ws20/plans/tasks-test_challenge.json",
+ "runs_root": "design/package-v5/inputs/pilot/local/runs-ws20",
+ "tag_prefix": "sc",
+ "phase_label": "m20h",
+ "arms": [
+  "m5_rabk",
+  "m3_rabk"
+ ],
+ "passes": 1,
+ "chunk": 3,
+ "harness_args": [
+  "--route-r",
+  "0.08",
+  "--route-output-weight",
+  "4.0"
+ ],
+ "arm_args": {
+  "m5_rabk": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--policy-mode",
+   "v0",
+   "--mem-file",
+   "design/package-v5/inputs/rq/ws15/plans/mem-glmflash-part1.json"
+  ],
+  "m3_rabk": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--policy-mode",
+   "v0",
+   "--mem-file",
+   "design/package-v5/inputs/rq/ws15/plans/mem-glmflash-part1.json"
+  ]
+ },
+ "models": {
+  "glmflash": {
+   "phase_file": "design/package-v5/inputs/rq/ws20/plans/phase-ws20-glmflash-test_challenge.json",
+   "price": "0.2,0.02,0.6",
+   "min_interval": 5,
+   "processes": 1,
+   "ceiling": 12000
+  }
+ },
+ "est_requests_per_task": {
+  "glmflash": {
+   "m5_rabk": 18,
+   "m3_rabk": 18
+  }
+ },
+ "task_file_sha256": "db32a265fef8c1f509b5f0d4833df93a6dbfd5b2ea728c70b3e9e6d1fbab98a2"
+}
