@@ -1,16 +1,23 @@
 # All repairs and modules, in one list
-**Version 4 was built and tested on 60 tasks (`ws18/RESULTS-2026-12-26.md`). Verdict per repair of section 2a:**
-| Repair | After the short test |
-|---|---|
-| 12 stop before an action that cannot be undone | **keep** |
-| 9 a refused id names the listing tool | **keep** |
-| 3, 4, 5, 6, 10 plain defects | **keep** |
-| 2 fresh prediction joined to the remembered list | **take out as it is:** dearest part, no gain on DeepSeek and GLM |
-| 1, 8, 11 names of the other tools always in view | **works, but costs 3.5 to 5.4%:** first test whether a proper description of the search tool does the same for almost nothing (`ws18/REACH-REVISION-2026-12-26.md`). Showing the names only when needed: **dropped**, it would come too late in most cases |
+## 0. Where every part stands after versions 3 and 4 (2026-12-26)
+Lead's verdicts; the human has not decided on a next version. Causes: `PROBLEMS.md` section 0.
+| Verdict | Part | Why |
+|---|---|---|
+| **Keep** | Predict, Search, Recall, Check, Login names, Gather, Stop message | in version 3; no test spoke against them |
+| **Keep** | 9 a refused id names the listing tool | runs with refused ids 17 to 4 on gpt-oss |
+| **Keep** | 3, 4, 5, 6, 10 plain defects | code tests |
+| **Keep, correct** | Refusing stop (version 3) | overlooks a change made in the same step: 8 wrong refusals in version 4, none in version 3's stored runs |
+| **Keep, clearer words** | 12 stop before an action that cannot be undone | 4 of 6 wrong carts corrected, no correct order lost; gpt-oss ignored it twice |
+| **Remove** | 2 fresh prediction joined to the remembered list | dearest part, no gain on DeepSeek and GLM |
+| **Remove, replaced** | 1, 8, 11 names of other tools always in view | works, but 3.5 to 5.4% of the bill and not more tasks solved; the new texts are to replace it. If they fail the test, the names are the fallback |
+| **Dropped** | names only when needed | comes too late in most cases |
+| **Add** | clock always loaded | in the list it was used in 38 of 38 runs, outside it in 7 of 31 (`ws18/OPEN-CAUSES-2026-12-26.md`) |
+| **Add if the test holds** | own texts for search and call | `ws18/DESCRIPTIONS-DRAFT-2026-12-26.md` |
+| **Add with them** | no third search after two that found nothing new | `ws18/SEARCH-STOP-2026-12-26.md` |
+| **Design first** | 13 one call for many equal changes | largest repairable cause left on gpt-oss: 6 of 32 failures in version 4, 16 runs in version 3; literature not searched yet |
 
-**Proposed since, not built:** own descriptions for search and call, the clock always loaded (`ws18/DESCRIPTIONS-DRAFT-2026-12-26.md`), and a stop after two searches with nothing new, a cache-safe form of V5-R17 (`ws18/SEARCH-STOP-2026-12-26.md`).
+Part of 8 and 11 to keep when the names go: the full definition by exact name, and the sentence on how an unlisted tool is run.
 
-These verdicts are the lead's; the human has not decided on a next version. Causes and problems: `PROBLEMS.md`.
 Kept by the lead; one line per idea, updated whenever one is added, tested or dropped (INT-T-213). Last change 2026-12-26. Newest version: 3.
 
 ## 1. In version 3 now

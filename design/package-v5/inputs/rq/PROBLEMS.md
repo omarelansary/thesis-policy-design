@@ -1,34 +1,41 @@
 # All problems: state, root causes, what is left and why
-Kept by the lead; one place, updated whenever a cause is found, refuted or closed (INT-T-216, AUTH-097). Last change 2026-12-26. Repairs: `REPAIRS.md`. Version 4 is not built; it waits for the human's yes.
+Kept by the lead; one place, updated whenever a cause is found, refuted or closed (INT-T-216, AUTH-097). Last change 2026-12-26. Repairs: `REPAIRS.md`. Version 4 was built and tested (WS18); version 5 is not to be built for now (INT-T-221).
 
 ## 0. Status board (read this first)
-State on 2026-12-26, after the short test (`ws18/RESULTS-2026-12-26.md`). **No problem is solved yet.** Three are eased (1, 3 and 4); the repair of 2 cost more than it brought. Rules for a change of state: below the tables.
-Failed runs of version 3 as DeepSeek / GLM / gpt-oss: "practice" = 138 old practice tasks, "part 1" = 141 held-out tasks already read, which now count as practice.
+State on 2026-12-26, after the short test of version 4, the searches of the same day and the reading of all 45 failed runs of version 4 (`ws18/OPEN-CAUSES-2026-12-26.md`). **No problem is solved; that needs untouched held-out tasks.** Repairs: `REPAIRS.md`.
+Failed runs of version 3, 279 tasks, as DeepSeek / GLM / gpt-oss (practice and part 1 together).
 
-### 0a. Has a repair, waits for the short test
-| No. | Problem | Practice | Part 1 | Repair (number in `REPAIRS.md`) | What the test must show | After short test | After held-out |
-|---|---|---|---|---|---|---|---|
-| 1 | Needed tool never shown | 1 / 1 / 26 | 2 / 6 / 49 | names of the other tools as text; longer search answer; how to run an unlisted tool (1, 8, 11) | fewer runs in which a needed tool never appears | **eased on gpt-oss:** tool nowhere in view in 7 against 26 runs of 60 (corrected count), but not more tasks solved; almost no cases on the others; costs 3.5 to 5.4% of the bill | open |
-| 2 | Memory copies incomplete lists | part of 1 | part of 1 | remembered list joined with a fresh one (2) | fewer missing tools on repeated tasks; list and bill not much larger | **no gain on DeepSeek and GLM**, who pay 7,000 and 2,100 per task; gpt-oss 20 against 16 of 40 complete lists | open |
-| 3 | Made-up ids | 0 / 0 / 0 | 0 / 0 / 13 | the refusal names the tool that lists the id (9) | right tool used after a refusal, and the task solved | **eased:** gpt-oss 4 against 17 runs | open |
-| 4 | Ordered without looking at the cart | 0 / 0 / 0 | 0 / 6 / 12 | one stop before an action that cannot be undone (12) | cart corrected; no correct action lost through the stop | **eased:** 5 of 6 wrong carts corrected, no correct order lost | open |
-| 7 | Loops | 0 / 2 / 0 | 0 / 5 / 0 | same as 1, mainly the sentence on unlisted tools (11) | fewer repeats of the same call | **too few:** 1 against 1 run | open |
-| 9 | An answer looks complete and is not: **our own part** (unknown field ignored, page size changed) | rare | rare | plain defects (3, 4, 5, 6, 10) | code tests; the messages appear in the runs | tests passed; rare in the runs | open |
-| 11 | Needed tool in view, not used | 0 / 2 / 7 | 3 / 8 / 26 | none of its own; mostly a consequence of 1, 3, 4, 7 | falls when those fall; if not, it is a problem of its own | not separated from 1 | open |
-| 15 | Server hiccup | none | none | a failed read is repeated once (part of the defects) | code test only, cannot occur in AppWorld | code test passed | cannot be tested |
+### 0a. Open and repairable
+| No. | Problem | Failed runs | Root cause | What version 4 showed | Repair now | Next step |
+|---|---|---|---|---|---|---|
+| 1 | Needed tool never found | 3 / 7 / 75 | the list looks complete; gpt-oss hardly searches | names in view: nowhere in view 26 to 7 runs, not more tasks solved, bill +3.5 to 5.4% | own texts for search and call instead of the names; stop after two empty searches | test on stored steps |
+| 1b | The clock, most missed tool | part of 1 | not in the list; then the date is guessed | same | always loaded | **backed by stored runs**, no test needed |
+| 6 | Steps run out on many equal changes | 0 / 0 / 16 | gpt-oss sends one call per step on every server; we have no helper for changes | **6 of its 32 failures, the largest repairable cause left** | one call for many equal changes (13) | literature first, then design |
+| 4 | Ordered with other things in the cart | 0 / 6 / 12 | the call does not show what it acts on | 4 of 6 wrong carts corrected (not 5) | keep the stop; say plainly which items the agent did not add | test the words on stored orders |
+| 3 | Made-up ids | 0 / 1 / 23 | the refusal does not say where ids come from | runs with a refused id 17 to 4 | keep | none before the next full run |
+| 9 | Our own silent faults | rare | an unknown field or page size was not reported | code tests passed | keep | none |
+| **16** | GLM repeats reads (new) | - | **a fault of ours:** the refusing stop overlooks a change made in the same step (8 of 34 refusals); most others are loop 7 | seen | correct the stop | code test |
 
-### 0b. Left, and why
-| No. | Problem | Practice | Part 1 | Why it is left | What could reopen it |
-|---|---|---|---|---|---|
-| 5 | File left behind | 0 / 0 / 0 | 13 / 4 / 0 | **no repair works:** told that the file stays, DeepSeek still downloads in 6 of 11 steps; the default agent does it too; partly strictness of the benchmark | DeepSeek downloads less in version 4 because it finds a reading tool |
-| 6 | Steps run out with one call per step | 0 / 0 / 11 | 0 / 0 / 5 | **the only open candidate for a sixth repair:** one call for many equal changes (13). Could serve about 8 failed runs that have no other cause, repeats a mistake many times, literature not searched | still 8 or more gpt-oss runs at the limit on the same tasks |
-| 6b | Steps run out for other reasons | 1 / 0 / 0 | 5 / 0 / 0 | few runs, long tasks, no common cause found | more of them in version 4, since stops and searches cost steps |
-| 8 | Counting long lists | 0 / 0 / 3 | 0 / 0 / 0 | **parked:** real, but 3 of 194 failed runs | more such runs once other causes are gone |
-| 9 | AppWorld's search looks sorted by date and is not | few | few | **not in our hands:** a peculiarity of the benchmark; a rule for it would be fitted to AppWorld | the same fault in another tool set |
-| 10 | Request read wrongly | about 20 in all | (same) | **not in our hands:** the model's own reading | a pattern that all models share |
-| 12 | Tasks no run ever solved | 0 / 0 / 0 | 9 / 10 / 10 | **not in our hands:** hard or strict tasks, 6 kinds without a common cause | version 4 solves one of them: then read why |
-| 13 | "Done" although wrong | 2 / 7 / 42 | 18 / 29 / 62 | **nothing to repair by itself:** follows from the others; end checks did not pay | its share among failed runs rises |
-| 14 | No saving on first tasks | - | - | **nothing to repair:** mostly my comparison error. Open: DeepSeek's first held-out tasks | runs of all versions on the same days |
+### 0b. Open, no repair now
+| No. | Problem | Failed runs | Why no repair | What could reopen it |
+|---|---|---|---|---|
+| 10 | Own reading of the request | about 20 read | the model's part; checks at the end did not pay (WS12, WS16). **Half of gpt-oss's failures in version 4** | a cheap check before the first change |
+| 5 | File left behind | 13 / 4 / 0 | told about it, DeepSeek still does it; partly strictness of the benchmark | - |
+| 7 | Loops on unlisted tools | 0 / 7 / 0 | GLM sends only listed names on 8 servers; the sentence on `tools__call` helps in 7 of 14 steps and got one run out; 1 against 1 run is too few to tell | goes with 1 |
+| 2 | Memory copies incomplete lists | part of 1 | the repair cost more than it brought; on gpt-oss a fresh prediction is incomplete too (20 of 40 lists complete) | - |
+| **17** | Text overwritten unread (new) | 0 / 2 / 1, and 11 solved | 3 failures in version 4, one kind of task; my count is coarse | more kinds of tasks |
+| **18** | Attachment added twice (new) | not counted | the app's draft does not show that the thread carries it | - |
+| 8 | Counting long lists | 0 / 0 / 3 | too rare | - |
+| 6b | Step limit for other reasons | 6 / 0 / 0 | no common cause | - |
+
+### 0b2. Closed
+| No. | Problem | Why closed |
+|---|---|---|
+| 11 | Tool in view, not used | consequence of 10 and of the date guess. In version 4 the tool was in the list or its name in view, and the agent followed another plan |
+| 12 | Tasks no run ever solved | hard or strict tasks, no common cause |
+| 13 | "Done" although wrong | consequence of the others |
+| 14 | No saving on first tasks | was mostly my comparison error |
+| 15 | Server hiccup | cannot occur in AppWorld; code test passed |
 
 ### 0c. How a state changes (fixed before the test)
 - **Same days, same tasks:** version 3 runs again beside version 4. Tasks picked because they failed get better by chance alone, so version 4 is never compared with the old failures.
@@ -47,7 +54,8 @@ How they are found: every task that version 3 solves and version 4 fails is read
 | The joined list grows with every task | 2 | not tested (3 tasks per kind); the extra prediction itself is the cost |
 | The model calls listed names with wrong arguments, because it sees names but not the full definition | 1, 11 | **yes, small:** DeepSeek 10 calls in 6 runs; refused, the run goes on |
 | The tool named after a wrong id is the wrong one | 9 | no, 7 of 7 calls succeeded later |
-| **16. GLM repeats reads more often** (refused repeats in 10 runs against 1) | cause open | yes |
+| **16. GLM repeats reads more often** (refused repeats in 10 runs against 1) | a fault in our refusing stop, and loop 7 | yes, cause found |
+| 17 text overwritten unread, 18 attachment added twice | reading of all failed runs | yes, see 0b |
 | GLM writes calls as plain text | open | once in the trial, 0 of 60 in the test |
 
 ## 1. How this is done
@@ -180,4 +188,4 @@ Read in full unless marked; (s) = partly as a summary, (r) = search result only.
 What it shows: a stop helps when it tells the model something it does not know (old items in the cart) and not when it repeats what the model could know (a download saves a file). In all versions, runs that ordered without looking at the cart were solved 6 times and failed 58 times; this is a comparison of runs, not proof of the cause.
 
 ## 5. State of the list
-See the status board, section 0. Every problem has a cause or is closed; none is solved until a run shows it.
+See the status board, section 0. Section 2 keeps the counts of version 3 as they were found.

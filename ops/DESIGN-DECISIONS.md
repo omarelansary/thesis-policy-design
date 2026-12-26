@@ -1584,3 +1584,10 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - **Core tools in the literature (INT-T-223):** `ws18/CORE-TOOLS-LITERATURE-2026-12-26.md`. Search and call are standard elsewhere; no counterpart of Gather without code found; others name the categories in the search description. Probably missing: the clock, by the general rule "the tools needed most often stay loaded".
 - **Own descriptions for search and call drafted (INT-T-224):** `ws18/DESCRIPTIONS-DRAFT-2026-12-26.md`, with the prediction written before any test. No line per app: AppWorld's instructions already list the apps. The human takes the clock as it is into the core.
 - **Stop for searching (INT-T-225), proposal:** `ws18/SEARCH-STOP-2026-12-26.md`. After two searches in a row with nothing new the next is not run until another call brings something new (45 refused in version 3, 0 useful); no maximum number of searches (would refuse useful ones). Found: the design's own stop V5-R17 never reached versions 0 to 3; proposed in a form without a change of the tool list.
+
+## WD-222 (2026-12-26): all problems and repairs reviewed after versions 3 and 4 (INT-T-226, AUTH-102)
+- All 45 failed runs of version 4 read. Missing tools are no longer the main cause; half of gpt-oss's failures are its own reading, 6 of 32 are many equal changes with one call per step.
+- **Fault of ours:** the refusing stop overlooks a change made in the same step. Numbers of version 3 not touched (0 of its refusals were wrong).
+- **Corrected:** the stop before an order corrected 4 of 6 wrong carts, not 5.
+- Clock always loaded: backed by stored runs (used 38 of 38 times when listed, 7 of 31 when not).
+- Verdict per part: `REPAIRS.md` section 0. Tests only after the human has seen the picture.
