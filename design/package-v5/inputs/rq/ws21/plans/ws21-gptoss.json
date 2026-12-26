@@ -1,0 +1,57 @@
+{
+ "name": "ws21-gptoss",
+ "split": "test_challenge",
+ "task_file": "design/package-v5/inputs/rq/ws21/plans/heldout-parts23.json",
+ "runs_root": "design/package-v5/inputs/pilot/local/runs-ws21",
+ "tag_prefix": "sc",
+ "phase_label": "f1",
+ "arms": [
+  "a1",
+  "m3_rabk",
+  "m5_rabk"
+ ],
+ "passes": 1,
+ "chunk": 3,
+ "harness_args": [
+  "--route-r",
+  "0.08",
+  "--route-output-weight",
+  "4.0"
+ ],
+ "arm_args": {
+  "a1": [],
+  "m3_rabk": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--policy-mode",
+   "v0",
+   "--mem-file",
+   "design/package-v5/inputs/rq/ws21/plans/mem-gptoss.json"
+  ],
+  "m5_rabk": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--policy-mode",
+   "v0",
+   "--mem-file",
+   "design/package-v5/inputs/rq/ws21/plans/mem-gptoss.json"
+  ]
+ },
+ "models": {
+  "gptoss": {
+   "phase_file": "design/package-v5/inputs/rq/ws21/plans/phase-ws21-gptoss.json",
+   "price": "0.2,0.02,0.6",
+   "min_interval": 8,
+   "processes": 3,
+   "ceiling": 40000
+  }
+ },
+ "est_requests_per_task": {
+  "gptoss": {
+   "a1": 18,
+   "m3_rabk": 18,
+   "m5_rabk": 18
+  }
+ },
+ "task_file_sha256": "ad5f3c562f9a39b833d46d8a83853156a7dc0616e1ef157a7fb64c2b1e9521ee"
+}

@@ -1666,3 +1666,7 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 
 ## WD-238 (2026-12-26): the final test's main bill is computed without the server's cache data (after the human's doubt)
 - Only token counts are used; tried on six stored comparisons: the four ways of billing agree on the direction and differ in size (`design/package-v5/inputs/rq/ws21/PROTOCOL-DRAFT-2026-12-26.md`). Fixed before any run of the final test. The run still waits for a yes.
+
+## WD-239 (2026-12-27): final test authorized and started (INT-T-238, AUTH-111)
+- Protocol fixed before the first request: `design/package-v5/inputs/rq/ws21/PROTOCOL-2026-12-27.md` (the draft of WD-237 and WD-238, renamed and completed); frozen files: `FROZEN-FINAL.json`.
+- Offline checks: requests unchanged through the new loader, gate and locks work. No held-out task text was read.
