@@ -33,8 +33,8 @@ Ordered by cause. No repair is written for one model; the last column says where
 | 12 | **State at the action:** before a call that acts on something stored (a cart) or leaves something behind (a file), the answer first says what it will act on or change | cart: GLM 6 of 7, gpt-oss 4 of 9, DeepSeek 15 of 16 steps correct it. But a general way to know such calls is missing, and a preview costs 2 to 7 points of success elsewhere (2610.34167). Written for the cart alone it would be fitted to AppWorld |
 | 13 | **One call for many equal changes** (Gather for changes) | saves steps for any model, most for one call per step (16 runs of gpt-oss at the limit). One mistake would be repeated many times; needs its own search |
 
-### 2c. Dropped by the causes
-- A helper for counting: adding and counting is right up to 40 rows on all three models.
+### 2c. Dropped or parked by the causes
+- **Parked, not dropped (corrected the same day):** a helper for counting. The first test stopped at 40 rows; from 90 entries on GLM (11 of 20) and gpt-oss (16 of 20) do fail. It would serve 3 of 194 failed runs, so it waits.
 - No. 7 (does the university's server force names?): answered. GLM sends only listed names on 8 servers.
 - A note "this search is ranked, not sorted by date": a peculiarity of AppWorld's search, 4 failed runs. Reported as a property of the benchmark, not built into the policy.
 

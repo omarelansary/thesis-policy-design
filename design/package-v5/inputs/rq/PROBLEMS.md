@@ -18,7 +18,7 @@ Counts: failed runs of version 3 (DeepSeek 26, GLM 42, gpt-oss 126). A run can h
 | 5 | Left a file behind | 13 / 4 / 0 | "download" sounds like reading but changes the user's files, and the answer is the only sign. In 8 runs this is the ONLY fault. Same model, same task: 4% and 9% against 36% and 82% | **cause found**; partly strictness of the benchmark |
 | 6 | Step limit with one call per step | 0 / 0 / 16 | gpt-oss sends at most one call per step on the university's server AND on 9 other servers (30 requests, each needing three calls). Its reasoning says "we'll do three calls"; `<\|call\|>` ends the message in the model's published settings | **cause found**: the model as published, not the university's server |
 | 7 | Loops | 0 / 7 / 0 | **the same cause as number 1:** the wanted tool is not in the list, and GLM only sends names from its list, on the university's server and on 7 others, its maker's included. The thought names the right action, a listed call goes out. With the tools of the apps added to the list 11 of 14 stored steps go on with the right tool, without them 0 of 14. One general sentence ("a tool that is not in your list is run with tools__call") lets 7 of 14 reach the right tool | **cause found** |
-| 8 | Counting in the head | few | plain adding and counting is NOT the problem: 48 of 48 right with 5 to 40 real rows, all three models. What stays: counting without doubles over several lists of 90 and more (gpt-oss 88 for 93, 94 for 95) and one entry lost while copying | **mostly refuted**; rest: 3 runs seen |
+| 8 | Counting in the head | 3 failed runs seen | up to 40 rows 48 of 48 right on all three models. **Longer lists do fail (second test, 72 requests):** with 90 to 200 entries DeepSeek 20 of 20 right, gpt-oss 16 of 20, GLM 11 of 20; GLM's other 9 used up 12,000 output tokens without an answer. In the real runs this explains 3 failed runs, all gpt-oss | **cause found**, real but rare here |
 | 9 | An answer looks complete, or newest first, and is not | few + about 14 from 10 | AppWorld's text search returns ALL rows, the best text match first, also rows that do not match, and sorts only inside each page by date. A page then looks like "newest first". Same three tasks ("the last request"): 4 of 16 solved with text search only, 19 of 19 when the list was also read without it. Also: Gather ignores an unknown field; page size changed between pages skips rows (5 of 2,909 runs) | **cause found** |
 | 10 | Condition of the request read wrongly | 41 read one by one | about 14 are not misreading: a partial or ranked list was taken as complete or as the newest (moved to 9). 4 are leftover carts (4). About 20 are the model's own reading: "played so far", acting on all before checking who is a roommate, an album counted as one song, "most recommended" = first entry | **closed**: split; the rest belongs to the model |
 | 11 | Needed tool in view, not used | 3 / 10 / 33 | 28 of 46 also lacked another tool that was never shown (1), 2 were loops, 6 stopped or gave up before; of the 10 that said done, 4 or more are carts and made-up ids (3, 4) | **closed as a consequence** |
@@ -29,12 +29,24 @@ Counts: failed runs of version 3 (DeepSeek 26, GLM 42, gpt-oss 126). A run can h
 
 The 41 runs without any counted behaviour were read one by one, most of them without a second reader; the split in number 10 is the lead's judgement.
 
+### Which failed runs do the recommended repairs touch? [F, `ws17_cover.py`]
+"Touch" means the run shows a cause that one of them removes, not that the task would be solved.
+| Failed runs of version 3 | DeepSeek | GLM | gpt-oss | all |
+|---|---|---|---|---|
+| touched, no other counted cause | 2 | 10 | 62 | 74 |
+| touched, another cause as well | 1 | 4 | 18 | 23 |
+| cart or leftover file (repair 12, not ready) | 12 | 6 | 2 | 20 |
+| step limit | 4 | 0 | 8 | 12 |
+| none of the counted causes: own reading, partial lists, tool in view unused | 7 | 22 | 36 | 65 |
+
+So at most half of the failed runs (97 of 194) can gain, nearly all on gpt-oss and GLM. On DeepSeek the largest cause is the leftover file (repair 12).
+
 ## 3. What they have in common [I]
 | General cause | Problems | Consequence for any repair |
 |---|---|---|
 | **A. Nobody tells the agent what it does not see** | 1, 2, 3, 9, most of 10 | tools and harness must say when something is missing or ignored |
 | **B. The call does not show what it acts on or changes** | 4, 5 | state and side effects must be visible at the moment of the change; shown earlier they are mostly overlooked |
-| **C. No means to do many things at once** | 6 | the harness needs a helper for many equal changes; a helper for counting is not supported by the test |
+| **C. No means to do many things at once** | 6 | the harness needs a helper for many equal changes; a helper for counting would serve 3 failed runs |
 | **D. The model as it is served has limits** | 6, 7 | one call per step (gpt-oss), only listed names (GLM): the same on every server tried, so a policy must work with them; the comparison between models is not one between servers in these two points |
 | **E. The model's own reading of the request** | rest of 10, part of 3 | the part a policy may not be able to repair |
 
@@ -87,7 +99,7 @@ A replay shows only the next step, not whether the task is solved. Nearly all st
 | The agent guesses ids although it had read the right list | my first count mixed two apps; right in 4 of 24 |
 | gpt-oss forgets its tools in long runs | 14 of 14 right on runs drawn by hash |
 | A same-named tool of another app hides the right one | no change when it is taken out |
-| Adding up in the head goes wrong with long lists | right up to 40 rows on all three models |
+| Adding up in the head is what mostly goes wrong with lists | right up to 40 rows; longer lists do fail, but in 3 failed runs only |
 | Version 3 saves nothing on first tasks | it does on runs of the same days |
 
 ## Prior art

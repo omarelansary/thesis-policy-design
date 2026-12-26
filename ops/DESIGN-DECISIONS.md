@@ -1555,3 +1555,7 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - **Guard:** RESEARCH-PRINCIPLES rule 13, `tools/rq/compare_check.py`, `ops/tests/number_cases.py` (runs inside the map check). Of the stored comparisons looked at by date (WS8, WS10, WS13, WS14, December) only WS15 mixes days.
 - **Papers:** `inputs/rq/literature/` with `LIBRARY.md`, `refs.bib`, `arxiv.json`.
 - **Repairs:** recommended Reach (1, 8, 11), wrong ids (9), joined memory (2), plain defects; not ready 12 and 13; dropped a counting helper. Nothing built.
+
+## WD-217 (2026-12-26): what the repairs do and do not cover
+- Asked by the human before the short test. The four recommended repairs touch 97 of 194 failed runs (gpt-oss 80, GLM 14, DeepSeek 3); this is an upper bound. DeepSeek's largest cause, the leftover file, needs repair 12, so the lead now recommends to work out a general rule for repair 12 before version 4 is built.
+- Correction: the counting helper is parked, not dropped; the first test stopped at 40 rows.

@@ -89,7 +89,7 @@ Kept by the lead (INT-T-217). One entry per point of the thesis text. `refs.bib`
 ## 8. Counting over many items
 | Paper | What it says | Read | We use it for |
 |---|---|---|---|
-| 2603.22608, many instances | slight loss at about 20 to 100 items, collapse beyond | A | agrees with us: right up to 40 rows, wrong in 2 runs with more than 90 |
+| 2603.22608, many instances | slight loss at about 20 to 100 items, collapse beyond | A | agrees with us: right up to 40 rows; with 90 to 200 entries DeepSeek 20, gpt-oss 16, GLM 11 of 20 right |
 
 > "slight performance degradation for small numbers of instances (approximately 20-100), followed by a performance collapse on larger instance counts" [2603.22608]
 
