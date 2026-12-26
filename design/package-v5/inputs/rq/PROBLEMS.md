@@ -1,5 +1,53 @@
-# All problems, their root causes and their state (phase 3.5)
-Kept by the lead; one place, updated whenever a cause is found, refuted or closed (INT-T-216, AUTH-097). Last change 2026-12-26. Repairs: `REPAIRS.md`. **No version 4 is built before the human closes this list.**
+# All problems: state, root causes, what is left and why
+Kept by the lead; one place, updated whenever a cause is found, refuted or closed (INT-T-216, AUTH-097). Last change 2026-12-26. Repairs: `REPAIRS.md`. Version 4 is not built; it waits for the human's yes.
+
+## 0. Status board (read this first)
+State on 2026-12-26. **No problem is solved yet:** the repairs were only tested on single stored steps. Only a run of version 4 can change a state, by the rules below the tables.
+Failed runs of version 3 as DeepSeek / GLM / gpt-oss: "practice" = 138 old practice tasks, "part 1" = 141 held-out tasks already read, which now count as practice.
+
+### 0a. Has a repair, waits for the short test
+| No. | Problem | Practice | Part 1 | Repair (number in `REPAIRS.md`) | What the test must show | After short test | After held-out |
+|---|---|---|---|---|---|---|---|
+| 1 | Needed tool never shown | 1 / 1 / 26 | 2 / 6 / 49 | names of the other tools as text; longer search answer; how to run an unlisted tool (1, 8, 11) | fewer runs in which a needed tool never appears | open | open |
+| 2 | Memory copies incomplete lists | part of 1 | part of 1 | remembered list joined with a fresh one (2) | fewer missing tools on repeated tasks; list and bill not much larger | open | open |
+| 3 | Made-up ids | 0 / 0 / 0 | 0 / 0 / 13 | the refusal names the tool that lists the id (9) | right tool used after a refusal, and the task solved | open | open |
+| 4 | Ordered without looking at the cart | 0 / 0 / 0 | 0 / 6 / 12 | one stop before an action that cannot be undone (12) | cart corrected; no correct action lost through the stop | open | open |
+| 7 | Loops | 0 / 2 / 0 | 0 / 5 / 0 | same as 1, mainly the sentence on unlisted tools (11) | fewer repeats of the same call | open | open |
+| 9 | An answer looks complete and is not: **our own part** (unknown field ignored, page size changed) | rare | rare | plain defects (3, 4, 5, 6, 10) | code tests; the messages appear in the runs | open | open |
+| 11 | Needed tool in view, not used | 0 / 2 / 7 | 3 / 8 / 26 | none of its own; mostly a consequence of 1, 3, 4, 7 | falls when those fall; if not, it is a problem of its own | open | open |
+| 15 | Server hiccup | none | none | a failed read is repeated once (part of the defects) | code test only, cannot occur in AppWorld | open | cannot be tested |
+
+### 0b. Left, and why
+| No. | Problem | Practice | Part 1 | Why it is left | What could reopen it |
+|---|---|---|---|---|---|
+| 5 | File left behind | 0 / 0 / 0 | 13 / 4 / 0 | **no repair works:** told that the file stays, DeepSeek still downloads in 6 of 11 steps; the default agent does it too; partly strictness of the benchmark | DeepSeek downloads less in version 4 because it finds a reading tool |
+| 6 | Steps run out with one call per step | 0 / 0 / 11 | 0 / 0 / 5 | **the only open candidate for a sixth repair:** one call for many equal changes (13). Could serve about 8 failed runs that have no other cause, repeats a mistake many times, literature not searched | still 8 or more gpt-oss runs at the limit on the same tasks |
+| 6b | Steps run out for other reasons | 1 / 0 / 0 | 5 / 0 / 0 | few runs, long tasks, no common cause found | more of them in version 4, since stops and searches cost steps |
+| 8 | Counting long lists | 0 / 0 / 3 | 0 / 0 / 0 | **parked:** real, but 3 of 194 failed runs | more such runs once other causes are gone |
+| 9 | AppWorld's search looks sorted by date and is not | few | few | **not in our hands:** a peculiarity of the benchmark; a rule for it would be fitted to AppWorld | the same fault in another tool set |
+| 10 | Request read wrongly | about 20 in all | (same) | **not in our hands:** the model's own reading | a pattern that all models share |
+| 12 | Tasks no run ever solved | 0 / 0 / 0 | 9 / 10 / 10 | **not in our hands:** hard or strict tasks, 6 kinds without a common cause | version 4 solves one of them: then read why |
+| 13 | "Done" although wrong | 2 / 7 / 42 | 18 / 29 / 62 | **nothing to repair by itself:** follows from the others; end checks did not pay | its share among failed runs rises |
+| 14 | No saving on first tasks | - | - | **nothing to repair:** mostly my comparison error. Open: DeepSeek's first held-out tasks | runs of all versions on the same days |
+
+### 0c. How a state changes (fixed before the test)
+- **Same days, same tasks:** version 3 runs again beside version 4. Tasks picked because they failed get better by chance alone, so version 4 is never compared with the old failures.
+- **Tasks:** the old practice tasks have no failed run with problem 3, 4 or 5. The short test therefore needs tasks from part 1 too, and some tasks that version 3 solved, to see harm.
+- **After the short test:** "eased" = the behaviour is rarer than in version 3 beside it, on the models that have it; "no change"; "worse". Its tasks were used to find the causes, so it can show that a repair fails or does harm, not that it holds in general.
+- **"Solved" only after untouched held-out tasks** (parts 2 and 3, which need a new yes of the human), and only if the tasks are solved more often, not just the behaviour gone.
+- Too few cases to tell is written as "too few", not as "solved".
+
+### 0d. New problems (filled by the short test and later by the held-out)
+How they are found: every task that version 3 solves and version 4 fails is read, and every task whose bill rises most. A new problem gets the next number (16 on) with cause and evidence, like the others.
+| Watch for | Comes from | Seen? |
+|---|---|---|
+| The stop is taken as "done" and the action never happens (2 of 36 steps, both when playing music, which is now excluded) | 12 | not run |
+| Extra steps by the stop push long runs over the limit | 12 | not run |
+| The longer start text costs more than it saves, most on short tasks | 1, 8 | not run |
+| The joined list grows with every task | 2 | not run |
+| The model calls listed names with wrong arguments, because it sees names but not the full definition | 1, 11 | not run |
+| The tool named after a wrong id is the wrong one | 9 | not run |
+| Anything else | | not run |
 
 ## 1. How this is done
 - **Material:** all 194 failed runs of version 3 (practice 65, held-out part 1 129) of 837; solved runs are the control. Other versions where stated. Scripts: `tools/rq/ws17_*.py`; data: `ws17/live-*.json` (not committed).
@@ -7,7 +55,8 @@ Kept by the lead; one place, updated whenever a cause is found, refuted or close
 - **No rule for one model.** A cause is stated as something the harness, the tools or the server do, so that a repair serves any model with that weakness.
 - **Limits:** the halves were cut before counting, but the check half was read soon after the discovery half, so they are not strictly separate. One run per task and version. All tasks are now practice; parts 2 and 3 are closed.
 
-## 2. The problems
+## 2. The problems and their causes
+"Cause found" and "closed" speak of the cause only; what happens with the problem is in section 0.
 Counts: failed runs of version 3 (DeepSeek 26, GLM 42, gpt-oss 126). A run can have several.
 | No. | Problem | DS / GLM / gpt | Root cause | State |
 |---|---|---|---|---|
@@ -130,4 +179,4 @@ Read in full unless marked; (s) = partly as a summary, (r) = search result only.
 What it shows: a stop helps when it tells the model something it does not know (old items in the cart) and not when it repeats what the model could know (a download saves a file). In all versions, runs that ordered without looking at the cart were solved 6 times and failed 58 times; this is a comparison of runs, not proof of the cause.
 
 ## 5. State of the list
-**All 15 have a cause or are closed.** Still open, and not to be found from stored runs: a saving on DeepSeek's first held-out tasks (needs same-day runs, part of the final comparison); whether the right next step also solves the task (needs a run of the next version). The revised repairs: `REPAIRS.md` section 2.
+See the status board, section 0. Every problem has a cause or is closed; none is solved until a run shows it.

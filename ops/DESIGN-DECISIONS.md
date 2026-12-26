@@ -1564,3 +1564,7 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - Repair 12 is ready in a general form: a changing tool that acts on stored items its arguments do not name, and that cannot be undone, is stopped once when these items were not looked at. The list of such tools comes from the tool descriptions, before any run. Evidence and failed predictions: `PROBLEMS.md`, section "Repair 12, worked out".
 - The leftover file is dropped from it: no hint worked well enough, and the default agent does the same.
 - No sixth repair is recommended now: one call for many equal changes (13) could serve 8 failed gpt-oss runs, is not searched, and repeats a mistake many times. Version 4 is not built; the human sees the list first.
+
+## WD-219 (2026-12-26): status board of the problems (INT-T-219)
+- `PROBLEMS.md` section 0: what has a repair and waits for the short test, what is left and why, how a state may change, and a table for new problems.
+- Found while filling it: the 138 old practice tasks have no failed run with made-up ids, an unseen cart or a leftover file. The short test needs tasks of held-out part 1 as well (already read, counts as practice), and version 3 again on the same days.
