@@ -29,6 +29,8 @@ Run one tool by its exact name. Use it for every tool that is not in your own li
 
 No sentence names a model, a task or an app.
 
+**Needs a stop beside it:** the text pushes towards more searching; the rule for that is in `SEARCH-STOP-2026-12-26.md` section 4.
+
 ## 2. Basis of the prediction [F]
 Version 3's stored runs, tasks whose needed tools are known, start list incomplete:
 | | Runs | Missing tools reached | Runs that reached all |

@@ -8,6 +8,8 @@
 | 2 fresh prediction joined to the remembered list | **take out as it is:** dearest part, no gain on DeepSeek and GLM |
 | 1, 8, 11 names of the other tools always in view | **works, but costs 3.5 to 5.4%:** first test whether a proper description of the search tool does the same for almost nothing (`ws18/REACH-REVISION-2026-12-26.md`). Showing the names only when needed: **dropped**, it would come too late in most cases |
 
+**Proposed since, not built:** own descriptions for search and call, the clock always loaded (`ws18/DESCRIPTIONS-DRAFT-2026-12-26.md`), and a stop after two searches with nothing new, a cache-safe form of V5-R17 (`ws18/SEARCH-STOP-2026-12-26.md`).
+
 These verdicts are the lead's; the human has not decided on a next version. Causes and problems: `PROBLEMS.md`.
 Kept by the lead; one line per idea, updated whenever one is added, tested or dropped (INT-T-213). Last change 2026-12-26. Newest version: 3.
 
