@@ -24,7 +24,7 @@ Lead, 2026-12-26 (INT-T-223, AUTH-101). Literature search and stored runs; nothi
 | **The clock** (date and time) | Composio returns the current time with every search | most needed tool in practice (35 of 138 tasks, 12 kinds) and the one gpt-oss misses most: practice 9 of 33 missing tools, part 1 15 of 100. In 5 of the 24 failed runs without it, it was the only one missing | **yes, most likely:** about 50 tokens; gain at most about 5 of 279 gpt-oss runs |
 | One call for many equal changes | Composio 50, Hermes 10 | 16 failed gpt-oss runs at the step limit, about 8 without another cause (repair 13) | second candidate; repeats a mistake many times |
 | Definition of a tool on request | all five | our search already returns it | no |
-| Planning tool | coding agents (2609.20804) | the weakest model gains 11.6 points and pays more, larger ones -2.6 to 0 on one benchmark; coding only | no evidence for us |
+| Planning tool | coding agents (2609.20804) | SWE-Bench: the weakest model gains 11.6 points and pays more, the three larger ones lose 0.4 to 2.6; coding only | no evidence for us |
 | Reading stored results again | Composio, coding agents | models hardly use it (2609.20804: 36 of 64 settings never) | no |
 
 **General rule, not a rule for the clock:** the tools needed most often across kinds of tasks in the history stay loaded always. On practice this picks the clock first, and part 1, which was not used for the choice, confirms it. The second would be `phone__search_contacts` (27 tasks, 10 kinds; missed 7 and 5 times; about 200 tokens).
