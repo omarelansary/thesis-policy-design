@@ -21,9 +21,19 @@ The server keeps text it has seen; reading it again costs 0.08 instead of 1. Thr
 | One arm warms the cache for the next: versions 3 and 5 send the same predictor request (about 7,400 to 7,900 tokens, 94 to 99% from the cache) | yes | order of the arms changes from task to task; a repeated attempt after a fault is marked |
 | The server forgets more on some days or for some arms | cache loss 3 to 10% on gpt-oss and GLM | all arms side by side; `compare_check.py` before any result is read |
 
-**Three bills are given for every comparison:** (1) nothing carried over: a task's first request counts as all new, afterwards text already sent counts as cached (main figure); (2) even cache; (3) as measured. If they disagree on the direction, the result is called unclear.
+**The main bill does not use anything the server says about its cache** (changed after the human's doubt, before any run; `tools/rq/ws21_serverfree.py`). It needs only the token counts of the requests: a task's first request, and the predictor's, count as all new; every later request counts the text of the request before it as cached. That holds because each request begins with the whole request before it.
 
-The main figure is the strict one for our versions: their start text, predictor included, is 8 to 22% of the bill, the default agent's 5 to 7% (WS14, WS20). In daily use the predictor's text, the same for every task, would mostly come from the cache.
+Tried on stored runs (total change of the bill, `serverfree.json`):
+| Same runs, billed | v5 against v3 (WS20): DeepSeek / GLM / gpt-oss | v3 against default (WS14, same days): DeepSeek / GLM / gpt-oss |
+|---|---|---|
+| **server-free (main)** | +9% / +15% / -28% | -38% / -56% / -29% |
+| as measured | +13% / +22% / -30% | -44% / -67% / -40% |
+| no cache at all | +15% / +37% / -47% | -47% / -79% / -42% |
+| server-free, start text cached | +9% / +18% / -36% | -44% / -64% / -40% |
+
+The cache changes the size, not the direction, in all six comparisons; of the four ways the main one gives the smallest differences. WS14 are practice tasks, mostly repeated kinds; the savings on new tasks were smaller (WS15). The other three ways are reported beside the main one; if one points the other way, the result is called unclear.
+
+**What this cannot remove:** a server that answers differently (load, refusals, another model version). Against it only running side by side helps, and the repeated round of version 3 (WS20: 6 to 14% apart) shows how large ordinary variation is.
 
 ## What is reported, for each model apart
 1. Solved tasks and bill side by side, with 95% intervals from resampling kinds. No sum of both, no average over models, no margin.
@@ -32,7 +42,7 @@ The main figure is the strict one for our versions: their start text, predictor 
 4. **The worst model is named first.** The words "for all models" are used only if version 5 costs less than the default on each, interval below 0.
 5. Fixed cuts: tasks where list or stop took part and the others; short and long tasks by the default's bill; steps with several calls. They test the reading "an insurance that pays for models with one call per step".
 6. All tasks, and beside it without tasks whose grading contradicts the request; that rule is written before the start.
-7. The bill with nothing carried over from earlier runs is the main figure; measured and even cache beside it. Extreme runs stay in; the result without the dearest task is given as well.
+7. The server-free bill is the main figure; the other three ways of billing beside it. Extreme runs stay in; the result without the dearest task is given as well.
 
 ## Predictions, written before
 | Bill | DeepSeek | GLM | gpt-oss |
