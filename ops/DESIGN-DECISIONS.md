@@ -1533,3 +1533,8 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - Proposal: names with arguments at the start; word search gives up to 10 short lines; exact names give full definitions; a wrong id gives the name of the tool that lists it. All made from the registry at the start of a session.
 - Evidence: 22 to 27% of the different tools returned by a search were called later; gpt-oss sent 116 wrong ids under version 3, in 105 cases without having run the tool that lists them.
 - Four places in the modules are tied to AppWorld's names and go into an adapter. Nothing built. Record: `ws16/ANALYSIS-2026-12-26.md` part 4, `REPAIRS.md` no. 8 to 10.
+
+## WD-213 (2026-12-26): version 4 described, not built; GLM's names are most likely forced by the server (INT-T-215, AUTH-096)
+- `design/package-v5/inputs/rq/ws17/VERSION-4-PROPOSAL-2026-12-26.md`: one new module, Reach (listing, search in two levels, direct call, help after a wrong id), joined memory, three faults, an adapter. The human decides.
+- GLM, 20 requests: by the rule fixed before the answer is open; one clean pair chosen afterwards shows the same thought and a different, listed name. The default agent's result on GLM is to be reported with this note.
+- Help after a wrong id: searched; no effect for strong models in 2609.35381, so a gain is expected on gpt-oss only.

@@ -14,6 +14,8 @@ Kept by the lead; one line per idea, updated whenever one is added, tested or dr
 | Refusing stop | an exact repeat of a read is not run | v3 | WS13, WS14: a safeguard, no gain shown |
 
 ## 2. Open: proposed for version 4 (nothing built)
+What, why and how: `ws17/VERSION-4-PROPOSAL-2026-12-26.md`.
+
 | No. | Repair | Problem it answers | Needs | Source |
 |---|---|---|---|---|
 | 1 | List the other tools of the apps in use, names with arguments, with Hermes' sentence | the model believes its list is complete and never searches | live test, on against off | Hermes; TSCG |
@@ -22,9 +24,9 @@ Kept by the lead; one line per idea, updated whenever one is added, tested or dr
 | 4 | A tool called directly by its name is run | error, then the same call again: 1 to 2% of the steps | code test | Hermes |
 | 5 | Gather reports unknown fields | wrong count without a word, one lost task | code test | plain defect |
 | 6 | A failed read is repeated once by the harness; after a change with unclear outcome: look first | server hiccup | code test with a faked fault | 2611.11581 |
-| 7 | GLM: find out whether the server forces listed names | GLM's loops; decides whether 1 and 4 can work there | about 20 requests | vLLM manual |
+| 7 | GLM: does the server force listed names? **Done:** strongly supported (20 requests) | GLM's loops | no. 4 cannot work on GLM; no. 1 must point to `tools__call`; the default agent on GLM is partly held back by the server | ws17 section 4 |
 | 8 | Search answers in two levels: words give up to 10 short lines, exact names give full definitions | three quarters of the returned definitions are never used; wanted tool outside the first 3 | live test, together with 1 | Hermes; Agent Skills |
-| 9 | After a wrong id the executor names the tool that lists this id | gpt-oss guesses ids: 105 calls in 20 runs | search first, then live test | own logs |
+| 9 | After a wrong id the executor names the tool that lists this id | gpt-oss guesses ids: 105 calls in 20 runs | live test. Searched: no effect for strong models with any message (97 to 98% recover) | own logs; 2609.35381, In-N-Out |
 | 10 | AppWorld's names (`show_`, `__login`, `access_token`, `page_index`) moved into an adapter | the policy must work on other servers | code test, same behaviour | MCP `readOnlyHint` |
 
 ## 3. Tried or examined, and dropped
