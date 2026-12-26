@@ -1538,3 +1538,8 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - `design/package-v5/inputs/rq/ws17/VERSION-4-PROPOSAL-2026-12-26.md`: one new module, Reach (listing, search in two levels, direct call, help after a wrong id), joined memory, three faults, an adapter. The human decides.
 - GLM, 20 requests: by the rule fixed before the answer is open; one clean pair chosen afterwards shows the same thought and a different, listed name. The default agent's result on GLM is to be reported with this note.
 - Help after a wrong id: searched; no effect for strong models in 2609.35381, so a gain is expected on gpt-oss only.
+
+## WD-214 (2026-12-26): phase 3.5, no version 4 before the causes are closed (INT-T-216, AUTH-097)
+- `design/package-v5/inputs/rq/PROBLEMS.md` holds every problem with cause, evidence, literature and state: 15 problems, five general causes. The human decided that version 4 waits.
+- New from all 194 failed runs of version 3: ordering without looking at the cart, files left behind, one call per step on gpt-oss, counting in the head. Two of the lead's ideas were refuted by the solved runs of the same tasks.
+- Rule: a behaviour is a cause only if it separates failed from solved runs of the same task in both halves and has a mechanism. No rule for a single model.

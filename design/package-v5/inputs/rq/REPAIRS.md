@@ -1,4 +1,5 @@
 # All repairs and modules, in one list
+**Causes and problems: `PROBLEMS.md`. Version 4 is on hold until they are closed (INT-T-216).**
 Kept by the lead; one line per idea, updated whenever one is added, tested or dropped (INT-T-213). Last change 2026-12-26. Newest version: 3.
 
 ## 1. In version 3 now

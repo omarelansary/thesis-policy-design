@@ -1,4 +1,5 @@
 # Version 4: what would be built, why and how (proposal; NOT approved, nothing built)
+**On hold (INT-T-216):** the human wants all causes closed first. Problems and causes: `../PROBLEMS.md`.
 Lead, 2026-12-26 (INT-T-215, AUTH-096). Causes: `../ws16/ANALYSIS-2026-12-26.md`. All repairs: `../REPAIRS.md`.
 
 ## 1. The idea
