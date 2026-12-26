@@ -321,6 +321,8 @@ if __name__ == "__main__":
         d = re.search(r"(\d{4}-\d\d-\d\d)", p.name)
         if d and d[1] >= "2026-12-25" and "\n## Prior art" not in p.read_text(errors="replace"):
             f.append(f"search gate: {p.name} in {p.parent.name} has no '## Prior art' section")
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent)); import number_cases      # numbers and quotations, RESEARCH-PRINCIPLES rule 13
+    nf, nn, nq = number_cases.check(); f += nf; print(f"INFO {nn} headline numbers computed again, {nq} quotations checked")
     for x in w:
         print("WARN", x)
     for x in f:

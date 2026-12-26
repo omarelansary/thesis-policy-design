@@ -16,8 +16,8 @@ Counts: failed runs of version 3 (DeepSeek 26, GLM 42, gpt-oss 126). A run can h
 | 3 | Made-up ids | 0 / 1 / 23 runs (13 failed) | two situations: the listing tool was not in view and a same-named list of ANOTHER app had been read (10 of 24), or it was in view and gpt-oss no longer connected it with the need (9). The refusal then says only that the id is wrong: in 21 replayed steps no model went to the right tool | **cause found** for the first situation and for why it goes on; the second is a weakness of the model in some long runs, not in general (section 3b) |
 | 4 | Ordered without looking at the cart | 0 / 6 / 12, and 4 carts seen or guessed but not emptied | `place_order` acts on a cart that no result mentions; adding a product answers only "added". Same model, same task: solved in 7% and 0% of tasks with it, 75% and 60% without. Replay of 16 orders: 0 look first; with the cart content written into the earlier "added" answer 3; with the content shown at the moment of ordering 10 | **cause found and narrowed**: the state must be shown when the action is called, not before |
 | 5 | Left a file behind | 13 / 4 / 0 | "download" sounds like reading but changes the user's files, and the answer is the only sign. In 8 runs this is the ONLY fault. Same model, same task: 4% and 9% against 36% and 82% | **cause found**; partly strictness of the benchmark |
-| 6 | Step limit with one call per step | 0 / 0 / 16 | gpt-oss sends one call per step in 100% of its steps, also when told to send three (9 test requests; DeepSeek and GLM send three). Its reasoning says "we'll do three calls". `<\|call\|>` is a documented stop sign, and since August 2025 it ends the generation in the model's published settings | **cause found, likely**: server side not seen |
-| 7 | Loops | 0 / 7 / 0 | the thought names the right next action, another call arrives, in at least 4 of the 7 ("I accidentally repeated the revert calls. Now let me actually send the invites"): fits the server sending a listed name instead of the wanted one (ws17 proposal, section 4). It goes on because the refusal cannot change what the server sends; the right tool in the list ends it in 1 of 3 | **likely**; proof needs the server's settings |
+| 6 | Step limit with one call per step | 0 / 0 / 16 | gpt-oss sends at most one call per step on the university's server AND on 9 other servers (30 requests, each needing three calls). Its reasoning says "we'll do three calls"; `<\|call\|>` ends the message in the model's published settings | **cause found**: the model as published, not the university's server |
+| 7 | Loops | 0 / 7 / 0 | **the same cause as number 1:** the wanted tool is not in the list, and GLM only sends names from its list, on the university's server and on 7 others, its maker's included. The thought names the right action, a listed call goes out. With the tools of the apps added to the list 11 of 14 stored steps go on with the right tool, without them 0 of 14. One general sentence ("a tool that is not in your list is run with tools__call") lets 7 of 14 reach the right tool | **cause found** |
 | 8 | Counting in the head | few | plain adding and counting is NOT the problem: 48 of 48 right with 5 to 40 real rows, all three models. What stays: counting without doubles over several lists of 90 and more (gpt-oss 88 for 93, 94 for 95) and one entry lost while copying | **mostly refuted**; rest: 3 runs seen |
 | 9 | An answer looks complete, or newest first, and is not | few + about 14 from 10 | AppWorld's text search returns ALL rows, the best text match first, also rows that do not match, and sorts only inside each page by date. A page then looks like "newest first". Same three tasks ("the last request"): 4 of 16 solved with text search only, 19 of 19 when the list was also read without it. Also: Gather ignores an unknown field; page size changed between pages skips rows (5 of 2,909 runs) | **cause found** |
 | 10 | Condition of the request read wrongly | 41 read one by one | about 14 are not misreading: a partial or ranked list was taken as complete or as the newest (moved to 9). 4 are leftover carts (4). About 20 are the model's own reading: "played so far", acting on all before checking who is a roommate, an album counted as one song, "most recommended" = first entry | **closed**: split; the rest belongs to the model |
@@ -35,7 +35,7 @@ The 41 runs without any counted behaviour were read one by one, most of them wit
 | **A. Nobody tells the agent what it does not see** | 1, 2, 3, 9, most of 10 | tools and harness must say when something is missing or ignored |
 | **B. The call does not show what it acts on or changes** | 4, 5 | state and side effects must be visible at the moment of the change; shown earlier they are mostly overlooked |
 | **C. No means to do many things at once** | 6 | the harness needs a helper for many equal changes; a helper for counting is not supported by the test |
-| **D. The server limits the model** | 6, 7 | to be reported; the comparison between models is also one between servers |
+| **D. The model as it is served has limits** | 6, 7 | one call per step (gpt-oss), only listed names (GLM): the same on every server tried, so a policy must work with them; the comparison between models is not one between servers in these two points |
 | **E. The model's own reading of the request** | rest of 10, part of 3 | the part a policy may not be able to repair |
 
 ### 3a. Correction: the server's cache differed between December and now [F]
@@ -63,7 +63,20 @@ On GLM the even cache is too kind to the default agent: it loses the same share 
 | Cart content in the "added" answer (32) | 0 to 3 of 10 still order | **wrong:** 13 of 16 do not look first |
 | Cart content at the moment of ordering (16) | 10 of 16 change the cart first | 10 of 16 (GLM 6 of 7, gpt-oss 4 of 9). A first run with made-up numbers in the order gave 9 of 16 and was thrown away |
 
-A replay shows only the next step, not whether the task is solved. Nearly all states are orders on Amazon. Of the seven tests with a stated direction two held in full (the 4 failed runs; the cart at the moment of ordering).
+**Third round, on other servers and other models (AUTH-098, OpenRouter 0.09 US dollars)**
+| Test (requests) | Prediction | Result |
+|---|---|---|
+| gpt-oss, several calls, 9 other servers (30) | at most 1 of 9 sends three | none |
+| GLM, wanted tool not listed, 7 other servers (8) | at least 5 of 7 send the wanted name | **wrong:** all send the same listed name as here |
+| GLM's loops on 4 other servers (35) | fewer than a third go on | **wrong:** 17 of 28 go on, here 6 of 7 |
+| GLM's loops with all tools of the apps listed (28) | most leave the loop | 11 of 14, against 0 of 14 |
+| GLM's loops with one general sentence (14) | at least 7 leave | 7 of 14 reach the right tool |
+| Naming the right tool after a wrong id, other models (76) | at least as good as without | GLM from 10 to 16 of 19, DeepSeek from 17 to 19 of 19 (gpt-oss from 0 to 12 of 19) |
+| Cart shown at the moment of ordering, DeepSeek (32) | at least 12 of 16 | DeepSeek 15 of 16 |
+
+So both repairs help all three models, the weaker ones more. The states for the other models come from gpt-oss runs.
+
+A replay shows only the next step, not whether the task is solved. Nearly all states are orders on Amazon. In the second round two of seven stated predictions held in full, in the third five of seven.
 
 ## 4. Refuted on the way
 | Idea | Result |
@@ -87,8 +100,7 @@ Read in full unless marked; (s) = partly as a summary, (r) = search result only.
 - **9:** agents answer anyway in 33.9% of cases when a search returns plausible but useless rows, against 1.2% after an error and 1.8% after an empty answer (8 models, 2612.26750); it tests no notice in the result. Agents never asked for the next page in one tool provider's logs (2608.26130, no notice tested). A total count in the answer cut false "complete" from 19 to 3% for one small model and raised it from 8 to 28% for another (pagination benchmark APIB, 12 cases per cell). **None of the three covers ranked pages that look sorted by date.** The first two were read about three quarters in full, the rest as a summary.
 - **14:** a cost study asks for new, cached and output tokens to be reported apart (2611.22238) (r); scores of agents change with the server's cache (NeurIPS 2026, poster 166927) (r).
 
+- **All papers with quotations and what is ours: `literature/LIBRARY.md`.**
+
 ## 5. State of the list
-Cause found or closed: 1, 2, 3, 4, 5, 8, 9, 10, 11, 12, 13, 14, 15. Likely, needs the server's side: 6, 7. What remains cannot be found from our runs:
-1. Numbers 6 and 7: the settings of the university's server (stop sign, forced names). A question to its operators would settle both.
-2. DeepSeek's first held-out tasks: no saving shown; same-day runs needed, part of the final comparison.
-3. Next, before any version 4: go through the repairs again by general cause A to C and drop what this list no longer supports.
+**All 15 have a cause or are closed.** Still open, and not to be found from stored runs: a saving on DeepSeek's first held-out tasks (needs same-day runs, part of the final comparison); whether the right next step also solves the task (needs a run of the next version). The revised repairs: `REPAIRS.md` section 2.

@@ -1549,3 +1549,9 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - **Correction of WS15:** the stored December runs met another cache behaviour of the server. Version 3's held-out saving against the default agent is 18% on DeepSeek (reported 30) and 29% on gpt-oss (reported 11) with an even cache. The reported figures stay in the record with the note.
 - Rule for the final comparison: all versions on the same days, and the bill reported as measured and with an even cache.
 - Nothing built; version 4 waits for the human.
+
+## WD-216 (2026-12-26): the last two causes, a guard for numbers, a paper library, the repairs revised (INT-T-217, AUTH-098)
+- **Causes:** gpt-oss sends one call per step on 10 servers; GLM sends only listed names on 8. Neither is the university's server. GLM's loops have the cause of number 1: the wanted tool is not in the list. This withdraws the reservation about GLM's comparison with the default agent. Cost 0.09 US dollars of the lead's own limit of 2.
+- **Guard:** RESEARCH-PRINCIPLES rule 13, `tools/rq/compare_check.py`, `ops/tests/number_cases.py` (runs inside the map check). Of the stored comparisons looked at by date (WS8, WS10, WS13, WS14, December) only WS15 mixes days.
+- **Papers:** `inputs/rq/literature/` with `LIBRARY.md`, `refs.bib`, `arxiv.json`.
+- **Repairs:** recommended Reach (1, 8, 11), wrong ids (9), joined memory (2), plain defects; not ready 12 and 13; dropped a counting helper. Nothing built.

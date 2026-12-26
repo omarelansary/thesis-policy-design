@@ -1,0 +1,100 @@
+# Paper library: what others showed, and what we may still claim
+Kept by the lead (INT-T-217). One entry per point of the thesis text. `refs.bib` holds the citation of every arXiv paper named in our records (generated from arXiv's own data), `arxiv.json` their abstracts.
+
+**How to use it in the text.** Say what the paper found in our own words and cite it; copy a sentence only in quotation marks. Every quotation below is checked word for word against the stored abstract (`ops/tests/number_cases.py`). Before a number from inside a paper is used, read that section again: *Read* says how far we got (A abstract, P in part, F in full).
+
+## 1. The agent is not told that its tool list or its answer is incomplete
+| Paper | What it says | Read | We use it for |
+|---|---|---|---|
+| 2612.26750, silent failures | see the quotation; 8 model settings, one search tool | P | support: a plausible incomplete answer is worse than an error |
+| 2608.26130, agents do not paginate | see the quotation; logs of one provider | P | support: "there is a next page" is not enough by itself |
+| 2503.14227, 2406.12307, missing tools | models often do not notice that no fitting tool is there | search result | background; both to be read before they are cited |
+| 2610.41905, completeness of tool search | one missing tool makes a request with several tools fail; tested on AppWorld queries | A | support: why a short list hurts |
+| Hermes, `tools/deferral.py` (software, MIT licence) | lists hidden tools by name with a sentence that they exist | F | the solution we adopt; not ours |
+
+> "When the gold evidence was removed but the tool still returned normal-looking paragraphs (C1), they answered in 33.9% of episodes" [2612.26750]
+> "we observed no agent-initiated requests for a second chunk" [2608.26130]
+
+**Already known:** hiding tools and searching for them; listing names; silent failures. **Ours, as far as we found:** the cause counted per failed run on one benchmark for three models; that GLM's loops start where the wanted tool is not in the list; ranked pages that look sorted by date.
+
+## 2. Loops
+| Paper | What it says | Read | We use it for |
+|---|---|---|---|
+| 2608.23651, feedback that backfires | a recorded failure makes the same call more likely; very small models only (up to 1.7B) | A | support: why a loop keeps going after a refusal |
+| 2610.19376, DeLoop | loops in Qwen, Llama and Gemini agents; cured by training | A | background; we do not train |
+| 2206.02369, breaking the loop | repeated sentences reinforce themselves | A | background |
+
+> "we find the gain is negative for every instruction-tuned model we tested" [2608.23651]
+> "Loops appear natively in Qwen, Llama, and Gemini agents" [2610.19376]
+
+**Ours:** one cause of the start (wanted tool not listed), tested by adding it: 11 of 14 stored steps left the loop, 0 of 14 without. **Not ours:** that loops exist, or that they reinforce themselves.
+
+## 3. Wrong ids and error messages
+| Paper | What it says | Read | We use it for |
+|---|---|---|---|
+| 2609.35381, MCP error messages | agents do what the message says; for a wrong id strong models recover 97 to 98% whatever it says | F | support, and the main counter-evidence to our repair for strong models |
+| 2509.01560, In-N-Out | which call supplies which argument, as a graph | F | the idea behind naming the supplying tool; not ours |
+
+> "the agents did what the step said" [2609.35381]
+
+**Ours, small:** the effect of naming the supplying tool on three open models at stored steps. It agrees with the paper: the stronger the model, the less it helps.
+
+## 4. Actions with effects nobody asked for (cart, downloads)
+| Paper | What it says | Read | We use it for |
+|---|---|---|---|
+| 2610.34167, side effects | 15.2% of runs do something not allowed; a preview costs 2 to 7 points of success | F | support, and the price of our idea |
+| 2610.09142, AppWorld's tests | AppWorld's tests also miss some side effects | P | limit of our own numbers |
+| 2609.11957, look before you leap | cheap fixed checks before an action | F | the family our idea belongs to |
+| 2610.38620, JevAct; 2612.05236, risk-aware | checks before an action help some models and harm others | P | counter-evidence |
+
+> "an agent can complete the requested work while also taking an unauthorized side-effecting action" [2610.34167]
+> "All confirmed false positives were unrequested changes" [2610.09142]
+
+**Already known:** side effects, previews, checks before acting. **Ours:** when the state is shown matters (at the action 10 of 16, earlier 3 of 16); one step, few kinds of tasks.
+
+## 5. False "done"
+| Paper | What it says | Read | We use it for |
+|---|---|---|---|
+| 2606.09863, false success | common, also on AppWorld; model judges detect it badly | A | support: our end checks failed too (WS12, WS16) |
+
+> "75.8% among AppWorld self-assessing coding-agent trajectories with explicit status claims" [2606.09863]
+
+**Not ours:** the finding itself. Ours is the cause behind it in our runs.
+
+## 6. The bill, the cache, and fair comparison
+| Paper | What it says | Read | We use it for |
+|---|---|---|---|
+| 2611.22238, context has a price | three token kinds apart; parallel experiments share the cache | A | support for our bill, **and a limit of our own same-day runs** |
+| 2607.12161, token reduction is not cost reduction | fewer tokens, higher bill | A | support: we report bills, not tokens |
+| 2610.15093, TurnCost | number of turns explains most of the cost | A | support: why Gather and Recall save |
+| 2609.04748, same request, different answer | the server's cache changes answers | A | limit: one run per task is not exactly repeatable |
+| 2610.02932, PACE | form of our bill | F | the formula; not ours |
+
+> "We also find that concurrent experiments can share cached prefixes and distort cost comparisons." [2611.22238]
+> "token count alone does not determine end-to-end inference cost" [2607.12161]
+> "turn count explains 84% of the variance in log trajectory cost" [2610.15093]
+
+**Already known:** the cache distorts comparisons. **Ours, as an example with numbers:** the same stored comparison gives 27% or 15% (DeepSeek), 10% or 29% (gpt-oss) saved, depending on how the cache is treated (all 141 tasks, `compare_check.py`).
+
+## 7. Many calls in one step
+| Paper | What it says | Read | We use it for |
+|---|---|---|---|
+| 2608.06370, bitter lesson of tool calling | calls from a program as good or better in 11 of 14 models | A | background for a helper for many equal changes |
+| Model page of gpt-oss-120b, discussion 151 (web) | users: several calls stopped working after `<\|call\|>` became an end sign; undoing it brings them back, with runaway calls | search result | explains one call per step; users' reports, not the makers |
+
+> "Programmatic tool calling matches or exceeds native JSON tool calling in 11 of 14 models on BFCL v4" [2608.06370]
+
+**Ours:** no more than one call in 30 requests on 10 servers.
+
+## 8. Counting over many items
+| Paper | What it says | Read | We use it for |
+|---|---|---|---|
+| 2603.22608, many instances | slight loss at about 20 to 100 items, collapse beyond | A | agrees with us: right up to 40 rows, wrong in 2 runs with more than 90 |
+
+> "slight performance degradation for small numbers of instances (approximately 20-100), followed by a performance collapse on larger instance counts" [2603.22608]
+
+## 9. The benchmark
+> "457 APIs and populated with realistic digital activities simulating the lives of ~100 fictitious users" [2407.18901]
+
+## Rule before we call anything new
+Search by the problem, open the three closest works, write what is already known next to what is ours (principle 11). "Not found" means not found in the places searched. Entries marked A or "search result" must be read in full before the thesis leans on them.

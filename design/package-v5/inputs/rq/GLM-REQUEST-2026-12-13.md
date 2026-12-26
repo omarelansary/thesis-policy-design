@@ -35,3 +35,5 @@ Driver entry `glmflash` (tag prefix `scgl`); plans `plans/pilot-glmflash-DRAFT.j
 - **Conclusion [I]:** the probe loop is model behaviour in A1's long context (the stated plan and the emitted call diverge, and the repeated login results reinforce the repetition); not a harness or route defect. Per INT-T-138 it is kept as a finding and the matched pilot runs.
 - **Execution within 3,600 (lead's choice):** a1 and pol on all 30 tasks (matched; interleaved by chunk; plan ceiling 3,000); forced control on the first 3 scenarios (9 tasks; ceiling 400). Worst case at about 50 per task-pass: 150 used + 1,350 + 1,500 + 400, about 3,400.
 - **Disclosure:** the model-list read (section 1) and the diagnostic script read the key file programmatically, like the launcher; the key was never printed or shown.
+
+**Correction, 2026-12-26 (WD-216):** GLM sends only listed names on 7 other servers too, its maker's included. The restriction is real, but it is no peculiarity of the university's server; see `PROBLEMS.md` number 7.

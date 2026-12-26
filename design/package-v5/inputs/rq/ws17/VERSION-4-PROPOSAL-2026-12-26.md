@@ -43,3 +43,5 @@ The rule reads `show_`, `search_` and `_id` through the adapter. On a server wit
 - **What would speak against a part:** the listing raises the bill and gpt-oss does not reach more missing tools; R4 fires and the next call is wrong again; the joined list costs more and completes no more lists.
 - **Expected:** gain on gpt-oss, a little on GLM, near nothing on DeepSeek, where a missing tool was rarely the cause.
 - **Limits:** the parts were found on practice tasks and held-out part 1, so a gain there can be flattering. Parts 2 and 3 stay closed. For the final comparison the default agent should get the same sentence, otherwise a reviewer can say that the sentence did it.
+
+**Correction, 2026-12-26 (WD-216):** GLM sends only listed names on 7 other servers too, its maker's included. The restriction is real, but it is no peculiarity of the university's server; see `PROBLEMS.md` number 7.

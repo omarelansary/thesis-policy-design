@@ -1,5 +1,5 @@
 # All repairs and modules, in one list
-**Causes and problems: `PROBLEMS.md`. Version 4 is on hold until they are closed (INT-T-216).** What the causes now say about repairs (WD-215): a helper for counting is no longer supported; a refused id that names the right tool helps in 13 of 21 replayed steps (0 without); a cart must be shown at the moment of ordering (10 of 16), not before (3 of 16); search answers should say that they are ranked. The list below is not yet revised.
+**Causes and problems: `PROBLEMS.md`. All causes are found or closed; version 4 waits for the human's yes (INT-T-216).**
 Kept by the lead; one line per idea, updated whenever one is added, tested or dropped (INT-T-213). Last change 2026-12-26. Newest version: 3.
 
 ## 1. In version 3 now
@@ -14,21 +14,29 @@ Kept by the lead; one line per idea, updated whenever one is added, tested or dr
 | Stop | message and shorter answers when nothing new comes | v2 | WS10, corrected |
 | Refusing stop | an exact repeat of a read is not run | v3 | WS13, WS14: a safeguard, no gain shown |
 
-## 2. Open: proposed for version 4 (nothing built)
-What, why and how: `ws17/VERSION-4-PROPOSAL-2026-12-26.md`.
+## 2. Revised for version 4 on 2026-12-26 (nothing built)
+Ordered by cause. No repair is written for one model; the last column says where it helped at stored steps. How the parts were first described: `ws17/VERSION-4-PROPOSAL-2026-12-26.md`.
 
-| No. | Repair | Problem it answers | Needs | Source |
+### 2a. Recommended
+| No. | Repair | Cause it removes | Evidence so far | Source |
 |---|---|---|---|---|
-| 1 | List the other tools of the apps in use, names with arguments, with Hermes' sentence | the model believes its list is complete and never searches | live test, on against off | Hermes; TSCG |
-| 2 | Remembered list joined with a fresh prediction | memory copies the incomplete list of a failed session | live test | own logs; dropped on 25 December for DeepSeek and GLM, new reason: gpt-oss |
-| 3 | An exact name always finds its tool | 9 of 364 names are not in the top 3 | code test | plain defect |
-| 4 | A tool called directly by its name is run | error, then the same call again: 1 to 2% of the steps | code test | Hermes |
-| 5 | Gather reports unknown fields | wrong count without a word, one lost task | code test | plain defect |
-| 6 | A failed read is repeated once by the harness; after a change with unclear outcome: look first | server hiccup | code test with a faked fault | 2611.11581 |
-| 7 | GLM: does the server force listed names? **Done:** strongly supported (20 requests) | GLM's loops | no. 4 cannot work on GLM; no. 1 must point to `tools__call`; the default agent on GLM is partly held back by the server | ws17 section 4 |
-| 8 | Search answers in two levels: words give up to 10 short lines, exact names give full definitions | three quarters of the returned definitions are never used; wanted tool outside the first 3 | live test, together with 1 | Hermes; Agent Skills |
-| 9 | After a wrong id the executor names the tool that lists this id | gpt-oss guesses ids: 105 calls in 20 runs | live test. Searched: no effect for strong models with any message (97 to 98% recover) | own logs; 2609.35381, In-N-Out |
-| 10 | AppWorld's names (`show_`, `__login`, `access_token`, `page_index`) moved into an adapter | the policy must work on other servers | code test, same behaviour | MCP `readOnlyHint` |
+| 1 | **Reach:** the other tools of the apps in use are listed as text, names with arguments, with the sentence that they exist | the list looks complete: 85 of 194 failed runs lacked a needed tool that was never shown (an upper bound for the gain) | WS16; live test needed | Hermes; TSCG |
+| 8 | **Reach:** a search gives up to 10 short lines, an exact name the full definition | wanted tool outside the first 3; three quarters of the definitions unused | WS16 | Hermes; Agent Skills |
+| 11 | **Reach, new:** every refusal and every repeat says how a tool outside the list is run | GLM's loops | 7 of 14 steps reach the right tool, without 0; the tool itself in the list 11 of 14, but that breaks the cache | own test |
+| 9 | After a wrong id, the answer names the tools that list this id | the error does not say where ids come from | gpt-oss 0 to 12, GLM 10 to 16, DeepSeek 17 to 19 of 19 steps | own test; 2609.35381, In-N-Out |
+| 2 | Remembered list joined with a fresh prediction | memory copies the incomplete list of a failed session | WS16; live test needed | own logs |
+| 3, 4, 5, 6, 10 | Plain defects: exact name finds its tool; a hidden tool called by its name is run; Gather reports unknown fields and keeps the page size; a failed read is repeated once; AppWorld's names move into an adapter | silent misses, dependence on AppWorld | code tests are enough | Hermes; 2611.11581; MCP |
+
+### 2b. Promising, not ready
+| No. | Repair | Why not yet |
+|---|---|---|
+| 12 | **State at the action:** before a call that acts on something stored (a cart) or leaves something behind (a file), the answer first says what it will act on or change | cart: GLM 6 of 7, gpt-oss 4 of 9, DeepSeek 15 of 16 steps correct it. But a general way to know such calls is missing, and a preview costs 2 to 7 points of success elsewhere (2610.34167). Written for the cart alone it would be fitted to AppWorld |
+| 13 | **One call for many equal changes** (Gather for changes) | saves steps for any model, most for one call per step (16 runs of gpt-oss at the limit). One mistake would be repeated many times; needs its own search |
+
+### 2c. Dropped by the causes
+- A helper for counting: adding and counting is right up to 40 rows on all three models.
+- No. 7 (does the university's server force names?): answered. GLM sends only listed names on 8 servers.
+- A note "this search is ranked, not sorted by date": a peculiarity of AppWorld's search, 4 failed runs. Reported as a property of the benchmark, not built into the policy.
 
 ## 3. Tried or examined, and dropped
 | Idea | Why |
@@ -50,6 +58,6 @@ What, why and how: `ws17/VERSION-4-PROPOSAL-2026-12-26.md`.
 | Idea | Waits for |
 |---|---|
 | Condition check before the first change ("liked", "last", "friends") | a design that costs little; the likeliest answer to the model's own mistakes, such as ordering without looking at the cart |
-| Refusing stop also for the clock and identical changes | the answer to no. 7 |
+| Refusing stop also for the clock and identical changes | the effect of no. 11 |
 | Runaway guard (v0's control step) | function not shown on held-out tasks |
 | Lessons from failed runs; new list at every step | scope decision; price of the lost cache |
