@@ -1627,3 +1627,7 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 ## WD-230 (2026-12-26): SABER read in full; problem 10 gets a question before any repair (INT-T-233, AUTH-108)
 - Reading and limits: `PROBLEMS.md`, Prior art (10), and `LIBRARY.md`. Its confirmation needs a user who knows the wish; its reminder needs none and was not tested by us.
 - Next: read the failures of WS20 and sort them by where the wrong reading begins (`PROBLEMS.md`, 2a). No repair is proposed before that.
+
+## WD-231 (2026-12-26): a user's personal habits stay out of the policy (decision of the human, INT-T-234)
+- Reason given: pilot P (`memory/MEMORY-DECISION.md`): 0.922 [0.817, 1.039] against popular tools and 0.954 [0.885, 1.025] against search alone with strong habits; on 105 repeated tasks the 7.6% saving became 7.8% more. DeepSeek only, constructed users. To be reported as tested, no reliable saving found.
+- What stays: the tools of an earlier task of the same kind (WS8).
