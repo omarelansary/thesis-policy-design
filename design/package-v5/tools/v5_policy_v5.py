@@ -37,12 +37,16 @@ class Surface5(Surface4):
         calls, err = MOD.list_args(arguments, self.props(inner))
         if err: self.assert_unchanged(); self.bad_args += 1; MOD.n["L_errors"] += 1; return dict(kind="text", text=err)
         if len(calls) == 1: return super().plan(name, {"name": inner, "arguments": calls[0][1]})
+        if M5.Names.reads(inner):      # a list of readings: the same program as tools__gather, every field
+            fixed = {k: v for k, v in calls[0][1].items() if k not in calls[0][0]}; prog, no = MOD.gather({"name": inner, "arguments": fixed, "for_each": [s for s, _ in calls], "fields": []}, json.loads(self._frozen[inner]))
+            if no: return dict(kind="text", text=no)
+            p = self.plan_for_gather(self.call_name, {"name": inner, "arguments": {}}); MOD.n["L_reads"] += 1; p["v4"] = {"prog": prog}; return p
         p = super(Surface4, self).plan(name, {"name": inner, "arguments": calls[0][1]})
         if p["kind"] == "run": info = MOD.before_run(inner, p["args"], self.props); p["v4"] = {**info, "stop": None, "each": [(s, MOD.real(c)) for s, c in calls]}
         return p
 
 
-def run5(p): return MOD.list_program(p["inner"], p["v4"]["each"]) if p["v4"].get("each") else MOD.program(p["inner"], p["args"], p["v4"]["stop"], G["CUR"]["surface"].props)
+def run5(p): return p["v4"]["prog"] if p["v4"].get("prog") else MOD.list_program(p["inner"], p["v4"]["each"]) if p["v4"].get("each") else MOD.program(p["inner"], p["args"], p["v4"]["stop"], G["CUR"]["surface"].props)
 
 
 def on_outputs5(outputs, names, event):
@@ -50,6 +54,9 @@ def on_outputs5(outputs, names, event):
     for o in outputs or []:
         i = o.metadata.get("id"); inner, x = names.get(i, (o.metadata.get("function_name"), "")); x = x if isinstance(x, dict) else {}; k = None; stopped = bool(x.get("stop")) and (getattr(o, "content", "") or "").startswith(M5.CHECK)
         if stopped: names[i] = (x["stop"], x); MOD.looked.add(x["stop"]); event({"kind": "module", "module": "P", "tool": inner, "shown": x["stop"], "chars": len(o.content), "foreign": "Not added by you" in o.content})      # what came back is a reading
+        if x.get("prog"):
+            o.content, k0 = MOD.result(M2.GATHER, o.content or "")
+            event({"kind": "module", "module": "L", "tool": inner, "reading": True, **(k0 or {"broken": o.content[:300]})})
         if x.get("each"):
             o.content, k = MOD.list_result(o.content or "")
             event({"kind": "module", "module": "L", "tool": inner, **({**k, "done": len(k["done"])} if k else {"broken": (o.content or "")[:300]})})
@@ -65,10 +72,10 @@ def on_outputs5(outputs, names, event):
 
 
 def mock5(ckw):
-    """--mock only: version 4's script, then lists (cart items that do not exist; the first three refused) and a wrong use of a list."""
+    """--mock only: version 4's script, then lists (cart items of which some do not exist; none exists) and a list of readings, twice."""
     S = mock4(ckw); t = {"access_token": "amazon_token"}
     return S + [("tools__call", {"name": "amazon__add_product_to_cart", "arguments": {**t, "quantity": 1}, "for_each": [{"product_id": 1}, {"product_id": 99999991}, {"product_id": 2}]}), ("tools__call", {"name": "amazon__add_product_to_cart", "arguments": t, "for_each": [{"product_id": 99999990 + i} for i in range(5)]}),
-                ("tools__call", {"name": "amazon__show_orders", "arguments": t, "for_each": [{"page_index": 0}, {"page_index": 1}]}), ("amazon__show_cart", t), ("tools__call", {"name": "amazon__show_cart", "arguments": t}), ("phone__get_current_date_and_time", {})]
+                ("tools__call", {"name": "amazon__show_orders", "arguments": t, "for_each": [{"page_index": 0}, {"page_index": 1}]}), ("tools__call", {"name": "amazon__show_orders", "arguments": t, "for_each": [{"page_index": 0}, {"page_index": 1}]}), ("amazon__show_cart", t), ("tools__call", {"name": "amazon__show_cart", "arguments": t}), ("phone__get_current_date_and_time", {})]
 
 
 '''

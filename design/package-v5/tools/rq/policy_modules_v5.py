@@ -2,7 +2,7 @@
 """Policy version 5 (AUTH-105; inputs/rq/REPAIRS.md section 0, WD-224). Versions 2 to 4 are frozen and not edited. Pure Python, no request, no grader.
 Kept from version 4: search in two levels, unlisted tools run when called by name, the sentence after a refusal, the listing tool named after a refused id, the small faults. New against version 4:
   Names   the other tools of the apps in use stand in the description of tools__search by name only, without arguments (ws19 test 6).
-  List    tools__call takes for_each: the same change for many items in one step (ws19 test 4). At most 50 items; if the first 3 are all refused the rest is not run; the answer says what happened to every item.
+  List    tools__call takes for_each: the same change for many items in one step (ws19 test 4). At most 50 items. Every item is tried, because a refused call changes nothing; only a server fault stops the list, because then it is not known whether the change was made. If something was refused, the answer names what is done. With a reading tool the list reads, as tools__gather does.
   Stop    before what cannot be undone: new words, and which items the agent did not add itself (ws19 test 3).
   Repeat  the corrected refusing stop (policy_modules_next.SameStep).
   Clock   the tool that tells date and time is always loaded.
@@ -12,7 +12,7 @@ import json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import policy_modules_v2 as M2, policy_modules_v4 as M4, policy_modules_next as NX
 
-LIST_MAX, FIRST_BAD, SHOW_MAX = 50, 3, 6000
+LIST_MAX, SHOW_MAX = 50, 6000
 CHECK = "Not run yet; this is a check, not an error."
 EXISTS = "Every tool listed below exists: never call it unavailable. Only the names are given: search the exact name first to get its definition, then run it with {call}."
 LIST_TEXT = " It can also make the same change for many items in one step, with any tool, also one from your list: put the items in for_each instead of sending one call after another."      # tested wording (ws19_repeat.py)
@@ -67,27 +67,32 @@ def _v5_first(look, tool, reader, mine, limit):
 ''' % CHECK
 
 LIST = '''
-def _v5_list(fn, calls, rest, first_bad, show_max):
-    import json
+def _v5_list(fn, calls, rest, fault, show_max):
+    import json, re
     J = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":"))
-    good, bad, stopped = [], [], []
+    good, bad, unknown, left = [], [], None, []
     for i, (shown, args) in enumerate(calls):
-        if i == first_bad and not good:
-            stopped = [s for s, _ in calls[i:]]
-            break
         try:
             r = json.loads(json.dumps(fn(**args), default=str))
-            if isinstance(r, str):
-                try:
-                    r = json.loads(r)
-                except ValueError:
-                    pass
-            good.append((i, shown, r))
         except Exception as e:
-            bad.append((i, shown, " ".join(str(e).split())[:300]))
-    out = ["%d of %d items done." % (len(good), len(calls) + len(rest))] if good else ["error: none of the %d items was done." % (len(calls) + len(rest))]
+            e = " ".join(str(e).split())[:300]
+            if re.search(fault, e):
+                unknown, left = (shown, e), [s for s, _ in calls[i + 1:]]
+                break
+            bad.append((i, shown, e))
+            continue
+        if isinstance(r, str):
+            try:
+                r = json.loads(r)
+            except ValueError:
+                pass
+        good.append((i, shown, r))
+    n = len(calls) + len(rest)
+    out = ["%d of %d items done." % (len(good), n)] if good else ["error: none of the %d items was done." % n]
     if good and len({J(r) for _, _, r in good}) == 1:
         out.append("Answer to each: " + J(good[0][2])[:1500])
+        if bad or unknown:
+            out.append("Done, do not send these again: " + J([s for _, s, _ in good])[:show_max])
     elif good:
         t, keep = "", 0
         for _, s, r in good:
@@ -95,18 +100,18 @@ def _v5_list(fn, calls, rest, first_bad, show_max):
             if len(t) + len(x) > show_max:
                 break
             t, keep = t + ("," if t else "") + x, keep + 1
-        out.append("Answers: [" + t + "]" + ("" if keep == len(good) else " (only the first %d are shown; all %d were done)" % (keep, len(good))))
+        out.append(("Done, do not send these again" if bad or unknown else "Answers") + ": [" + t + "]" + ("" if keep == len(good) else " (only the first %d are shown; all %d were done)" % (keep, len(good))))
     if bad:
         why = {}
         for _, s, e in bad:
-            why.setdefault(e, []).append(s)
-        out.append("Refused, %d: " % len(bad) + "; ".join(J(s) + ": " + e for e, s in why.items())[:show_max])
-    if stopped:
-        out.append("Not run, because the first %d were all refused: %d items. Correct the call before you send them again." % (first_bad, len(stopped)))
+            why.setdefault(re.sub(r"[0-9]+", "0", e), [e, []])[1].append(s)
+        out.append("Refused, %d, nothing changed there: " % len(bad) + "; ".join(J(s) + ": " + ("for example " if len(s) > 1 else "") + e for e, s in why.values())[:show_max])
+    if unknown:
+        out.append("Server fault at " + J(unknown[0]) + ": " + unknown[1] + ". It is not known whether this change was made: look before you send it again." + (" Not run after it: " + J(left)[:show_max] if left else ""))
     if rest:
         out.append("Not run, because one call takes at most %d items: %s. Send them in one more call." % (len(calls), J(rest)[:show_max]))
     print("\\n".join(out))
-    print("##V5" + json.dumps({"items": len(calls) + len(rest), "done": [i for i, _, _ in good], "refused": len(bad), "not_run": len(stopped) + len(rest)}))
+    print("##V5" + json.dumps({"items": n, "done": [i for i, _, _ in good], "refused": len(bad), "not_run": len(left) + len(rest), "fault": bool(unknown)}))
 '''
 
 
@@ -120,10 +125,10 @@ class Modules5(NX.SameStep, M4.Modules4):
         if stop: return STOP + f"_s = _v5_first(lambda: {stop}(**{ {k: v for k, v in args.items() if k in props(stop) and k not in (Names.page, Names.size)}!r}), {name!r}, {stop!r}, {sorted(self.mine)!r}, {M4.ITEMS_MAX})\nprint({name}(**{args!r}) if _s is None else _s)\n"
         return super().program(name, args, None, props)
 
-    def list_args(self, a, props, gather="tools__gather"):
+    def list_args(self, a, props):
         """(list of (what is shown, all arguments), error text). a = the agent's arguments of tools__call."""
-        name, fixed, each = a.get("name"), a.get("arguments"), a.get("for_each"); load = lambda o: o
-        for k in (0, 1):
+        name, fixed, each = a.get("name"), a.get("arguments"), a.get("for_each")
+        for k in (0, 1):      # both may come as text
             v = (fixed, each)[k]
             if isinstance(v, str):
                 try: v = json.loads(v)
@@ -134,13 +139,12 @@ class Modules5(NX.SameStep, M4.Modules4):
         if isinstance(each, dict): each = [each]
         if not isinstance(fixed, dict) or not isinstance(each, list) or not all(isinstance(x, dict) for x in each): return None, "error: for_each must be a list of objects, for example [{\"note_id\": 1}, {\"note_id\": 2}], and arguments one object with what is the same for all"
         if len(each) > 1:
-            if Names.reads(name): return None, f"error: for_each here is for tools that change something; to read many things use {gather}"
             if Names.login(name): return None, "error: log in with one call per app, without for_each"
             if name in self.stop: return None, f"error: {name} acts on everything that is stored, not on single items; call it once, without for_each"
         each = [x["arguments"] if set(x) == {"arguments"} and isinstance(x["arguments"], dict) else x for x in each]; drop = {Names.token} - set(props)
         return [({k: v for k, v in x.items() if k != Names.token}, {k: v for k, v in {**fixed, **x}.items() if k not in drop}) for x in each], None
 
-    def list_program(self, name, calls): self.n["L_lists"] += 1; self.n["L_items"] += len(calls); return LIST + f"_v5_list({name}, {calls[:LIST_MAX]!r}, {[s for s, _ in calls[LIST_MAX:]]!r}, {FIRST_BAD}, {SHOW_MAX})\n"
+    def list_program(self, name, calls): self.n["L_lists"] += 1; self.n["L_items"] += len(calls); return LIST + f"_v5_list({name}, {calls[:LIST_MAX]!r}, {[s for s, _ in calls[LIST_MAX:]]!r}, {Names.fault!r}, {SHOW_MAX})\n"
 
     def list_result(self, text):
         """(text for the agent, counters or None)"""
@@ -177,13 +181,20 @@ def test():
         c, err = m.list_args({"name": "shop__add_x", "arguments": {"access_token": "T"}, "for_each": [{"product_id": x} for x in ids], **k}, P); assert not err, err
         return m.list_result(go(m.list_program("shop__add_x", c), e))
     t, i = run([1, 2, 3]); assert t == '3 of 3 items done.\nAnswer to each: {"message":"added"}' and done == [1, 2, 3] and i["done"] == [0, 1, 2], t
-    t, i = run([0, 5, 6]); assert "2 of 3 items done." in t and 'Refused, 1: [{"product_id":0}]: Response status code is 409: {"message":"already there"}' in t and done[-2:] == [5, 6] and i["refused"] == 1, t      # one refused item does not hold up the others
-    k = len(done); t, i = run([0, -1, -2, 8, 9]); assert t.startswith("error: none of the 5 items was done.") and "first 3 were all refused: 2 items" in t and len(done) == k and i["not_run"] == 2, t
+    t, i = run([0, 5, 6]); assert "2 of 3 items done." in t and 'Refused, 1, nothing changed there: [{"product_id":0}]: Response status code is 409: {"message":"already there"}' in t and done[-2:] == [5, 6] and i["refused"] == 1, t      # one refused item does not hold up the others
+    assert "Done, do not send these again: [{\"product_id\":5},{\"product_id\":6}]" in t
+    k = len(done); t, i = run([0, -1, -2, 8, 9]); assert t.startswith("2 of 5 items done.") and done[-2:] == [8, 9] and i["refused"] == 3 and t.count("already there") == 1 and i["not_run"] == 0, t      # refusals at the start hold nothing up, and are told once
+    k = len(done); t, i = run([0, -1]); assert t.startswith("error: none of the 2 items was done.") and "Refused, 2, nothing changed there" in t and len(done) == k and "do not send" not in t, t
+    def flaky(product_id, access_token):
+        if product_id == 2: raise Exception("Response status code is 503")
+        done.append(product_id); return {"message": "added"}
+    c, _ = m.list_args({"name": "shop__add_x", "arguments": {"access_token": "T"}, "for_each": [{"product_id": x} for x in (1, 2, 3)]}, P); t, i = m.list_result(go(m.list_program("shop__add_x", c), {"shop__add_x": flaky})); assert "1 of 3 items done." in t and "not known whether this change was made" in t and 'Not run after it: [{"product_id":3}]' in t and done[-1] == 1 and i["fault"] and i["not_run"] == 1, t
+    e3 = {"shop__add_x": lambda product_id, access_token: (_ for _ in ()).throw(Exception(f"The product with id {product_id} does not exist"))}; t = go(m.list_program("shop__add_x", c), e3); assert t.count("does not exist") == 1 and '[{"product_id":1},{"product_id":2},{"product_id":3}]: for example The product with id 1' in t, t
     t, i = run(range(100, 160)); assert "50 of 60 items done." in t and "at most 50 items" in t and '{"product_id":150}' in t and '{"product_id":149}' not in t and i["not_run"] == 10 and done[-1] == 149
     e2 = {"shop__add_x": lambda product_id, access_token: {"new_id": product_id * 2}}; c, _ = m.list_args({"name": "shop__add_x", "arguments": {"access_token": "T"}, "for_each": [{"product_id": 1}, {"product_id": 2}]}, P); t = go(m.list_program("shop__add_x", c), e2); assert '{"for":{"product_id":2},"result":{"new_id":4}}' in t
     L = lambda **k: m.list_args({"name": "shop__add_x", "arguments": {}, "for_each": [{"product_id": 1}, {"product_id": 2}], **k}, P)
     assert L(for_each=[1, 2])[1] and L(for_each="nonsense")[1] and L(for_each='[{"product_id": 1}, {"product_id": 2}]')[0][1][1] == {"product_id": 2} and L(for_each=[{"arguments": {"product_id": 5}}] * 2)[0][0][1] == {"product_id": 5}
-    assert "tools__gather" in L(name="shop__show_cart")[1] and "log in" in L(name="shop__login")[1] and "call it once" in L(name="shop__place_order")[1]
+    assert L(name="shop__show_cart")[1] is None and "log in" in L(name="shop__login")[1] and "call it once" in L(name="shop__place_order")[1]
     assert m.list_args({"name": "phone__send_x", "arguments": {"access_token": "T"}, "for_each": [{"a": 1}, {"a": 2}]}, props("phone__send_x"))[0][0][1] == {"a": 1}      # a tool without login does not get the login argument
     m.reset(); assert m.mine == set() and m.changing is False
     print("version 5 module tests ok")
