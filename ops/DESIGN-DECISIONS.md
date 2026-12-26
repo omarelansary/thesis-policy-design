@@ -1574,3 +1574,4 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - **The criterion against the repairs was met** (bill more than 15% higher on two models). The stop before an action that cannot be undone and the help after a refused id did their job; the fresh prediction and the always visible names cost more than they brought on DeepSeek and GLM.
 - gpt-oss: version 3 solved 29 of the same tasks before and 19 today, so its gain in solved tasks is not established.
 - **Not decided:** what a next version contains, and any further run. Both need the human.
+- **Prediction for a leaner version 5** (asked by the human, nothing built): `design/package-v5/inputs/rq/ws18/PREDICTION-VERSION-5-2026-12-26.md`. Solved: DeepSeek no change, GLM 0 to +3 points, gpt-oss +4 to +9 points; bill about 0, about 0, 3 to 6% lower.
