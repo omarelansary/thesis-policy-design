@@ -1,12 +1,12 @@
 # All repairs and modules, in one list
 ## 0. Where every part stands after versions 3 and 4 (2026-12-26)
-Lead's verdicts; the human has not decided on a next version. Causes: `PROBLEMS.md` section 0.
+Verdicts agreed by the human on 2026-12-26 (INT-T-227); a next version is not decided. Causes: `PROBLEMS.md` section 0.
 | Verdict | Part | Why |
 |---|---|---|
 | **Keep** | Predict, Search, Recall, Check, Login names, Gather, Stop message | in version 3; no test spoke against them |
 | **Keep** | 9 a refused id names the listing tool | runs with refused ids 17 to 4 on gpt-oss |
 | **Keep** | 3, 4, 5, 6, 10 plain defects | code tests |
-| **Keep, correct** | Refusing stop (version 3) | overlooks a change made in the same step: 8 wrong refusals in version 4, none in version 3's stored runs |
+| **Keep, correct** | Refusing stop (version 3) | overlooked a change made in the same step: 8 wrong refusals in version 4, none in version 3's stored runs. **Corrected** in `tools/rq/policy_modules_next.py` |
 | **Keep, clearer words** | 12 stop before an action that cannot be undone | 4 of 6 wrong carts corrected, no correct order lost; gpt-oss ignored it twice |
 | **Remove** | 2 fresh prediction joined to the remembered list | dearest part, no gain on DeepSeek and GLM |
 | **Remove, replaced** | 1, 8, 11 names of other tools always in view | works, but 3.5 to 5.4% of the bill and not more tasks solved; the new texts are to replace it. If they fail the test, the names are the fallback |
@@ -14,7 +14,7 @@ Lead's verdicts; the human has not decided on a next version. Causes: `PROBLEMS.
 | **Add** | clock always loaded | in the list it was used in 38 of 38 runs, outside it in 7 of 31 (`ws18/OPEN-CAUSES-2026-12-26.md`) |
 | **Add if the test holds** | own texts for search and call | `ws18/DESCRIPTIONS-DRAFT-2026-12-26.md` |
 | **Add with them** | no third search after two that found nothing new | `ws18/SEARCH-STOP-2026-12-26.md` |
-| **Design first** | 13 one call for many equal changes | largest repairable cause left on gpt-oss: 6 of 32 failures in version 4, 16 runs in version 3; literature not searched yet |
+| **Design first** | 13 one call for many equal changes | largest repairable cause left on gpt-oss: 6 of 32 failures in version 4, 16 runs in version 3. Literature searched, two ways designed; first the server setting `required`, the helper only if that fails (`ws19/EQUAL-CHANGES-2026-12-26.md`) |
 
 Part of 8 and 11 to keep when the names go: the full definition by exact name, and the sentence on how an unlisted tool is run.
 

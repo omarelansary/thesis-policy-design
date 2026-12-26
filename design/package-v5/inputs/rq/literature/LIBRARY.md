@@ -10,6 +10,9 @@ Kept by the lead (INT-T-217). One entry per point of the thesis text. `refs.bib`
 | 2608.26130, agents do not paginate | see the quotation; logs of one provider | P | support: "there is a next page" is not enough by itself |
 | 2503.14227, 2406.12307, missing tools | models often do not notice that no fitting tool is there | search result | background; both to be read before they are cited |
 | 2610.41905, completeness of tool search | one missing tool makes a request with several tools fail; tested on AppWorld queries | A | support: why a short list hurts |
+| Anthropic, batch tool (cookbook) | one tool that wraps several calls, for models that send them one at a time; no numbers | F | our helper for equal changes is not a new idea |
+| Dynamo, pull request 19343 (November 2026, not merged) | gpt-oss-120b returns one call with `auto` in 20 of 20 requests and two with `required` in 20 of 20 | mostly | a way around one call per step |
+| 2607.23722, E-Bench | a missing batch call makes agents repeat one change 38 times; sending 10 at a time costs 1.6 times as much as all at once (one task, two models) | F | support for problem 6 |
 | Speakeasy, dynamic toolsets (vendor posts, November 2025) | models did not try to search because they could not see what was available; repaired by naming the categories in the description of the search tool; no number for this change | F | support for our cause; the repair is theirs |
 | Composio, meta tools (documentation) | says when to search; runs up to 50 calls at once; returns the time with every search | F | the same helper tools elsewhere |
 | Hermes, `tools/deferral.py` (software, MIT licence) | lists hidden tools by name with a sentence that they exist | F | the solution we adopt; not ours |

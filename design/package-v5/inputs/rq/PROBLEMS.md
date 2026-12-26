@@ -10,11 +10,11 @@ Failed runs of version 3, 279 tasks, as DeepSeek / GLM / gpt-oss (practice and p
 |---|---|---|---|---|---|---|
 | 1 | Needed tool never found | 3 / 7 / 75 | the list looks complete; gpt-oss hardly searches | names in view: nowhere in view 26 to 7 runs, not more tasks solved, bill +3.5 to 5.4% | own texts for search and call instead of the names; stop after two empty searches | test on stored steps |
 | 1b | The clock, most missed tool | part of 1 | not in the list; then the date is guessed | same | always loaded | **backed by stored runs**, no test needed |
-| 6 | Steps run out on many equal changes | 0 / 0 / 16 | gpt-oss sends one call per step on every server; we have no helper for changes | **6 of its 32 failures, the largest repairable cause left** | one call for many equal changes (13) | literature first, then design |
+| 6 | Steps run out on many equal changes | 0 / 0 / 16 | gpt-oss stops after one call on every server tried, always with `tool_choice: auto`; `required` not tried; we have no helper for changes | **6 of its 32 failures, the largest repairable cause left** | A: `tool_choice: required`; B: one call for many equal changes (13) | designed, `ws19/EQUAL-CHANGES-2026-12-26.md`; test A on stored steps |
 | 4 | Ordered with other things in the cart | 0 / 6 / 12 | the call does not show what it acts on | 4 of 6 wrong carts corrected (not 5) | keep the stop; say plainly which items the agent did not add | test the words on stored orders |
 | 3 | Made-up ids | 0 / 1 / 23 | the refusal does not say where ids come from | runs with a refused id 17 to 4 | keep | none before the next full run |
 | 9 | Our own silent faults | rare | an unknown field or page size was not reported | code tests passed | keep | none |
-| **16** | GLM repeats reads (new) | - | **a fault of ours:** the refusing stop overlooks a change made in the same step (8 of 34 refusals); most others are loop 7 | seen | correct the stop | code test |
+| **16** | GLM repeats reads (new) | - | **a fault of ours:** the refusing stop overlooks a change made in the same step (8 of 34 refusals); most others are loop 7 | seen | **stop corrected** for a next version: the 8 wrong refusals gone, 420 right ones unchanged in the replay | none before the next full run |
 
 ### 0b. Open, no repair now
 | No. | Problem | Failed runs | Why no repair | What could reopen it |

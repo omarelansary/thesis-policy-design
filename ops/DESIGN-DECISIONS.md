@@ -1591,3 +1591,8 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - **Corrected:** the stop before an order corrected 4 of 6 wrong carts, not 5.
 - Clock always loaded: backed by stored runs (used 38 of 38 times when listed, 7 of 31 when not).
 - Verdict per part: `REPAIRS.md` section 0. Tests only after the human has seen the picture.
+
+## WD-223 (2026-12-26): refusing stop corrected; many equal changes designed (INT-T-227, AUTH-103)
+- The human agrees with the keep and remove list of WD-222.
+- Stop corrected in a separate file; replay on 1,209 stored runs: exactly the 8 wrong refusals gone. Versions 3 and 4 frozen.
+- One call per step: found a report that `tool_choice: required` makes gpt-oss return several calls. All our requests used `auto`; "on every server" is corrected. Order: test that setting first, build a helper tool only if it fails. Details and predictions: `ws19/EQUAL-CHANGES-2026-12-26.md`. The test needs the human's yes.
