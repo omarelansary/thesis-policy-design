@@ -1,0 +1,44 @@
+{
+ "name": "ws18-gptoss-dev-m3_rabk",
+ "split": "dev",
+ "task_file": "design/package-v5/inputs/rq/ws18/plans/tasks-dev.json",
+ "runs_root": "design/package-v5/inputs/pilot/local/runs-ws18",
+ "tag_prefix": "sc",
+ "phase_label": "m18d",
+ "arms": [
+  "m3_rabk"
+ ],
+ "passes": 1,
+ "chunk": 3,
+ "harness_args": [
+  "--route-r",
+  "0.08",
+  "--route-output-weight",
+  "4.0"
+ ],
+ "arm_args": {
+  "m3_rabk": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--loo-history",
+   "--policy-mode",
+   "v0",
+   "--mem-file",
+   "design/package-v5/inputs/rq/ws8/plans/mem-gptoss-pol_mtool.json"
+  ]
+ },
+ "models": {
+  "gptoss": {
+   "phase_file": "design/package-v5/inputs/rq/ws18/plans/phase-ws18-gptoss-dev.json",
+   "price": "0.2,0.02,0.6",
+   "min_interval": 5,
+   "processes": 1,
+   "ceiling": 12000
+  }
+ },
+ "est_requests_per_task": {
+  "gptoss": {
+   "m3_rabk": 18
+  }
+ }
+}

@@ -1,0 +1,44 @@
+{
+ "name": "ws18-dsflash-test_challenge-m3_rabk",
+ "split": "test_challenge",
+ "task_file": "design/package-v5/inputs/rq/ws18/plans/tasks-test_challenge.json",
+ "runs_root": "design/package-v5/inputs/pilot/local/runs-ws18",
+ "tag_prefix": "sc",
+ "phase_label": "m18t",
+ "arms": [
+  "m3_rabk"
+ ],
+ "passes": 1,
+ "chunk": 3,
+ "harness_args": [
+  "--route-r",
+  "0.08",
+  "--route-output-weight",
+  "4.0"
+ ],
+ "arm_args": {
+  "m3_rabk": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--policy-mode",
+   "v0",
+   "--mem-file",
+   "design/package-v5/inputs/rq/ws15/plans/mem-dsflash-part1.json"
+  ]
+ },
+ "models": {
+  "dsflash": {
+   "phase_file": "design/package-v5/inputs/rq/ws18/plans/phase-ws18-dsflash-test_challenge.json",
+   "price": "0.2,0.02,0.6",
+   "min_interval": 5,
+   "processes": 3,
+   "ceiling": 12000
+  }
+ },
+ "est_requests_per_task": {
+  "dsflash": {
+   "m3_rabk": 18
+  }
+ },
+ "task_file_sha256": "cd89a985247b7b528cf7800b1e05b5860cf13b3f28f34557d3d0c81d604c28d8"
+}

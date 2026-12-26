@@ -1,0 +1,44 @@
+{
+ "name": "ws18-gptoss-test_challenge-m4_rabk",
+ "split": "test_challenge",
+ "task_file": "design/package-v5/inputs/rq/ws18/plans/tasks-test_challenge.json",
+ "runs_root": "design/package-v5/inputs/pilot/local/runs-ws18",
+ "tag_prefix": "sc",
+ "phase_label": "m18t",
+ "arms": [
+  "m4_rabk"
+ ],
+ "passes": 1,
+ "chunk": 3,
+ "harness_args": [
+  "--route-r",
+  "0.08",
+  "--route-output-weight",
+  "4.0"
+ ],
+ "arm_args": {
+  "m4_rabk": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--policy-mode",
+   "v0",
+   "--mem-file",
+   "design/package-v5/inputs/rq/ws15/plans/mem-gptoss-part1.json"
+  ]
+ },
+ "models": {
+  "gptoss": {
+   "phase_file": "design/package-v5/inputs/rq/ws18/plans/phase-ws18-gptoss-test_challenge.json",
+   "price": "0.2,0.02,0.6",
+   "min_interval": 5,
+   "processes": 3,
+   "ceiling": 12000
+  }
+ },
+ "est_requests_per_task": {
+  "gptoss": {
+   "m4_rabk": 18
+  }
+ },
+ "task_file_sha256": "cd89a985247b7b528cf7800b1e05b5860cf13b3f28f34557d3d0c81d604c28d8"
+}
