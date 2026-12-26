@@ -1658,3 +1658,8 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - The human doubts going back to version 3: repairs may belong in the policy even without a measured gain.
 - The lead had recommended version 3. That mixed two kinds of parts: corrections of faults (corrected refusing stop, ids explained, reported unknown fields, clock, stop before an order) belong in whatever a gain test says; parts that cost something (names of other tools in view, a longer start) need a reason.
 - **[I] Recommendation now:** version 5 as frozen is the candidate, named before the final test; version 3 and the default agent run beside it on the same days. Against it: version 5 was never compared with the default agent, and on DeepSeek and GLM its bill may be higher (+9% [-6, +31], +16% [-12, +47]). No version 6 only to remove one part. Not decided.
+
+## WD-237 (2026-12-26): version 5 is the candidate; why it is dearer; final test drafted (INT-T-237, AUTH-110)
+- Version 5 as frozen is the candidate for the final test, named beforehand. Draft: `design/package-v5/inputs/rq/ws21/PROTOCOL-DRAFT-2026-12-26.md`; not authorized to run.
+- Why dearer (`design/package-v5/inputs/rq/ws20/WHY-DEARER-2026-12-26.md`): version 3 against itself moves by 7, 14 and 6%; one extreme task each is the largest part; the longer text 1 to 2 points; about 8% remain, uncertain. "Names invite looking around", the lead's earlier guess, is not supported.
+- The human's suspicion holds in one sense: the list helps a model that sends one call per step, only gpt-oss here. Version 5 is an insurance with a small charge for the others. No version 6.
