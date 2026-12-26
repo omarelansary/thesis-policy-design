@@ -41,7 +41,7 @@ Give the search tool a proper description, with published wording, and see first
 1. the list is a selection; before deciding that something is not possible, search (Hermes, pull request 36218: "Before concluding a capability is unavailable, always call tool_search");
 2. the apps one can search in (Anthropic: "You can search for tools to interact with Slack, GitHub, and Jira"), taken from the registry, not written by hand. This would cover the clock.
 
-About 60 tokens, far below 1% of the bill. If it is as good as the names, it replaces them. Test: stored steps of gpt-oss at which it gave up, three ways (as it is, description, names), all three models; single steps, no whole tasks.
+About 60 tokens, far below 1% of the bill (corrected in `DESCRIPTIONS-DRAFT-2026-12-26.md`: the draft with the clock 0.4 to 0.6%; the instructions already list the apps, so point 2 is dropped). If it is as good as the names, it replaces them. Test: stored steps of gpt-oss at which it gave up, three ways (as it is, description, names), all three models; single steps, no whole tasks.
 **It cannot help** where the tool is in view and not used (14 of the 26 runs in version 4 have such a tool), and it may cost DeepSeek and GLM needless searches.
 
 ## 6. The core tools (INT-T-222) [F; `tools/rq/ws18_core.py`, 180 runs of version 3]
