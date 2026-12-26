@@ -13,6 +13,18 @@ Lead, 2026-12-26 (AUTH-110). A plan only. **Running it uses up held-out parts 2 
 - **Memory:** as in WS15 (tools of the stored version 0 session of the kind's first task, no grade used), the same file for versions 3 and 5.
 - **Time:** WS15 did 423 runs in 2.2 hours, WS20 360 runs in 2.7; so about 13 to 19 hours. The default agent may take longer. The access to the route ends on 31 December.
 
+## The server's cache (added after the human's question)
+The server keeps text it has seen; reading it again costs 0.08 instead of 1. Three ways this can mislead:
+| Way | Seen before | Here |
+|---|---|---|
+| An older run of the same task left its start text in the cache | WS20: version 3 found 82% of its first request (DeepSeek), version 5 36% | versions 3 and 5 never ran on these tasks; no trial or practice run uses them |
+| One arm warms the cache for the next: versions 3 and 5 send the same predictor request (about 7,400 to 7,900 tokens, 94 to 99% from the cache) | yes | order of the arms changes from task to task; a repeated attempt after a fault is marked |
+| The server forgets more on some days or for some arms | cache loss 3 to 10% on gpt-oss and GLM | all arms side by side; `compare_check.py` before any result is read |
+
+**Three bills are given for every comparison:** (1) nothing carried over: a task's first request counts as all new, afterwards text already sent counts as cached (main figure); (2) even cache; (3) as measured. If they disagree on the direction, the result is called unclear.
+
+The main figure is the strict one for our versions: their start text, predictor included, is 8 to 22% of the bill, the default agent's 5 to 7% (WS14, WS20). In daily use the predictor's text, the same for every task, would mostly come from the cache.
+
 ## What is reported, for each model apart
 1. Solved tasks and bill side by side, with 95% intervals from resampling kinds. No sum of both, no average over models, no margin.
 2. Version 5 against the default (main comparison), version 5 against version 3, version 3 against the default.
