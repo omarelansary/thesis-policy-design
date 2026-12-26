@@ -2,7 +2,7 @@
 """Are two sets of stored runs comparable? Must be run before any bill or solved count of one is set against the other (RESEARCH-PRINCIPLES rule 13; made after the held-out savings of version 3 were reported from runs of different days, WD-215).
   compare_check.py inventory                         dates and cache loss of every stored arm
   compare_check.py A='<glob of run dirs>' B='<glob>'  the check; exit 1 if something is not comparable
-Checks: same days; same share of already sent text billed as new (server cache); same tasks; each task once; same model. Prints the bill ratio on the common tasks as measured and with an even cache (text already in the request counts as cached from the third request on)."""
+Checks: same days; same share of already sent text billed as new (server cache); same tasks; each task once; same model. Prints the bill ratio on the common tasks as measured and with an even cache (text already in the request counts as cached from the third request on), and in addition with nothing carried over from other tasks or earlier runs (first request of a task all new; added after WS20, where version 3 found its start texts in the cache from its own older runs, WD-232)."""
 import collections, glob, json, multiprocessing as mp, os, re, sys
 L = "/home/omar/Documents/thesis-policy-design/design/package-v5/inputs/pilot/local/"
 
@@ -12,14 +12,16 @@ def one(d):
     for l in open(d + "/trace/calls.jsonl"):
         try: r = json.loads(l)
         except ValueError: continue
-        if r.get("status") == "ok": T[r["task"]].append((r.get("prompt") or 0, r.get("cached") or 0, r.get("completion") or 0)); ts.append(r.get("ts", "")); mod.add(r.get("model"))
+        if r.get("status") == "ok": T[r["task"]].append((r.get("prompt") or 0, r.get("cached") or 0, r.get("completion") or 0, r.get("n_tools") or 0)); ts.append(r.get("ts", "")); mod.add(r.get("model"))
     out = {}
     for t, q in T.items():
-        a = b = sent = lost = 0
-        for i, (p, c, o) in enumerate(q):
+        a = b = sent = lost = z = fp = fc = 0
+        for i, (p, c, o, n) in enumerate(q):
             a += p - c + .08 * c + 4 * o; e = max(c, min(p, q[i - 1][0])) if i >= 2 else c; b += p - e + .08 * e + 4 * o
+            if i == 0 or n == 0 or q[i - 1][3] == 0: fp += p; fc += c; e = 0
+            z += p - e + .08 * e + 4 * o
             if i: sent += q[i - 1][0]; lost += max(0, min(p, q[i - 1][0]) - c)
-        out[t] = (a, b, sent, lost)
+        out[t] = (a, b, sent, lost, z, fp, fc)
     return d, min(ts, default=""), max(ts, default=""), sorted(map(str, mod)), out
 
 
@@ -34,7 +36,7 @@ def check(A, B):
         for r in R:
             for t, v in r[4].items(): tw += [t] if t in X else []; X[t] = v
         if not X: sys.exit(f"{n}: no runs under {g}")
-        se = sum(v[2] for v in X.values()); S[n] = dict(first=min(r[1] for r in R if r[1])[:10], last=max(r[2] for r in R)[:10], model={m for r in R for m in r[3]}, X=X, lost=100 * sum(v[3] for v in X.values()) / max(1, se)); print(f"{n}: {len(R)} dirs, {len(X)} tasks, {S[n]['first']} to {S[n]['last']}, already sent text billed as new {S[n]['lost']:.1f}%, model {sorted(S[n]['model'])}")
+        se = sum(v[2] for v in X.values()); S[n] = dict(first=min(r[1] for r in R if r[1])[:10], last=max(r[2] for r in R)[:10], model={m for r in R for m in r[3]}, X=X, lost=100 * sum(v[3] for v in X.values()) / max(1, se), start=100 * sum(v[6] for v in X.values()) / max(1, sum(v[5] for v in X.values()))); print(f"{n}: {len(R)} dirs, {len(X)} tasks, {S[n]['first']} to {S[n]['last']}, already sent text billed as new {S[n]['lost']:.1f}%, start text already cached {S[n]['start']:.0f}%, model {sorted(S[n]['model'])}")
         if tw: bad.append(f"{n}: {len(tw)} tasks run more than once")
     a, b = S[A[0]], S[B[0]]; K = set(a["X"]) & set(b["X"])
     if a["model"] != b["model"]: bad.append("different models")
@@ -42,8 +44,9 @@ def check(A, B):
     if abs(a["lost"] - b["lost"]) > 1.5: bad.append(f"cache loss differs by {abs(a['lost'] - b['lost']):.1f} points")
     if len(K) < max(len(a["X"]), len(b["X"])): print(f"note: {len(K)} common tasks, only in {A[0]} {len(a['X']) - len(K)}, only in {B[0]} {len(b['X']) - len(K)}")
     if K:
-        r = [sum(a["X"][t][j] for t in K) / sum(b["X"][t][j] for t in K) - 1 for j in (0, 1)]; print(f"bill {A[0]} against {B[0]} on {len(K)} tasks: measured {r[0]:+.1%}, even cache {r[1]:+.1%}")
+        r = [sum(a["X"][t][j] for t in K) / sum(b["X"][t][j] for t in K) - 1 for j in (0, 1, 4)]; print(f"bill {A[0]} against {B[0]} on {len(K)} tasks: measured {r[0]:+.1%}, even cache {r[1]:+.1%}, even cache and nothing carried over from other tasks {r[2]:+.1%}")
         if abs(r[0] - r[1]) > .03: bad.append(f"the server's cache moves the result by {100 * abs(r[0] - r[1]):.0f} points: report both")
+        if abs(a["start"] - b["start"]) > 10: bad.append(f"start text found in the cache {a['start']:.0f}% against {b['start']:.0f}%: earlier runs of the same text help one side; report the bill with nothing carried over")
     print("COMPARABLE" if not bad else "NOT COMPARABLE AS IT IS: " + "; ".join(bad)); return not bad
 
 

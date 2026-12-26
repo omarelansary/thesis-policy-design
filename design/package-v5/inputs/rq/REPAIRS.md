@@ -1,6 +1,6 @@
 # All repairs and modules, in one list
 ## 0. Where every part stands after versions 3 and 4 (2026-12-26)
-Verdicts agreed by the human on 2026-12-26 (INT-T-227); a next version is not decided. Causes: `PROBLEMS.md` section 0.
+Verdicts agreed by the human on 2026-12-26 (INT-T-227); version 5 holds the kept and added parts and was tested on 60 practice tasks (WS20, `ws20/RESULTS-2026-12-26.md`): list and stop did their job, gain on gpt-oss only. Causes: `PROBLEMS.md` section 0.
 | Verdict | Part | Why |
 |---|---|---|
 | **Keep** | Predict, Search, Recall, Check, Login names, Gather, Stop message | in version 3; no test spoke against them |

@@ -1,5 +1,5 @@
 # All problems: state, root causes, what is left and why
-Kept by the lead; one place, updated whenever a cause is found, refuted or closed (INT-T-216, AUTH-097). Last change 2026-12-26. Repairs: `REPAIRS.md`. Version 4 was built and tested (WS18); version 5 is built and frozen, its practice run beside version 3 is under way (WS20, INT-T-232).
+Kept by the lead; one place, updated whenever a cause is found, refuted or closed (INT-T-216, AUTH-097). Last change 2026-12-26. Repairs: `REPAIRS.md`. Version 4 was built and tested (WS18); version 5 is built, frozen and tested beside version 3 on 60 practice tasks (WS20): gpt-oss 36 against 29 solved and a lower bill; DeepSeek and GLM about the same solved and probably some percent dearer (`ws20/RESULTS-2026-12-26.md`).
 
 ## 0. Status board (read this first)
 State on 2026-12-26, after the short test of version 4, the searches of the same day and the reading of all 45 failed runs of version 4 (`ws18/OPEN-CAUSES-2026-12-26.md`). **No problem is solved; that needs untouched held-out tasks.** Repairs: `REPAIRS.md`.
@@ -8,10 +8,10 @@ Failed runs of version 3, 279 tasks, as DeepSeek / GLM / gpt-oss (practice and p
 ### 0a. Open and repairable
 | No. | Problem | Failed runs | Root cause | What version 4 showed | Repair now | Next step |
 |---|---|---|---|---|---|---|
-| 1 | Needed tool never found | 3 / 7 / 75 | the list looks complete; gpt-oss hardly searches | names in view: nowhere in view 26 to 7 runs, not more tasks solved, bill +3.5 to 5.4% | names in view without arguments; own texts and search stop failed their tests (`ws19/RESULTS-2026-12-26.md`). **New part of the cause:** the search was silent about tools the agent already has (searched for in 20 of 339 runs of gpt-oss, 9 of DeepSeek, 0 of GLM); it names them now, 41 of 41 in the replay | WS20, whole tasks |
+| 1 | Needed tool never found | 3 / 7 / 75 | the list looks complete; gpt-oss hardly searches | names in view: nowhere in view 26 to 7 runs, not more tasks solved, bill +3.5 to 5.4% | names in view without arguments; own texts and search stop failed their tests (`ws19/RESULTS-2026-12-26.md`). **New part of the cause:** the search was silent about tools the agent already has (searched for in 20 of 339 runs of gpt-oss, 9 of DeepSeek, 0 of GLM); it names them now, 41 of 41 in the replay | WS20: tasks of this group 6 against 3 of 9 on gpt-oss, equal on the others; the names may invite DeepSeek and GLM to look around (not tested) |
 | 1b | The clock, most missed tool | part of 1 | not in the list; then the date is guessed | same | always loaded | **backed by stored runs**, no test needed |
-| 6 | Steps run out on many equal changes | 0 / 0 / 16 | gpt-oss sends one call per step on every server tried, also with `required` | **6 of its 32 failures, the largest repairable cause left** | a list in `tools__call` (13): used in 75 of 95 stored steps, no more wrong changes than one by one. Built: every item is tried, finished items are named | WS20, whole tasks |
-| 4 | Ordered with other things in the cart | 0 / 6 / 12 | the call does not show what it acts on | 4 of 6 wrong carts corrected (not 5) | keep the stop; it now says which items the agent did not add: 18 of 18 against 15 on stored stops | next version, whole tasks |
+| 6 | Steps run out on many equal changes | 0 / 0 / 16 | gpt-oss sends one call per step on every server tried, also with `required` | **6 of its 32 failures, the largest repairable cause left** | a list in `tools__call` (13): used in 75 of 95 stored steps, no more wrong changes than one by one. Built: every item is tried, finished items are named | **eased (WS20):** a list in 28 of 28 such runs of gpt-oss, runs at the limit 5 to 1, steps 1,323 to 813; solved in this group 7 against 6 of 15 |
+| 4 | Ordered with other things in the cart | 0 / 6 / 12 | the call does not show what it acts on | 4 of 6 wrong carts corrected (not 5) | keep the stop; it now says which items the agent did not add: 18 of 18 against 15 on stored stops | **eased (WS20):** foreign items cleared after 15 of 15 stops; tasks with a full cart: gpt-oss 7 against 4 of 12, GLM 7 against 5 |
 | 3 | Made-up ids | 0 / 1 / 23 | the refusal does not say where ids come from | runs with a refused id 17 to 4 | keep | none before the next full run |
 | 9 | Our own silent faults | rare | an unknown field or page size was not reported | code tests passed | keep | none |
 | **16** | GLM repeats reads (new) | - | **a fault of ours:** the refusing stop overlooks a change made in the same step (8 of 34 refusals); most others are loop 7 | seen | **stop corrected** for a next version: the 8 wrong refusals gone, 420 right ones unchanged in the replay | none before the next full run |
@@ -27,6 +27,7 @@ Failed runs of version 3, 279 tasks, as DeepSeek / GLM / gpt-oss (practice and p
 | **18** | Attachment added twice (new) | not counted | the app's draft does not show that the thread carries it | - |
 | 8 | Counting long lists | 0 / 0 / 3 | too rare | - |
 | 6b | Step limit for other reasons | 6 / 0 / 0 | no common cause | - |
+| **19** | GLM gets stuck inside one answer (new, WS20) | rare | the same call, or page 0, 1, 2 and so on, 100 to 1,800 times in one answer until it is cut; 50 of 3,536 stored GLM runs, 33 of these with a wrong memory; dear (one run 14% of the 60 tasks' bill). The harness could shorten such an answer before it enters the history, so the model does not copy itself | worth a look if it returns; nothing built |
 
 ### 0b2. Closed
 | No. | Problem | Why closed |
@@ -56,7 +57,7 @@ How they are found: every task that version 3 solves and version 4 fails is read
 | The tool named after a wrong id is the wrong one | 9 | no, 7 of 7 calls succeeded later |
 | **16. GLM repeats reads more often** (refused repeats in 10 runs against 1) | a fault in our refusing stop, and loop 7 | yes, cause found |
 | 17 text overwritten unread, 18 attachment added twice | reading of all failed runs | yes, see 0b |
-| **A list carries out a wrong plan in one step** (13 songs removed after only the first page of two lists had been read) | 13 | once, gpt-oss, trial of version 5; counted in WS20 |
+| **A list carries out a wrong plan in one step** (13 songs removed after only the first page of two lists had been read) | 13 | once, gpt-oss, trial of version 5; in WS20 at most 1 task of 180 (GLM, file texts copied inexactly) |
 | GLM writes calls as plain text | open | once in the trial, 0 of 60 in the test |
 
 ## 1. How this is done
@@ -127,11 +128,12 @@ Share of already sent text billed as new, default agent, same practice tasks: De
 |---|---|---|---|
 | against the default, as reported | -30% [-38, -20] | -37% [-49, -24] | -11% [-22, +3] |
 | against the default, even cache | **-18% [-29, -5]** | -27% [-41, -11] | **-29% [-37, -20]** |
+| against the default, even cache and nothing carried over (WD-232) | -15% [-26, -2] | -24% [-38, -9] | -24% [-33, -15] |
 | against v0, as reported | -31% [-38, -21] | -29% [-38, -18] | -19% [-30, -5] |
 | against v0, even cache | -20% [-29, -7] | -26% [-36, -14] | -35% [-43, -26] |
 | first tasks of a kind against the default, even cache | +8% [-15, +40] | -22% [-41, +1] | -21% [-34, -7] |
 
-On GLM the even cache is too kind to the default agent: it loses the same share in both periods, so the reported figure is the better one there. The practice comparison is not touched (all versions on the same days; both ways of billing agree within 3 points). **Consequence for the final comparison: all versions side by side on the same days, and both bills reported.** Scripts `ws17_lost.py`, `ws17_faircache.py`, `ws17_sameday.py`; numbers `ws17/faircache.json`, `ws17/sameday.json`.
+On GLM the even cache is too kind to the default agent: it loses the same share in both periods, so the reported figure is the better one there. The practice comparison is not touched (all versions on the same days; both ways of billing agree within 3 points). **Second correction (WD-232):** texts sent in older runs stay in the server's cache, so a version that ran before on the same tasks starts cheaper. With the first request of every task counted as all new, version 3 still saves against the default, 3 to 5 points less; the intervals stay below 0. This is now part of `compare_check.py`. **Consequence for the final comparison: all versions side by side on the same days, and both bills reported.** Scripts `ws17_lost.py`, `ws17_faircache.py`, `ws17_sameday.py`; numbers `ws17/faircache.json`, `ws17/sameday.json`.
 
 ### 3b. Predictions written before each small test [F]
 | Test (requests) | Prediction | Result |

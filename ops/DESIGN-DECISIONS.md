@@ -1631,3 +1631,9 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 ## WD-231 (2026-12-26): a user's personal habits stay out of the policy (decision of the human, INT-T-234)
 - Reason given: pilot P (`memory/MEMORY-DECISION.md`): 0.922 [0.817, 1.039] against popular tools and 0.954 [0.885, 1.025] against search alone with strong habits; on 105 repeated tasks the 7.6% saving became 7.8% more. DeepSeek only, constructed users. To be reported as tested, no reliable saving found.
 - What stays: the tools of an earlier task of the same kind (WS8).
+
+## WD-232 (2026-12-26): practice run WS20 finished; the comparison check gets a third test
+- 360 runs complete, no code fault. Solved 47/45/36 (version 5) against 47/44/29 (version 3); predictions 1 to 5 held, prediction 6 (bill) failed (`design/package-v5/inputs/rq/ws20/RESULTS-2026-12-26.md`).
+- **Found in my own method:** version 3's start texts were in the server's cache from older runs; `compare_check.py` did not look at the first request. Now it does, and it gives the bill with nothing carried over. Added after the result was seen, so both figures are reported.
+- Older numbers checked: version 3 against the default on held-out part 1 15%, 24%, 24% saved instead of 18%, 27%, 29%, intervals still below 0; WS18 conclusion unchanged; memory of tools (WS8), checked roughly, comes out no worse.
+- Nothing is changed in version 5. Whether it replaces version 3 is open: a clear gain on gpt-oss only.
