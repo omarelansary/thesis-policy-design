@@ -61,7 +61,7 @@ Ordered by cause. No repair is written for one model; the last column says where
 | Idea | Why |
 |---|---|
 | Login value that looks real | won 3 tasks, lost 9 (WS13) |
-| One slim check of the result by the same model | +1.1, +0.5, -1.2 tasks per 100 for 35 to 92% more bill (WS12) |
+| One slim check by the same model before the first change (as text: expects, doubts, reading calls) | +1.1, +0.5, -1.2 tasks per 100 for 35 to 92% more bill (WS12) |
 | Saved programs for repeated tasks | two wrong without an error; needs a case it was not built from (WS11) |
 | General lessons as text | no effect shown (WS8) |
 | Tuning the size of the start list | -1.0 to +0.3% of the bill (WD-202) |
@@ -76,7 +76,7 @@ Ordered by cause. No repair is written for one model; the last column says where
 ## 4. Parked, not refuted
 | Idea | Waits for |
 |---|---|
-| Condition check before the first change ("liked", "last", "friends") | a design that costs little; the likeliest answer to the model's own mistakes, such as ordering without looking at the cart |
+| Condition check before the first change ("liked", "last", "friends") | a design that differs from WS12, where a general self-check at this same point did not pay (gpt-oss confirmed doubts as often in right runs as in wrong ones); a check of single words of the request was not tried |
 | Refusing stop also for the clock and identical changes | the effect of no. 11 |
 | Runaway guard (v0's control step) | function not shown on held-out tasks |
 | Lessons from failed runs; new list at every step | scope decision; price of the lost cache |

@@ -1619,3 +1619,7 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 ## WD-228 (2026-12-26): practice run started (INT-T-232, AUTH-108)
 - Version 5 as frozen (WD-227) beside version 3, 360 runs, predictions as committed in `ws20/PROTOCOL-2026-12-26.md`.
 - The human was told why problems 10, 5, 2 (repairs tried, no gain) and 6b, 8, 17, 18 (rare or no clear cause) are not in version 5. Problem 10 comes next, from the new failures.
+
+## WD-229 (2026-12-26): correction on problem 10
+- The lead told the human that a cheap check before the first change was untested. **Wrong:** WS12 tested one at exactly this point (344 arms, version 0) and it was dropped. `PROBLEMS.md` and `REPAIRS.md` described it as a check at the end or of the result; corrected.
+- Consequence: the work on problem 10 starts from the failures of WS20, not from that idea. The practice run is not affected.

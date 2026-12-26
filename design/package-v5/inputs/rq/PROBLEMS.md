@@ -19,7 +19,7 @@ Failed runs of version 3, 279 tasks, as DeepSeek / GLM / gpt-oss (practice and p
 ### 0b. Open, no repair now
 | No. | Problem | Failed runs | Why no repair | What could reopen it |
 |---|---|---|---|---|
-| 10 | Own reading of the request | about 20 read | the model's part; checks at the end did not pay (WS12, WS16). **Half of gpt-oss's failures in version 4** | a cheap check before the first change |
+| 10 | Own reading of the request | about 20 read | the model's part. A check by the same model **before the first change** did not pay (WS12, on version 0: +1.1, +0.5, -1.2 tasks per 100 for 35 to 92% more bill); a check of facts at the end flags right runs too (WS16). **Half of gpt-oss's failures in version 4** | not the same self-check again; to be decided from the failures of WS20 |
 | 5 | File left behind | 13 / 4 / 0 | told about it, DeepSeek still does it; partly strictness of the benchmark | - |
 | 7 | Loops on unlisted tools | 0 / 7 / 0 | GLM sends only listed names on 8 servers; the sentence on `tools__call` helps in 7 of 14 steps and got one run out; 1 against 1 run is too few to tell | goes with 1 |
 | 2 | Memory copies incomplete lists | part of 1 | the repair cost more than it brought; on gpt-oss a fresh prediction is incomplete too (20 of 40 lists complete) | - |
