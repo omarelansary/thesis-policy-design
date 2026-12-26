@@ -1516,3 +1516,9 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - Rule 1 fixed before: bill half met, second half not met: a module took part in 7 of the 27 tasks lost against v0 (6 a needed tool missing from the short list, 1 Gather ignoring an unknown field). Version 3 is therefore not locked; whether to fix it is the human's decision.
 - The refusing stop does not cure GLM's loops (258 refusals in one run without effect).
 - Parts 2 and 3 stay untouched. If anything is changed because of this run, part 1 counts as practice. Ideas for a fix are not searched and not tested. Record: `design/package-v5/inputs/rq/ws15/RESULTS-2026-12-26.md`.
+
+## WD-210 (2026-12-26): the open problems share one gap, working name Reach (WS16, INT-T-211, AUTH-095)
+- Offline, 2,909 stored runs. The missing tool was always in the registry; gpt-oss never searched for 70 of 142 needed tools missing from its list, although it wrote in 34 of 49 such failed runs that no such function exists. A needed tool was never shown in 45 of 56 of its wrong "done" reports.
+- Correction: the claim of 2026-12-13 that the server does not force listed tool names on GLM was not proven by its three requests; later runs fit forced names (58 of 66 against about 5 by chance). GLM's comparison with the default is to be read with care until tested.
+- Idea after the search: names of the other tools of the apps in use, direct calls run, plain answers to every call. Known practice (Hermes), so not a novelty claim. Not built, not tested; the human decides.
+- Record: `design/package-v5/inputs/rq/ws16/ANALYSIS-2026-12-26.md`.
