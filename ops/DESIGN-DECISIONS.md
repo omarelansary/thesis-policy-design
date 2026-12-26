@@ -1581,3 +1581,4 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - Correction: the names in view did ease the unseen tools on gpt-oss (26 to 7 runs); the earlier count mixed unseen and unused tools.
 - Showing names only when needed is dropped: after the first search it would have shown 12 of 133 missing tools, after the first refusal 52, at the start 99.
 - Cause unchanged since WS16: the description of `tools__search` never says that the list is a selection. Proposed, waiting for the human: test a published wording on stored single steps.
+- **Core tools in the literature (INT-T-223):** `ws18/CORE-TOOLS-LITERATURE-2026-12-26.md`. Search and call are standard elsewhere; no counterpart of Gather without code found; others name the categories in the search description. Probably missing: the clock, by the general rule "the tools needed most often stay loaded".

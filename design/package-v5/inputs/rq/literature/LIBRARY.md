@@ -10,6 +10,8 @@ Kept by the lead (INT-T-217). One entry per point of the thesis text. `refs.bib`
 | 2608.26130, agents do not paginate | see the quotation; logs of one provider | P | support: "there is a next page" is not enough by itself |
 | 2503.14227, 2406.12307, missing tools | models often do not notice that no fitting tool is there | search result | background; both to be read before they are cited |
 | 2610.41905, completeness of tool search | one missing tool makes a request with several tools fail; tested on AppWorld queries | A | support: why a short list hurts |
+| Speakeasy, dynamic toolsets (vendor posts, November 2025) | models did not try to search because they could not see what was available; repaired by naming the categories in the description of the search tool; no number for this change | F | support for our cause; the repair is theirs |
+| Composio, meta tools (documentation) | says when to search; runs up to 50 calls at once; returns the time with every search | F | the same helper tools elsewhere |
 | Hermes, `tools/deferral.py` (software, MIT licence) | lists hidden tools by name with a sentence that they exist | F | the solution we adopt; not ours |
 
 > "When the gold evidence was removed but the tool still returned normal-looking paragraphs (C1), they answered in 33.9% of episodes" [2612.26750]
