@@ -1510,3 +1510,9 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - Seven runs with a refusal, each read: none was lost because of it, so by the rule fixed before version 3 stays. No gain over version 2 is shown; the repeated-login loop is not cured.
 - Practice tasks only, used for building. No claim about unseen tasks.
 - Held-out tasks cut into three parts by a hash (47, 46, 46 kinds), draft rules in `ws15/`; two locks of our harness (version 2's loader, memory file on held-out tasks) are still in place. Nothing was run; waits for the human's yes.
+
+## WD-209 (2026-12-26): version 3 on held-out part 1 (WS15, AUTH-094): cheaper on all three models, not locked
+- Bill against the stored v0: 0.693 [0.621, 0.794] DeepSeek, 0.714 [0.621, 0.835] GLM, 0.811 [0.704, 0.946] gpt-oss. Solved v3 / v0: 117 / 112 of 135, 107 / 114 of 138, 64 / 54 of 136. Different days.
+- Rule 1 fixed before: bill half met, second half not met: a module took part in 7 of the 27 tasks lost against v0 (6 a needed tool missing from the short list, 1 Gather ignoring an unknown field). Version 3 is therefore not locked; whether to fix it is the human's decision.
+- The refusing stop does not cure GLM's loops (258 refusals in one run without effect).
+- Parts 2 and 3 stay untouched. If anything is changed because of this run, part 1 counts as practice. Ideas for a fix are not searched and not tested. Record: `design/package-v5/inputs/rq/ws15/RESULTS-2026-12-26.md`.
