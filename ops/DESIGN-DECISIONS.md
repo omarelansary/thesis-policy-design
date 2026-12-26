@@ -1596,3 +1596,8 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - The human agrees with the keep and remove list of WD-222.
 - Stop corrected in a separate file; replay on 1,209 stored runs: exactly the 8 wrong refusals gone. Versions 3 and 4 frozen.
 - One call per step: found a report that `tool_choice: required` makes gpt-oss return several calls. All our requests used `auto`; "on every server" is corrected. Order: test that setting first, build a helper tool only if it fails. Details and predictions: `ws19/EQUAL-CHANGES-2026-12-26.md`. The test needs the human's yes.
+
+## WD-224 (2026-12-26): small tests on stored steps (INT-T-228, AUTH-104)
+- In for a next version: a list of equal changes in `tools__call`; clearer words of the stop; names in view, without arguments (the agreed fallback).
+- Out: server setting `required`, own texts for search and call, search stop. My predictions for these three were wrong.
+- Next steps only, no solved tasks. Numbers: `ws19/RESULTS-2026-12-26.md`. No version is built; that needs the human's yes.

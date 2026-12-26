@@ -7,16 +7,16 @@ Verdicts agreed by the human on 2026-12-26 (INT-T-227); a next version is not de
 | **Keep** | 9 a refused id names the listing tool | runs with refused ids 17 to 4 on gpt-oss |
 | **Keep** | 3, 4, 5, 6, 10 plain defects | code tests |
 | **Keep, correct** | Refusing stop (version 3) | overlooked a change made in the same step: 8 wrong refusals in version 4, none in version 3's stored runs. **Corrected** in `tools/rq/policy_modules_next.py` |
-| **Keep, clearer words** | 12 stop before an action that cannot be undone | 4 of 6 wrong carts corrected, no correct order lost; gpt-oss ignored it twice |
+| **Keep, clearer words** | 12 stop before an action that cannot be undone | new words tested on 37 stored steps: foreign items dealt with in 18 of 18 answers (old 15), correct orders repeated in 29 of 29 (old 28 of 32) (`ws19/RESULTS-2026-12-26.md`) |
 | **Remove** | 2 fresh prediction joined to the remembered list | dearest part, no gain on DeepSeek and GLM |
-| **Remove, replaced** | 1, 8, 11 names of other tools always in view | works, but 3.5 to 5.4% of the bill and not more tasks solved; the new texts are to replace it. If they fail the test, the names are the fallback |
+| **Keep, shorter** | 1, 8, 11 names of other tools always in view, now without arguments | the texts that were to replace it failed; names work (31 of 58 first steps name a missing tool, old 12), without arguments as well (30) at half the length. More solved tasks not shown |
 | **Dropped** | names only when needed | comes too late in most cases |
 | **Add** | clock always loaded | in the list it was used in 38 of 38 runs, outside it in 7 of 31 (`ws18/OPEN-CAUSES-2026-12-26.md`) |
-| **Add if the test holds** | own texts for search and call | `ws18/DESCRIPTIONS-DRAFT-2026-12-26.md` |
-| **Add with them** | no third search after two that found nothing new | `ws18/SEARCH-STOP-2026-12-26.md` |
-| **Design first** | 13 one call for many equal changes | largest repairable cause left on gpt-oss: 6 of 32 failures in version 4, 16 runs in version 3. Literature searched, two ways designed; first the server setting `required`, the helper only if that fails (`ws19/EQUAL-CHANGES-2026-12-26.md`) |
+| **Dropped** | own texts for search and call | tested: gpt-oss searches in 2 of 57 last steps, no change in the first step |
+| **Dropped** | no third search after two that found nothing new | 42 of 45 cases are one GLM run, which searched on all the same |
+| **Add** | 13 many equal changes: a list (`for_each`) in `tools__call` | gpt-oss sends a list in 75 of 95 steps where it sent one call; no more wrong changes than one by one (9 against 11%). Server setting `required` failed (0 of 93). Still to write: running the list, first item alone, 50 at most, answer per item |
 
-Part of 8 and 11 to keep when the names go: the full definition by exact name, and the sentence on how an unlisted tool is run.
+With the names stay: the full definition by exact name, and the sentence on how an unlisted tool is run.
 
 Kept by the lead; one line per idea, updated whenever one is added, tested or dropped (INT-T-213). Last change 2026-12-26. Newest version: 3.
 
