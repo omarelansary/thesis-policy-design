@@ -43,3 +43,17 @@ v2 is v1 plus three modules, **the same for every model**. v0 stays the main pol
 - The tasks were returning tasks (an earlier session of the same kind existed).
 
 **Frozen means** no further change under this name; a change makes a version 3. It does not mean validated.
+
+# Versions 3, 4 and 5 (added 2026-12-26; one place for all versions)
+
+| | v3 | v4 | v5 |
+|---|---|---|---|
+| State | frozen 2026-12-25 (WD-205) | built and tested, **not adopted** (WD-220) | frozen 2026-12-26 (WD-227) |
+| Is | v2 with a stop that refuses an exact repeat of a read | v3 plus five repairs | v3 plus the repairs that passed: tool names in view, clock always loaded, a list for many equal changes, stop before an action that cannot be undone, ids explained, corrected refusing stop |
+| Harness arm | `m3_rabk` | `m4_rabk` | `m5_rabk` |
+| Program (SHA-256, first 16) | `v5_policy_v3.py` 6ddaa3ab770f5a0f | `v5_policy_v4.py` 368688212beb3fe2 | `v5_policy_v5.py` 7db1602843a23ac0; all files: `ws20/FROZEN-V5.json` |
+| Tested on | 138 practice tasks (WS14); held-out part 1, 141 tasks (WS15) | 60 practice tasks beside v3 (WS18) | 60 practice tasks beside v3 (WS20) |
+| Result | against the default agent on part 1, nothing carried over in the cache: bill 15% [2, 26], 24% [9, 38], 24% [15, 33] lower (DeepSeek, GLM, gpt-oss) | solved 51, 56, 28 against 54, 55, 19; bill higher on DeepSeek and GLM | solved 47, 45, 36 against 47, 44, 29; bill +9% [-6, +31], +16% [-12, +47], -28% [-43, -7] |
+| Must be said with it | the default agent's runs are from other days; part 1 now counts as practice | tasks partly picked for failing | same; one run per task |
+
+**Open, for the human:** which version is the thesis's policy. v0 is still the one named as main policy (WD-185). Version 5 shows a clear gain over version 3 on gpt-oss only. No version has been tested on held-out parts 2 and 3.

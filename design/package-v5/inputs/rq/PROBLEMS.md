@@ -14,13 +14,12 @@ Failed runs of version 3, 279 tasks, as DeepSeek / GLM / gpt-oss (practice and p
 | 4 | Ordered with other things in the cart | 0 / 6 / 12 | the call does not show what it acts on | 4 of 6 wrong carts corrected (not 5) | keep the stop; it now says which items the agent did not add: 18 of 18 against 15 on stored stops | **eased (WS20):** foreign items cleared after 15 of 15 stops; tasks with a full cart: gpt-oss 7 against 4 of 12, GLM 7 against 5 |
 | 3 | Made-up ids | 0 / 1 / 23 | the refusal does not say where ids come from | runs with a refused id 17 to 4 | keep | none before the next full run |
 | 9 | Our own silent faults | rare | an unknown field or page size was not reported | code tests passed | keep | none |
-| 9b | Five rows taken as all (new, from 10) | 11 runs of gpt-oss in WS20, all failed | list asked for without a page size, the default of 5 comes back full | - | proposed: fill in the tool's largest page size. **Not a general cause:** other tasks -0.05 [-0.22, 0.12] | waits for the human |
+| 9b | Five rows taken as all (new, from 10) | 11 runs of gpt-oss in WS20, all failed | list asked for without a page size, the default of 5 comes back full | - | proposed: fill in the tool's largest page size. **Not a general cause:** other tasks -0.05 [-0.22, 0.12] | parked: not tested, needs a yes |
 | **16** | GLM repeats reads (new) | - | **a fault of ours:** the refusing stop overlooks a change made in the same step (8 of 34 refusals); most others are loop 7 | seen | **stop corrected** for a next version: the 8 wrong refusals gone, 420 right ones unchanged in the replay | none before the next full run |
 
 ### 0b. Open, no repair now
 | No. | Problem | Failed runs | Why no repair | What could reopen it |
 |---|---|---|---|---|
-| 10 | Own reading of the request | about 20 read | **sorted (`ws20/PROBLEM-10-2026-12-26.md`): not one problem.** Of version 5's 52 failures 7 are true misreadings (all gpt-oss, 6 already in the first plan), 18 have two readings or grading the request does not explain, 7 are incomplete data (goes to 9), the rest other problems. Self-checks did not pay (WS12, WS16) | proposed to close as the model's part; waits for the human |
 | 5 | File left behind | 13 / 4 / 0 | told about it, DeepSeek still does it; partly strictness of the benchmark | - |
 | 7 | Loops on unlisted tools | 0 / 7 / 0 | GLM sends only listed names on 8 servers; the sentence on `tools__call` helps in 7 of 14 steps and got one run out; 1 against 1 run is too few to tell | goes with 1 |
 | 2 | Memory copies incomplete lists | part of 1 | the repair cost more than it brought; on gpt-oss a fresh prediction is incomplete too (20 of 40 lists complete) | - |
@@ -33,6 +32,7 @@ Failed runs of version 3, 279 tasks, as DeepSeek / GLM / gpt-oss (practice and p
 ### 0b2. Closed
 | No. | Problem | Why closed |
 |---|---|---|
+| 10 | Own reading of the request | **closed by the human on 2026-12-26 (INT-T-235) as the model's part.** Of version 5's 52 failures 7 are true misreadings (all gpt-oss, 6 already in the first plan); 18 have two readings or grading the request does not explain; 7 are incomplete data (now 9b); the rest other problems (`ws20/PROBLEM-10-2026-12-26.md`). Self-checks did not pay (WS12, WS16) |
 | 11 | Tool in view, not used | consequence of 10 and of the date guess. In version 4 the tool was in the list or its name in view, and the agent followed another plan |
 | 12 | Tasks no run ever solved | hard or strict tasks, no common cause |
 | 13 | "Done" although wrong | consequence of the others |

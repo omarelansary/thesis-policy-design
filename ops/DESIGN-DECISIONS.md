@@ -1642,3 +1642,9 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - 52 failed runs of version 5 read: 7 true misreadings, 18 two readings or unexplained grading, 7 incomplete data, 20 others (`design/package-v5/inputs/rq/ws20/PROBLEM-10-2026-12-26.md`).
 - "Five rows taken as all" was found on WS20 and tested on other runs: not a general cause (-0.05 [-0.22, 0.12]).
 - Proposed: close problem 10; test only the filled-in page size, first on stored steps. Nothing built.
+
+## WD-234 (2026-12-26): problem 10 closed, records brought up to date (INT-T-235, AUTH-109)
+- Problem 10 closed by the human as the model's part. The page-size repair (9b) is parked, not tested; a test needs a yes.
+- Versions 3, 4 and 5 entered in `design/package-v5/inputs/rq/POLICY-VERSIONS-2026-12-24.md`, which ended at version 2. The map's rows F2, F3, F4, C4, C5 reviewed; they still described the state of 24 December.
+- Corrected: the interval of pilot P in row F4, 0.922 [0.817, 1.039] as in `memory/MEMORY-DECISION.md` (it said [0.813, 1.044]; same estimate, other draws).
+- Open for the human: which version is the thesis's policy; a held-out test on parts 2 and 3; a backup of the raw runs, which exist only on this machine.

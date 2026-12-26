@@ -18,7 +18,7 @@ Verdicts agreed by the human on 2026-12-26 (INT-T-227); version 5 holds the kept
 
 With the names stay: the full definition by exact name, and the sentence on how an unlisted tool is run.
 
-Kept by the lead; one line per idea, updated whenever one is added, tested or dropped (INT-T-213). Last change 2026-12-26. Newest version: 3.
+Kept by the lead; one line per idea, updated whenever one is added, tested or dropped (INT-T-213). Last change 2026-12-26. Newest version: 5 (frozen, practice only); what each version is: `POLICY-VERSIONS-2026-12-24.md`.
 
 ## 1. In version 3 now
 | Part | What it does | Since | Evidence |
@@ -77,6 +77,7 @@ Ordered by cause. No repair is written for one model; the last column says where
 | Idea | Waits for |
 |---|---|
 | Condition check before the first change ("liked", "last", "friends") | a design that differs from WS12, where a general self-check at this same point did not pay (gpt-oss confirmed doubts as often in right runs as in wrong ones); a check of single words of the request was not tried |
+| **Fill in the largest page size** when a list tool is called without one, and say when the page came back full (9b) | a yes for a test on stored steps. Upper bound on gpt-oss about 2 more solved tasks per 100, none expected on the others; not a general cause (`ws20/PROBLEM-10-2026-12-26.md`) |
 | Refusing stop also for the clock and identical changes | the effect of no. 11 |
 | Runaway guard (v0's control step) | function not shown on held-out tasks |
 | Lessons from failed runs; new list at every step | scope decision; price of the lost cache |
