@@ -1648,3 +1648,8 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - Versions 3, 4 and 5 entered in `design/package-v5/inputs/rq/POLICY-VERSIONS-2026-12-24.md`, which ended at version 2. The map's rows F2, F3, F4, C4, C5 reviewed; they still described the state of 24 December.
 - Corrected: the interval of pilot P in row F4, 0.922 [0.817, 1.039] as in `memory/MEMORY-DECISION.md` (it said [0.813, 1.044]; same estimate, other draws).
 - Open for the human: which version is the thesis's policy; a held-out test on parts 2 and 3; a backup of the raw runs, which exist only on this machine.
+
+## WD-235 (2026-12-26): closing checklist on the map, hypotheses brought up to date (AUTH-109)
+- The human asked where the research plan and checklist stand. The lead had updated the map's rows but not the checklist: the hypothesis table of 25 December still read "running" and "not tested" for finished work, and the roadmap of 6 December did not point to the later state. Corrected.
+- `ops/RESEARCH-MAP.md` now opens a closing checklist per objective, with who must act. It decides nothing.
+- Not touched: block M of the map belongs to the memory session and still shows pilot P as running.

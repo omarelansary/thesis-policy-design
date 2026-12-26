@@ -39,6 +39,8 @@ For a policy p, over a stated mix of tasks (new and returning, short and long):
 **Why.** Ideas came from our own logs, and the search then used the words of the solution, which finds support, not rivals. Rule 11 already required the search but nothing checked it.
 
 ## 4. Working hypotheses
+State of 25 December; today's standing is in section 6.
+
 | Hypothesis | Standing | Tasks |
 |---|---|---|
 | Declaring predicted tools at the start beats search on demand | supported on DeepSeek and GLM, unresolved on gpt-oss | held-out |
@@ -58,3 +60,22 @@ The 21 formal hypotheses in `hypotheses/` still read "proposed"; they were not k
 
 ## 5. Was the choice of modules greedy?
 Partly. Modules were tested alone and together (the whole was as cheap as the parts suggest on DeepSeek, less on GLM), so clashes were looked for. But each was chosen for the bill, designed and tested on the same tasks, on returning tasks only, and failures were only watched, not aimed at. gpt-oss, which solves less than half of the tasks, was left out of the version 2 bill test.
+
+## 6. Standing on 2026-12-26 (after versions 3 to 5; WD-234)
+| Hypothesis | Standing now | Tasks | Record |
+|---|---|---|---|
+| Declaring predicted tools at the start beats search on demand | as before: supported on DeepSeek and GLM, unresolved on gpt-oss (version 0) | held-out | `results/HELDOUT-RESULTS-2026-12-18.md` |
+| The whole policy (version 3) costs less than the default agent | supported on all three: 15% [2, 26], 24% [9, 38], 24% [15, 33] lower; the default's runs are from other days | held-out part 1, now practice | `ws15/`, `PROBLEMS.md` 3a |
+| Remembering the tools of a repeated task saves | alone: shown on DeepSeek only; part of versions 1 to 5 | development | `ws8/` |
+| A user's own habits help | unresolved, no reliable saving; left out by the human (WD-231) | simulation | `memory/MEMORY-DECISION.md` |
+| General lessons as text save | no saving shown | development | `ws8/` |
+| Gather, login names save | supported as parts of version 2; login names may cost GLM some solved tasks | development | `ws10/` |
+| Refusing repeated reads helps | a safeguard; no gain shown | development, part 1 | `ws13/`, `ws14/`, `ws15/` |
+| A slim check before the first change pays | **not supported:** +1.1, +0.5, -1.2 tasks per 100 for 35 to 92% more bill | development | `ws12/` |
+| A program from one example can be trusted | refuted | development | `ws11/` |
+| Missing tools cause the silent failures | holds for gpt-oss (45 of 56), partly GLM (6 of 20), not DeepSeek (1 of 12) | stored runs | `ws16/` |
+| Repairing the causes gives more solved tasks at a lower bill (version 5 against 3) | gpt-oss yes (36 against 29 of 60, bill -28% [-43, -7]); DeepSeek and GLM not shown | practice | `ws20/` |
+| A reminder or check cures misreading (problem 10) | not worth a test: 1 of 52 failures fits a reminder | practice | `ws20/PROBLEM-10-2026-12-26.md` |
+| **The chosen version beats the default agent on untouched tasks, same days** | **not tested** | parts 2 and 3 | needs a yes |
+
+The 21 formal hypotheses in `hypotheses/` still read "proposed"; this table is the current one.
