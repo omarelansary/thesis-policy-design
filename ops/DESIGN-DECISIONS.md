@@ -1528,3 +1528,8 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - Corrected: "nobody measured it" was wrong. Names and arguments without descriptions reached 87.0 against 87.8% (TSCG 2605.04107). Proposal for unlisted tools: names with all arguments, about 1,160 tokens for the apps in the list. Required arguments alone would have been enough in only 47 to 63% of the first calls.
 - Prompt: Hermes' published sentence with our helper's name; no wording of ours is tested.
 - `design/package-v5/inputs/rq/REPAIRS.md` holds every repair with its state and is kept up to date by the lead. Nothing built; the human decides.
+
+## WD-212 (2026-12-26): detail grows with need; the policy stays dynamic (INT-T-214)
+- Proposal: names with arguments at the start; word search gives up to 10 short lines; exact names give full definitions; a wrong id gives the name of the tool that lists it. All made from the registry at the start of a session.
+- Evidence: 22 to 27% of the different tools returned by a search were called later; gpt-oss sent 116 wrong ids under version 3, in 105 cases without having run the tool that lists them.
+- Four places in the modules are tied to AppWorld's names and go into an adapter. Nothing built. Record: `ws16/ANALYSIS-2026-12-26.md` part 4, `REPAIRS.md` no. 8 to 10.

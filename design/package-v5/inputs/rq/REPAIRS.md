@@ -23,6 +23,9 @@ Kept by the lead; one line per idea, updated whenever one is added, tested or dr
 | 5 | Gather reports unknown fields | wrong count without a word, one lost task | code test | plain defect |
 | 6 | A failed read is repeated once by the harness; after a change with unclear outcome: look first | server hiccup | code test with a faked fault | 2611.11581 |
 | 7 | GLM: find out whether the server forces listed names | GLM's loops; decides whether 1 and 4 can work there | about 20 requests | vLLM manual |
+| 8 | Search answers in two levels: words give up to 10 short lines, exact names give full definitions | three quarters of the returned definitions are never used; wanted tool outside the first 3 | live test, together with 1 | Hermes; Agent Skills |
+| 9 | After a wrong id the executor names the tool that lists this id | gpt-oss guesses ids: 105 calls in 20 runs | search first, then live test | own logs |
+| 10 | AppWorld's names (`show_`, `__login`, `access_token`, `page_index`) moved into an adapter | the policy must work on other servers | code test, same behaviour | MCP `readOnlyHint` |
 
 ## 3. Tried or examined, and dropped
 | Idea | Why |
@@ -37,7 +40,7 @@ Kept by the lead; one line per idea, updated whenever one is added, tested or dr
 | Harness searches with the agent's own sentence | reaches 7 of 50 runs (WS16) |
 | Add tools that supply a required id | completes 5 of 61 lists (WS16) |
 | Ignore singular and plural in the search | makes it worse (WS16) |
-| More search results, instead of a listing | wanted tool in the first 10 instead of 3: 40 against 36 of 71 (WS16) |
+| More full definitions per search, instead of a listing (short lines: no. 8) | wanted tool in the first 10 instead of 3: 40 against 36 of 71 (WS16) |
 | Check of facts at the end | flags 5 of 33 (DeepSeek), 9 of 51 (GLM), 60 of 139 (gpt-oss) wrong runs, and right ones too (WS16) |
 
 ## 4. Parked, not refuted
