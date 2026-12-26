@@ -1543,3 +1543,9 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - `design/package-v5/inputs/rq/PROBLEMS.md` holds every problem with cause, evidence, literature and state: 15 problems, five general causes. The human decided that version 4 waits.
 - New from all 194 failed runs of version 3: ordering without looking at the cart, files left behind, one call per step on gpt-oss, counting in the head. Two of the lead's ideas were refuted by the solved runs of the same tasks.
 - Rule: a behaviour is a cause only if it separates failed from solved runs of the same task in both halves and has a mechanism. No rule for a single model.
+
+## WD-215 (2026-12-26): phase 3.5, second round (AUTH-097)
+- `PROBLEMS.md`: cause found or closed for 13 of 15 problems; numbers 6 and 7 need the settings of the university's server. About 300 small requests on stored steps; every prediction was written before, 2 of 7 held in full, all are listed.
+- **Correction of WS15:** the stored December runs met another cache behaviour of the server. Version 3's held-out saving against the default agent is 18% on DeepSeek (reported 30) and 29% on gpt-oss (reported 11) with an even cache. The reported figures stay in the record with the note.
+- Rule for the final comparison: all versions on the same days, and the bill reported as measured and with an even cache.
+- Nothing built; version 4 waits for the human.

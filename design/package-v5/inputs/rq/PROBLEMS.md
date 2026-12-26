@@ -13,30 +13,57 @@ Counts: failed runs of version 3 (DeepSeek 26, GLM 42, gpt-oss 126). A run can h
 |---|---|---|---|---|
 | 1 | A needed tool was never shown | 3 / 7 / 75 | nothing says that the list is a selection; most were never searched for | **cause found**, WS16 |
 | 2 | Memory copies incomplete lists | part of 1 | a failed session is remembered like a good one | **cause found**, WS16 |
-| 3 | Made-up ids | 0 / 1 / 23 runs (13 failed) | in 10 of 24 the listing tool of that app was not in view and the agent had read a same-named list of ANOTHER app without ids (`supervisor__show_payment_cards`); in 9 it was in view and not used | **half open**: why not used when in view |
-| 4 | Ordered without looking at the cart | 0 / 6 / 12 | `place_order` acts on a cart that no result mentions; adding a product answers only "added". Same model, same task: solved in 7% and 0% of tasks with it, 75% and 60% without | **cause found**; why some look and others not: open |
+| 3 | Made-up ids | 0 / 1 / 23 runs (13 failed) | two situations: the listing tool was not in view and a same-named list of ANOTHER app had been read (10 of 24), or it was in view and gpt-oss no longer connected it with the need (9). The refusal then says only that the id is wrong: in 21 replayed steps no model went to the right tool | **cause found** for the first situation and for why it goes on; the second is a weakness of the model in some long runs, not in general (section 3b) |
+| 4 | Ordered without looking at the cart | 0 / 6 / 12, and 4 carts seen or guessed but not emptied | `place_order` acts on a cart that no result mentions; adding a product answers only "added". Same model, same task: solved in 7% and 0% of tasks with it, 75% and 60% without. Replay of 16 orders: 0 look first; with the cart content written into the earlier "added" answer 3; with the content shown at the moment of ordering 10 | **cause found and narrowed**: the state must be shown when the action is called, not before |
 | 5 | Left a file behind | 13 / 4 / 0 | "download" sounds like reading but changes the user's files, and the answer is the only sign. In 8 runs this is the ONLY fault. Same model, same task: 4% and 9% against 36% and 82% | **cause found**; partly strictness of the benchmark |
 | 6 | Step limit with one call per step | 0 / 0 / 16 | gpt-oss sends one call per step in 100% of its steps, also when told to send three (9 test requests; DeepSeek and GLM send three). Its reasoning says "we'll do three calls". `<\|call\|>` is a documented stop sign, and since August 2025 it ends the generation in the model's published settings | **cause found, likely**: server side not seen |
-| 7 | Loops | 0 / 7 / 0 | the server most likely sends a listed name instead of the wanted one (ws17 proposal, section 4); once in a loop, the right tool ends it in 1 of 3 | **likely**; why a loop goes on: open |
-| 8 | Counting and comparing in the head | mostly gpt-oss | lists of 50 to 280 entries counted in the reasoning; numbers as answers: right in 86% with small lists, 61% with large ones (GLM 100 and 97%, DeepSeek 91 and 94%) | **likely**; no test inside the same task yet |
-| 9 | A silent miss: the tool ignores what it does not know | few | Gather ignores an unknown field; text like `in:outbox is:unread` is taken as plain words; page size changed between two pages skips rows (5 of 2,909 runs of all versions; the 2 of version 3 failed) | **cause found**, plain defects |
-| 10 | Condition of the request read wrongly | about 25 | "last", "played so far", "older than 30 days", one item of a set missing; also in runs with everything in view | **open**: to be read one by one |
-| 11 | Needed tool in view, not used | 3 / 10 / 33 | mostly follows from 1, 6 and 7 (the run stopped before) | **to be split** |
-| 12 | Tasks no run ever solved | 9 / 10 / 10 | 10 tasks; two examples: the repeat day of a one-time alarm, threads outside the default view | **open**: too hard, or our setting |
+| 7 | Loops | 0 / 7 / 0 | the thought names the right next action, another call arrives, in at least 4 of the 7 ("I accidentally repeated the revert calls. Now let me actually send the invites"): fits the server sending a listed name instead of the wanted one (ws17 proposal, section 4). It goes on because the refusal cannot change what the server sends; the right tool in the list ends it in 1 of 3 | **likely**; proof needs the server's settings |
+| 8 | Counting in the head | few | plain adding and counting is NOT the problem: 48 of 48 right with 5 to 40 real rows, all three models. What stays: counting without doubles over several lists of 90 and more (gpt-oss 88 for 93, 94 for 95) and one entry lost while copying | **mostly refuted**; rest: 3 runs seen |
+| 9 | An answer looks complete, or newest first, and is not | few + about 14 from 10 | AppWorld's text search returns ALL rows, the best text match first, also rows that do not match, and sorts only inside each page by date. A page then looks like "newest first". Same three tasks ("the last request"): 4 of 16 solved with text search only, 19 of 19 when the list was also read without it. Also: Gather ignores an unknown field; page size changed between pages skips rows (5 of 2,909 runs) | **cause found** |
+| 10 | Condition of the request read wrongly | 41 read one by one | about 14 are not misreading: a partial or ranked list was taken as complete or as the newest (moved to 9). 4 are leftover carts (4). About 20 are the model's own reading: "played so far", acting on all before checking who is a roommate, an album counted as one song, "most recommended" = first entry | **closed**: split; the rest belongs to the model |
+| 11 | Needed tool in view, not used | 3 / 10 / 33 | 28 of 46 also lacked another tool that was never shown (1), 2 were loops, 6 stopped or gave up before; of the 10 that said done, 4 or more are carts and made-up ids (3, 4) | **closed as a consequence** |
+| 12 | Tasks no run ever solved | 9 / 10 / 10 | 10 tasks of 6 kinds, no common cause in our setting: the alarm needs the weekday of a one-time alarm (0 of 19 solved without it, 5 of 8 with it; the third task failed on a leftover file), starred threads outside the inbox left over, the wish list expected to change, a trip project longer than 50 steps, and a shared price (`92fe421_3`) whose split by three is only visible in what a roommate already paid: DeepSeek found it in all versions and version 3 failed on a downloaded file, GLM and gpt-oss divided by four | **closed**: hard or strict tasks; two of them are number 5 |
 | 13 | "Done" although wrong | 20 / 36 / 104 | a consequence of 1 to 10, not a cause of its own; end checks failed (WS12, WS16) | **closed as a consequence** |
-| 14 | No saving on the first task of a kind | bill | saving comes from Recall; no saving shown without it on held-out part 1 | **open** |
+| 14 | No saving on the first task of a kind | bill | mostly a fault of my comparison: version 3 ran on other days than the stored runs, and the server's cache behaved differently (section 3a). On runs of the same days first tasks do save: 38%, 67%, 35% against the default, 26%, 35%, 29% against v0 | **closed** for GLM and gpt-oss; DeepSeek's first held-out tasks stay without a shown saving |
 | 15 | Server hiccup | none seen | cannot occur in AppWorld | **closed**: code test only |
 
-41 of the 194 runs show none of the counted behaviours (DeepSeek 2, GLM 14, gpt-oss 25): numbers 8, 9 and 10, and three carts that were looked at but not emptied.
+The 41 runs without any counted behaviour were read one by one, most of them without a second reader; the split in number 10 is the lead's judgement.
 
 ## 3. What they have in common [I]
 | General cause | Problems | Consequence for any repair |
 |---|---|---|
-| **A. Nobody tells the agent what it does not see** | 1, 2, 3, 9 | tools and harness must say when something is missing or ignored |
-| **B. The call does not show what it acts on or changes** | 4, 5 | state and side effects must be visible before the change |
-| **C. No means to do many things at once or to calculate** | 6, 8 | the harness needs a helper for many equal changes, and for counting |
+| **A. Nobody tells the agent what it does not see** | 1, 2, 3, 9, most of 10 | tools and harness must say when something is missing or ignored |
+| **B. The call does not show what it acts on or changes** | 4, 5 | state and side effects must be visible at the moment of the change; shown earlier they are mostly overlooked |
+| **C. No means to do many things at once** | 6 | the harness needs a helper for many equal changes; a helper for counting is not supported by the test |
 | **D. The server limits the model** | 6, 7 | to be reported; the comparison between models is also one between servers |
-| **E. The model's own reading of the request** | 10 | the part a policy may not be able to repair |
+| **E. The model's own reading of the request** | rest of 10, part of 3 | the part a policy may not be able to repair |
+
+### 3a. Correction: the server's cache differed between December and now [F]
+Share of already sent text billed as new, default agent, same practice tasks: DeepSeek 3.2% in December and 0.1% now, gpt-oss 2.2% and 6.5%, GLM 5.1% and 4.7%. The held-out comparison of version 3 (now) with stored runs (December) contains this difference. Billed again with an even cache (text already sent counts as cached from the third request on, for every version):
+
+| Version 3's bill, held-out part 1 | DeepSeek | GLM | gpt-oss |
+|---|---|---|---|
+| against the default, as reported | -30% [-38, -20] | -37% [-49, -24] | -11% [-22, +3] |
+| against the default, even cache | **-18% [-29, -5]** | -27% [-41, -11] | **-29% [-37, -20]** |
+| against v0, as reported | -31% [-38, -21] | -29% [-38, -18] | -19% [-30, -5] |
+| against v0, even cache | -20% [-29, -7] | -26% [-36, -14] | -35% [-43, -26] |
+| first tasks of a kind against the default, even cache | +8% [-15, +40] | -22% [-41, +1] | -21% [-34, -7] |
+
+On GLM the even cache is too kind to the default agent: it loses the same share in both periods, so the reported figure is the better one there. The practice comparison is not touched (all versions on the same days; both ways of billing agree within 3 points). **Consequence for the final comparison: all versions side by side on the same days, and both bills reported.** Scripts `ws17_lost.py`, `ws17_faircache.py`, `ws17_sameday.py`; numbers `ws17/faircache.json`, `ws17/sameday.json`.
+
+### 3b. Predictions written before each small test [F]
+| Test (requests) | Prediction | Result |
+|---|---|---|
+| Does the server drop tools, or does gpt-oss overlook them late? (8) | either-or, no direction given | overlooked: all named in a fresh question, 1 of 4 clearly right in the long history |
+| It loses them late in the run, 4 failed runs (24) | right early, wrong late; others right | as predicted: 4 of 4 early, 1 of 4 late; DeepSeek and GLM 8 of 8 |
+| The same on 14 runs drawn by hash (84) | gpt-oss worse late | **wrong: 14 of 14 late.** Not a general weakness; the 4 runs had been picked because they failed. This question also quoted the tool's description |
+| A same-named tool of another app hides it (20) | right when that exchange is taken out | **wrong:** 1 of 7 with and without; quoting the description: 3 of 7 |
+| The refusal of a wrong id names the right tool (42) | below half as it is, 8 of 10 with the name | as it is 0 of 21; with the name 6 call it and 7 search for it: 13 of 21, **less than predicted**; 19 of the 21 steps are gpt-oss |
+| Adding up 5 to 40 rows (48) | gpt-oss worse at 40 | **wrong:** 48 of 48 right |
+| Cart content in the "added" answer (32) | 0 to 3 of 10 still order | **wrong:** 13 of 16 do not look first |
+| Cart content at the moment of ordering (16) | 10 of 16 change the cart first | 10 of 16 (GLM 6 of 7, gpt-oss 4 of 9). A first run with made-up numbers in the order gave 9 of 16 and was thrown away |
+
+A replay shows only the next step, not whether the task is solved. Nearly all states are orders on Amazon. Of the seven tests with a stated direction two held in full (the 4 failed runs; the cart at the moment of ordering).
 
 ## 4. Refuted on the way
 | Idea | Result |
@@ -45,6 +72,10 @@ Counts: failed runs of version 3 (DeepSeek 26, GLM 42, gpt-oss 126). A run can h
 | A text search is taken for a complete list | solved with it 60 and 61%, without it 72 and 55%: no steady direction |
 | gpt-oss does not want to send several calls | it says it will, and one arrives |
 | The agent guesses ids although it had read the right list | my first count mixed two apps; right in 4 of 24 |
+| gpt-oss forgets its tools in long runs | 14 of 14 right on runs drawn by hash |
+| A same-named tool of another app hides the right one | no change when it is taken out |
+| Adding up in the head goes wrong with long lists | right up to 40 rows on all three models |
+| Version 3 saves nothing on first tasks | it does on runs of the same days |
 
 ## Prior art
 Read in full unless marked; (s) = partly as a summary, (r) = search result only.
@@ -53,10 +84,11 @@ Read in full unless marked; (s) = partly as a summary, (r) = search result only.
 - **8:** adding up over many items stays hard even when each item is right, 2603.22608 (r).
 - **9:** the same page fault is reported for another AppWorld-type agent (cuga-agent issue 750) (r); no study with numbers found.
 - **1, 2, 3, 7:** WS16 and the ws17 proposal.
+- **9:** agents answer anyway in 33.9% of cases when a search returns plausible but useless rows, against 1.2% after an error and 1.8% after an empty answer (8 models, 2612.26750); it tests no notice in the result. Agents never asked for the next page in one tool provider's logs (2608.26130, no notice tested). A total count in the answer cut false "complete" from 19 to 3% for one small model and raised it from 8 to 28% for another (pagination benchmark APIB, 12 cases per cell). **None of the three covers ranked pages that look sorted by date.** The first two were read about three quarters in full, the rest as a summary.
+- **14:** a cost study asks for new, cached and output tokens to be reported apart (2611.22238) (r); scores of agents change with the server's cache (NeurIPS 2026, poster 166927) (r).
 
-## 5. What is still to be done before the list can be closed
-1. Read the runs of number 10 and the 10 tasks of number 12 one by one, with a solved run beside each.
-2. Number 3: why a listing tool in view is not used. Number 4: what makes an agent look into the cart.
-3. Number 8: same task, large lists, counted in the head or not.
-4. Number 14: where the first task of a kind spends its bill.
-5. For each open cause a small prediction first, then a few requests at the critical step of a stored run, no full test.
+## 5. State of the list
+Cause found or closed: 1, 2, 3, 4, 5, 8, 9, 10, 11, 12, 13, 14, 15. Likely, needs the server's side: 6, 7. What remains cannot be found from our runs:
+1. Numbers 6 and 7: the settings of the university's server (stop sign, forced names). A question to its operators would settle both.
+2. DeepSeek's first held-out tasks: no saving shown; same-day runs needed, part of the final comparison.
+3. Next, before any version 4: go through the repairs again by general cause A to C and drop what this list no longer supports.

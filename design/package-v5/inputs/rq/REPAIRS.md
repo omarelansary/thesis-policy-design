@@ -1,5 +1,5 @@
 # All repairs and modules, in one list
-**Causes and problems: `PROBLEMS.md`. Version 4 is on hold until they are closed (INT-T-216).**
+**Causes and problems: `PROBLEMS.md`. Version 4 is on hold until they are closed (INT-T-216).** What the causes now say about repairs (WD-215): a helper for counting is no longer supported; a refused id that names the right tool helps in 13 of 21 replayed steps (0 without); a cart must be shown at the moment of ordering (10 of 16), not before (3 of 16); search answers should say that they are ranked. The list below is not yet revised.
 Kept by the lead; one line per idea, updated whenever one is added, tested or dropped (INT-T-213). Last change 2026-12-26. Newest version: 3.
 
 ## 1. In version 3 now
