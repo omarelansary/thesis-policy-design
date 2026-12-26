@@ -52,6 +52,8 @@ def plan():
 
 
 def launch(argv):
+    bad = [f for f, h in json.load(open(W / "FROZEN-V5.json"))["sha256"].items() if hashlib.sha256((PK / f).read_bytes()).hexdigest() != h]
+    if bad: sys.exit(f"version 5 is frozen and these files differ: {bad}; nothing was run")
     s = (HERE / "run_launch.py").read_text(); assert s.count('"tools/v5_policy.py"') == 1; g = {"__name__": "launch", "__file__": str(HERE / "run_launch.py")}
     exec(compile(s.replace('"tools/v5_policy.py"', '"tools/v5_policy_v5.py"'), "run_launch(v5)", "exec"), g); g["main"](argv)
 

@@ -6,13 +6,14 @@ Kept from version 4: search in two levels, unlisted tools run when called by nam
   Stop    before what cannot be undone: new words, and which items the agent did not add itself (ws19 test 3).
   Repeat  the corrected refusing stop (policy_modules_next.SameStep).
   Clock   the tool that tells date and time is always loaded.
+  Search  a result line shows access_token where the tool needs it; a tool that is already in the agent's own list is named as such (until now the search looked only through the others and was silent about it); a name without its app part counts as an exact name.
   Gone    the fresh prediction joined to the remembered list.
 python3 -I tools/rq/policy_modules_v5.py   runs the offline tests (those of versions 2 to 4 and of the corrected stop too)."""
 import json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import policy_modules_v2 as M2, policy_modules_v4 as M4, policy_modules_next as NX
 
-LIST_MAX, SHOW_MAX = 50, 6000
+LIST_MAX, SHOW_MAX, OWN_TOP = 50, 6000, 3
 CHECK = "Not run yet; this is a check, not an error."
 EXISTS = "Every tool listed below exists: never call it unavailable. Only the names are given: search the exact name first to get its definition, then run it with {call}."
 LIST_TEXT = " It can also make the same change for many items in one step, with any tool, also one from your list: put the items in for_each instead of sending one call after another."      # tested wording (ws19_repeat.py)
@@ -40,6 +41,22 @@ def listing(defs, core, seeds, call):
         if n not in core: by.setdefault(Names.app(n), []).append(n)
     L = [EXISTS.format(call=call)] + [f"{a}: " + ", ".join(sorted(by[a])) for a in sorted(by) if a in use]; more = [f"{a} ({len(by[a])} tools)" for a in sorted(by) if a not in use]
     return "\n".join(L + (["Other apps, search them by name or keywords: " + ", ".join(more)] if more else []))
+
+
+def signature(d):
+    f = d["function"]; p = f.get("parameters") or {}; need = p.get("required") or []; return f["name"] + "(" + ", ".join(k if k in need else k + "?" for k in p.get("properties") or {}) + ")"
+
+
+def search(query, others, own, ranked, frozen, call):
+    """(text, names of other tools shown, own tools named). ranked = every tool, best first; others and own = names; frozen = {name: definition as text}."""
+    norm = lambda t: re.sub(r"[^a-z0-9]+", "_", t.lower()).strip("_"); q = norm(query); words = set(re.findall(r"\w+__\w+", query.replace(".", "__")))
+    exact = [n for n in sorted(others | own) if n in words or q in (norm(n), norm(Names.short(n)))]; mine = [n for n in dict.fromkeys([n for n in exact if n in own] + [n for n in ranked[:OWN_TOP] if n in own])]
+    L = [f"Already in your own list, call directly by name: {', '.join(mine)}."] if mine else []; ex = [n for n in exact if n in others][:M4.EXACT_MAX]
+    if ex: return "\n".join(L + [json.dumps([json.loads(frozen[n]) for n in ex], sort_keys=True)]), ex, mine
+    if exact: return L[0], [], mine      # asked for by name, and the agent has it: nothing else to show
+    hits = [n for n in ranked if n in others][:M4.HITS]
+    if hits: L += [f"{len(hits)} best matches{' among the other tools' if mine else ''}. Run one with {call}; search its exact name for the full definition. Arguments with ? are optional."] + [f"{signature(d)}: {M4.first_sentence(d['function'].get('description'))}" for d in (json.loads(frozen[n]) for n in hits)]
+    return "\n".join(L) or None, hits, mine
 
 
 # Runs in the task's own sandbox.
@@ -161,6 +178,12 @@ def test():
     defs = [D("shop__show_cart", access_token={}), D("shop__place_order", access_token={}, card_id={}), D("shop__add_x", access_token={}, product_id={}), D("phone__get_current_date_and_time"), D("phone__send_x"), D("spotify__show_current_song"), D("shop__login")]; N = {d["function"]["name"]: d for d in defs}; props = lambda n: N[n]["function"]["parameters"]["properties"]
     assert clocks(N) == ["phone__get_current_date_and_time"] and with_clock(["shop__show_cart"], N, set()) == ["shop__show_cart", "phone__get_current_date_and_time"] and with_clock([], N, {"phone__get_current_date_and_time"}) == []
     t = listing(defs, {"shop__show_cart", "phone__get_current_date_and_time", "shop__login"}, ["shop__show_cart", "phone__get_current_date_and_time"], "tools__call"); assert "shop: shop__add_x, shop__place_order" in t and "(" not in t.split("Other apps")[0] and "phone (1 tools)" in t and "run it with tools__call" in t, t
+    fz = {n: json.dumps(d) for n, d in N.items()}; own = {"shop__add_x"}; oth = set(N) - own; rk = ["shop__add_x", "shop__place_order", "shop__show_cart"]
+    t, h, o = search("add a thing", oth, own, rk, fz, "tools__call"); assert o == ["shop__add_x"] and t.startswith("Already in your own list, call directly by name: shop__add_x.\n2 best matches among the other tools.") and "shop__place_order(access_token?, card_id?): Does it." in t and h == rk[1:], t
+    for q in ("add_x", "shop add x", "shop__add_x", "shop.add_x"): assert search(q, oth, own, [], fz, "c") == ("Already in your own list, call directly by name: shop__add_x.", [], ["shop__add_x"]), q
+    for q in ("place_order", "shop__place_order", "definition of shop.place_order please"): t, h, o = search(q, oth, own, [], fz, "c"); assert h == ["shop__place_order"] and json.loads(t)[0]["function"]["name"] == h[0] and o == []
+    t, h, o = search("cart", oth, own, ["shop__show_cart", "phone__send_x", "shop__place_order", "shop__add_x"], fz, "c"); assert o == [] and "own list" not in t and "phone__send_x()" in t      # an own tool far down the ranking is not mentioned
+    assert search("zzz", oth, own, [], fz, "c") == (None, [], [])
     S = {"shop__place_order": ["shop__show_cart"]}; cart = [{"product_id": 4, "product_name": "old lamp"}, {"product_id": 7, "product_name": "book"}]; ran = []
     env = {"shop__show_cart": lambda access_token: {"total": 3, "cart_items": cart}, "shop__place_order": lambda **k: ran.append(k) or "ordered"}
     def go(code, e=env):

@@ -30,6 +30,16 @@ class Surface5(Surface4):
             if f["name"] == self.call_name: f["description"] += M5.LIST_TEXT; f["parameters"]["properties"]["for_each"] = M5.EACH
         self.tools_json = json.dumps(L, sort_keys=True, separators=(",", ":")); self.tools_hash = hashlib.sha256(self.tools_json.encode()).hexdigest(); MOD.n["R_listing_chars"] = len(text)
 
+        self.every = type(self.ranker)(D)      # version 3's ranking, over every tool, so that the agent's own are found too
+
+    def _search(self, arguments):
+        q = arguments.get("query", "")
+        if not isinstance(q, str): return super()._search(arguments)
+        own = {n for n in self.core if n not in (self.search_name, self.call_name)}; text, names, mine = M5.search(q, self.names - own, own, [n for n in self.every.rank(q) if n in self.names], self._frozen, self.call_name)
+        self.searches.append((q, tuple(names))); self.shown.update(names); MOD.n["R_search_exact" if text and "[{" in text else "R_search_words"] += 1; MOD.n["R_own_named"] += bool(mine)
+        if not names and not mine: self.no_matches += 1
+        return text or self.no_match_text
+
     def plan(self, name, arguments):
         if QUIET or name != self.call_name or not isinstance(arguments, dict) or "for_each" not in arguments: return super().plan(name, arguments)
         each, a = arguments["for_each"], {k: v for k, v in arguments.items() if k != "for_each"}; inner = a.get("name")
@@ -72,10 +82,10 @@ def on_outputs5(outputs, names, event):
 
 
 def mock5(ckw):
-    """--mock only: version 4's script, then lists (cart items of which some do not exist; none exists) and a list of readings, twice."""
+    """--mock only: version 4's script, then lists (cart items of which some do not exist; none exists) and a list of readings, twice; at the end a search for a tool of its own list."""
     S = mock4(ckw); t = {"access_token": "amazon_token"}
     return S + [("tools__call", {"name": "amazon__add_product_to_cart", "arguments": {**t, "quantity": 1}, "for_each": [{"product_id": 1}, {"product_id": 99999991}, {"product_id": 2}]}), ("tools__call", {"name": "amazon__add_product_to_cart", "arguments": t, "for_each": [{"product_id": 99999990 + i} for i in range(5)]}),
-                ("tools__call", {"name": "amazon__show_orders", "arguments": t, "for_each": [{"page_index": 0}, {"page_index": 1}]}), ("tools__call", {"name": "amazon__show_orders", "arguments": t, "for_each": [{"page_index": 0}, {"page_index": 1}]}), ("amazon__show_cart", t), ("tools__call", {"name": "amazon__show_cart", "arguments": t}), ("phone__get_current_date_and_time", {})]
+                ("tools__call", {"name": "amazon__show_orders", "arguments": t, "for_each": [{"page_index": 0}, {"page_index": 1}]}), ("tools__call", {"name": "amazon__show_orders", "arguments": t, "for_each": [{"page_index": 0}, {"page_index": 1}]}), ("amazon__show_cart", t), ("tools__call", {"name": "amazon__show_cart", "arguments": t}), ("tools__search", {"query": "get_current_date_and_time"}), ("tools__search", {"query": "remove product from cart"}), ("tools__search", {"query": "delete_product_from_cart"}), ("phone__get_current_date_and_time", {})]
 
 
 '''

@@ -21,8 +21,8 @@ for d in sorted(glob.glob(f"{L}sc*-{lab}?-*")):
                 if re.match(r"eyJ[\w-]{20,}\.", str(raw.get("arguments", raw).get("access_token", "")) if isinstance(raw.get("arguments", raw), dict) else ""): F.append((m, arm, t, "real login code"))
                 if raw.get("for_each") and c["function"]["name"] == "tools__call":
                     lists += 1; z = len(raw["for_each"]) if isinstance(raw["for_each"], list) else 0; g = re.match(r"(\d+) of (\d+) items done", q); k["lists"] += 1; k["list items"] += z; k["list items done"] += int(g[1]) if g else 0; eq[n] += int(g[1]) if g else 0
-                    if not g and not q.startswith("error"): F.append((m, arm, t, "list without a readable answer", q[:160]))
-                    if show or not g or g[1] != g[2]: W.append((m, t, f"step {i + 1}/{len(R)}", n, f"{z} items", q[:330].replace("\n", " / ")))
+                    if not g and not S.READ(n) and not q.startswith("error"): F.append((m, arm, t, "list without a readable answer", q[:160]))
+                    if show or (not S.READ(n) and (not g or g[1] != g[2])): W.append((m, t, f"step {i + 1}/{len(R)}", n, f"{z} items", q[:330].replace("\n", " / ")))
                 elif not S.READ(n) and not S.bad(q): eq[n] += 1
                 if q.startswith("Not run yet;"): k["stops"] += 1; k["stops with foreign items"] += "Not added by you" in q; nx = [S.inner(y) for y in (R[i + 1][1].get("tool_calls") or [])] if i + 1 < len(R) else []; W.append((m, t, "STOP", n, re.sub(r".*(Not added by you|Everything in it|If this is what)", r"\1", q)[:200], "next:", [(p, str(v)[:60]) for p, v in nx][:3], "solved" if ok[t] else "failed"))
                 if "must come from an earlier answer" in q: k["refused id, tool named"] += 1
