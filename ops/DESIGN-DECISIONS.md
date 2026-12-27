@@ -1670,3 +1670,10 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 ## WD-239 (2026-12-27): final test authorized and started (INT-T-238, AUTH-111)
 - Protocol fixed before the first request: `design/package-v5/inputs/rq/ws21/PROTOCOL-2026-12-27.md` (the draft of WD-237 and WD-238, renamed and completed); frozen files: `FROZEN-FINAL.json`.
 - Offline checks: requests unchanged through the new loader, gate and locks work. No held-out task text was read.
+
+## WD-240 (2026-12-27): final test paused for about nine hours at the human's request
+- Words of the human: "i will have to stop the run then resume it after 9 hours from now! can you stop the run safely".
+- Paused 11:04 local through the harness's own stop flag: every program finished its request, saved and ended. 1,743 of 2,484 runs done (DeepSeek 635, GLM 539, gpt-oss 569). No result was read.
+- Runs cut off by the pause count for nothing and start again from the beginning, as in the protocol ("Interruptions"). Four kinds (DeepSeek 1, GLM 2, gpt-oss 1) have runs on both sides of the pause; to be named in the results.
+- An earlier VPN break (27 December, about 02:40 local) cut off 9 runs, treated the same way.
+- `ws21/PAUSE-STATE.json`: fingerprint of all saved runs; `ws21_resume.sh` starts only if they and the frozen files are unchanged.

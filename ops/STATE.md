@@ -16,7 +16,7 @@ Earlier: `ops/STATE-ARCHIVE.md`. Nothing here authorizes; read `ops/AUTHORIZATIO
 - The human's `.workspace/` stays untracked and is never pushed.
 
 ## C. Operating rules
-- Authorizations: `ops/AUTHORIZATIONS.md` holds AUTH-001..109 except AUTH-032 and AUTH-035 (side branches `v5-slides`, `v5-raw-records-backup`); AUTH-083 to 090 are rows of the memory branch, AUTH-092 is used by the memory session (not in its committed file); AUTH-048 to AUTH-056 are reconstructed rows (WD-DS-107 to WD-DS-114).
+- Authorizations: `ops/AUTHORIZATIONS.md` holds AUTH-001..111 except AUTH-032 and AUTH-035 (side branches `v5-slides`, `v5-raw-records-backup`); AUTH-083 to 090 are rows of the memory branch, AUTH-092 is used by the memory session (not in its committed file); AUTH-048 to AUTH-056 are reconstructed rows (WD-DS-107 to WD-DS-114).
 - Run allow-listed commands alone (WD-042/043). The guard allows only `git push [-u] origin v5-audit` and the same for the Linux branch; the human pushes anything else.
 - Agents: evidence-steward, design-proposer, design-challenger; protocol `ops/PROTOCOL.md`.
 - Research outputs go on a branch cut from `v5-audit` and reach it by merge, only when the human says so (WD-061).
@@ -27,4 +27,5 @@ Earlier: `ops/STATE-ARCHIVE.md`. Nothing here authorizes; read `ops/AUTHORIZATIO
 - **Linux notes:** `python` must exist (symlink to `python3`); 225 WARN lines are expected (origin extracts cannot be re-verified); AppWorld and run scripts live in `~/r3-work`; API keys in `~/r3-work/.env` (the human empties it when done).
 
 ## Next action for any session
+**The final test (WS21, AUTH-111) is PAUSED since 2026-12-27 11:04 local, 1,743 of 2,484 runs done; the human resumes it about 20:00 (VPN needed): `bash design/package-v5/tools/rq/ws21_resume.sh` (`check` tests only). Until it is finished change no file listed in `design/package-v5/inputs/rq/ws21/FROZEN-FINAL.json` and read no results.**
 Read this file and the first screen of `ops/RESEARCH-MAP.md`, run `python tools/verify_workspace.py --quick` (it now runs the map check too; expect 5 known FAILs, none about results: `ops/RESEARCH-MAP.md` G), check `ops/AUTHORIZATIONS.md`, and work only inside an AUTH. With any result or status change: update your node (its `Obj:`, `Clm:`, `Why:` must stay true), and the objective or claim row it feeds if the conclusion moved; run `python3 -I ops/tests/map_cases.py` and act on its warnings (rule 10); if it warns the memory block is stale, run it with `--pull memory v5-memory-phase`.
