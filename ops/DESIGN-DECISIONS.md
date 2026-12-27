@@ -1677,3 +1677,4 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - Runs cut off by the pause count for nothing and start again from the beginning, as in the protocol ("Interruptions"). Four kinds (DeepSeek 1, GLM 2, gpt-oss 1) have runs on both sides of the pause; to be named in the results.
 - An earlier VPN break (27 December, about 02:40 local) cut off 9 runs, treated the same way.
 - `ws21/PAUSE-STATE.json`: fingerprint of all saved runs; `ws21_resume.sh` starts only if they and the frozen files are unchanged.
+- Resumed 28 December, 00:30 local, at the human's word ("resume"): all 1,743 saved runs and the frozen files unchanged, 741 runs left. The check script was corrected afterwards: a folder without a result (just started, or cut off by a crash) no longer blocks a resume.

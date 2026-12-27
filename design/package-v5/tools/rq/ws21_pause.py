@@ -10,10 +10,13 @@ def state():
     S, n = {}, 0
     for d in sorted(glob.glob(L + "sc*")):
         for f in ("stats.json", "trace/calls.jsonl"):
+            if not os.path.exists(f"{d}/{f}"): continue      # a run that has just started or was cut off by a crash: it is run again
             b = open(f"{d}/{f}", "rb").read(); S[f"{os.path.basename(d)}/{f}"] = hashlib.sha256(b).hexdigest()[:20]
             if f == "stats.json": n += sum(x.get("exception") != "Stop" for x in json.loads(b)["tasks"].values())
-            else: [json.loads(x) for x in b.splitlines()]
-    for f in glob.glob(R + "rq/ws21/live/phase-*/ledger-*.jsonl"): [json.loads(x) for x in open(f)]
+    for f in glob.glob(R + "rq/ws21/live/phase-*/ledger-*.jsonl"):
+        for x in open(f).read().split("\n")[:-1]:      # the last piece may still be in writing
+            try: json.loads(x)
+            except ValueError: sys.exit(f"unreadable line in {f}. Nothing was started.")
     return S, n
 
 
