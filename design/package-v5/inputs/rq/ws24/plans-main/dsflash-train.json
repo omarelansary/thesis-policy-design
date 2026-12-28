@@ -1,0 +1,67 @@
+{
+ "name": "ws24-main-dsflash-train",
+ "split": "train",
+ "task_file": "design/package-v5/inputs/rq/ws24/plans-main/tasks-train.json",
+ "runs_root": "design/package-v5/inputs/pilot/local/runs-ws24",
+ "tag_prefix": "sc",
+ "phase_label": "g2",
+ "arms": [
+  "m5_rabk",
+  "ca",
+  "m6_tool",
+  "ca_early"
+ ],
+ "passes": 1,
+ "chunk": 3,
+ "harness_args": [
+  "--route-r",
+  "0.08",
+  "--route-output-weight",
+  "4.0"
+ ],
+ "arm_args": {
+  "ca": [],
+  "ca_early": [
+   "--code-mem",
+   "design/package-v5/inputs/rq/ws8/plans/mem-dsflash-pol_mtool.json",
+   "--code-history",
+   "design/package-v5/inputs/rq/train-history-v0.json"
+  ],
+  "m5_rabk": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--loo-history",
+   "--policy-mode",
+   "v0",
+   "--mem-file",
+   "design/package-v5/inputs/rq/ws8/plans/mem-dsflash-pol_mtool.json"
+  ],
+  "m6_tool": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--loo-history",
+   "--policy-mode",
+   "v0",
+   "--mem-file",
+   "design/package-v5/inputs/rq/ws8/plans/mem-dsflash-pol_mtool.json"
+  ]
+ },
+ "models": {
+  "dsflash": {
+   "phase_file": "design/package-v5/inputs/rq/ws24/plans-main/phase-dsflash-train.json",
+   "price": "0.2,0.02,0.6",
+   "min_interval": 8,
+   "processes": 2,
+   "ceiling": 20000
+  }
+ },
+ "est_requests_per_task": {
+  "dsflash": {
+   "m5_rabk": 14,
+   "ca": 14,
+   "m6_tool": 14,
+   "ca_early": 14
+  }
+ },
+ "task_file_sha256": "a5b7423c2e3885620c94b8fdcb126050abccd2858b1e5cb4906b5131b4f113a7"
+}
