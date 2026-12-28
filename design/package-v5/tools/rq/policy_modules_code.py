@@ -77,6 +77,13 @@ class Guard:
         finally: self.on = False; self.mod.looked |= self.read
 
 
+def arguments(text):
+    """The arguments of a call. A complete object followed by stray brackets, and plain line breaks inside a text, are read; anything else fails as before."""
+    text = text.strip(); o, end = json.JSONDecoder(strict=False).raw_decode(text)
+    if text[end:].strip(" \n\t}])"): raise ValueError("more than brackets after the arguments")
+    return o
+
+
 def surface(Base):
     class SurfaceProgram(Base):
         def __init__(self, definitions, core_names, *a, **k):
@@ -186,6 +193,10 @@ def test():
     m.reset(); cart.clear(); go("shop__place_order(access_token='x')"); assert len(ran) == 4      # nothing stored: runs
     try: go("shop__add_x(product_id=0)")
     except ZeroDivisionError: assert g.calls == [["shop__add_x", "refused"]] and not g.on
+    assert arguments('{"code": "a\\nb"}\n }') == {"code": "a\nb"} == arguments('{"code": "a\nb"}')
+    for bad in ('{"code": "a', '{"a": 1} {"b": 2}', ""):
+        try: arguments(bad); raise SystemExit("bad arguments were read")
+        except ValueError: pass
     print("code modules: tests ok")
 
 

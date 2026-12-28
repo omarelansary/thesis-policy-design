@@ -28,8 +28,8 @@ if ARM in ("m5_rabk", "m6_tool"):
     code, name, f = a.decode(), "v5_policy_v5", V5F
     if ARM == "m6_tool":
         sys.argv[sys.argv.index("--arm") + 1] = "m5_rabk"; start = "        super().initialize(world)"; nxt = '        if args.arm == "a1" and args.surface_note:'
-        loads = '                parsed = json.loads(calls[ei.metadata["id"]]["function"]["arguments"])'      # a program with plain line breaks inside the text is a program too (gpt-oss, fault check of 28 December)
-        add = f'import policy_modules_code as MC\nMC.setup("tool", MOD); SurfaceP = MC.surface(Surface5); runP = MC.runner(run5)\npatch({start!r} + chr(10) + {nxt!r}, {start!r} + chr(10) + {HOOK!r} + chr(10) + {nxt!r})\npatch({loads!r}, {loads[:-1] + ", strict=False)"!r})\n\n\n'
+        loads = '                parsed = json.loads(calls[ei.metadata["id"]]["function"]["arguments"])'      # a complete object followed by a stray bracket is read (gpt-oss, fault check of 28 December)
+        add = f'import policy_modules_code as MC\nMC.setup("tool", MOD); SurfaceP = MC.surface(Surface5); runP = MC.runner(run5)\npatch({start!r} + chr(10) + {nxt!r}, {start!r} + chr(10) + {HOOK!r} + chr(10) + {nxt!r})\npatch({loads!r}, {loads.replace("json.loads(", "MC_.arguments(").replace("                parsed", "                import policy_modules_code as MC_; parsed")!r})\n\n\n'
         code = swap(code, "def on_outputs5(outputs, names, event):", add + "def on_outputs5(outputs, names, event):"); code = swap(code, '"V4_RUN": run5,', '"V4_RUN": runP,'); code = swap(code, "_FS.FixedSurface = Surface5", "_FS.FixedSurface = SurfaceP"); code = swap(code, '"V2_MOCK": mock5,', '"V2_MOCK": MC.mock,')
 else:
     code, name, f = b.decode(), "v5_policy", BASE
