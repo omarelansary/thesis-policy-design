@@ -1700,3 +1700,10 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - The human: "v5 is oka"; the backup key is stored by them. Texts for readers no longer use our inner names (v0, v5, C1, F3, WS21, Recall, Gather); plain names instead.
 - The scope with the supervisors and the paper's length are agreed in one meeting, after the literature review shows where our contributions stand.
 - Search plan and results: `design/package-v5/inputs/rq/literature/POSITIONING-2026-12-28.md`.
+
+## WD-245 (2026-12-28): what is new and what is not, after 60 papers (AUTH-113)
+- Result: `design/package-v5/inputs/rq/literature/POSITIONING-2026-12-28.md`; notes `design/package-v5/inputs/rq/ws22/notes/`; thread T-20261228-01.
+- The design idea is known (early choice, fixed list with search kept, remembered tool sets, grouped calls). Not found in the places searched: a test against search on demand on untouched multi-step tasks with bill and solved tasks together on several open models.
+- Proposed order [I], for the human and the supervisors to decide: early choice alone is not a general saving but helps models that search badly; the whole policy wins on all three models; the saving comes with fewer steps; which repair helps which model; the shared cache only as a method note.
+- Largest gap: code-writing agents. On 57 development tasks one cost about half of search on demand on GLM (0.52 [0.36, 0.75]); it was never compared with the final policy. No run is planned or authorized.
+- Waits: the consultant's papers, then agreement, then slides and chapters.

@@ -105,5 +105,20 @@ Kept by the lead (INT-T-217). One entry per point of the thesis text. `refs.bib`
 ## 9. The benchmark
 > "457 APIs and populated with realistic digital activities simulating the lives of ~100 fictitious users" [2407.18901]
 
+## 10. Where our contributions stand (whole papers, 28 December 2026)
+The comparison with 60 papers is in `POSITIONING-2026-12-28.md`; the readers' notes, with checked quotations, are in `../ws22/notes/`. Closest, by question:
+| Question | Papers | Notes |
+|---|---|---|
+| choosing tools early against searching, on our benchmark | 2612.24421 ClosurePlan | R2 |
+| early choice in front of code mode, rules fixed before | 2611.19123 | R3 |
+| fixed subset against native tool search | 2612.08852 | R1 |
+| list chosen once and kept fixed for the cache | 2609.22114, 2612.11850 | R3, R4 |
+| cheaper and more solved on our benchmark, code-writing agents | 2612.28010 ODFuse | R6 |
+| remembering tool sets of earlier requests | 2411.09613, 2607.15593 | R10, R9 |
+| shared server cache between compared runs | 2611.22238, 2612.15434 | R4, R3 |
+| run-to-run noise | 2610.04433 | R9 |
+
+Entries above that say A (abstract) for a paper with notes in `ws22/notes/` are older than this reading.
+
 ## Rule before we call anything new
 Search by the problem, open the three closest works, write what is already known next to what is ours (principle 11). "Not found" means not found in the places searched. Entries marked A or "search result" must be read in full before the thesis leans on them.

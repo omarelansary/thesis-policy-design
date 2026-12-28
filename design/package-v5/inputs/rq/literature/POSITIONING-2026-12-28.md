@@ -18,3 +18,47 @@ Each statement is written so that a single paper can refute it.
 3. **Check.** Every quotation is compared with the downloaded text by a program. A paper not read whole is marked so and carries no claim of ours.
 4. **Attack.** For each statement: the strongest paper against it, then a verdict: known, partly known, or not found (with the places searched).
 5. **Combine** with the consultant's papers.
+
+---
+# Results (28 December 2026, before the consultant's papers are added)
+
+**What was read.** 63 arXiv queries, 1,063 papers found, titles screened, abstracts of the closest read. 60 papers given to ten readers (`../ws22/notes/R1.md` to `R10.md`) to read whole. Reported exceptions: in 2609.20804, 2609.30725 and 2607.15593 long appendix or figure pages were skimmed; the notes R1 (seven papers) do not say how far they were read. About 1,000 quotations were compared with the papers' texts by program; those it flagged from papers were checked one by one and are exact. Web pages (`R8.md`) were quoted by the reader and not compared again. The lead read the passages marked † in the papers directly. "Not found" means not found in these places.
+
+## The answer
+**The idea is known; the measured answer is not.** Choosing tools before the task, keeping the list fixed, remembering tool sets and grouping calls all exist. We found no paper that tests, on untouched multi-step tasks and several open models, whether choosing the tools first beats searching for them, in cost **and** in solved tasks.
+
+## Our contributions, the most distinctive first
+| | What we can say | Closest work | What is left for us | Strength |
+|---|---|---|---|---|
+| 1 | **Choosing the tools first is not a general saving: by itself it lowers the bill clearly on one model of three. What it mainly does is let models that search badly solve more.** 417 tasks: bill −1% [−6, +4], −15% [−23, −5], +1% [−7, +11]; solved +7 [−9, 23], +180 [152, 208], +31 [5, 57] (DeepSeek, GLM, gpt-oss) | ClosurePlan 2612.24421 †: on 57 development tasks of our benchmark an early tool set lifts a weak model from 2.4% to 25.5% and makes no clear difference for a strong one (36.8 and 40.4%); no bill. Router study 2611.19123: early choice helps weaker models, not confirmed after correction; synthetic tasks, no cache price | the same question with bill and solved tasks together, on 417 tasks and a real search baseline | good; the pattern "helps weak models" is known, our bill result is not. Our analysis was made after the final results were seen, so it is exploratory |
+| 2 | **A complete policy, fixed before the test, is cheaper and solves more than search on demand on all three open models.** 276 tasks: bill −29%, −44%, −37%; solved 246, 247, 177 against 231, 113, 90 | ODFuse 2612.28010 †: a fixed prompt for code-writing agents, on the full test set ours is taken from: cost −17% and −16%, solved +6 and +24 points on two open models. Specialize by Subtraction 2612.08852: a fixed subset 10% cheaper than tool search, 16 coding tasks, not more solved | the comparison with search on demand, rules fixed before, all three models | good as evidence; not a new kind of result |
+| 3 | **Where the saving comes from: fewer steps, not fewer tool descriptions.** Our policy declares more tools than the search agent (24 to 26 on average against 17; 40 tasks sampled per model) and still costs less; steps per task fall from 25 to 18, 34 to 12, 30 to 16 | TurnCost 2610.15093 (turns drive cost, coding); 2607.12161 (fewer tokens is not lower cost) | shown for tool access, by taking the policy apart | medium; the single repair that saves most is not known on untouched tasks |
+| 4 | **Which repair helps which model, and what did not help** (personal history, router, self-checks, fresh prediction beside remembered tools) | 2612.06911, 2609.20804, 2609.30725, 2612.25069: effects of changes around the model depend on the model | the same for tool search, with costs; the negative results | medium, supporting |
+| 5 | **A shared server cache can fake a saving:** the early list looked 5% and 10% cheaper; counted without the server's help it was 1% cheaper and 1% dearer | 2611.22238 already shows this: +8% measured, +36% corrected; 2612.15434 lists six pitfalls of measuring cost | one more measured case, for tool lists | small: a method note, not a contribution |
+
+## What we must not claim
+| Idea | Already in |
+|---|---|
+| choosing tools before the task | our benchmark's own predictor; GeckOpt 2404.15804 (2024); PTR 2411.09613 (2025); RAG-MCP 2505.03275 |
+| a list chosen once and kept fixed for the cache, with a way to fetch the rest | gateway study 2609.22114 †; once per session: 2612.11850 † |
+| remembering the tool set of similar earlier requests | PTR 2411.09613; MCP Gateway 2607.15593 † (stores pairs of intent and tool set). Neither tests whether an agent then solves more or costs less |
+| several calls in one step; one call for many changes | 2612.28010, 2607.23722, 2612.15536; code-writing agents do it without help |
+| hints in the search tool; a limit on searching | 2611.19123; 2612.24421 (hints in the prompt) |
+| billing cached tokens apart | many; nearly our formula in 2612.13801 |
+
+## What a reviewer will attack
+1. **Code-writing agents.** They group calls by themselves. In our own earlier runs on 57 development tasks the code-writing agent cost about half of search on demand on GLM (0.52 [0.36, 0.75]) and was not clearly different on MiniMax and DeepSeek. It was never compared with the final policy. This is the largest gap; the text must say that the claim holds for agents that work through tool calls, not for agents that write code.
+2. **One benchmark, one run per task.** The DeepSeek gain in solved tasks (+15 [+3, +28]) is near the noise other studies report (2610.04433); GLM and gpt-oss are far above it.
+3. **Which part works.** Untouched tasks show the whole policy only.
+4. **The search agent is weak on GLM** (many runs end at the step limit). The saving stays without the stuck tasks (`../ws21/RESULTS-2026-12-28.md`), and this must be shown.
+
+## Proposed one-sentence claim [I]
+"For agents that work through tool calls, choosing the tools before the task lowered the bill clearly on only one of three open models; it mainly helped models that search badly to solve more. A policy that also cuts repeated steps was cheaper than search on demand and solved more on all three, on 276 untouched tasks of one benchmark."
+
+## How this answers the research question
+The question asks for the best way to reduce the number of tools while keeping accuracy high. Our answer: among the ways we tested, keep a small core, add the few tools the task is likely to need before it starts, and leave the rest behind search. The number of declared tools is then small against the full catalogue (about 25 of 470). Among lists this small, the bill follows the number of steps more than the number of tools [I]; declaring the whole catalogue was the dearest option in our earlier runs.
+
+## Still open
+- The consultant's papers are not included yet.
+- Not readable from here: "Route, Don't Overload" (NeurIPS 2026 workshop; open models, tool spaces, caching; abstract only), which may touch contribution 1; one article on code mode against tool calling.
+- Named by readers, not read: 2604.22750, 2510.25726, 2605.00136, 2608.08654.
