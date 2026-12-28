@@ -1690,3 +1690,8 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - **Correction:** by token counts, declaring alone lowers the bill on GLM only (−15% [−23, −5]; DeepSeek −1% [−6, +4], gpt-oss +1% [−7, +11]). The older 0.947 and 0.904 were helped by the server's cache. C1 is regraded in the map. Exploratory: computed after the final results.
 - Backup (AUTH-112, INT-T-239): final test uploaded encrypted to the human's Drive folder and checked against the originals before the upload; the older runs are packed. The key was not uploaded.
 - Upload finished the same day (by the lead, in batches, at the human's request): 115 files with all runs after November, names and sizes checked on Drive; November's 81 files are complete too. Restore rehearsed on local copies: 244 units, 0 failures; a download from Drive was not tested. Details: `design/package-v5/tools/raw_backup/README.md`.
+
+## WD-243 (2026-12-28): records brought in line with the final test; the slides are still old
+- The human asked whether research records, checklist and slides are up to date. Map: checklist, "what remains", the three-minute story, C1's basis, and the rows on pushes, backup, deck and paper corrected. Draft 23 carries a warning that its C1 text is out of date. No result changed. Row C2 reviewed, conclusion unchanged.
+- The slide deck was not changed: it stands at 22 December. The human wanted one update when the tests are finished; that is now, and it waits for their word because anyone with the link can read it.
+- Open for the human: which version the thesis presents as its policy (v0 was named on 24 December; the lead recommends version 5).
