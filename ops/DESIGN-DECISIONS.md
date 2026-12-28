@@ -1736,3 +1736,8 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - A weakness of version 5 seen: repeated identical calls in one answer are refused, but the session is not ended (one GLM task: 68% of its bill over 30 tasks).
 - An error of mine: a chained command started the runs although a check before it had failed; stopped after about a minute, no run of a new version had begun, those nine folders are not used.
 - Open, the human's: which agents go into the 168-task test.
+
+## WD-250 (2026-12-28): second test started afresh with six agents and three measures (INT-T-248, INT-T-249, AUTH-118)
+- Rules and predictions: `design/package-v5/inputs/rq/ws25/PROTOCOL-2026-12-28.md`. Three measures per model (solved tasks, average bill, bill per solved task), no pass or fail rule. Version 1 is the sixth agent; version 5 stays the main policy. 3,024 runs; the 69 of the first start stay unread and unused.
+- The choice rule of the practice runs was stricter than the aim: it gave no credit for more solved tasks. It is not changed afterwards for those runs; version 1's failure under it is reported.
+- DeepSeek and GLM start first. gpt-oss waits, because the human asked whether to drop it or replace it by MiniMax. The lead's advice: keep it.

@@ -1,0 +1,73 @@
+{
+ "name": "ws25-later-dsflash",
+ "split": "test_challenge",
+ "task_file": "design/package-v5/inputs/rq/ws23/plans/test-later/tasks.json",
+ "runs_root": "design/package-v5/inputs/pilot/local/runs-ws25",
+ "tag_prefix": "sc",
+ "phase_label": "g2",
+ "arms": [
+  "a1",
+  "m5_rabk",
+  "m6_tool",
+  "m5_noexp",
+  "ca",
+  "k0"
+ ],
+ "passes": 1,
+ "chunk": 2,
+ "harness_args": [
+  "--route-r",
+  "0.08",
+  "--route-output-weight",
+  "4.0"
+ ],
+ "arm_args": {
+  "a1": [],
+  "ca": [],
+  "k0": [],
+  "m5_noexp": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--policy-mode",
+   "v0",
+   "--mem-file",
+   "design/package-v5/inputs/rq/ws25/plans/mem-empty.json"
+  ],
+  "m5_rabk": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--policy-mode",
+   "v0",
+   "--mem-file",
+   "design/package-v5/inputs/rq/ws25/live/mem-dsflash.json"
+  ],
+  "m6_tool": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--policy-mode",
+   "v0",
+   "--mem-file",
+   "design/package-v5/inputs/rq/ws25/live/mem-dsflash-m6.json"
+  ]
+ },
+ "models": {
+  "dsflash": {
+   "phase_file": "design/package-v5/inputs/rq/ws25/plans/phase-later-dsflash.json",
+   "price": "0.2,0.02,0.6",
+   "min_interval": 8,
+   "processes": 3,
+   "ceiling": 60000
+  }
+ },
+ "est_requests_per_task": {
+  "dsflash": {
+   "a1": 18,
+   "m5_rabk": 18,
+   "m6_tool": 18,
+   "m5_noexp": 18,
+   "ca": 18,
+   "k0": 18
+  }
+ },
+ "task_file_sha256": "78417750842ee9f150cf99901c6a43fcf0ed3ea2b888787ee68a5c92b8d685dc"
+}
