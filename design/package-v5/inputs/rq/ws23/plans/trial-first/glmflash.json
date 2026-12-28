@@ -1,0 +1,63 @@
+{
+ "name": "ws23-trial-first-glmflash",
+ "split": "dev",
+ "task_file": "design/package-v5/inputs/rq/ws23/plans/trial-first/tasks.json",
+ "runs_root": "design/package-v5/inputs/pilot/local/runs-ws23-trial",
+ "tag_prefix": "sc",
+ "phase_label": "g1",
+ "arms": [
+  "a1",
+  "m5_rabk",
+  "m5_noexp",
+  "ca",
+  "k0"
+ ],
+ "passes": 1,
+ "chunk": 3,
+ "harness_args": [
+  "--route-r",
+  "0.08",
+  "--route-output-weight",
+  "4.0"
+ ],
+ "arm_args": {
+  "a1": [],
+  "ca": [],
+  "k0": [],
+  "m5_noexp": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--policy-mode",
+   "v0",
+   "--mem-file",
+   "design/package-v5/inputs/rq/ws23/plans/mem-empty.json"
+  ],
+  "m5_rabk": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--policy-mode",
+   "v0",
+   "--mem-file",
+   "design/package-v5/inputs/rq/ws23/plans/mem-empty.json"
+  ]
+ },
+ "models": {
+  "glmflash": {
+   "phase_file": "design/package-v5/inputs/rq/ws23/plans/trial-first/phase-glmflash.json",
+   "price": "0.2,0.02,0.6",
+   "min_interval": 8,
+   "processes": 3,
+   "ceiling": 60000
+  }
+ },
+ "est_requests_per_task": {
+  "glmflash": {
+   "a1": 18,
+   "m5_rabk": 18,
+   "m5_noexp": 18,
+   "ca": 18,
+   "k0": 18
+  }
+ },
+ "task_file_sha256": "81c6c95655e5ae778186c6c25095fe14cd43de7698cb2486a24f763367e7db23"
+}
