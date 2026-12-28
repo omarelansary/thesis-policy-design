@@ -8,7 +8,7 @@
 
 ## Current plan, 28 December 2026 (this section is current; everything below it is the plan of 6 December, kept as history)
 
-**The testing is finished.** No untouched tasks are left and no new run is planned. What remains is to agree on the claim and to write.
+**The planned testing is finished.** What remains is to agree on the claim and to write. **Corrected later on 28 December:** 168 test tasks (test_normal) on which our policy never ran are still there; a test is proposed in `inputs/rq/ws23/TESTS-PROPOSED-2026-12-28.md` and waits for the human.
 
 | Part of the plan | Closed by | Left |
 |---|---|---|
@@ -28,7 +28,7 @@
 3. Write the chapters.
 4. An independent check of the analysis (sections 13 to 16 of the December analysis, the versions after the first, and the final test).
 
-**If the supervisors ask for a comparison with an agent that writes code:** it needs a new authorization and new runs, the present access to the models ends on 31 December, and only practice tasks are left, so it could not have the grade of the final test.
+**If the supervisors ask for a comparison with an agent that writes code:** it needs a new authorization and new runs. **Corrected on 28 December:** 31 December is the end date of our own authorization (AUTH-093, written by the lead), not a date given by the university. The 168 tasks of test_normal can serve for it.
 
 Records: `inputs/rq/literature/POSITIONING-2026-12-28.md`, `inputs/rq/ws21/RESULTS-2026-12-28.md`, `ops/RESEARCH-MAP.md`.
 

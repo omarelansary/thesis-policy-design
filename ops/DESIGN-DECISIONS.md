@@ -1722,3 +1722,9 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - Not claimed: the price at which the cheaper method changes (Skill Blocks has it).
 - Two new points a reviewer can raise: open models solve far less in General Agent Evaluation than in our runs (cause not tested); our search agent is of the vendors' kind but not their product.
 - Slide "closest work": TabAgent replaces the gateway study.
+
+## WD-248 (2026-12-28): six papers read whole; a second test set found free; test proposed (INT-T-243, AUTH-115)
+- Three readers read the six new papers whole (notes R12 to R14; 53 of 55 quotations exact by program, two differ and are not used). None refutes a statement of ours. General Agent Evaluation gives dollars only as an average over its benchmarks (R11 and the first table said more).
+- **Errors of mine, corrected:** (1) "no untouched tasks are left": test_normal, 168 tasks, never saw our policy, and never GLM or gpt-oss; (2) "the access ends on 31 December": this is the end date I wrote into AUTH-093, no source at the university found; (3) code-writing agent and all tools "on practice tasks only": both ran on test_normal in November; (4) "loading all tools was dearest": unclear there and dependent on the price. Slides `story`, `hard` and `lean` corrected.
+- New, offline: the final test's saving holds at 27 pairs of prices (`inputs/rq/ws23/prices.json`), exploratory.
+- Proposed, not authorized: five agents side by side on test_normal, three models (`inputs/rq/ws23/TESTS-PROPOSED-2026-12-28.md`).

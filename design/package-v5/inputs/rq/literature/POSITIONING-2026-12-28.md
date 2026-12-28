@@ -41,7 +41,7 @@ Each statement is written so that a single paper can refute it.
 | Paper | Why it is close | Why it does not replace our result |
 |---|---|---|
 | TabAgent 2602.16429 | same benchmark; a cheap classifier picks the tools | replaces the picking step only; cost per decision, not per task; live on 24 tasks; no search on demand |
-| General Agent Evaluation 2602.22953 | same benchmark; dollars and solved tasks; two open models | picks again before every step; compared with all tools, not with search |
+| General Agent Evaluation 2602.22953 | same benchmark; solved tasks per benchmark, dollars only as an average over all its benchmarks; two open models | picks again before every step; compared with all tools, not with search |
 | Tool-Prune 2612.12523 | picking plus search costs half of search alone on 443 tools ($0.042 to $0.022) | tasks of one tool choice; closed model; no interval for cost |
 | CAM-DF 2607.27083 | a list fixed before the task | decides how many of 7 tools to show; no bill; no search |
 | Skill Blocks 2608.14943 | turning points in the price of repeated text | instruction texts, not tools; so our price sweep is not new |
@@ -58,7 +58,7 @@ Each statement is written so that a single paper can refute it.
 | finding the price of repeated text at which the cheaper method changes | 2608.14943 |
 
 ## What a reviewer will attack
-1. **Code-writing agents.** They group calls by themselves. In our own earlier runs on 57 development tasks the code-writing agent cost about half of search on demand on GLM (0.52 [0.36, 0.75]) and was not clearly different on MiniMax and DeepSeek. It was never compared with the final policy. This is the largest gap; the text must say that the claim holds for agents that work through tool calls, not for agents that write code.
+1. **Code-writing agents.** They group calls by themselves. In our own earlier runs on 57 development tasks the code-writing agent cost about half of search on demand on GLM (0.52 [0.36, 0.75]) and was not clearly different on MiniMax and DeepSeek. On 168 test tasks with DeepSeek (November, two rounds) it solved 153 and 157 against 143 and 145, bill 1.12 [0.78, 1.56] of search. It was never compared with the final policy. This is the largest gap; the text must say that the claim holds for agents that work through tool calls, not for agents that write code.
 2. **One benchmark, one run per task.** The DeepSeek gain in solved tasks (+15 [+3, +28]) is near the noise other studies report (2610.04433); GLM and gpt-oss are far above it.
 3. **Which part works.** Untouched tasks show the whole policy only.
 4. **The search agent is weak on GLM** (many runs end at the step limit). The saving stays without the stuck tasks (`../ws21/RESULTS-2026-12-28.md`), and this must be shown.
@@ -74,9 +74,9 @@ Each statement is written so that a single paper can refute it.
 **"Thousands"** describes real catalogues, with a source (for example 2607.15593: up to 3,616 tools; 2610.23707: about 8,200). It is never the size we tested.
 
 ## How this answers the research question
-The question asks for the best way to reduce the number of tools while keeping accuracy high. Our answer: among the ways we tested, keep a small core, add the few tools the task is likely to need before it starts, and leave the rest behind search. The number of declared tools is then small against the full catalogue (about 25 of 470). Among lists this small, the bill follows the number of steps more than the number of tools [I]; declaring the whole catalogue was the dearest option in our earlier runs.
+The question asks for the best way to reduce the number of tools while keeping accuracy high. Our answer: among the ways we tested, keep a small core, add the few tools the task is likely to need before it starts, and leave the rest behind search. The number of declared tools is then small against the full catalogue (about 25 of 470). Among lists this small, the bill follows the number of steps more than the number of tools [I]; whether declaring the whole catalogue costs more depends on the price of repeated text (on 168 test tasks with DeepSeek search cost 0.86 [0.66, 1.08] of it).
 
 ## Still open
-- Of the consultant's papers, TRACE and ToolRet were read as abstracts only, General Agent Evaluation, Skill Blocks and MCP-Zero in part (`../ws22/notes/R11.md`).
+- Of the consultant's papers, all six new ones were then read whole (`../ws22/notes/R12.md` to `R14.md`; what was skimmed is stated there); nothing in them changes the verdict.
 - Not readable from here: "Route, Don't Overload" (NeurIPS 2026 workshop; open models, tool spaces, caching; abstract only), which may touch contribution 2; one article on code mode against tool calling.
 - Named by readers, not read: 2604.22750, 2510.25726, 2605.00136, 2608.08654.
