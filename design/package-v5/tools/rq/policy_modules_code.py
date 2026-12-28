@@ -78,9 +78,9 @@ class Guard:
 
 
 def arguments(text):
-    """The arguments of a call. A complete object followed by stray brackets, and plain line breaks inside a text, are read; anything else fails as before."""
+    """The arguments of a call. A complete object followed only by closing marks (brackets, a quote), and plain line breaks inside a text, are read; anything else fails as before."""
     text = text.strip(); o, end = json.JSONDecoder(strict=False).raw_decode(text)
-    if text[end:].strip(" \n\t}])"): raise ValueError("more than brackets after the arguments")
+    if text[end:].strip(" \n\t}])\""): raise ValueError("more than closing marks after the arguments")
     return o
 
 
