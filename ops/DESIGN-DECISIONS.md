@@ -1756,3 +1756,7 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - The replay had used 379 of the 469 tools. With all of them the numbers hardly move, but the join of keywords and meaning now meets the rule at 5 results (gpt-oss +4.2 [0.8, 8.0], DeepSeek 0.0, GLM +0.4). WD-252's "by the rule only the length" is withdrawn.
 - Built as one part (`design/package-v5/tools/rq/policy_modules_search.py`) for a seventh agent "strong search" (ten short lines, joined order) and for a possible next version of the policy. The human: choosing the easiest search is a poor claim.
 - The computer: four cores nearly idle, 2.5 GB of memory free with nine programs of the test. So one extra program at a time; a fourth model and the test runs of strong search start when others have ended.
+
+## WD-254 (2026-12-28): strong search has no fault; nothing more on GLM beside the big test (AUTH-120)
+- 27 of 27 practice runs finished, 96 of 96 searches answered in the joined order (`design/package-v5/inputs/rq/ws27/RESULTS-TRIAL-2026-12-28.md`). Condition of AUTH-120 for its 504 test runs is met; they start after the current runs, with their own written plan and predictions.
+- The server limited GLM (HTTP 429) while the check ran beside the big test; six stops in the big test, restarted by its own rules. So the 90 practice runs of the policy with smarter search go DeepSeek first, then gpt-oss, and GLM only after the big test's GLM runs.
