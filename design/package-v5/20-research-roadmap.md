@@ -8,7 +8,7 @@
 
 ## Current plan, 28 December 2026 (this section is current; everything below it is the plan of 6 December, kept as history)
 
-**The planned testing is finished.** What remains is to agree on the claim and to write. **Corrected later on 28 December:** 168 test tasks (test_normal) on which our policy never ran are still there; a test is proposed in `inputs/rq/ws23/TESTS-PROPOSED-2026-12-28.md` and waits for the human.
+**The planned testing is finished.** What remains is to agree on the claim and to write. **Corrected later on 28 December:** 168 test tasks (test_normal) on which our policy never ran are still there; the second test on them is paused after 69 of 2,520 runs, unread. First, code writing was put into the policy in two versions and compared on practice tasks: neither passes the rule fixed beforehand (`inputs/rq/ws24/RESULTS-2026-12-28.md`). The human decides which agents the second test gets.
 
 | Part of the plan | Closed by | Left |
 |---|---|---|

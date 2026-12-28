@@ -1728,3 +1728,11 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - **Errors of mine, corrected:** (1) "no untouched tasks are left": test_normal, 168 tasks, never saw our policy, and never GLM or gpt-oss; (2) "the access ends on 31 December": this is the end date I wrote into AUTH-093, no source at the university found; (3) code-writing agent and all tools "on practice tasks only": both ran on test_normal in November; (4) "loading all tools was dearest": unclear there and dependent on the price. Slides `story`, `hard` and `lean` corrected.
 - New, offline: the final test's saving holds at 27 pairs of prices (`inputs/rq/ws23/prices.json`), exploratory.
 - Proposed, not authorized: five agents side by side on test_normal, three models (`inputs/rq/ws23/TESTS-PROPOSED-2026-12-28.md`).
+
+## WD-249 (2026-12-28): second test started and paused; code writing put into the policy in two versions; neither passes the fixed rule (INT-T-244 to 247, AUTH-116, AUTH-117)
+- **Second test** (five agents, 168 tasks of test_normal, three models, 2,520 runs): rules frozen, trial of 135 runs without a fault, started and paused after 69 runs because the human asked for code writing in the policy first. Of the 69 only the number was read.
+- Two faults of my programs found before any analysis: the memory reader missed the tools of grouped calls; the billing program would have billed the code-writing agent as all new text.
+- **Practice comparison, 360 runs, rule fixed before** (`design/package-v5/inputs/rq/ws24/RESULTS-2026-12-28.md`): version 1 (a program tool in the policy) solves 76 of 90 against 71, bill -32%, -72%, +23%; version 2 (code-writing agent with our early choice) 69 of 90, bill +31%, -77%, 0%. **Neither may replace version 5.** The code-writing agent as shipped is cheaper than version 5 on DeepSeek and GLM and solves half as many tasks with gpt-oss (9 against 18).
+- A weakness of version 5 seen: repeated identical calls in one answer are refused, but the session is not ended (one GLM task: 68% of its bill over 30 tasks).
+- An error of mine: a chained command started the runs although a check before it had failed; stopped after about a minute, no run of a new version had begun, those nine folders are not used.
+- Open, the human's: which agents go into the 168-task test.
