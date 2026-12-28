@@ -2,6 +2,8 @@
 Kept by the lead; one place, updated whenever a cause is found, refuted or closed (INT-T-216, AUTH-097). Last change 2026-12-26. Repairs: `REPAIRS.md`. Version 4 was built and tested (WS18); version 5 is built, frozen and tested beside version 3 on 60 practice tasks (WS20): gpt-oss 36 against 29 solved and a lower bill; DeepSeek and GLM about the same solved and probably some percent dearer (`ws20/RESULTS-2026-12-26.md`).
 
 ## 0. Status board (read this first)
+**28 December:** the final test on 276 untouched tasks is done (`ws21/RESULTS-2026-12-28.md`). It tested version 5 as a whole: cheaper than the default with more solved tasks on all three models. It did not test single repairs, so the states below stay as they are.
+
 State on 2026-12-26, after the short test of version 4, the searches of the same day and the reading of all 45 failed runs of version 4 (`ws18/OPEN-CAUSES-2026-12-26.md`). **No problem is solved; that needs untouched held-out tasks.** Repairs: `REPAIRS.md`.
 Failed runs of version 3, 279 tasks, as DeepSeek / GLM / gpt-oss (practice and part 1 together).
 

@@ -76,6 +76,6 @@ Partly. Modules were tested alone and together (the whole was as cheap as the pa
 | Missing tools cause the silent failures | holds for gpt-oss (45 of 56), partly GLM (6 of 20), not DeepSeek (1 of 12) | stored runs | `ws16/` |
 | Repairing the causes gives more solved tasks at a lower bill (version 5 against 3) | gpt-oss yes (36 against 29 of 60, bill -28% [-43, -7]); DeepSeek and GLM not shown | practice | `ws20/` |
 | A reminder or check cures misreading (problem 10) | not worth a test: 1 of 52 failures fits a reminder | practice | `ws20/PROBLEM-10-2026-12-26.md` |
-| **The chosen version beats the default agent on untouched tasks, same days** | **not tested** | parts 2 and 3 | needs a yes |
+| **The chosen version beats the default agent on untouched tasks, same days** | **held on all three models** (28 December) | `ws21/RESULTS-2026-12-28.md` | done; one benchmark, one run per task |
 
 The 21 formal hypotheses in `hypotheses/` still read "proposed"; this table is the current one.

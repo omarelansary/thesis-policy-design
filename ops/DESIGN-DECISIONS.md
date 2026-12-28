@@ -1678,3 +1678,9 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - An earlier VPN break (27 December, about 02:40 local) cut off 9 runs, treated the same way.
 - `ws21/PAUSE-STATE.json`: fingerprint of all saved runs; `ws21_resume.sh` starts only if they and the frozen files are unchanged.
 - Resumed 28 December, 00:30 local, at the human's word ("resume"): all 1,743 saved runs and the frozen files unchanged, 741 runs left. The check script was corrected afterwards: a folder without a result (just started, or cut off by a crash) no longer blocks a resume.
+
+## WD-241 (2026-12-28): final test finished and analysed as fixed
+- 2,484 runs, none missing, no fault of the code. Version 5 against the default agent bill −29% [−35, −22], −44% [−52, −35], −37% [−43, −31], solved 246, 247, 177 against 231, 113, 90 of 276 (DeepSeek, GLM, gpt-oss); every interval on the good side of 0.
+- By the outcome table fixed before: "a general policy, with its toll stated"; the toll is GLM, +11% [+1, +24] against version 3 with 17 more solved.
+- Three doubts were checked after the result was seen and are marked as such (`ws21/doubts.json`): the default behaves as in December; the saving stays without the tasks where it got stuck; version 3 saved less on part 1.
+- Held-out parts 1 to 3 are all used. Nothing is tuned on them.

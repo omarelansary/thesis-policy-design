@@ -56,4 +56,6 @@ v2 is v1 plus three modules, **the same for every model**. v0 stays the main pol
 | Result | against the default agent on part 1, nothing carried over in the cache: bill 15% [2, 26], 24% [9, 38], 24% [15, 33] lower (DeepSeek, GLM, gpt-oss) | solved 51, 56, 28 against 54, 55, 19; bill higher on DeepSeek and GLM | solved 47, 45, 36 against 47, 44, 29; bill +9% [-6, +31], +16% [-12, +47], -28% [-43, -7] |
 | Must be said with it | the default agent's runs are from other days; part 1 now counts as practice | tasks partly picked for failing | same; one run per task |
 
-**Candidate for the final test: version 5 as frozen** (the human, INT-T-237, WD-237), named before the test. v0 stays the version with held-out evidence of all parts (WD-185). Version 5 shows a clear gain over version 3 on gpt-oss only. No version has been tested on held-out parts 2 and 3.
+**Candidate for the final test: version 5 as frozen** (the human, INT-T-237, WD-237), named before the test. v0 stays the version with held-out evidence of all parts (WD-185). 
+
+**Final test, held-out parts 2 and 3, 276 tasks (28 December, `ws21/RESULTS-2026-12-28.md`):** version 5 against the default agent bill −29% [−35, −22], −44% [−52, −35], −37% [−43, −31], solved 246, 247, 177 against 231, 113, 90 of 276 (DeepSeek, GLM, gpt-oss). Against version 3: −2% [−8, +3], +11% [+1, +24], −16% [−23, −8]; solved +1, +17, +62.
