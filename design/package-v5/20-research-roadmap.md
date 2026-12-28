@@ -18,12 +18,12 @@
 | Remembering | personal habits: no clear saving, left out; tools of a similar earlier task: in the policy | storing long tool results: not tested, future work unless the supervisors ask for it |
 | Which version is the thesis's policy | the human: the final policy (version 5) | nothing |
 | Main claim | the human: the full policy is the headline, "why it works" comes second | the supervisors' agreement |
-| What is new | 60 papers read: the idea is known, the measured comparison was not found | the consultant's papers |
+| What is new | 66 papers, the consultant's included: the idea is known, the measured comparison was not found | nothing |
 | Slides | brought up to date on 28 December | - |
 | Raw data | encrypted backup on Drive; the human keeps the key | a test download |
 
 **Order of the remaining work**
-1. Add the consultant's papers to the positioning.
+1. Done on 28 December: the consultant's papers are in the positioning.
 2. Meeting with the supervisors, four questions: is the full policy accepted as the main claim; is a comparison with an agent that writes code expected; do stages or storage of results belong to the thesis; long or short paper.
 3. Write the chapters.
 4. An independent check of the analysis (sections 13 to 16 of the December analysis, the versions after the first, and the final test).

@@ -117,6 +117,9 @@ The comparison with 60 papers is in `POSITIONING-2026-12-28.md`; the readers' no
 | remembering tool sets of earlier requests | 2411.09613, 2607.15593 | R10, R9 |
 | shared server cache between compared runs | 2611.22238, 2612.15434 | R4, R3 |
 | run-to-run noise | 2610.04433 | R9 |
+| picking tools on our benchmark: cheap classifier; again before every step | 2602.16429 TabAgent, 2602.22953 | R11 |
+| picking plus search against search, 443 tools, one choice per task | 2612.12523 Tool-Prune | R1, R11 |
+| price at which the cheaper method changes | 2608.14943 Skill Blocks | R11 |
 
 Entries above that say A (abstract) for a paper with notes in `ws22/notes/` are older than this reading.
 

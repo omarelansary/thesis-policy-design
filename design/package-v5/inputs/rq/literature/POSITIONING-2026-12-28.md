@@ -20,7 +20,7 @@ Each statement is written so that a single paper can refute it.
 5. **Combine** with the consultant's papers.
 
 ---
-# Results (28 December 2026, before the consultant's papers are added)
+# Results (28 December 2026; the consultant's papers were added the same day, see below)
 
 **What was read.** 63 arXiv queries, 1,063 papers found, titles screened, abstracts of the closest read. 60 papers given to ten readers (`../ws22/notes/R1.md` to `R10.md`) to read whole. Reported exceptions: in 2609.20804, 2609.30725 and 2607.15593 long appendix or figure pages were skimmed; the notes R1 (seven papers) do not say how far they were read. About 1,000 quotations were compared with the papers' texts by program; those it flagged from papers were checked one by one and are exact. Web pages (`R8.md`) were quoted by the reader and not compared again. The lead read the passages marked † in the papers directly. "Not found" means not found in these places.
 
@@ -36,6 +36,16 @@ Each statement is written so that a single paper can refute it.
 | 4 | **Which repair helps which model, and what did not help** (personal history, router, self-checks, fresh prediction beside remembered tools) | 2612.06911, 2609.20804, 2609.30725, 2612.25069: effects of changes around the model depend on the model | the same for tool search, with costs; the negative results | medium, supporting |
 | 5 | **A shared server cache can fake a saving:** the early list looked 5% and 10% cheaper; counted without the server's help it was 1% cheaper and 1% dearer | 2611.22238 already shows this: +8% measured, +36% corrected; 2612.15434 lists six pitfalls of measuring cost | one more measured case, for tool lists | small: a method note, not a contribution |
 
+## After adding the consultant's papers (28 December, notes in `../ws22/notes/R11.md`)
+**The main claim stands.** None of the consultant's papers compares choosing tools early with search on demand over whole multi-step tasks with bill and solved tasks. Seven of the 14 were already read; six were new; the last is the benchmark itself.
+| Paper | Why it is close | Why it does not replace our result |
+|---|---|---|
+| TabAgent 2602.16429 | same benchmark; a cheap classifier picks the tools | replaces the picking step only; cost per decision, not per task; live on 24 tasks; no search on demand |
+| General Agent Evaluation 2602.22953 | same benchmark; dollars and solved tasks; two open models | picks again before every step; compared with all tools, not with search |
+| Tool-Prune 2612.12523 | picking plus search costs half of search alone on 443 tools ($0.042 to $0.022) | tasks of one tool choice; closed model; no interval for cost |
+| CAM-DF 2607.27083 | a list fixed before the task | decides how many of 7 tools to show; no bill; no search |
+| Skill Blocks 2608.14943 | turning points in the price of repeated text | instruction texts, not tools; so our price sweep is not new |
+
 ## What we must not claim
 | Idea | Already in |
 |---|---|
@@ -45,12 +55,16 @@ Each statement is written so that a single paper can refute it.
 | several calls in one step; one call for many changes | 2612.28010, 2607.23722, 2612.15536; code-writing agents do it without help |
 | hints in the search tool; a limit on searching | 2611.19123; 2612.24421 (hints in the prompt) |
 | billing cached tokens apart | many; nearly our formula in 2612.13801 |
+| finding the price of repeated text at which the cheaper method changes | 2608.14943 |
 
 ## What a reviewer will attack
 1. **Code-writing agents.** They group calls by themselves. In our own earlier runs on 57 development tasks the code-writing agent cost about half of search on demand on GLM (0.52 [0.36, 0.75]) and was not clearly different on MiniMax and DeepSeek. It was never compared with the final policy. This is the largest gap; the text must say that the claim holds for agents that work through tool calls, not for agents that write code.
 2. **One benchmark, one run per task.** The DeepSeek gain in solved tasks (+15 [+3, +28]) is near the noise other studies report (2610.04433); GLM and gpt-oss are far above it.
 3. **Which part works.** Untouched tasks show the whole policy only.
 4. **The search agent is weak on GLM** (many runs end at the step limit). The saving stays without the stuck tasks (`../ws21/RESULTS-2026-12-28.md`), and this must be shown.
+
+5. **Very different scores on the same benchmark.** 2602.22953 reports 3 to 13% solved for two open models; our search agent solves 33 to 84%. Other model versions, tools shown and tasks; the cause was not tested. The text must say this before a reviewer asks.
+6. **"Is your search agent like the real ones?"** Same kind as the vendors' tool search (core tools always there, few results per search, results inside the conversation), but not their product and not compared with it.
 
 ## The main claim (order chosen by the human; wording proposed)
 "Real tool catalogues can grow to thousands of tools. We present a tool-access policy that gives an agent the tools it will probably need before it starts, keeps search as a backup, and removes repeated steps. On 276 untouched tasks of a benchmark with about 470 tools, it cut the average bill by 29 to 44% and solved more tasks than search on demand, on all three open models tested."
@@ -63,6 +77,6 @@ Each statement is written so that a single paper can refute it.
 The question asks for the best way to reduce the number of tools while keeping accuracy high. Our answer: among the ways we tested, keep a small core, add the few tools the task is likely to need before it starts, and leave the rest behind search. The number of declared tools is then small against the full catalogue (about 25 of 470). Among lists this small, the bill follows the number of steps more than the number of tools [I]; declaring the whole catalogue was the dearest option in our earlier runs.
 
 ## Still open
-- The consultant's papers are not included yet.
+- Of the consultant's papers, TRACE and ToolRet were read as abstracts only, General Agent Evaluation, Skill Blocks and MCP-Zero in part (`../ws22/notes/R11.md`).
 - Not readable from here: "Route, Don't Overload" (NeurIPS 2026 workshop; open models, tool spaces, caching; abstract only), which may touch contribution 2; one article on code mode against tool calling.
 - Named by readers, not read: 2604.22750, 2510.25726, 2605.00136, 2608.08654.

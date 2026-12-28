@@ -1715,3 +1715,10 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - Tools declared by the final policy, counted over all 276 tasks: 27, 26, 25 on average (DeepSeek, GLM, gpt-oss) against 17; replaces the sampled 24 to 26.
 - Closed in the map: four questions about the first version or its follow-ups, and the choice of the claim. Still open: the supervisors' scope answers, the consultant's papers, the independent check, the chapters.
 - Not updated: the written report of 17 December. The chapters replace it.
+
+## WD-247 (2026-12-28): the consultant's papers are combined with ours; the main claim stands (INT-T-242, AUTH-113)
+- 14 papers: seven already in our notes, the benchmark paper known, six new (`design/package-v5/inputs/rq/ws22/notes/R11.md`, which says how far each was read). None compares choosing early with search on demand over whole multi-step tasks with bill and solved tasks.
+- To be cited with the main claim: TabAgent and General Agent Evaluation (same benchmark), Tool-Prune (picking plus search at half the cost of search, tasks of one choice).
+- Not claimed: the price at which the cheaper method changes (Skill Blocks has it).
+- Two new points a reviewer can raise: open models solve far less in General Agent Evaluation than in our runs (cause not tested); our search agent is of the vendors' kind but not their product.
+- Slide "closest work": TabAgent replaces the gateway study.
