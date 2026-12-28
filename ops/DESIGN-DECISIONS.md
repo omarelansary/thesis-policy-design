@@ -1684,3 +1684,8 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - By the outcome table fixed before: "a general policy, with its toll stated"; the toll is GLM, +11% [+1, +24] against version 3 with 17 more solved.
 - Three doubts were checked after the result was seen and are marked as such (`ws21/doubts.json`): the default behaves as in December; the saving stays without the tasks where it got stuck; version 3 saved less on part 1.
 - Held-out parts 1 to 3 are all used. Nothing is tuned on them.
+
+## WD-242 (2026-12-28): the paper's open points answered from stored runs; version 0's claim corrected; Drive backup
+- The human passed on two doubts of the writing agent. Both are answered without a new run (`ws21/ANSWERS-FOR-PAPER-2026-12-28.md`): the arm that isolates declaring up front exists (December, same tasks, only the tool list differs), and the predictor's true recall is known on 138 practice tasks (94.5, 94.9, 87.2%).
+- **Correction:** by token counts, declaring alone lowers the bill on GLM only (−15% [−23, −5]; DeepSeek −1% [−6, +4], gpt-oss +1% [−7, +11]). The older 0.947 and 0.904 were helped by the server's cache. C1 is regraded in the map. Exploratory: computed after the final results.
+- Backup (AUTH-112, INT-T-239): final test uploaded encrypted to the human's Drive folder and checked against the originals before the upload; the older runs are packed. The key was not uploaded.

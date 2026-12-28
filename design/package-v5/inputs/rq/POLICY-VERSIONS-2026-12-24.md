@@ -59,3 +59,5 @@ v2 is v1 plus three modules, **the same for every model**. v0 stays the main pol
 **Candidate for the final test: version 5 as frozen** (the human, INT-T-237, WD-237), named before the test. v0 stays the version with held-out evidence of all parts (WD-185). 
 
 **Final test, held-out parts 2 and 3, 276 tasks (28 December, `ws21/RESULTS-2026-12-28.md`):** version 5 against the default agent bill −29% [−35, −22], −44% [−52, −35], −37% [−43, −31], solved 246, 247, 177 against 231, 113, 90 of 276 (DeepSeek, GLM, gpt-oss). Against version 3: −2% [−8, +3], +11% [+1, +24], −16% [−23, −8]; solved +1, +17, +62.
+
+**Correction to version 0's evidence (28 December, WD-242).** The ratios 0.947 and 0.904 in the first table were measured with the server's cache, which helped version 0. By token counts alone, on the same 417 tasks: −1% [−6, +4] DeepSeek, −15% [−23, −5] GLM, +1% [−7, +11] gpt-oss. So a lower bill from declaring alone may be claimed on GLM only. `ws21/ANSWERS-FOR-PAPER-2026-12-28.md`.
