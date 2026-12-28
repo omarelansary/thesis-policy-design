@@ -1,0 +1,46 @@
+{
+ "name": "ws27-trial-dsflash-dev",
+ "split": "dev",
+ "task_file": "design/package-v5/inputs/rq/ws27/plans-trial/tasks-dev.json",
+ "runs_root": "design/package-v5/inputs/pilot/local/runs-ws27-trial",
+ "tag_prefix": "sc",
+ "phase_label": "g1",
+ "arms": [
+  "a1_strong"
+ ],
+ "passes": 1,
+ "chunk": 3,
+ "harness_args": [
+  "--route-r",
+  "0.08",
+  "--route-output-weight",
+  "4.0"
+ ],
+ "arm_args": {
+  "a1_strong": [],
+  "m6_join": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--loo-history",
+   "--policy-mode",
+   "v0",
+   "--mem-file",
+   "design/package-v5/inputs/rq/ws8/plans/mem-dsflash-pol_mtool.json"
+  ]
+ },
+ "models": {
+  "dsflash": {
+   "phase_file": "design/package-v5/inputs/rq/ws27/plans-trial/phase-dsflash-dev.json",
+   "price": "0.2,0.02,0.6",
+   "min_interval": 8,
+   "processes": 1,
+   "ceiling": 20000
+  }
+ },
+ "est_requests_per_task": {
+  "dsflash": {
+   "a1_strong": 14
+  }
+ },
+ "task_file_sha256": "ad6b82a7496dc93157f817712a9b5980a5e86c6d82b326752e77d3b5e9acec73"
+}

@@ -10,7 +10,7 @@ MODELS = {"qwen": "Qwen/Qwen3-Embedding-4B", "gemma": "google/embeddinggemma-2"}
 
 def collect():
     import fixed_surface as fs, ws23_memory as Y, ws8_memory as M8
-    J = json.load(open(PK / "inputs/rq/ws16/live/defs.json")); D = {k: v for k, v in J.items() if "__" in k and not k.startswith(("tools__", "supervisor__")) and not k.endswith("__login")}; bm = fs.BM25(list(D.values()))
+    J = json.load(open(PK / "inputs/rq/ws27/catalogue.json")); D = {k: v for k, v in J.items() if "__" in k and not k.startswith(("tools__", "supervisor__")) and not k.endswith("__login")}; bm = fs.BM25(list(D.values()))
     prac = {t for s in ("dev", "train") for t in json.load(open(PK / f"inputs/rq/ws8/plans/tasks-{s}-source.json"))["tasks"]}; prac |= {t[:-1] + v for t in prac for v in "123"}; test = {t[:-2] for p in ("first", "later") for t in json.load(open(PK / f"inputs/rq/ws23/plans/test-{p}/tasks.json"))["tasks"]}; assert not {t[:-2] for t in prac} & test
     S, runs = collections.defaultdict(list), []
     for r in ("runs-rq-train", "runs-ws8", "runs-ws14", "runs-ws23-trial", "runs-ws24"):

@@ -1751,3 +1751,8 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - `design/package-v5/inputs/rq/ws26/RESULTS-2026-12-28.md`. The length of the result list matters (3 to 10 results: +2, +6, +14 points of needed tools found), the kind of ranking little (at 10 results 0, +4, +2). By the rule fixed before, only the length would be changed.
 - The lead withdraws the suggestion of a seventh agent with search by meaning: the second test's "repairs without early choice" already has the longer list. Joined ranking is noted as a candidate for a later version of the policy, not built.
 - MiniMax-M3.1-Flash is served by the university again; corrects "last known refused" in WD-251.
+
+## WD-253 (2026-12-28): correction of WD-252, and the smarter search is built (INT-T-253 to 255, AUTH-120)
+- The replay had used 379 of the 469 tools. With all of them the numbers hardly move, but the join of keywords and meaning now meets the rule at 5 results (gpt-oss +4.2 [0.8, 8.0], DeepSeek 0.0, GLM +0.4). WD-252's "by the rule only the length" is withdrawn.
+- Built as one part (`design/package-v5/tools/rq/policy_modules_search.py`) for a seventh agent "strong search" (ten short lines, joined order) and for a possible next version of the policy. The human: choosing the easiest search is a poor claim.
+- The computer: four cores nearly idle, 2.5 GB of memory free with nine programs of the test. So one extra program at a time; a fourth model and the test runs of strong search start when others have ended.
