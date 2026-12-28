@@ -1741,3 +1741,8 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - Rules and predictions: `design/package-v5/inputs/rq/ws25/PROTOCOL-2026-12-28.md`. Three measures per model (solved tasks, average bill, bill per solved task), no pass or fail rule. Version 1 is the sixth agent; version 5 stays the main policy. 3,024 runs; the 69 of the first start stay unread and unused.
 - The choice rule of the practice runs was stricter than the aim: it gave no credit for more solved tasks. It is not changed afterwards for those runs; version 1's failure under it is reported.
 - DeepSeek and GLM start first. gpt-oss waits, because the human asked whether to drop it or replace it by MiniMax. The lead's advice: keep it.
+
+## WD-251 (2026-12-28): gpt-oss runs in the second test; which policy is the main one is open again (INT-T-250, INT-T-251, AUTH-118)
+- **gpt-oss is kept** and starts now: the human said to add it if it does not throttle the others. Three models at once made 4,186 of 4,186 practice requests without a failure and at the same speed as two models now.
+- **The human does not want version 5 fixed as the main policy.** Written while nothing of the second test has been read: two candidates, version 5 and version 5 with the program tool (reader's name for now: "v5 + programs"). Both are compared with search on demand, as the protocol already says, and both are reported whatever comes out. The protocol's main comparison stays as fixed. The human chooses the main policy after the result; if it is the one that did better here, the text says that it was chosen between two on this test.
+- MiniMax: not started; last known refused for this key; not checked today.
