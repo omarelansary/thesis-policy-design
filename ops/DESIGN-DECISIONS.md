@@ -1760,3 +1760,7 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 ## WD-254 (2026-12-28): strong search has no fault; nothing more on GLM beside the big test (AUTH-120)
 - 27 of 27 practice runs finished, 96 of 96 searches answered in the joined order (`design/package-v5/inputs/rq/ws27/RESULTS-TRIAL-2026-12-28.md`). Condition of AUTH-120 for its 504 test runs is met; they start after the current runs, with their own written plan and predictions.
 - The server limited GLM (HTTP 429) while the check ran beside the big test; six stops in the big test, restarted by its own rules. So the 90 practice runs of the policy with smarter search go DeepSeek first, then gpt-oss, and GLM only after the big test's GLM runs.
+
+## WD-255 (2026-12-28): the 504 test runs of strong search are fixed before any result of the second test is read (AUTH-120)
+- `design/package-v5/inputs/rq/ws27/PROTOCOL-TEST-2026-12-28.md`: agent, order, three comparisons, predictions, and what each outcome would mean. **If the policy is not clearly cheaper than strong search on a model, the headline number for that model is the one against strong search.**
+- The runner refuses until all 3,024 runs of the second test are finished. Loader tried on the route of the test with a practice task and a scripted model: same first request as on the practice route.
