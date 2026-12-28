@@ -1707,3 +1707,11 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - Proposed order [I], for the human and the supervisors to decide: early choice alone is not a general saving but helps models that search badly; the whole policy wins on all three models; the saving comes with fewer steps; which repair helps which model; the shared cache only as a method note.
 - Largest gap: code-writing agents. On 57 development tasks one cost about half of search on demand on GLM (0.52 [0.36, 0.75]); it was never compared with the final policy. No run is planned or authorized.
 - Waits: the consultant's papers, then agreement, then slides and chapters.
+
+## WD-246 (2026-12-28): the full policy is the headline; slides, plan and map brought up to date (INT-T-241, AUTH-114)
+- The human: the full policy becomes the main claim. "Why it works" is second. Order and wording: `design/package-v5/inputs/rq/literature/POSITIONING-2026-12-28.md`.
+- The human asked to write "thousands" instead of "hundreds". Applied to real catalogues, which can reach thousands; the test is always stated with about 470 tools, because nothing larger was measured.
+- Slides: same public link, version `1798462617-7ed7`. 10 slides new, 14 about the first version hidden and marked "do not quote"; one slide lists what changed since 20 December. The earlier state stays in the deck's history.
+- Tools declared by the final policy, counted over all 276 tasks: 27, 26, 25 on average (DeepSeek, GLM, gpt-oss) against 17; replaces the sampled 24 to 26.
+- Closed in the map: four questions about the first version or its follow-ups, and the choice of the claim. Still open: the supervisors' scope answers, the consultant's papers, the independent check, the chapters.
+- Not updated: the written report of 17 December. The chapters replace it.

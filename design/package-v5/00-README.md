@@ -2,6 +2,8 @@
 
 **Status: provisional, complete as a conceptual package, 2026-10-22.** Nothing here is validated, approved, selected or final; no novelty is claimed; nothing was run except the lead's two arithmetic scripts. Plan: `ops/plans/v5-audit-plan-revised.md`.
 
+> **Current state (28 December 2026) is not on this page.** Plan: top of `20-research-roadmap.md`. Contributions: `inputs/rq/literature/POSITIONING-2026-12-28.md`. Final test: `inputs/rq/ws21/RESULTS-2026-12-28.md`. The text below describes the package of October.
+
 ## At a glance
 - **Verdict on V4: substantially revised.** The criterion becomes the bill (DPR-0006); memory and sessions enter; the request-level system selector and the system trigger leave the default.
 - **The bill decides the layout, accuracy decides the rest.** Deferral with a small core and search is cheaper than exposing every tool above a break-even size between about 10 and 230 tools (depending on searches per session, definition length, and whether the small core caches, which it often does not with short definitions); above a few hundred tools it is cheaper under every variant computed (`calc/regime_bill.py`). Above that size the open question is whether the model finds the tool.

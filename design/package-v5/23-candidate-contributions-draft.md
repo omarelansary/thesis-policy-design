@@ -5,7 +5,7 @@ authorization: "AUTH-091; INT-T-170"
 ---
 # Candidate contributions and the claims each can bear
 
-> **Not up to date since 28 December 2026.** The text below is the state of 20 December. Two things changed for C1: (1) by token counts, without the server's cache, declaring the predicted list alone lowers the bill on GLM only (`inputs/rq/ws21/ANSWERS-FOR-PAPER-2026-12-28.md`); (2) the whole policy, version 5, was cheaper than the default with more tasks solved on all three models in the final test (`inputs/rq/ws21/RESULTS-2026-12-28.md`). Do not quote C1 from here.
+> **Replaced on 28 December 2026.** The current contributions, their order and what others already did: `inputs/rq/literature/POSITIONING-2026-12-28.md`. In short: (1) the full policy, cheaper than search on demand and more tasks solved on all three models, 276 untouched tasks; (2) why it works: choosing tools early is not enough, the saving comes with fewer steps; (3) which repairs help which model, and what did not help; (4) a note on measuring with a shared cache. The text below is the state of 20 December and is kept as history; its numbers for C1 were measured with the server's cache and must not be quoted.
 
 *The current evidence grade of each contribution (C1 to C5) and what challenges it is kept in the C1 to C5 lines of `ops/RESEARCH-MAP.md`; this draft holds the reasoning, the novelty audit and the claim ledger behind those rows.*
 

@@ -6,6 +6,34 @@
 
 ---
 
+## Current plan, 28 December 2026 (this section is current; everything below it is the plan of 6 December, kept as history)
+
+**The testing is finished.** No untouched tasks are left and no new run is planned. What remains is to agree on the claim and to write.
+
+| Part of the plan | Closed by | Left |
+|---|---|---|
+| What a tool description costs | measured: about 5% of real bills | nothing |
+| Where the tool list may change | measured: a list fixed before the start keeps the cache | narrowing in several stages: not tested, future work unless the supervisors ask for it |
+| Choosing tools before the start | first version tested on 417 tasks; final policy on 276 untouched tasks: bill −29%, −44%, −37%, more tasks solved on all three models | nothing |
+| Remembering | personal habits: no clear saving, left out; tools of a similar earlier task: in the policy | storing long tool results: not tested, future work unless the supervisors ask for it |
+| Which version is the thesis's policy | the human: the final policy (version 5) | nothing |
+| Main claim | the human: the full policy is the headline, "why it works" comes second | the supervisors' agreement |
+| What is new | 60 papers read: the idea is known, the measured comparison was not found | the consultant's papers |
+| Slides | brought up to date on 28 December | - |
+| Raw data | encrypted backup on Drive; the human keeps the key | a test download |
+
+**Order of the remaining work**
+1. Add the consultant's papers to the positioning.
+2. Meeting with the supervisors, four questions: is the full policy accepted as the main claim; is a comparison with an agent that writes code expected; do stages or storage of results belong to the thesis; long or short paper.
+3. Write the chapters.
+4. An independent check of the analysis (sections 13 to 16 of the December analysis, the versions after the first, and the final test).
+
+**If the supervisors ask for a comparison with an agent that writes code:** it needs a new authorization and new runs, the present access to the models ends on 31 December, and only practice tasks are left, so it could not have the grade of the final test.
+
+Records: `inputs/rq/literature/POSITIONING-2026-12-28.md`, `inputs/rq/ws21/RESULTS-2026-12-28.md`, `ops/RESEARCH-MAP.md`.
+
+---
+
 ## 0. The answer in one page
 
 1. **The principle changes the order of this document.** Evidence requirements come first (section 2), feasibility second and separately (section 3). Nothing in section 2 was edited to fit a budget, the pool of 147 tasks, the remaining request quota or the calendar. **The number of experiments is an output** of sections 2 and 6, and is not stated here: it depends on the object the thesis claims (G0b), which is still open.
