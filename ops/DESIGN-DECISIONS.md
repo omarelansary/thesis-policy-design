@@ -1746,3 +1746,8 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - **gpt-oss is kept** and starts now: the human said to add it if it does not throttle the others. Three models at once made 4,186 of 4,186 practice requests without a failure and at the same speed as two models now.
 - **The human does not want version 5 fixed as the main policy.** Written while nothing of the second test has been read: two candidates, version 5 and version 5 with the program tool (reader's name for now: "v5 + programs"). Both are compared with search on demand, as the protocol already says, and both are reported whatever comes out. The protocol's main comparison stays as fixed. The human chooses the main policy after the result; if it is the one that did better here, the text says that it was chosen between two on this test.
 - MiniMax: not started; last known refused for this key; not checked today.
+
+## WD-252 (2026-12-28): is our search too weak? Checked on stored practice searches (INT-T-252, AUTH-119)
+- `design/package-v5/inputs/rq/ws26/RESULTS-2026-12-28.md`. The length of the result list matters (3 to 10 results: +2, +6, +14 points of needed tools found), the kind of ranking little (at 10 results 0, +4, +2). By the rule fixed before, only the length would be changed.
+- The lead withdraws the suggestion of a seventh agent with search by meaning: the second test's "repairs without early choice" already has the longer list. Joined ranking is noted as a candidate for a later version of the policy, not built.
+- MiniMax-M3.1-Flash is served by the university again; corrects "last known refused" in WD-251.
