@@ -79,3 +79,10 @@ Not included on purpose: `pilot/local/swechat` (6.4 GB) and `pilot/local/copilot
 
 **Extension for the new folders.** `make_archives.py --extra-dir <folder under inputs/>` (repeatable) archives a folder that does not sit in `<experiment>/local/` (for example `rq/live`); `--experiments pilot` archives `pilot/local` the same way as the older ones (`runs-*` folders become one unit each). Tested 20 Dec in the scratchpad on `pilot/runs-rq-train` (5,769 files) and `rq/ws7/live` (256 files): verify against the live files passed, a restore to an empty folder matched the originals except the `data` links and the empty `checkpoints` folders, and one flipped byte was caught. Use `--split-over 100000000000` for a Drive or disk copy (parts are only needed for git).
 
+## Second backup, 28 December 2026 (AUTH-112, INT-T-239): in Google Drive only
+- **What:** all runs after November, 244 units, same method and same key. `MANIFEST.tsv` now lists 319 units: these 244 and the 75 of November.
+- **Where:** Drive, "Master Thesis / Backup and Private files / raw-runs-encrypted-2026-12-28": 115 files (113 archive files, `restore_or_verify.py`, `HOW-TO-RESTORE.txt`). November's 81 files are in `r3-work/raw-records-backup` in the same place.
+- **Form:** the connector takes about 7 MB per file, so large archives are in parts of 6.5 MB and the small ones are packed in 20 bundles.
+- **To restore:** first unpack the bundles in the same folder (`for f in small-archives-*.tar; do tar -xf "$f"; done`), then run `restore_or_verify.py` as above. The bundles hold `MANIFEST.tsv` too.
+- **Rehearsed here:** local copies of exactly the uploaded files, unpacked and checked by these steps: 244 of 244 units, 480,377 files, 0 failures.
+- **Checked on Drive:** names and sizes of all 115 and of November's 81. Not checked: a download from Drive with decryption.
