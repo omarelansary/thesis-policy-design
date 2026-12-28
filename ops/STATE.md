@@ -16,7 +16,7 @@ Earlier: `ops/STATE-ARCHIVE.md`. Nothing here authorizes; read `ops/AUTHORIZATIO
 - The human's `.workspace/` stays untracked and is never pushed.
 
 ## C. Operating rules
-- Authorizations: `ops/AUTHORIZATIONS.md` holds AUTH-001..112 except AUTH-032 and AUTH-035 (side branches `v5-slides`, `v5-raw-records-backup`); AUTH-083 to 090 are rows of the memory branch, AUTH-092 is used by the memory session (not in its committed file); AUTH-048 to AUTH-056 are reconstructed rows (WD-DS-107 to WD-DS-114).
+- Authorizations: `ops/AUTHORIZATIONS.md` holds AUTH-001..113 except AUTH-032 and AUTH-035 (side branches `v5-slides`, `v5-raw-records-backup`); AUTH-083 to 090 are rows of the memory branch, AUTH-092 is used by the memory session (not in its committed file); AUTH-048 to AUTH-056 are reconstructed rows (WD-DS-107 to WD-DS-114).
 - Run allow-listed commands alone (WD-042/043). The guard allows only `git push [-u] origin v5-audit` and the same for the Linux branch; the human pushes anything else.
 - Agents: evidence-steward, design-proposer, design-challenger; protocol `ops/PROTOCOL.md`.
 - Research outputs go on a branch cut from `v5-audit` and reach it by merge, only when the human says so (WD-061).

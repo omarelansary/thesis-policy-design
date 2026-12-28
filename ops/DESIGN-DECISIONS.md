@@ -1695,3 +1695,8 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - The human asked whether research records, checklist and slides are up to date. Map: checklist, "what remains", the three-minute story, C1's basis, and the rows on pushes, backup, deck and paper corrected. Draft 23 carries a warning that its C1 text is out of date. No result changed. Row C2 reviewed, conclusion unchanged.
 - The slide deck was not changed: it stands at 22 December. The human wanted one update when the tests are finished; that is now, and it waits for their word because anyone with the link can read it.
 - Open for the human: which version the thesis presents as its policy (v0 was named on 24 December; the lead recommends version 5).
+
+## WD-244 (2026-12-28): version 5 is the thesis's policy; contributions are positioned after reading whole papers (INT-T-240, AUTH-113)
+- The human: "v5 is oka"; the backup key is stored by them. Texts for readers no longer use our inner names (v0, v5, C1, F3, WS21, Recall, Gather); plain names instead.
+- The scope with the supervisors and the paper's length are agreed in one meeting, after the literature review shows where our contributions stand.
+- Search plan and results: `design/package-v5/inputs/rq/literature/POSITIONING-2026-12-28.md`.
