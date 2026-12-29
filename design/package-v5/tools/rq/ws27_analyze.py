@@ -16,6 +16,26 @@ def searches(run):
     return {" ".join(k): v for k, v in sorted(c.items())}
 
 
+def waiting(sets):
+    """Seconds per task spent waiting for the model, per agent; and for the smarter search. Description only: the runs were not at the same time."""
+    mid = lambda v: [round(v[len(v) // 2], 3), round(v[len(v) * 9 // 10], 3)] if v else None; o = {}; E = collections.defaultdict(lambda: [[], []])
+    for r, v in sets.items():
+        for x, a in v.items():
+            M = collections.defaultdict(float); n = collections.Counter(); one = collections.defaultdict(list)
+            for d in glob.glob(f"{A.L}{r}/sc*-{a}-p1*"):
+                if not os.path.exists(d + "/stats.json"): continue
+                m = re.search(r"/sc(\w\w)-", d)[1]; ok = {t for t, y in json.load(open(d + "/stats.json"))["tasks"].items() if y.get("exception") != "Stop"}; n[m] += len(ok)
+                for l in open(d + "/trace/calls.jsonl") if os.path.exists(d + "/trace/calls.jsonl") else ():
+                    y = json.loads(l)
+                    if y["status"] == "ok" and y["task"] in ok: M[m] += y.get("latency_s") or 0; one[m].append(y.get("latency_s") or 0)
+                for l in open(d + "/events.jsonl") if x == S and os.path.exists(d + "/events.jsonl") else ():
+                    y = json.loads(l)
+                    if y.get("type") == "search_time" and y["task"] in ok: E[m][0].append(y["embedding_s"]); E[m][1].append(y["ranking_s"])
+            for m in n: o[f"{m} {x}"] = {"model, seconds per task": round(M[m] / n[m], 1), "one answer: middle, slowest 10% from": mid(sorted(one[m]))}
+    for m, (e, k) in E.items(): o[f"{m} smarter search"] = {"searches timed": len(k), "embedding request: middle, slowest 10% from": mid(sorted(e)), "whole ranking: middle, slowest 10% from": mid(sorted(k)), "all searches, seconds": round(sum(k), 1)}
+    return o
+
+
 if __name__ == "__main__":
     sets, A.PAIRS, n, out_f = T_[sys.argv[1]]; NAME = {(r, a): x for r, v in sets.items() for x, a in v.items()}; D = collections.defaultdict(dict)
     ds = [(r, d) for r in sets for d in sorted(glob.glob(A.L + r + "/sc*")) if os.path.exists(d + "/evaluation.json") and os.path.exists(d + "/stats.json") and (r, d.split("-g")[-1].split("-")[1]) in NAME]
@@ -27,9 +47,9 @@ if __name__ == "__main__":
     ks = sorted({t.split("_")[0] for t in T}); G = {m: {x: D[m, x] for x in NAME.values()} for m in ("ds", "gl", "gp")}
     with mp.get_context("fork").Pool(3) as P: O = dict(P.starmap(A.model, [(m, G[m], T, ks, set()) for m in G])); Q = dict(zip(G, P.starmap(B.solved, [(G[m], T, ks) for m in G])))
     for m in G: O[m]["bill per solved task"] = Q[m]
-    W = searches("runs-ws27-test" if out_f else "runs-ws27-trial"); O["searches"] = W
+    W = searches("runs-ws27-test" if out_f else "runs-ws27-trial"); O["searches"] = W; O["waiting"] = waiting(sets)
     if out_f: json.dump({"tasks": n, **O}, open(out_f, "w"), indent=1)
-    print("searches", W)
+    print("searches", W); [print("waiting", k, json.dumps(v)) for k, v in sorted(O["waiting"].items())]
     for m in G:
         print("\n==", m)
         for k, v in O[m].items(): print(k, json.dumps({x: y for x, y in v.items() if x != "prices"}) if out_f or k == "bill per solved task" else json.dumps({x: y for x, y in v.items() if x in ("solved", "bill per task, thousand units", "bill % server-free")}))

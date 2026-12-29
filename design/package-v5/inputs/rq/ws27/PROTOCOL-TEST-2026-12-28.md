@@ -44,6 +44,9 @@ Reasons: short lines carry less text than three full definitions, but the full d
 - The requests for meaning are not in the bill (about 25 tokens each); their number and tokens are reported.
 - A search that had to fall back to keywords only is counted and reported. If it is more than 5% of searches on a model, the result is given as that of a mixed search.
 
+## Added on 29 December, before the first request: waiting time (INT-T-256, AUTH-121)
+The human pointed out that a request for meaning costs time. That was missing here. Now every search of these runs is timed (`tools/v5_policy_ws27t.py`: the same loader with a clock; all requests of a scripted session are the same with and without it). Reported per model: time of the embedding request, time of the whole ranking, and the time spent waiting for the model per task for each agent. **Description, no test:** the agents did not run at the same time, and the server's speed changes. Expected from `LATENCY-2026-12-29.md`: about 0.2 s per search, about 1% of the time spent waiting for the model.
+
 ## Prior art
 As in `PROTOCOL-PRACTICE-2026-12-28.md`: joining both kinds of search is common practice. No claim of novelty.
 

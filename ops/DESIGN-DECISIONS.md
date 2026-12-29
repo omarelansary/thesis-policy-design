@@ -1764,3 +1764,7 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 ## WD-255 (2026-12-28): the 504 test runs of strong search are fixed before any result of the second test is read (AUTH-120)
 - `design/package-v5/inputs/rq/ws27/PROTOCOL-TEST-2026-12-28.md`: agent, order, three comparisons, predictions, and what each outcome would mean. **If the policy is not clearly cheaper than strong search on a model, the headline number for that model is the one against strong search.**
 - The runner refuses until all 3,024 runs of the second test are finished. Loader tried on the route of the test with a practice task and a scripted model: same first request as on the practice route.
+
+## WD-256 (2026-12-29): the waiting time of the smarter search is measured (INT-T-256, AUTH-121)
+- The lead had planned to count the embedding requests and their tokens, not their time; the human noticed. Measured: about 0.2 s per search, about 1% of the time spent waiting for the model (`design/package-v5/inputs/rq/ws27/LATENCY-2026-12-29.md`).
+- The 504 runs of strong search get a clock around each search; plan and frozen list renewed before their first request. The agent's requests are the same with and without it.

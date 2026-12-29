@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""WS27, strong search on the 168 tasks of the second test (protocol: inputs/rq/ws27/PROTOCOL-TEST-2026-12-28.md; AUTH-120). Harness tools/v5_policy_ws27.py; task files of WS23, plans made from those of WS25.
+"""WS27, strong search on the 168 tasks of the second test (protocol: inputs/rq/ws27/PROTOCOL-TEST-2026-12-28.md; AUTH-120). Harness tools/v5_policy_ws27t.py (the loader with a clock around the search); task files of WS23, plans made from those of WS25.
   ws27_test.py plan | check | run MODEL      dsflash | glmflash | gptoss; resumable; start from the repository root. Refuses until all runs of the second test are finished."""
 import glob, json, sys
 import pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -16,7 +16,7 @@ def plan():
             ph.update(NOTE="WS27 test (AUTH-120, INT-T-254); placed by the lead", auth="AUTH-120", arms=[ARM], phase_dir=f"{REL}/live/phase-test-{mt}"); q["models"][mt]["phase_file"] = pf
             q.update(name=f"ws27-{part}-{mt}", runs_root=f"design/package-v5/inputs/pilot/local/{RUNS}", arms=[ARM], arm_args={ARM: []}, est_requests_per_task={mt: {ARM: 18}})
             (P / f"phase-{part}-{mt}.json").write_text(json.dumps(ph, indent=1)); (P / f"{part}-{mt}.json").write_text(json.dumps(q, indent=1))
-    N = [*json.load(open(X.W / "FROZEN.json"))["sha256"], "tools/v5_policy_ws27.py", "tools/rq/policy_modules_search.py", "tools/rq/ws27_test.py", "tools/rq/ws27_analyze.py", "inputs/rq/ws27/tool-vectors.f32", "inputs/rq/ws27/tool-vectors.json", "inputs/rq/ws27/PROTOCOL-TEST-2026-12-28.md"] + sorted(str(p.relative_to(PK)) for p in P.glob("*"))
+    N = [*json.load(open(X.W / "FROZEN.json"))["sha256"], "tools/v5_policy_ws27.py", "tools/v5_policy_ws27t.py", "tools/rq/policy_modules_search.py", "tools/rq/ws27_test.py", "tools/rq/ws27_analyze.py", "inputs/rq/ws27/tool-vectors.f32", "inputs/rq/ws27/tool-vectors.json", "inputs/rq/ws27/PROTOCOL-TEST-2026-12-28.md"] + sorted(str(p.relative_to(PK)) for p in P.glob("*"))
     FZ.write_text(json.dumps({x: X.sha(PK / x) for x in dict.fromkeys(N)}, indent=1)); print(168 * 3, "runs;", len(set(N)), "frozen files")
 
 
@@ -27,7 +27,7 @@ def check():
 
 def launch(argv):
     check(); s = (HERE / "run_launch.py").read_text(); assert s.count('"tools/v5_policy.py"') == 1; g = {"__name__": "launch", "__file__": str(HERE / "run_launch.py")}
-    exec(compile(s.replace('"tools/v5_policy.py"', '"tools/v5_policy_ws27.py"'), "run_launch(ws27 test)", "exec"), g); g["main"](argv)
+    exec(compile(s.replace('"tools/v5_policy.py"', '"tools/v5_policy_ws27t.py"'), "run_launch(ws27 test)", "exec"), g); g["main"](argv)
 
 
 def finished():
