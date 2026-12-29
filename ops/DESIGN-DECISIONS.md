@@ -1779,3 +1779,13 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 ## WD-258 (2026-12-29): the smarter search in v5 + programs passes its rule and shows no gain (AUTH-120)
 - 73 against 76 of 90 solved, bill +4, +2, -12%; eight of nine changed results come from tasks in which it was never used (`design/package-v5/inputs/rq/ws27/RESULTS-PRACTICE-2026-12-29.md`).
 - Lead's recommendation: do not spend 504 test runs on it; keep the version that was tested on the 168 tasks and report this check beside it. The human decides.
+
+## WD-259 (2026-12-29): strong search read; the saving is not owed to a weak search (AUTH-120, AUTH-121)
+- `design/package-v5/inputs/rq/ws27/RESULTS-TEST-2026-12-29.md`, 504 runs. Against strong search: v5 bill -27 [-34, -20], -33 [-61, +24], -37 [-47, -25]%, solved +1, +43, +26 of 168; v5 + programs -43 [-50, -36], -57 [-67, -44], -37 [-45, -28]%, solved 0, +49, +27.
+- By the table fixed before: for v5 on GLM the headline number is the one against strong search, and a saving is not shown there. In every text the comparison with strong search stands beside the one with normal search.
+- Strong against normal search: no bill difference shown; 42 more solved on GLM, about half of what v5 gained there. Predictions 11 of 12.
+
+## WD-260 (2026-12-29): the real Executor as a competitor, practice tasks (AUTH-122)
+- `design/package-v5/inputs/rq/ws28/SETUP-2026-12-29.md`, `PROTOCOL-PRACTICE-2026-12-29.md`, `ADDENDUM-LESSONS-2026-12-29.md`. Version 1.6.13, unchanged, over MCP; 13 kinds of practice task replayed with the same grading and answers.
+- AppWorld's worked examples had to be put into Executor's form. The first form may teach gpt-oss to guess tool names; two other forms are tried on nine practice tasks and Executor gets the one with the most solved tasks. (The addendum gives 23:15 as its time; it was written about 23:08, before those runs.)
+- Finish line agreed with the human: Executor, then MiniMax once, then no more tests. The main policy is chosen later by the human.
