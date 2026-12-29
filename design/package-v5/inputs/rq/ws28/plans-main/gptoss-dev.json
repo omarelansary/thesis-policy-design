@@ -1,0 +1,37 @@
+{
+ "name": "ws28-main-gptoss-dev",
+ "split": "dev",
+ "task_file": "design/package-v5/inputs/rq/ws28/plans-main/tasks-dev.json",
+ "runs_root": "design/package-v5/inputs/pilot/local/runs-ws28",
+ "tag_prefix": "sc",
+ "phase_label": "g1",
+ "arms": [
+  "a1_executor"
+ ],
+ "passes": 1,
+ "chunk": 3,
+ "harness_args": [
+  "--route-r",
+  "0.08",
+  "--route-output-weight",
+  "4.0"
+ ],
+ "arm_args": {
+  "a1_executor": []
+ },
+ "models": {
+  "gptoss": {
+   "phase_file": "design/package-v5/inputs/rq/ws28/plans-main/phase-gptoss-dev.json",
+   "price": "0.2,0.02,0.6",
+   "min_interval": 8,
+   "processes": 1,
+   "ceiling": 20000
+  }
+ },
+ "est_requests_per_task": {
+  "gptoss": {
+   "a1_executor": 14
+  }
+ },
+ "task_file_sha256": "01634eca41c4a8d97f3e64d255038cca67becbcd4c104cf8bfbc7fe519bb84d3"
+}

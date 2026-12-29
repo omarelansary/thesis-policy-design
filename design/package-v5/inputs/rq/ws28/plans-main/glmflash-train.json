@@ -1,0 +1,37 @@
+{
+ "name": "ws28-main-glmflash-train",
+ "split": "train",
+ "task_file": "design/package-v5/inputs/rq/ws28/plans-main/tasks-train.json",
+ "runs_root": "design/package-v5/inputs/pilot/local/runs-ws28",
+ "tag_prefix": "sc",
+ "phase_label": "g2",
+ "arms": [
+  "a1_executor"
+ ],
+ "passes": 1,
+ "chunk": 3,
+ "harness_args": [
+  "--route-r",
+  "0.08",
+  "--route-output-weight",
+  "4.0"
+ ],
+ "arm_args": {
+  "a1_executor": []
+ },
+ "models": {
+  "glmflash": {
+   "phase_file": "design/package-v5/inputs/rq/ws28/plans-main/phase-glmflash-train.json",
+   "price": "0.2,0.02,0.6",
+   "min_interval": 8,
+   "processes": 1,
+   "ceiling": 20000
+  }
+ },
+ "est_requests_per_task": {
+  "glmflash": {
+   "a1_executor": 14
+  }
+ },
+ "task_file_sha256": "0e94e1f568eb63a2714b8172de2b63ed4e390a309117b37c5c513d3adef045f5"
+}
