@@ -1789,3 +1789,7 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - `design/package-v5/inputs/rq/ws28/SETUP-2026-12-29.md`, `PROTOCOL-PRACTICE-2026-12-29.md`, `ADDENDUM-LESSONS-2026-12-29.md`. Version 1.6.13, unchanged, over MCP; 13 kinds of practice task replayed with the same grading and answers.
 - AppWorld's worked examples had to be put into Executor's form. The first form may teach gpt-oss to guess tool names; two other forms are tried on nine practice tasks and Executor gets the one with the most solved tasks. (The addendum gives 23:15 as its time; it was written about 23:08, before those runs.)
 - Finish line agreed with the human: Executor, then MiniMax once, then no more tests. The main policy is chosen later by the human.
+
+## WD-261 (2026-12-30): Executor gets worked examples that begin with its own search (AUTH-122)
+- `design/package-v5/inputs/rq/ws28/RESULTS-LESSONS-2026-12-30.md`: solved 18 of 27 against 15 (no examples) and 11 (the lead's translation), and the lowest bill. By the rule fixed before. No fault of the connection found.
+- The 90 main practice runs use this form (`ws28/main/`, `tools/rq/ws28c_run.py`); predictions unchanged.
