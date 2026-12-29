@@ -1775,3 +1775,7 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - Early choice: protects solved tasks on GLM; a lower bill is not shown on any model.
 - **Lead's recommendation: v5 + programs becomes the main policy,** with both sets of numbers and the sentence that it was chosen between two on this test. Better chosen before MiniMax runs, so that MiniMax can test the choice.
 - Strong search on 168 tasks started 29 December after two false starts of the lead's making (a name missing in the gate file; a frozen clock); no result had been produced or read from it.
+
+## WD-258 (2026-12-29): the smarter search in v5 + programs passes its rule and shows no gain (AUTH-120)
+- 73 against 76 of 90 solved, bill +4, +2, -12%; eight of nine changed results come from tasks in which it was never used (`design/package-v5/inputs/rq/ws27/RESULTS-PRACTICE-2026-12-29.md`).
+- Lead's recommendation: do not spend 504 test runs on it; keep the version that was tested on the 168 tasks and report this check beside it. The human decides.
