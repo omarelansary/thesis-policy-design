@@ -15,3 +15,6 @@ AUTH-122. Rule fixed before the runs: `ADDENDUM-LESSONS-2026-12-29.md` (its time
 
 ## Comparable runs
 The three forms differ only in the examples: same tasks, models, limits and connection, run within three and a half hours, nothing carried over in the bill. COMPARABLE for the choice of a form; not compared with any other agent here.
+
+## Broken first start of the main runs (30 December, 00:38 to 00:41)
+The driver works on two task lists per model at once, so six runs wanted a copy of Executor and three copies existed. Runs without a copy ended before any request to the model and were stored as unsolved; all of gpt-oss was hit. The fault check had one list and could not show it. Stopped by the lead; everything of that start is set aside, unread (`runs-ws28-broken-start`, `main/live-broken-start`), also the few DeepSeek and GLM runs that had worked. Repair: six copies, prepared by the same unchanged program. The frozen files are unchanged. The analysis now refuses runs in which the model was never asked.

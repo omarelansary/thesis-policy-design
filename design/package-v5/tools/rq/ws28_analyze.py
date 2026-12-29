@@ -13,6 +13,8 @@ if __name__ == "__main__":
         for o in P.imap_unordered(Z.folder, ds, chunksize=2):
             for m, a, t, *x in o:
                 if a in ARMS.values(): assert t not in D[m, a]; D[m, a][t] = x
+    dead = [(k[0], t) for k, v in D.items() for t, x in v.items() if x[3] == 0]  # x[3]: requests; a run in which the model was never asked is no result
+    if dead: sys.exit(f"runs without any request to the model: {dead}; nothing was read")
     T = sorted({t for v in D.values() for t in v})
     if len(T) != 30 or len(D) != 3 * len(ARMS) or any(sorted(v) != T for v in D.values()): sys.exit(f"not all runs are finished ({ {k: len(v) for k, v in D.items() if len(v) != 30} }); nothing was read")
     ks = sorted({t.split("_")[0] for t in T}); out = {"kinds": ks}
