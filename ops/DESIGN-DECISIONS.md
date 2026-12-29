@@ -1768,3 +1768,10 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 ## WD-256 (2026-12-29): the waiting time of the smarter search is measured (INT-T-256, AUTH-121)
 - The lead had planned to count the embedding requests and their tokens, not their time; the human noticed. Measured: about 0.2 s per search, about 1% of the time spent waiting for the model (`design/package-v5/inputs/rq/ws27/LATENCY-2026-12-29.md`).
 - The 504 runs of strong search get a clock around each search; plan and frozen list renewed before their first request. The agent's requests are the same with and without it.
+
+## WD-257 (2026-12-29): second test read; the choice of the main policy is open and belongs to the human (AUTH-118)
+- `design/package-v5/inputs/rq/ws25/RESULTS-2026-12-29.md`. v5 against normal search: bill -28 [-34, -21], -40 [-67, +11], -41 [-49, -30]%, solved +6, +85, +27 of 168: the final test's result again, on GLM without a clear bill. v5 + programs against v5: -22 [-28, -15], -36 [-63, +1], +1 [-18, +20]%, solved -1, +6, +1.
+- The code-only agent (AppWorld's own) equals v5 + programs on DeepSeek and GLM and fails on gpt-oss. No text may call the policy the cheapest way.
+- Early choice: protects solved tasks on GLM; a lower bill is not shown on any model.
+- **Lead's recommendation: v5 + programs becomes the main policy,** with both sets of numbers and the sentence that it was chosen between two on this test. Better chosen before MiniMax runs, so that MiniMax can test the choice.
+- Strong search on 168 tasks started 29 December after two false starts of the lead's making (a name missing in the gate file; a frozen clock); no result had been produced or read from it.
