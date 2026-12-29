@@ -50,6 +50,8 @@ The human pointed out that a request for meaning costs time. That was missing he
 ## Correction before the first request, 29 December
 The first start refused itself: the gate file named the agent only `a1_strong`, while the program runs it under the name `a1`. Both names are now listed, as in the practice runs. No request had been sent. **At this moment the second test's results had been read** (`../ws25/`); agent, tasks, predictions and reading are the ones frozen on 28 December, only the list of names changed.
 
+**Second correction, a few minutes later.** The clock around the search showed 0.0 s, because AppWorld freezes the usual clock inside a task. The six sessions that had just started were stopped after about two minutes; they are kept, unread and unused (`runs-ws27-test-stopped-clock`). The clock now used is the main program's own (steps of 0.01 s), tested inside AppWorld. All 504 runs start afresh.
+
 ## Prior art
 As in `PROTOCOL-PRACTICE-2026-12-28.md`: joining both kinds of search is common practice. No claim of novelty.
 
