@@ -1,0 +1,40 @@
+{
+ "name": "ws28-trial-dsflash-dev",
+ "split": "dev",
+ "task_file": "design/package-v5/inputs/rq/ws28/lessons/plans-trial/tasks-dev.json",
+ "runs_root": "design/package-v5/inputs/pilot/local/runs-ws28-lessons",
+ "tag_prefix": "sc",
+ "phase_label": "g1",
+ "arms": [
+  "a1_execnone",
+  "a1_execsearch"
+ ],
+ "passes": 1,
+ "chunk": 3,
+ "harness_args": [
+  "--route-r",
+  "0.08",
+  "--route-output-weight",
+  "4.0"
+ ],
+ "arm_args": {
+  "a1_execnone": [],
+  "a1_execsearch": []
+ },
+ "models": {
+  "dsflash": {
+   "phase_file": "design/package-v5/inputs/rq/ws28/lessons/plans-trial/phase-dsflash-dev.json",
+   "price": "0.2,0.02,0.6",
+   "min_interval": 8,
+   "processes": 1,
+   "ceiling": 20000
+  }
+ },
+ "est_requests_per_task": {
+  "dsflash": {
+   "a1_execnone": 14,
+   "a1_execsearch": 14
+  }
+ },
+ "task_file_sha256": "cc728721b4c8a2ea416b2f238854c1658537fba3a9ade099c7dca07f1be0eb8e"
+}
