@@ -1,0 +1,2 @@
+# T-20261229-01: summary
+One web-fetch agent read the public source of Executor 1.x (branch `main`, 1.6.12); one lead message; nothing disputed. The facts used are in `design/package-v5/inputs/rq/ws28/SETUP-2026-12-29.md`, each to be confirmed on the installed program. **Not verified by anyone:** whether addresses on this computer are accepted as a tool source; the exact command form for adding a source and an allow rule; whether an allow rule overrides the default approval of writing tools.
