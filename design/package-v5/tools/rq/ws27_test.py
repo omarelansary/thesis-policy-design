@@ -13,7 +13,7 @@ def plan():
     for part in ("first", "later"):
         for mt in X.MT:
             q, ph = (json.load(open(X.W / f"plans/{x}{part}-{mt}.json")) for x in ("", "phase-")); pf = f"{REL}/plans-test/phase-{part}-{mt}.json"
-            ph.update(NOTE="WS27 test (AUTH-120, INT-T-254); placed by the lead", auth="AUTH-120", arms=[ARM], phase_dir=f"{REL}/live/phase-test-{mt}"); q["models"][mt]["phase_file"] = pf
+            ph.update(NOTE="WS27 test (AUTH-120, INT-T-254); placed by the lead", auth="AUTH-120", arms=["a1", ARM], phase_dir=f"{REL}/live/phase-test-{mt}"); q["models"][mt]["phase_file"] = pf
             q.update(name=f"ws27-{part}-{mt}", runs_root=f"design/package-v5/inputs/pilot/local/{RUNS}", arms=[ARM], arm_args={ARM: []}, est_requests_per_task={mt: {ARM: 18}})
             (P / f"phase-{part}-{mt}.json").write_text(json.dumps(ph, indent=1)); (P / f"{part}-{mt}.json").write_text(json.dumps(q, indent=1))
     N = [*json.load(open(X.W / "FROZEN.json"))["sha256"], "tools/v5_policy_ws27.py", "tools/v5_policy_ws27t.py", "tools/rq/policy_modules_search.py", "tools/rq/ws27_test.py", "tools/rq/ws27_analyze.py", "inputs/rq/ws27/tool-vectors.f32", "inputs/rq/ws27/tool-vectors.json", "inputs/rq/ws27/PROTOCOL-TEST-2026-12-28.md"] + sorted(str(p.relative_to(PK)) for p in P.glob("*"))
