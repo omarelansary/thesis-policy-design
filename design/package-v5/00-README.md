@@ -2,7 +2,7 @@
 
 **Status: provisional, complete as a conceptual package, 2026-10-22.** Nothing here is validated, approved, selected or final; no novelty is claimed; nothing was run except the lead's two arithmetic scripts. Plan: `ops/plans/v5-audit-plan-revised.md`.
 
-> **Current state (28 December 2026) is not on this page.** Plan: top of `20-research-roadmap.md`. Contributions: `inputs/rq/literature/POSITIONING-2026-12-28.md`. Final test: `inputs/rq/ws21/RESULTS-2026-12-28.md`. The text below describes the package of October.
+> **Current state (30 December 2026) is not on this page.** **Our names and the names for readers: `NAMES.md`.** Plan: top of `20-research-roadmap.md`. All policy versions: `inputs/rq/POLICY-VERSIONS-2026-12-24.md`; the planned next one: `inputs/rq/ws29/VERSION-6-PLAN.md`. Contributions: `inputs/rq/literature/POSITIONING-2026-12-28.md`. First test: `inputs/rq/ws21/RESULTS-2026-12-28.md`; second test: `inputs/rq/ws25/RESULTS-2026-12-29.md`, with stronger search (`ws27`) and Executor (`ws28`). The text below describes the package of October.
 
 ## At a glance
 - **Verdict on V4: substantially revised.** The criterion becomes the bill (DPR-0006); memory and sessions enter; the request-level system selector and the system trigger leave the default.

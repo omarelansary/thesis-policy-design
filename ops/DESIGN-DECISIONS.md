@@ -1818,3 +1818,11 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - The human's idea, supported by stored runs: early choice in front of code-only's short start halves the start; code alone for every step loses solved tasks on gpt-oss. So the start is borrowed, not the whole way of working.
 - ODFuse (2612.28010, public code) is a rival on our benchmark that was never run here; proposed first, unchanged, on practice tasks. Waits for the human.
 - `design/package-v5/inputs/rq/ws29/ANALYSIS-V6-2026-12-30.md`, addition.
+
+## WD-267 (2026-12-30): names for readers, version 6 described, slides and records up to date (INT-T-264, INT-T-265, AUTH-125)
+- New: `design/package-v5/NAMES.md` (our names against the readers' names), `design/package-v5/inputs/rq/ws29/VERSION-6-PLAN.md` (what, where, why, expectation, test, stop), `design/package-v5/SLIDE-SOURCES.md` (source of each slide; the codes were taken out of slides and notes).
+- Slides, same public link: v5 + programs shown as **best candidate so far** (tentative, the human's words), second test with eight agents, each rival with intervals, how Executor was tested, two slides on version 6, one on the benchmark. Nothing deleted. The written report of 20 December is marked as old state.
+- Two independent readers (a cold reader without any context; a fact checker, about 240 numbers). The test results on the slides matched the records. **Omissions found and added:** the result against code-only depends on the price of repeated text (without discount code-only is clearly cheaper on DeepSeek, ours on GLM); about half of the GLM gain in solved tasks also comes with a better search alone; v5 + programs was picked on the 168 tasks; "matches" became "no clear difference".
+- **Correction:** "programs together with early choice has not been searched" was wrong: 2611.19123 and HyperAgent (2608.02650) did it; the combination is not claimed as new.
+- **Slip, repaired on the slides:** an appendix slide showed the wording and id of one AppWorld test task; now in our own words. Three slides carried the id in their notes. The wording of test tasks also stands in the tracked file `design/package-v5/inputs/rq/ws6/accuracy-anatomy/task_meta.json`; what to do about it is the human's decision.
+- Nothing was built or run. Open: the main policy; version 6; MiniMax.

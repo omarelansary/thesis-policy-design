@@ -121,6 +121,16 @@ The comparison with 60 papers is in `POSITIONING-2026-12-28.md`; the readers' no
 | picking plus search against search, 443 tools, one choice per task | 2612.12523 Tool-Prune | R1, R11 |
 | price at which the cheaper method changes | 2608.14943 Skill Blocks | R11 |
 
+### Finished work that others ship (added 30 December 2026; public pages read, not a full search)
+| Work | What it is | What was measured by its makers | Our use |
+|---|---|---|---|
+| ODFuse, 2612.28010, public code, repository anonymous | an instruction text for code-only agents: do in one step all that needs no unseen result; 26,800 characters, against 12,500 for the code-only agent of AppWorld | AppWorld, both test sets, four other models; costs assume that repeated text is already on the server | a rival we have not run; its rule may become a part of the planned next version |
+| mcp-compressor (Atlassian), Apache 2.0 | short tool list, full text on demand, for direct calls | token counts only | shows that the idea is in use; nothing taken |
+| TSCG, 2605.04107, MIT | shortens tool descriptions by fixed rules | single calls, not whole tasks; worse for some models | nothing taken |
+| Executor 1.6.13 (UsefulSoftwareCo) | released product: tools searched and called through programs | no cost or accuracy figures found in its pages | run unchanged on 168 tasks, `../ws28/RESULTS-TEST-2026-12-30.md` |
+
+**Programs together with an early choice of tools is not new:** 2611.19123 tested a router in front of code mode (42 tools, not confirmed; `../ws22/notes/R3.md`); HyperAgent, 2608.02650, predicts tools from a prepared graph for a code-writing agent on AppWorld (GPT-4o 48.8 to 63.1% on the 168 tasks, no bill, no intervals; `../ws22/notes/R6.md`). No search was made for this combination in particular.
+
 Entries above that say A (abstract) for a paper with notes in `ws22/notes/` are older than this reading.
 
 ## Rule before we call anything new

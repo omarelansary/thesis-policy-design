@@ -61,3 +61,16 @@ v2 is v1 plus three modules, **the same for every model**. v0 stays the main pol
 **Final test, held-out parts 2 and 3, 276 tasks (28 December, `ws21/RESULTS-2026-12-28.md`):** version 5 against the default agent bill −29% [−35, −22], −44% [−52, −35], −37% [−43, −31], solved 246, 247, 177 against 231, 113, 90 of 276 (DeepSeek, GLM, gpt-oss). Against version 3: −2% [−8, +3], +11% [+1, +24], −16% [−23, −8]; solved +1, +17, +62.
 
 **Correction to version 0's evidence (28 December, WD-242).** The ratios 0.947 and 0.904 in the first table were measured with the server's cache, which helped version 0. By token counts alone, on the same 417 tasks: −1% [−6, +4] DeepSeek, −15% [−23, −5] GLM, +1% [−7, +11] gpt-oss. So a lower bill from declaring alone may be claimed on GLM only. `ws21/ANSWERS-FOR-PAPER-2026-12-28.md`.
+
+# v5 + programs, and the planned version 6 (added 2026-12-30)
+
+| | v5 + programs | version 6 ("lean start") |
+|---|---|---|
+| State | frozen 2026-12-28 before its runs (WD-249, WD-257); **best candidate so far; the choice of the main policy is the human's** | **planned, not built** (WD-265, WD-266) |
+| Is | v5, and the agent may write a short program in which every tool is a function; it replaces the reading of many pages in one step and the list for equal changes | v5 + programs, whose tools are first shown as one short line each; full description on demand; shorter list for the prediction |
+| Harness arm | `m6_tool`; called "version 1" in the output of the analysis programs since 28 December, **not** the v1 at the top of this page | none yet |
+| Tested on | 30 practice tasks (`ws24`); the 168 tasks of the second test (`ws25`, `ws27`, `ws28`). **Not** on the 276 of the final test | nothing |
+| Result, 168 tasks, bill (DeepSeek, GLM, gpt-oss) | against search on demand -43, -61, -40%; stronger search -43, -57, -37%; Executor -24, -22, -29%; code-only +3, -6, -29% (first two no clear difference); solved 159, 153, 115 | - |
+| Must be said with it | on practice tasks it failed the rule fixed for replacing v5 (gpt-oss +23%); in the second test it is as cheap as v5 there | plan and expectations: `ws29/VERSION-6-PLAN.md` |
+
+Names for readers: `design/package-v5/NAMES.md`.

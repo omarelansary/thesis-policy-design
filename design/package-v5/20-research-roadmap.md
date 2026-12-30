@@ -6,7 +6,20 @@
 
 ---
 
-## Current plan, 28 December 2026 (this section is current; everything below it is the plan of 6 December, kept as history)
+## Current plan, 30 December 2026 (this section is current; the plans of 28 and 6 December below are history)
+
+**Done since 28 December, all on 168 other untouched tasks:** six agents side by side, stronger search, the released Executor. **v5 + programs is the best candidate so far:** clearly cheaper than search on demand, stronger search and Executor on all three models, with no clear loss of solved tasks. Against the code-only agent: no clear difference on DeepSeek and GLM, clearly better on gpt-oss. So "the cheapest" may not be said.
+
+**Order of the remaining work**
+1. **The human:** build and test the planned next version on practice tasks, or stop at v5 + programs (`inputs/rq/ws29/VERSION-6-PLAN.md`); choose the main policy; MiniMax stays on hold.
+2. **The supervisors:** the questions on the slides (main claim, scope, long or short paper).
+3. A targeted literature search on programs together with early choice; two papers are known already (2611.19123, 2608.02650), so the combination is not claimed as new.
+4. The chapters, when the human says so.
+5. An independent check of the analysis.
+
+---
+
+## Plan of 28 December 2026 (history)
 
 **The planned testing is finished.** What remains is to agree on the claim and to write. **Corrected later on 28 December:** 168 test tasks (test_normal) on which our policy never ran are still there; the second test on them is paused after 69 of 2,520 runs, unread. First, code writing was put into the policy in two versions and compared on practice tasks: neither passes the rule fixed beforehand (`inputs/rq/ws24/RESULTS-2026-12-28.md`). The human decides which agents the second test gets.
 
