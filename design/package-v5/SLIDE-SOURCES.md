@@ -3,6 +3,9 @@ The slides carry no codes or file names; this list keeps the way back. Paths wit
 
 | Slide file | Source |
 |---|---|
+| programs-flow | POLICY-VERSIONS-2026-12-24.md; tools/rq/policy_modules_code.py |
+| programs-example | ws25/summary.json (requests per task); the example is invented |
+| critics | literature/POSITIONING-2026-12-28.md (addition of 30 December); ws25/summary.json (prices); 11-price-ranges.md |
 | bench | ws21, ws25 protocols; AppWorld paper 2407.18901 |
 | answer | ws25/RESULTS-2026-12-29.md; ws21/RESULTS-2026-12-28.md |
 | names | NAMES.md; ws28/SETUP-2026-12-29.md |

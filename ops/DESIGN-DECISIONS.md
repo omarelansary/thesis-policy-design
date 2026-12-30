@@ -1826,3 +1826,9 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - **Correction:** "programs together with early choice has not been searched" was wrong: 2611.19123 and HyperAgent (2608.02650) did it; the combination is not claimed as new.
 - **Slip, repaired on the slides:** an appendix slide showed the wording and id of one AppWorld test task; now in our own words. Three slides carried the id in their notes. The wording of test tasks also stands in the tracked file `design/package-v5/inputs/rq/ws6/accuracy-anatomy/task_meta.json`; what to do about it is the human's decision.
 - Nothing was built or run. Open: the main policy; version 6; MiniMax.
+
+## WD-268 (2026-12-30): three criticisms in plain words, two diagrams of v5 + programs, novelty checked again (INT-T-266, AUTH-126)
+- Slides: a hidden one on the three criticisms (new? price? picked the winner?), two visible ones on our policy with programs (the flow; one job done two ways, with measured requests per task). A video was not made: the pictures carry it. Not read by an independent reader.
+- Novelty: the two papers do not do the same work; the nearer one, 2611.19123, agrees with our result against code-only. **New and close: TheMCPCompany 2510.19286** (right tools given by hand against search, with dollars). The statement on the slide "closest work" was narrowed, and an error corrected (HyperAgent also used an open model). Details: end of `literature/POSITIONING-2026-12-28.md`.
+- Price, v5 + programs against code-only: at 0.20 for repeated text, near the public price of GLM-5.3-Flash, ours is clearly cheaper on GLM (-17% [-29, -2]) and gpt-oss (-19% [-35, -1]); on DeepSeek, whose public price is near 0.02, no clear difference. Read after the test; the headline price stays 0.08.
+- The narrative parts wait for version 6 (the human's words: "Maybe after V6"). No yes to the 270 practice runs yet.
