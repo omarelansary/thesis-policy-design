@@ -4,7 +4,7 @@
 import glob, json, sys
 import pathlib; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import ws25_run as X
-R, PK, HERE, W, REL = X.R, X.PK, X.HERE, X.PK / "inputs/rq/ws28/test", "design/package-v5/inputs/rq/ws28/test"; ARM, RUNS = "a1_execsearch", "runs-ws28-test"; P, FZ = W / "plans-test", W / "FROZEN-test.json"; PROC = {"dsflash": 3, "glmflash": 2, "gptoss": 3}
+R, PK, HERE, W, REL = X.R, X.PK, X.HERE, X.PK / "inputs/rq/ws28/test", "design/package-v5/inputs/rq/ws28/test"; ARM, RUNS = "a1_execsearch", "runs-ws28-test"; P, FZ = W / "plans-test", W / "FROZEN-test.json"; PROC = {"dsflash": 3, "glmflash": 2, "gptoss": 3}; PACE = {"dsflash": (120, 60000), "glmflash": (60, 9000), "gptoss": (60, 10800)}      # requests and output tokens per minute; the harness keeps 30% below the limits the server reports
 
 
 def plan():
@@ -13,7 +13,7 @@ def plan():
     for part in ("first", "later"):
         for mt in X.MT:
             q, ph = (json.load(open(X.W / f"plans/{x}{part}-{mt}.json")) for x in ("", "phase-")); pf = f"{REL}/plans-test/phase-{part}-{mt}.json"
-            ph.update(NOTE="WS28 test (AUTH-123, INT-T-260); placed by the lead", auth="AUTH-123", arms=["a1", ARM], phase_dir=f"{REL}/live/phase-test-{mt}"); q["models"][mt].update(phase_file=pf, processes=PROC[mt])
+            ph.update(NOTE="WS28 test (AUTH-123, INT-T-260); placed by the lead", auth="AUTH-123", arms=["a1", ARM], phase_dir=f"{REL}/live/phase-test-{mt}"); q["models"][mt].update(phase_file=pf, processes=PROC[mt], min_interval=2); ph["max_requests_per_min"], ph["out_tokens_per_min"] = PACE[mt]
             q.update(name=f"ws28-{part}-{mt}", runs_root=f"design/package-v5/inputs/pilot/local/{RUNS}", arms=[ARM], arm_args={ARM: []}, est_requests_per_task={mt: {ARM: 18}})
             (P / f"phase-{part}-{mt}.json").write_text(json.dumps(ph, indent=1)); (P / f"{part}-{mt}.json").write_text(json.dumps(q, indent=1))
     N = [*json.load(open(X.W / "FROZEN.json"))["sha256"], "tools/v5_policy_ws28.py", "tools/v5_policy_ws28t.py", "tools/rq/executor_link.py", "tools/rq/executor_lessons.py", "inputs/rq/ws28/lookups.json", "tools/rq/ws28_test.py", "tools/rq/ws28_test_analyze.py", "inputs/rq/ws28/PROTOCOL-TEST-2026-12-30.md"] + sorted(str(p.relative_to(PK)) for p in P.glob("*"))

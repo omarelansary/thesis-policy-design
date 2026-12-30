@@ -49,6 +49,9 @@ Reasons: the practice result (+18, +21, +33% for Executor), pulled towards zero 
 ## Correction before the first request, 30 December
 The first start (10:04) refused itself: the loader lacked the second test's lock (its own task list, only its two frozen task files), which the loaders of the other agents have. The same lines were added. No task had been opened and no request sent. Agent, tasks, predictions and reading are unchanged; the plan was frozen again.
 
+## Faster pace, 30 December, 10:15, no result read
+The second start (10:07) hung when the VPN was renewed (10:12). It is set aside unread (10 finished tasks; `runs-ws28-test-slow-start`), and all 504 runs start again from zero. At the human's request the pace is raised: each run waits 2 s between its own requests instead of 8 s, and the allowed requests per minute go up, still 30% below the limits the server reports (180, 60, 60 per minute). The pause was the lead's own; it is no part of any agent. The bill is counted from tokens with nothing carried over, so the pace does not enter it. Everything else is unchanged.
+
 ## Prior art
 As in `PROTOCOL-PRACTICE-2026-12-29.md`: no independent test of Executor and none on AppWorld was found (two web searches, not a full search).
 
