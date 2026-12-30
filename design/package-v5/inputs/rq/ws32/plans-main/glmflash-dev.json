@@ -1,0 +1,56 @@
+{
+ "name": "ws32-main-glmflash-dev",
+ "split": "dev",
+ "task_file": "design/package-v5/inputs/rq/ws32/plans-main/tasks-dev.json",
+ "runs_root": "design/package-v5/inputs/pilot/local/runs-ws32",
+ "tag_prefix": "sc",
+ "phase_label": "g1",
+ "arms": [
+  "m6_tool",
+  "m6_noexp"
+ ],
+ "passes": 1,
+ "chunk": 3,
+ "harness_args": [
+  "--route-r",
+  "0.08",
+  "--route-output-weight",
+  "4.0"
+ ],
+ "arm_args": {
+  "m6_tool": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--loo-history",
+   "--policy-mode",
+   "v0",
+   "--mem-file",
+   "design/package-v5/inputs/rq/ws8/plans/mem-glmflash-pol_mtool.json"
+  ],
+  "m6_noexp": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--loo-history",
+   "--policy-mode",
+   "v0",
+   "--mem-file",
+   "design/package-v5/inputs/rq/ws8/plans/mem-glmflash-pol_mtool.json"
+  ]
+ },
+ "models": {
+  "glmflash": {
+   "phase_file": "design/package-v5/inputs/rq/ws32/plans-main/phase-glmflash-dev.json",
+   "price": "0.2,0.02,0.6",
+   "min_interval": 8,
+   "processes": 2,
+   "ceiling": 20000
+  }
+ },
+ "est_requests_per_task": {
+  "glmflash": {
+   "m6_tool": 14,
+   "m6_noexp": 14
+  }
+ },
+ "task_file_sha256": "11f7ab4c73bab0d1781d62162339278b79907fb7d3e54c7ac9c42db4a2f56b57"
+}
