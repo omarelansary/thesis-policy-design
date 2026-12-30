@@ -66,11 +66,11 @@ v2 is v1 plus three modules, **the same for every model**. v0 stays the main pol
 
 | | v5 + programs | version 6 ("lean start") |
 |---|---|---|
-| State | frozen 2026-12-28 before its runs (WD-249, WD-257); **best candidate so far; the choice of the main policy is the human's** | **planned, not built** (WD-265, WD-266) |
+| State | frozen 2026-12-28 before its runs (WD-249, WD-257); **best candidate so far; the choice of the main policy is the human's** | **built 2026-12-30, two variants; practice tasks only** (WD-270) |
 | Is | v5, and the agent may write a short program in which every tool is a function; it replaces the reading of many pages in one step and the list for equal changes | v5 + programs, whose tools are first shown as one short line each; full description on demand; shorter list for the prediction |
-| Harness arm | `m6_tool`; called "version 1" in the output of the analysis programs since 28 December, **not** the v1 at the top of this page | none yet |
-| Tested on | 30 practice tasks (`ws24`); the 168 tasks of the second test (`ws25`, `ws27`, `ws28`). **Not** on the 276 of the final test | nothing |
-| Result, 168 tasks, bill (DeepSeek, GLM, gpt-oss) | against search on demand -43, -61, -40%; stronger search -43, -57, -37%; Executor -24, -22, -29%; code-only +3, -6, -29% (first two no clear difference); solved 159, 153, 115 | - |
+| Harness arm | `m6_tool`; called "version 1" in the output of the analysis programs since 28 December, **not** the v1 at the top of this page | `m7_step` (with step rule, goes on), `m7_lean` (stops) |
+| Tested on | 30 practice tasks (`ws24`); the 168 tasks of the second test (`ws25`, `ws27`, `ws28`). **Not** on the 276 of the final test | 30 practice tasks (`ws31`) |
+| Result, 168 tasks, bill (DeepSeek, GLM, gpt-oss) | against search on demand -43, -61, -40%; stronger search -43, -57, -37%; Executor -24, -22, -29%; code-only +3, -6, -29% (first two no clear difference); solved 159, 153, 115 | 30 practice tasks, with step rule, against v5 + programs: -4, -15, -16% (clear on gpt-oss only), solved 75 against 76 of 90 |
 | Must be said with it | on practice tasks it failed the rule fixed for replacing v5 (gpt-oss +23%); in the second test it is as cheap as v5 there | plan and expectations: `ws29/VERSION-6-PLAN.md` |
 
 Names for readers: `design/package-v5/NAMES.md`.

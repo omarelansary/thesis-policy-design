@@ -1,5 +1,5 @@
 # Version 6 ("lean start"): what it adds, where, why, and what we expect
-**State, 30 December 2026: a plan. Nothing is built, no request was sent.** It waits for the human's word (AUTH-124, WD-266). Evidence behind it: `ANALYSIS-V6-2026-12-30.md`. Names: `../../../NAMES.md`.
+**State, 30 December 2026: built and tested on 30 practice tasks after this plan was written (AUTH-128, WD-270); results: `../ws31/RESULTS-2026-12-30.md`.** The text below is the plan as it stood before. Evidence behind it: `ANALYSIS-V6-2026-12-30.md`. Names: `../../../NAMES.md`.
 
 **Words used here.** *Prediction request*: one small call to the model before the task that names the tools it will need. *Worked examples*: three solved example tasks that AppWorld puts in front of every task. *First task of a kind*: tasks come in threes that differ only in details; on the first one no earlier tool list can be reused. *v5 + programs*: our policy, in which the agent may write short programs.
 

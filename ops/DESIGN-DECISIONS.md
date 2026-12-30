@@ -1838,3 +1838,9 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - **All comparisons at 91 real offers** (OpenRouter's public list): against search, stronger search and Executor v5 + programs is clearly cheaper at every one. **Correction:** against code-only the -29% on gpt-oss is clear at 1 of 18 offers only; on GLM a clear saving appears at 42 of 45; DeepSeek 26 unclear, 2 clearly dearer. Record: `design/package-v5/inputs/rq/ws30/PRICES-2026-12-30.md`. Exploratory; the headline price list stays until the human decides otherwise.
 - **Correction to WD-268:** TheMCPCompany had been read in full on 9 November and was forgotten in the comparison; it was not new to our notes. Side by side with the other two: `literature/CLOSEST-THREE-2026-12-30.md`.
 - Slides: two new ones (real prices; three studies side by side); five corrected.
+
+## WD-270 (2026-12-30): version 6 and ODFuse on 30 practice tasks (INT-T-268, AUTH-128)
+- 270 runs, rule fixed before. **Version 6 with ODFuse's step rule passes:** bill -4, -15, -16% against v5 + programs, solved 75 against 76 of 90; clear on gpt-oss only. **Without the step rule it stops** (70 of 90).
+- **ODFuse is a strong rival:** 76 of 90; against v5 + programs its bill is 39% lower on DeepSeek, 75% higher on GLM, unclear on gpt-oss. On gpt-oss it solves 18 where code-only as shipped solves 9, so our advantage over code-only there is partly owed to that agent's prompt.
+- Not side by side (28 and 30 December); with the server's cache counted, the DeepSeek saving disappears (+2%). One connection loss; cut tasks were repeated.
+- v5 + programs stays the best candidate until the human decides. Open: the other 108 practice tasks with version 6, v5 + programs and ODFuse side by side (972 runs). Slides not changed. Record: `design/package-v5/inputs/rq/ws31/RESULTS-2026-12-30.md`.
