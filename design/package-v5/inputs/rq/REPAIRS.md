@@ -72,6 +72,8 @@ Ordered by cause. No repair is written for one model; the last column says where
 | Ignore singular and plural in the search | makes it worse (WS16) |
 | More full definitions per search, instead of a listing (short lines: no. 8) | wanted tool in the first 10 instead of 3: 40 against 36 of 71 (WS16) |
 | Check of facts at the end | flags 5 of 33 (DeepSeek), 9 of 51 (GLM), 60 of 139 (gpt-oss) wrong runs, and right ones too (WS16) |
+| Early choice only where a similar earlier task left a list | 14 of 324 fewer solved, bill lower on two models only (WS32, 30 December) |
+| Spending stop at five times the usual bill | ended 5 runs, all solved (WS32) |
 
 ## 4. Parked, not refuted
 | Idea | Waits for |

@@ -1844,3 +1844,10 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - **ODFuse is a strong rival:** 76 of 90; against v5 + programs its bill is 39% lower on DeepSeek, 75% higher on GLM, unclear on gpt-oss. On gpt-oss it solves 18 where code-only as shipped solves 9, so our advantage over code-only there is partly owed to that agent's prompt.
 - Not side by side (28 and 30 December); with the server's cache counted, the DeepSeek saving disappears (+2%). One connection loss; cut tasks were repeated.
 - v5 + programs stays the best candidate until the human decides. Open: the other 108 practice tasks with version 6, v5 + programs and ODFuse side by side (972 runs). Slides not changed. Record: `design/package-v5/inputs/rq/ws31/RESULTS-2026-12-30.md`.
+
+## WD-271 (2026-12-30): early choice stays always on; no switch, no spending stop (INT-T-269, AUTH-129)
+- 648 runs on 108 practice tasks not used before for this question, side by side, rules fixed before. v5 + programs with early choice 291 of 324 solved, without it 268, with the switch (on only where a similar earlier task left a list) 277. Bill: no clear difference on any model.
+- **What may be said:** early choice keeps more tasks solved (clear on GLM, not clear on gpt-oss, no benefit on DeepSeek). **What may not:** that the saving comes from it.
+- The spending stop at five times the usual bill would have ended 5 runs, all solved: not built.
+- Exploratory: "on" or "off" does not repeat inside a kind of task, so no sign for a better switch was found.
+- Of the six weak points told to the human on 30 December, no. 1 and 4 are answered here, no. 3 mostly from stored results; open: ODFuse and version 6 on the other 108 tasks; gpt-oss and the single benchmark stay as limits. Slides not changed. Record: `design/package-v5/inputs/rq/ws32/RESULTS-2026-12-30.md`.
