@@ -1,0 +1,48 @@
+{
+ "name": "ws33-main-gptoss-train",
+ "split": "train",
+ "task_file": "design/package-v5/inputs/rq/ws33/plans-main/tasks-train.json",
+ "runs_root": "design/package-v5/inputs/pilot/local/runs-ws33",
+ "tag_prefix": "sc",
+ "phase_label": "g2",
+ "arms": [
+  "ca_odf",
+  "m7_step"
+ ],
+ "passes": 1,
+ "chunk": 3,
+ "harness_args": [
+  "--route-r",
+  "0.08",
+  "--route-output-weight",
+  "4.0"
+ ],
+ "arm_args": {
+  "ca_odf": [],
+  "m7_step": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--loo-history",
+   "--policy-mode",
+   "v0",
+   "--mem-file",
+   "design/package-v5/inputs/rq/ws8/plans/mem-gptoss-pol_mtool.json"
+  ]
+ },
+ "models": {
+  "gptoss": {
+   "phase_file": "design/package-v5/inputs/rq/ws33/plans-main/phase-gptoss-train.json",
+   "price": "0.2,0.02,0.6",
+   "min_interval": 8,
+   "processes": 2,
+   "ceiling": 20000
+  }
+ },
+ "est_requests_per_task": {
+  "gptoss": {
+   "ca_odf": 14,
+   "m7_step": 14
+  }
+ },
+ "task_file_sha256": "9e3454797a2d7aed0f6d1174f7864dcd5503da4097c5d6ad9a0b825d34b271f0"
+}

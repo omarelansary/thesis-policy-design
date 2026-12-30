@@ -1,0 +1,48 @@
+{
+ "name": "ws33-main-dsflash-dev",
+ "split": "dev",
+ "task_file": "design/package-v5/inputs/rq/ws33/plans-main/tasks-dev.json",
+ "runs_root": "design/package-v5/inputs/pilot/local/runs-ws33",
+ "tag_prefix": "sc",
+ "phase_label": "g1",
+ "arms": [
+  "ca_odf",
+  "m7_step"
+ ],
+ "passes": 1,
+ "chunk": 3,
+ "harness_args": [
+  "--route-r",
+  "0.08",
+  "--route-output-weight",
+  "4.0"
+ ],
+ "arm_args": {
+  "ca_odf": [],
+  "m7_step": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--loo-history",
+   "--policy-mode",
+   "v0",
+   "--mem-file",
+   "design/package-v5/inputs/rq/ws8/plans/mem-dsflash-pol_mtool.json"
+  ]
+ },
+ "models": {
+  "dsflash": {
+   "phase_file": "design/package-v5/inputs/rq/ws33/plans-main/phase-dsflash-dev.json",
+   "price": "0.2,0.02,0.6",
+   "min_interval": 8,
+   "processes": 2,
+   "ceiling": 20000
+  }
+ },
+ "est_requests_per_task": {
+  "dsflash": {
+   "ca_odf": 14,
+   "m7_step": 14
+  }
+ },
+ "task_file_sha256": "11f7ab4c73bab0d1781d62162339278b79907fb7d3e54c7ac9c42db4a2f56b57"
+}
