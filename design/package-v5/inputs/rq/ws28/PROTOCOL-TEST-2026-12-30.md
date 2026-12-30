@@ -46,6 +46,9 @@ Reasons: the practice result (+18, +21, +33% for Executor), pulled towards zero 
 - Executor's search is by keywords only, as released.
 - The examples were chosen for Executor on nine practice tasks; our agents were tuned far longer.
 
+## Correction before the first request, 30 December
+The first start (10:04) refused itself: the loader lacked the second test's lock (its own task list, only its two frozen task files), which the loaders of the other agents have. The same lines were added. No task had been opened and no request sent. Agent, tasks, predictions and reading are unchanged; the plan was frozen again.
+
 ## Prior art
 As in `PROTOCOL-PRACTICE-2026-12-29.md`: no independent test of Executor and none on AppWorld was found (two web searches, not a full search).
 
