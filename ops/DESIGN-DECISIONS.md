@@ -1851,3 +1851,4 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - The spending stop at five times the usual bill would have ended 5 runs, all solved: not built.
 - Exploratory: "on" or "off" does not repeat inside a kind of task, so no sign for a better switch was found.
 - Of the six weak points told to the human on 30 December, no. 1 and 4 are answered here, no. 3 mostly from stored results; open: ODFuse and version 6 on the other 108 tasks; gpt-oss and the single benchmark stay as limits. Slides not changed. Record: `design/package-v5/inputs/rq/ws32/RESULTS-2026-12-30.md`.
+- **Others (INT-T-270, AUTH-130):** switching early choice off was done before (2611.19123, same direction as ours, not confirmed; ClosurePlan; DeepAgent with the opposite result, without a search backup as far as stated). A switch per task was proposed in 2610.19068 but not tested. Table in the record above.
