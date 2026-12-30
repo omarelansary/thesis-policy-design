@@ -1808,3 +1808,8 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - One gpt-oss run failed by our fault (login file read too early): set aside with its folder, two tasks run again. Prediction missed: Executor solved 67 on gpt-oss (70 to 115 expected); no difference on first tasks was wrong on DeepSeek.
 - This speaks for v5 + programs as the main policy; the choice stays the human's.
 - `design/package-v5/inputs/rq/ws28/RESULTS-TEST-2026-12-30.md`.
+
+## WD-265 (2026-12-30): what a version 6 could be; a correction to the gpt-oss claim (AUTH-123)
+- Read from stored practice runs, nothing built: the waste of v5 + programs is its start (38, 40, 52% of the bill). Three cuts (shorter catalogue for the prediction, shorter examples, shorter descriptions) could save at most about 16, 18, 23%. No way to more solved tasks found. The lead recommends building it only if the human wants a last version; the thesis stands without it.
+- **Correction:** 25 of code-only's 100 gpt-oss failures on the second test are wrong only in the final answer; the +47 is told with that.
+- `design/package-v5/inputs/rq/ws29/ANALYSIS-V6-2026-12-30.md`.
