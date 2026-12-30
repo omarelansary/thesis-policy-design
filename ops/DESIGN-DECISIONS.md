@@ -1813,3 +1813,8 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - Read from stored practice runs, nothing built: the waste of v5 + programs is its start (38, 40, 52% of the bill). Three cuts (shorter catalogue for the prediction, shorter examples, shorter descriptions) could save at most about 16, 18, 23%. No way to more solved tasks found. The lead recommends building it only if the human wants a last version; the thesis stands without it.
 - **Correction:** 25 of code-only's 100 gpt-oss failures on the second test are wrong only in the final answer; the +47 is told with that.
 - `design/package-v5/inputs/rq/ws29/ANALYSIS-V6-2026-12-30.md`.
+
+## WD-266 (2026-12-30): version 6 would borrow finished work instead of our own cuts (AUTH-124)
+- The human's idea, supported by stored runs: early choice in front of code-only's short start halves the start; code alone for every step loses solved tasks on gpt-oss. So the start is borrowed, not the whole way of working.
+- ODFuse (2612.28010, public code) is a rival on our benchmark that was never run here; proposed first, unchanged, on practice tasks. Waits for the human.
+- `design/package-v5/inputs/rq/ws29/ANALYSIS-V6-2026-12-30.md`, addition.
