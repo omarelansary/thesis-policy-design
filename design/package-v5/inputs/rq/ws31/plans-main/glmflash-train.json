@@ -1,0 +1,59 @@
+{
+ "name": "ws31-main-glmflash-train",
+ "split": "train",
+ "task_file": "design/package-v5/inputs/rq/ws31/plans-main/tasks-train.json",
+ "runs_root": "design/package-v5/inputs/pilot/local/runs-ws31",
+ "tag_prefix": "sc",
+ "phase_label": "g2",
+ "arms": [
+  "ca_odf",
+  "m7_lean",
+  "m7_step"
+ ],
+ "passes": 1,
+ "chunk": 3,
+ "harness_args": [
+  "--route-r",
+  "0.08",
+  "--route-output-weight",
+  "4.0"
+ ],
+ "arm_args": {
+  "ca_odf": [],
+  "m7_lean": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--loo-history",
+   "--policy-mode",
+   "v0",
+   "--mem-file",
+   "design/package-v5/inputs/rq/ws8/plans/mem-glmflash-pol_mtool.json"
+  ],
+  "m7_step": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--loo-history",
+   "--policy-mode",
+   "v0",
+   "--mem-file",
+   "design/package-v5/inputs/rq/ws8/plans/mem-glmflash-pol_mtool.json"
+  ]
+ },
+ "models": {
+  "glmflash": {
+   "phase_file": "design/package-v5/inputs/rq/ws31/plans-main/phase-glmflash-train.json",
+   "price": "0.2,0.02,0.6",
+   "min_interval": 8,
+   "processes": 2,
+   "ceiling": 20000
+  }
+ },
+ "est_requests_per_task": {
+  "glmflash": {
+   "ca_odf": 14,
+   "m7_lean": 14,
+   "m7_step": 14
+  }
+ },
+ "task_file_sha256": "a5b7423c2e3885620c94b8fdcb126050abccd2858b1e5cb4906b5131b4f113a7"
+}
