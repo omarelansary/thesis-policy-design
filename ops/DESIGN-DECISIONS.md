@@ -1798,3 +1798,7 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - `design/package-v5/inputs/rq/ws28/RESULTS-PRACTICE-2026-12-30.md`, 90 runs. Bill against v5 + programs +18 [+4, +36], +21 [-7, +69], +33 [+14, +54]%; solved 28, 27, 19 against 28, 27, 21. Predictions 6 of 6.
 - Said beside it: practice tasks favour our agents; the advantage shows on later tasks of a kind only; v5 without programs is not shown to be better than Executor on DeepSeek and GLM.
 - The first start was broken by the lead's setup (three copies for six runs) and is set aside unread. The 504 runs on the 168 tasks are asked for, as fixed before.
+
+## WD-263 (2026-12-30): Executor on the 168 tasks; MiniMax on hold (AUTH-123)
+- The human approved the 504 runs and put MiniMax on hold: after Executor the lead stops and analyses what a strongest version 6 could be, from stored runs only, and shows it before anything is built.
+- `design/package-v5/inputs/rq/ws28/PROTOCOL-TEST-2026-12-30.md`, frozen before the first request. The split into first and later tasks of a kind is now a named comparison.

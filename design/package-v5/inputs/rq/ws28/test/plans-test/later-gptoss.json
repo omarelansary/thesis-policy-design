@@ -1,0 +1,37 @@
+{
+ "name": "ws28-later-gptoss",
+ "split": "test_challenge",
+ "task_file": "design/package-v5/inputs/rq/ws23/plans/test-later/tasks.json",
+ "runs_root": "design/package-v5/inputs/pilot/local/runs-ws28-test",
+ "tag_prefix": "sc",
+ "phase_label": "g2",
+ "arms": [
+  "a1_execsearch"
+ ],
+ "passes": 1,
+ "chunk": 2,
+ "harness_args": [
+  "--route-r",
+  "0.08",
+  "--route-output-weight",
+  "4.0"
+ ],
+ "arm_args": {
+  "a1_execsearch": []
+ },
+ "models": {
+  "gptoss": {
+   "phase_file": "design/package-v5/inputs/rq/ws28/test/plans-test/phase-later-gptoss.json",
+   "price": "0.2,0.02,0.6",
+   "min_interval": 8,
+   "processes": 3,
+   "ceiling": 60000
+  }
+ },
+ "est_requests_per_task": {
+  "gptoss": {
+   "a1_execsearch": 18
+  }
+ },
+ "task_file_sha256": "78417750842ee9f150cf99901c6a43fcf0ed3ea2b888787ee68a5c92b8d685dc"
+}
