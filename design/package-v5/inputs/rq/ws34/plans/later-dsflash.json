@@ -1,0 +1,47 @@
+{
+ "name": "ws34-later-dsflash",
+ "split": "test_challenge",
+ "task_file": "design/package-v5/inputs/rq/ws23/plans/test-later/tasks.json",
+ "runs_root": "design/package-v5/inputs/pilot/local/runs-ws34",
+ "tag_prefix": "sc",
+ "phase_label": "g2",
+ "arms": [
+  "m7_step",
+  "ca_odf"
+ ],
+ "passes": 1,
+ "chunk": 2,
+ "harness_args": [
+  "--route-r",
+  "0.08",
+  "--route-output-weight",
+  "4.0"
+ ],
+ "arm_args": {
+  "ca_odf": [],
+  "m7_step": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--policy-mode",
+   "v0",
+   "--mem-file",
+   "design/package-v5/inputs/rq/ws34/live/mem-dsflash.json"
+  ]
+ },
+ "models": {
+  "dsflash": {
+   "phase_file": "design/package-v5/inputs/rq/ws34/plans/phase-later-dsflash.json",
+   "price": "0.2,0.02,0.6",
+   "min_interval": 2,
+   "processes": 4,
+   "ceiling": 60000
+  }
+ },
+ "est_requests_per_task": {
+  "dsflash": {
+   "m7_step": 18,
+   "ca_odf": 18
+  }
+ },
+ "task_file_sha256": "78417750842ee9f150cf99901c6a43fcf0ed3ea2b888787ee68a5c92b8d685dc"
+}
