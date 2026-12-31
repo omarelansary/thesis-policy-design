@@ -36,6 +36,8 @@ Since 28 December every run set had a written question, a rule and predictions b
 | code-only agent | no clear difference (cheaper for us at 19 of 28 real offers) | clearly dearer | clearly dearer, 48 fewer solved |
 | **ODFuse** | **no clear difference; cheaper in this sample** | **9 more solved, clear; more than twice the bill** | clearly dearer at our price, unclear at 17 of 18 real offers; 24 fewer solved |
 
+**On first tasks of a kind (added the same day):** against ODFuse on DeepSeek version 6 is clearly dearer (+24% [+1, +54]); against Executor clearly cheaper on all three models (-31, -31, -30%). Table: `ws34/RESULTS-2026-12-31.md`.
+
 **Not run, and to be said:** 2612.08291 (stored notes and self-made tools before each task, same 168 tasks, one closed model; the nearest new paper for "help from earlier tasks"); HyperAgent 2608.02650; agents with a free shell (2609.11999 reports them clearly better than typed tools on office tasks).
 **Not found in the searches:** the whole comparison (complete policy, fixed before, search and strong rivals, bill and solved tasks together, several open models).
 

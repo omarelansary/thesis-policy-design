@@ -1865,3 +1865,6 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - **What must be said:** the 168 tasks were used before and version 6 was planned after their totals were known; the untouched final test (276 tasks) is version 5's. "The cheapest" stays forbidden.
 - **Competitor check, before the results were read:** one close new paper on the same tasks (2612.08291, stored notes and tools before each task); our main comparison not found elsewhere (`literature/CHECK-2026-12-31.md`).
 - **No further tests of our own variants are proposed.** Open: another benchmark, a repeat, an outside check. Review: `design/package-v5/inputs/rq/FINAL-REVIEW-2026-12-31.md`. Record: `ws34/RESULTS-2026-12-31.md`.
+
+## WD-274 (2026-12-31): omission in the WS34 results corrected (AUTH-133)
+- The first text did not give first tasks of a kind against the strong rivals. Added: on DeepSeek version 6 is clearly dearer than ODFuse there (+24% [+1, +54]); against Executor clearly cheaper on all three models. The recommendation does not change; "works on new kinds of task" must carry this exception.
