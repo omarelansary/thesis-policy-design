@@ -1875,3 +1875,11 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - **Unexplained:** ODFuse's 9 more solved on GLM; Executor's 67 of 168 on gpt-oss.
 - Version 6 stays the lead's recommendation, on three conditions named in the record. **The human has not chosen; version 6 is not the main policy yet.**
 - Every results file from now on needs a section on causes, or the sentence that the cause is unknown (wish of the human, INT-T-274).
+
+## WD-276 (2026-12-31): version 6 finds a similar earlier task by its words, not by the benchmark's task number (INT-T-275, AUTH-135)
+- Built as its own loader (`tools/v5_policy_v6w.py`, `tools/rq/recognise.py`); version 6 is not edited. Measure and bound (0.5) are those of 22 December. One new rule: requests whose session did not finish stay in the memory without tools.
+- **Offline, 92 later practice tasks:** 83 start as before, 9 not recognised, 0 wrong. If all other kinds are in the memory, 1 of 46 first tasks would get a wrong list on DeepSeek and GLM.
+- **27 runs on the 9 tasks:** solved 9, 9, 7 instead of 9, 9, 9. Over 138 practice tasks bill +1.3, +0.5, +1.9%. The rule fixed before (at most 3 fewer) is met; the comparison of words takes the place of the task number.
+- **Causes:** the extra bill is the prediction (DeepSeek, GLM) and one run to the step limit (gpt-oss). The two lost tasks: a short tool line that hid what a tool returns; a program sent through the wrong door and answered with "unknown tool".
+- **Correction to WD-275 and `ws35`:** "in all runs with reuse" was too wide. One run of version 1 on 23 December did compare the words. The test results of versions 5 and 6 were all told.
+- Open: the human chooses the main policy; whether the two small repairs are made. Record: `design/package-v5/inputs/rq/ws36/RESULTS-2026-12-31.md`.

@@ -75,4 +75,4 @@ v2 is v1 plus three modules, **the same for every model**. v0 stays the main pol
 
 Names for readers: `design/package-v5/NAMES.md`.
 
-**Limit of all versions with reuse (found 31 December):** which earlier task is similar was given by the benchmark's task number, not recognised by the policy (`ws35/WHY-2026-12-31.md`).
+**Limit of the runs with reuse from version 2 on (found 31 December):** which earlier task is similar was given by the benchmark's task number, not recognised by the policy (`ws35/WHY-2026-12-31.md`). One run of version 1 (23 December, `ws8/RESULTS-2026-12-24.md` section 2) did compare the words. **Since the evening of 31 December version 6 compares the words itself** (`m7_word`, `ws36/RESULTS-2026-12-31.md`): 83 of 92 later practice tasks recognised, none wrong, bill over 138 practice tasks +1.3, +0.5, +1.9%, solved -2 of 414; not run on test tasks.

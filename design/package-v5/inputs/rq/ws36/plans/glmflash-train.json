@@ -1,0 +1,45 @@
+{
+ "name": "ws36-glmflash-train",
+ "split": "train",
+ "task_file": "design/package-v5/inputs/rq/ws36/plans/tasks-train.json",
+ "runs_root": "design/package-v5/inputs/pilot/local/runs-ws36",
+ "tag_prefix": "sc",
+ "phase_label": "g2",
+ "arms": [
+  "m7_word"
+ ],
+ "passes": 1,
+ "chunk": 3,
+ "harness_args": [
+  "--route-r",
+  "0.08",
+  "--route-output-weight",
+  "4.0"
+ ],
+ "arm_args": {
+  "m7_word": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--loo-history",
+   "--policy-mode",
+   "v0",
+   "--mem-file",
+   "design/package-v5/inputs/pilot/local/ws36-memory-glmflash.json"
+  ]
+ },
+ "models": {
+  "glmflash": {
+   "phase_file": "design/package-v5/inputs/rq/ws36/plans/phase-glmflash-train.json",
+   "price": "0.2,0.02,0.6",
+   "min_interval": 8,
+   "processes": 2,
+   "ceiling": 20000
+  }
+ },
+ "est_requests_per_task": {
+  "glmflash": {
+   "m7_word": 14
+  }
+ },
+ "task_file_sha256": "6ed093c91f7ddbb8a81b88174218d8b9db768fa87d916e3b21cfcf34e880220f"
+}

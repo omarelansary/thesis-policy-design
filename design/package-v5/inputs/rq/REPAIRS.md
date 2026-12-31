@@ -85,3 +85,5 @@ Ordered by cause. No repair is written for one model; the last column says where
 | Refusing stop also for the clock and identical changes | the effect of no. 11 |
 | Runaway guard (v0's control step) | function not shown on held-out tasks |
 | Lessons from failed runs; new list at every step | scope decision; price of the lost cache |
+| **Found 31 December (`ws36/RESULTS-2026-12-31.md`):** let a program sent through `tools__call` run instead of answering "unknown tool" | a yes of the human. A fault of our interface: 3 of 147 practice runs of version 6 on gpt-oss, none on the other models; 1 of the 3 solved |
+| Name returned fields, page limits and optional arguments in the short tool line | a yes of the human; makes the start longer for all. Known losses from it on gpt-oss: 5 practice tasks (`ws35`), 1 more in `ws36` |

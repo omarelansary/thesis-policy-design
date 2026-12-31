@@ -1,0 +1,45 @@
+{
+ "name": "ws36-gptoss-dev",
+ "split": "dev",
+ "task_file": "design/package-v5/inputs/rq/ws36/plans/tasks-dev.json",
+ "runs_root": "design/package-v5/inputs/pilot/local/runs-ws36",
+ "tag_prefix": "sc",
+ "phase_label": "g1",
+ "arms": [
+  "m7_word"
+ ],
+ "passes": 1,
+ "chunk": 3,
+ "harness_args": [
+  "--route-r",
+  "0.08",
+  "--route-output-weight",
+  "4.0"
+ ],
+ "arm_args": {
+  "m7_word": [
+   "--history-file",
+   "design/package-v5/inputs/rq/train-history-v0.json",
+   "--loo-history",
+   "--policy-mode",
+   "v0",
+   "--mem-file",
+   "design/package-v5/inputs/pilot/local/ws36-memory-gptoss.json"
+  ]
+ },
+ "models": {
+  "gptoss": {
+   "phase_file": "design/package-v5/inputs/rq/ws36/plans/phase-gptoss-dev.json",
+   "price": "0.2,0.02,0.6",
+   "min_interval": 8,
+   "processes": 2,
+   "ceiling": 20000
+  }
+ },
+ "est_requests_per_task": {
+  "gptoss": {
+   "m7_word": 14
+  }
+ },
+ "task_file_sha256": "a35f056741a3ec3fca7646520861ce92dd1f309a7ecddeed3672a1d13d2bf608"
+}
