@@ -65,3 +65,5 @@ The slides carry no codes or file names; this list keeps the way back. Paths wit
 | last-test | OWNER ROWS: F3, C1 (added 31 December 2026). SOURCES: inputs/rq/ws34/RESULTS-2026-12-31.md, summary.json, real-prices.json. |
 | next-version, next-expect | Updated 31 December 2026 from plan to result. SOURCES: inputs/rq/ws29/VERSION-6-PLAN.md (expected), inputs/rq/ws33/RESULTS-2026-12-31.md (practice), inputs/rq/ws34/RESULTS-2026-12-31.md (test). |
 | answer, names, rivals, claims, near, rel-code, changed-dec, story, map, hard, critics, next, final-sure, cover | Updated 31 December 2026. SOURCES: inputs/rq/ws34/RESULTS-2026-12-31.md; inputs/rq/FINAL-REVIEW-2026-12-31.md; inputs/rq/literature/CHECK-2026-12-31.md. |
+| answer (new, 31 December), answer-search (the former answer slide) | SOURCES: inputs/rq/ws34/summary.json; ws25/RESULTS-2026-12-29.md. |
+| why | OWNER ROWS: F3, C1. SOURCES: inputs/rq/ws35/WHY-2026-12-31.md, runs.json, notes A to D. |

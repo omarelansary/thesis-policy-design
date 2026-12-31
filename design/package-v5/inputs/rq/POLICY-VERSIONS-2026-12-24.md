@@ -74,3 +74,5 @@ v2 is v1 plus three modules, **the same for every model**. v0 stays the main pol
 | Must be said with it | on practice tasks it failed the rule fixed for replacing v5 (gpt-oss +23%); in the second test it is as cheap as v5 there | plan and expectations: `ws29/VERSION-6-PLAN.md` |
 
 Names for readers: `design/package-v5/NAMES.md`.
+
+**Limit of all versions with reuse (found 31 December):** which earlier task is similar was given by the benchmark's task number, not recognised by the policy (`ws35/WHY-2026-12-31.md`).

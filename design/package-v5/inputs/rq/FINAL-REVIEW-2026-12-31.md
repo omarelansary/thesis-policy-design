@@ -47,6 +47,7 @@ Since 28 December every run set had a written question, a rule and predictions b
 3. *"One benchmark."* True; the largest gap. All statements are about AppWorld with 469 tools.
 4. *"Different days."* Version 6 ran two to three days after v5 + programs. On practice tasks, same day, the picture was the same.
 5. *"Prices."* Against search, strong search, Executor and v5 + programs version 6 is clearly cheaper at all 91 real offers; against code-only at 76, against ODFuse at 46.
+6. *"How does it know that a task is similar?"* In our runs it was told, by the benchmark's task number (found on 31 December, `ws35/WHY-2026-12-31.md`). Results on first tasks are not touched. A word comparison finds 83 of 92 on practice tasks, none wrong.
 
 ## What is left
 1. **The human:** confirm version 6 as the main policy, or keep v5 + programs.

@@ -1868,3 +1868,10 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 
 ## WD-274 (2026-12-31): omission in the WS34 results corrected (AUTH-133)
 - The first text did not give first tasks of a kind against the strong rivals. Added: on DeepSeek version 6 is clearly dearer than ODFuse there (+24% [+1, +54]); against Executor clearly cheaper on all three models. The recommendation does not change; "works on new kinds of task" must carry this exception.
+
+## WD-275 (2026-12-31): why the results are as they are; a limit of our own test found (INT-T-274, AUTH-134)
+- Four agents read practice runs, one question each; the lead checked the main counts and corrected two statements. Table of causes with certainty: `design/package-v5/inputs/rq/ws35/WHY-2026-12-31.md`.
+- **Limit not stated before:** with reuse, the similar earlier task was given by the benchmark's task number. First tasks of a kind are not touched. A word comparison recognises 83 of 92 later practice tasks and gives no wrong list; the benchmark's variants make this easy.
+- **Unexplained:** ODFuse's 9 more solved on GLM; Executor's 67 of 168 on gpt-oss.
+- Version 6 stays the lead's recommendation, on three conditions named in the record. **The human has not chosen; version 6 is not the main policy yet.**
+- Every results file from now on needs a section on causes, or the sentence that the cause is unknown (wish of the human, INT-T-274).
