@@ -1858,3 +1858,10 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - **ODFuse:** bill -22% on DeepSeek (clear), +96% on GLM (clear), +1% on gpt-oss, where it solves 54 against 80 (clear). Its strong result on the 30 tasks held on DeepSeek only, and smaller.
 - **What may not be said:** that our policy is the cheapest on every model; that version 6 was tested on unseen test tasks.
 - v5 + programs stays the best agent with results on test tasks. Open for the human: version 6 and ODFuse once on the 168 used test tasks, or stop. All 138 practice tasks are used now. Slides not changed. Record: `design/package-v5/inputs/rq/ws33/RESULTS-2026-12-31.md`.
+
+## WD-273 (2026-12-31): version 6 passes on the 168 test tasks; testing stops; final review (INT-T-272, INT-T-273, AUTH-132, AUTH-133)
+- 1,008 runs, rules fixed before. **Version 6 against v5 + programs:** bill -19 [-25, -14], -15 [-24, -6], -16% [-25, -6] (DeepSeek, GLM, gpt-oss), solved 422 against 427 of 504 (-5 [-18, +8]). Clearly cheaper than normal search, strong search and Executor on all three models, and than code-only on GLM and gpt-oss. **Recommended as the main policy; the human has not chosen yet.**
+- **ODFuse:** solves 9 more than version 6 on GLM (clear) at more than twice the bill; on DeepSeek no clear difference; on gpt-oss 24 fewer.
+- **What must be said:** the 168 tasks were used before and version 6 was planned after their totals were known; the untouched final test (276 tasks) is version 5's. "The cheapest" stays forbidden.
+- **Competitor check, before the results were read:** one close new paper on the same tasks (2612.08291, stored notes and tools before each task); our main comparison not found elsewhere (`literature/CHECK-2026-12-31.md`).
+- **No further tests of our own variants are proposed.** Open: another benchmark, a repeat, an outside check. Review: `design/package-v5/inputs/rq/FINAL-REVIEW-2026-12-31.md`. Record: `ws34/RESULTS-2026-12-31.md`.

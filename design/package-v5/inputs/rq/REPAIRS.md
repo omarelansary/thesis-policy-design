@@ -75,6 +75,8 @@ Ordered by cause. No repair is written for one model; the last column says where
 | Early choice only where a similar earlier task left a list | 14 of 324 fewer solved, bill lower on two models only (WS32, 30 December) |
 | Spending stop at five times the usual bill | ended 5 runs, all solved (WS32) |
 
+**Tested as a whole version, not repair by repair (31 December):** the lean start with the step rule (version 6): bill -19, -15, -16% against v5 + programs on the 168 used test tasks, solved 422 against 427 of 504 (`ws34/RESULTS-2026-12-31.md`).
+
 ## 4. Parked, not refuted
 | Idea | Waits for |
 |---|---|

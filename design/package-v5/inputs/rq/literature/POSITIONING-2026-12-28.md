@@ -93,3 +93,6 @@ The question asks for the best way to reduce the number of tools while keeping a
 **Answer.** The ingredients, and also early choice together with programs, are known. Not found: the complete policy (reuse or predict, direct calls and programs, search as backup, guards), fixed before the test, compared with search on demand and strong rivals by bill and solved tasks on a public benchmark with hundreds of tools and several open models. If such a paper appears, the word "new" goes; the comparison and the explanation stay.
 
 **Correction, same day:** TheMCPCompany was not new to our notes. It was read in full on 9 November (`../../react-resend/fulltext-pass3/reports/C_tool_exposure_appworld.md`, section 6), with the same 2 to 35%; it had been left out of this comparison. The three papers side by side: `CLOSEST-THREE-2026-12-30.md`.
+
+## Check of 31 December
+Version 6 and its rivals: `CHECK-2026-12-31.md`. One close new paper on our benchmark, 2612.08291; the verdict above stands.

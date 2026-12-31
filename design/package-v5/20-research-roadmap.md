@@ -6,14 +6,16 @@
 
 ---
 
-## Current plan, 30 December 2026 (this section is current; the plans of 28 and 6 December below are history)
+## Current plan, 31 December 2026 (this section is current; the plans of 28 and 6 December below are history)
 
 **Done since 28 December, all on 168 other untouched tasks:** six agents side by side, stronger search, the released Executor. **v5 + programs is the best candidate so far:** clearly cheaper than search on demand, stronger search and Executor on all three models, with no clear loss of solved tasks. Against the code-only agent: no clear difference on DeepSeek and GLM, clearly better on gpt-oss. So "the cheapest" may not be said.
 
 **Order of the remaining work**
-1. **The human:** version 6 with the step rule passed on 30 and on 108 other practice tasks, ODFuse did not; run both once on the 168 used test tasks, or stop (`inputs/rq/ws33/RESULTS-2026-12-31.md`); choose the main policy; MiniMax stays on hold.
+**Added 31 December:** version 6 with the step rule passed on practice tasks and on the 168 used test tasks (`inputs/rq/ws34/RESULTS-2026-12-31.md`). Testing stops here; the reasons are in `inputs/rq/FINAL-REVIEW-2026-12-31.md`.
+
+1. **The human:** choose the main policy (recommended: version 6); MiniMax stays on hold.
 2. **The supervisors:** the questions on the slides (main claim, scope, long or short paper).
-3. A targeted literature search on programs together with early choice; two papers are known already (2611.19123, 2608.02650), so the combination is not claimed as new.
+3. Literature: searched again on 30 and 31 December (`inputs/rq/literature/CHECK-2026-12-31.md`); left: check the numbers of 2612.08291 and 2609.37590 in the PDFs.
 4. The chapters, when the human says so.
 5. An independent check of the analysis.
 
@@ -235,6 +237,18 @@ The requirements above imply, per object, evidence-bearing runs of these kinds (
 Most of these falsifiers require a pre-registered, human-set margin: they cannot be read until the accuracy standard exists (section 2.3).
 
 ---
+
+### 4.6 Added 31 December 2026: the investigations since 28 December
+| Id | Investigation | What is established | Status and reason | Reopens if |
+|---|---|---|---|---|
+| WS21 | Final test, version 5, 276 untouched tasks | cheaper than search on demand (-29, -44, -37%), more solved, all three models | closed; answered | - (tasks used up) |
+| WS25 | Second test, six agents, 168 other tasks | the same again; code-only equals v5 + programs on two models | closed; answered | - (tasks used up) |
+| WS27 | Strong search | the saving is not owed to a weak search | closed; answered | - |
+| WS28 | The released Executor | dearer than v5 + programs on all three models | closed; answered | a new release |
+| WS30 | Real prices | holds against search and Executor at all 91 offers, not against code-only | closed; answered | the headline price list changes |
+| WS31, WS33, WS34 | Version 6 and ODFuse | version 6 clearly cheaper than v5 + programs on test tasks, solved tasks close; ODFuse better on GLM in solved tasks, not in the bill | closed; answered | the human keeps v5 + programs |
+| WS32 | Early choice on, off, switched | keeps tasks solved, does not lower the bill | closed; answered | - |
+| - | Another benchmark; repeats on another day; an outside audit | not done | open; no authorization, largest gaps of the thesis | the human or the supervisors ask for it |
 
 ## 5. Active now
 | | AC-1 Decisions | AC-2 D6 round 4 (approved) | AC-3 Lead's free items (approved; dependencies as stated) |

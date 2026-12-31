@@ -62,3 +62,6 @@ The slides carry no codes or file names; this list keeps the way back. Paths wit
 | unknowns | OWNER ROWS: F1, F4. SOURCES: deck of 20 Nov slide e2; HELDOUT-ANALYSIS-2026-12-19.md; ops/RESEARCH-MAP.md rows W-04 and the memory block. |
 | verify | OWNER ROWS: C1 to C5 limits. SOURCES: inputs/advisor/convergence-2026-12-20/L1-CONSULTANT-LITERATURE-RECORD-2026-12-20.md, PRIMARY-READING-NOVELTY-2026-12-20.md, NOVELTY-CHECK-2026-12-18.md; ws6/audit/AUDIT.md. |
 | verify-ours | SOURCES: HELDOUT-ANALYSIS-2026-12-19.md status lines; ws6/audit/AUDIT.md; inputs/advisor/convergence-2026-12-20/CHALLENGE-OF-NOVELTY-AUDIT-3166f4c-2026-12-20.md. |
+| last-test | OWNER ROWS: F3, C1 (added 31 December 2026). SOURCES: inputs/rq/ws34/RESULTS-2026-12-31.md, summary.json, real-prices.json. |
+| next-version, next-expect | Updated 31 December 2026 from plan to result. SOURCES: inputs/rq/ws29/VERSION-6-PLAN.md (expected), inputs/rq/ws33/RESULTS-2026-12-31.md (practice), inputs/rq/ws34/RESULTS-2026-12-31.md (test). |
+| answer, names, rivals, claims, near, rel-code, changed-dec, story, map, hard, critics, next, final-sure, cover | Updated 31 December 2026. SOURCES: inputs/rq/ws34/RESULTS-2026-12-31.md; inputs/rq/FINAL-REVIEW-2026-12-31.md; inputs/rq/literature/CHECK-2026-12-31.md. |

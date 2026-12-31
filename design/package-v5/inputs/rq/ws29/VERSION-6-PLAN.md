@@ -46,3 +46,6 @@ Basis: if the start became as small as that of code-only with early choice and n
 
 ## What must be said in the thesis if it is used
 The short display is AppWorld's, the step rule is ODFuse's. Choosing early in front of a code-writing agent has been tried by others (2611.19123, 2608.02650). Ours are this combination, reuse from similar tasks inside it, and the test. The direction was chosen after seeing the totals of the second test.
+
+## Outcome (31 December 2026)
+Step 5 is done: on the 168 used test tasks version 6 with the step rule costs 19, 15 and 16% less than v5 + programs and solves 422 against 427 of 504 (`../ws34/RESULTS-2026-12-31.md`, WD-273). It is the last version.
