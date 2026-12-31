@@ -11,7 +11,7 @@
 **Done since 28 December, all on 168 other untouched tasks:** six agents side by side, stronger search, the released Executor. **v5 + programs is the best candidate so far:** clearly cheaper than search on demand, stronger search and Executor on all three models, with no clear loss of solved tasks. Against the code-only agent: no clear difference on DeepSeek and GLM, clearly better on gpt-oss. So "the cheapest" may not be said.
 
 **Order of the remaining work**
-1. **The human:** version 6 with the step rule passed on 30 practice tasks; take it to the other 108 next to ODFuse, or stop at v5 + programs (`inputs/rq/ws31/RESULTS-2026-12-30.md`); choose the main policy; MiniMax stays on hold.
+1. **The human:** version 6 with the step rule passed on 30 and on 108 other practice tasks, ODFuse did not; run both once on the 168 used test tasks, or stop (`inputs/rq/ws33/RESULTS-2026-12-31.md`); choose the main policy; MiniMax stays on hold.
 2. **The supervisors:** the questions on the slides (main claim, scope, long or short paper).
 3. A targeted literature search on programs together with early choice; two papers are known already (2611.19123, 2608.02650), so the combination is not claimed as new.
 4. The chapters, when the human says so.

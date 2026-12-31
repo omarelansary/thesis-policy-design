@@ -1852,3 +1852,9 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - Exploratory: "on" or "off" does not repeat inside a kind of task, so no sign for a better switch was found.
 - Of the six weak points told to the human on 30 December, no. 1 and 4 are answered here, no. 3 mostly from stored results; open: ODFuse and version 6 on the other 108 tasks; gpt-oss and the single benchmark stay as limits. Slides not changed. Record: `design/package-v5/inputs/rq/ws32/RESULTS-2026-12-30.md`.
 - **Others (INT-T-270, AUTH-130):** switching early choice off was done before (2611.19123, same direction as ours, not confirmed; ClosurePlan; DeepAgent with the opposite result, without a search backup as far as stated). A switch per task was proposed in 2610.19068 but not tested. Table in the record above.
+
+## WD-272 (2026-12-31): version 6 with the step rule passes on 108 other practice tasks, ODFuse does not (INT-T-271, AUTH-131)
+- 648 runs, rules fixed before, agents unchanged since WD-270. **Version 6 with step rule against v5 + programs:** bill -15, -18, -14% (DeepSeek, GLM, gpt-oss; GLM not clear), solved 285 against 291 of 324 (-6 [-17, +4]; ten fewer allowed). By the rule it is the best candidate, **on practice tasks**. With the server's cache as it was about -8% on each model, clear on none.
+- **ODFuse:** bill -22% on DeepSeek (clear), +96% on GLM (clear), +1% on gpt-oss, where it solves 54 against 80 (clear). Its strong result on the 30 tasks held on DeepSeek only, and smaller.
+- **What may not be said:** that our policy is the cheapest on every model; that version 6 was tested on unseen test tasks.
+- v5 + programs stays the best agent with results on test tasks. Open for the human: version 6 and ODFuse once on the 168 used test tasks, or stop. All 138 practice tasks are used now. Slides not changed. Record: `design/package-v5/inputs/rq/ws33/RESULTS-2026-12-31.md`.
