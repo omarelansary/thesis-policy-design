@@ -1883,3 +1883,10 @@ E0 (5k, 20k, 70k) and E1a-full finished on DeepSeek-V4.1-Flash and gpt-oss-120b:
 - **Causes:** the extra bill is the prediction (DeepSeek, GLM) and one run to the step limit (gpt-oss). The two lost tasks: a short tool line that hid what a tool returns; a program sent through the wrong door and answered with "unknown tool".
 - **Correction to WD-275 and `ws35`:** "in all runs with reuse" was too wide. One run of version 1 on 23 December did compare the words. The test results of versions 5 and 6 were all told.
 - Open: the human chooses the main policy; whether the two small repairs are made. Record: `design/package-v5/inputs/rq/ws36/RESULTS-2026-12-31.md`.
+
+## WD-277 (2027-01-01): version 6 is the main policy; contributions and ACL directions revised (INT-T-276, AUTH-136)
+- **The human chose version 6, with the recognition by words, as the main policy.** It replaces version 5 (WD-244). Version 5 keeps the only test on 276 untouched tasks, so both are reported side by side.
+- **Said with every result:** the 168 tasks were used before; in the tests the similar task was given by the benchmark's task number; first tasks stand beside the average; one benchmark. "Solves more on all three models" holds for version 5 only.
+- **Proposal, not decided:** one long paper, headline the full policy, explained by "choosing tools early keeps tasks solved, it does not by itself lower the bill". The short paper on stopping runaway tasks is dropped; recognising returning requests is for later.
+- **ACL 2027 takes papers until 4 January.** The lead advises the next round, unless a supervisor is qualified as reviewer and vouches now. For the human and the supervisors.
+- Record: `design/package-v5/24-contributions-and-paper-directions.md`.

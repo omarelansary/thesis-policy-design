@@ -70,3 +70,6 @@ The slides carry no codes or file names; this list keeps the way back. Paths wit
 
 ## 31 December, evening (WD-276)
 Slides final-sure, hard, map, programs-flow: similar task now found by words, `inputs/rq/ws36/RESULTS-2026-12-31.md`.
+
+## 1 January 2027 (WD-277)
+Slides claims (rewritten), paper (new), lean, next, names, answer-search, changed-dec: `24-contributions-and-paper-directions.md`; numbers `inputs/rq/ws34/summary.json`, `inputs/rq/ws21/ANSWERS-FOR-PAPER-2026-12-28.md`, `inputs/rq/ws25/RESULTS-2026-12-29.md`, `inputs/rq/ws32/`. Deck version 1798804321-1e21, 77 slides.

@@ -1,4 +1,6 @@
 # What is new in our work? Search and positioning
+> **The order and wording of our contributions are now in `design/package-v5/24-contributions-and-paper-directions.md`** (1 January 2027, version 6 as main policy). What others did, below, stays valid.
+
 Lead, 2026-12-28 (AUTH-113). **Plan written before the search.** Results are added below it.
 
 ## What we test against the literature

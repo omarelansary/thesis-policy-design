@@ -1,5 +1,7 @@
 # Policy versions, frozen 2026-12-24 (approved by the human, INT-T-182)
 
+> **Main policy since 1 January 2027: version 6** with the step rule and the recognition of similar tasks by words (agent `m7_word`; WD-276, WD-277). Lines below that call v0 or v5 the main policy are of their day.
+
 | | v0: the main policy | v1: extension for repeated tasks |
 |---|---|---|
 | Steps | Predict, Search | Recall, Predict, Search, Check |
@@ -66,7 +68,7 @@ v2 is v1 plus three modules, **the same for every model**. v0 stays the main pol
 
 | | v5 + programs | version 6 ("lean start") |
 |---|---|---|
-| State | frozen 2026-12-28 before its runs (WD-249, WD-257); best candidate until 31 December; the choice of the main policy is the human's | **built 2026-12-30, two variants; the one with the step rule passed on practice tasks twice and on the 168 test tasks; recommended as main policy, the human's choice** (WD-270, WD-272, WD-273) |
+| State | frozen 2026-12-28 before its runs (WD-249, WD-257); best candidate until 31 December; the choice of the main policy is the human's | **built 2026-12-30, two variants; the one with the step rule passed on practice tasks twice and on the 168 test tasks; the main policy since 1 January 2027, chosen by the human** (WD-270, WD-272, WD-273, WD-277) |
 | Is | v5, and the agent may write a short program in which every tool is a function; it replaces the reading of many pages in one step and the list for equal changes | v5 + programs, whose tools are first shown as one short line each; full description on demand; shorter list for the prediction |
 | Harness arm | `m6_tool`; called "version 1" in the output of the analysis programs since 28 December, **not** the v1 at the top of this page | `m7_step` (with step rule, goes on), `m7_lean` (stops) |
 | Tested on | 30 practice tasks (`ws24`); the 168 tasks of the second test (`ws25`, `ws27`, `ws28`). **Not** on the 276 of the final test | 30 practice tasks (`ws31`), the 108 others (`ws33`), then once the 168 used test tasks (`ws34`). **Not** on the 276 of the final test |

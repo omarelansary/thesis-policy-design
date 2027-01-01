@@ -1,6 +1,8 @@
 # Final review: what we have, what it is worth, and why testing stops here
 Lead, 31 December 2026 (INT-T-273, AUTH-133). Written after the last test (`ws34/RESULTS-2026-12-31.md`) and the competitor check made before its results were read (`literature/CHECK-2026-12-31.md`). Not an independent review: the lead reviews its own work here.
 
+> **1 January 2027:** the human chose version 6 as the main policy (WD-277). The text below is of the day before.
+
 ## Verdict
 1. **The main claim is supported:** a complete tool-access policy lowers the average bill clearly against an agent that searches for tools, and never solves clearly fewer tasks, on three open models.
 2. **Recommended main policy: version 6** (chosen early or reused tools, shown as short lines; direct calls or programs; search as backup; guards). It met the rule fixed before the test. The choice is the human's.

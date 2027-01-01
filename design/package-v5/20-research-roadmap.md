@@ -13,7 +13,7 @@
 **Order of the remaining work**
 **Added 31 December:** version 6 with the step rule passed on practice tasks and on the 168 used test tasks (`inputs/rq/ws34/RESULTS-2026-12-31.md`). Testing stops here; the reasons are in `inputs/rq/FINAL-REVIEW-2026-12-31.md`.
 
-1. **The human:** choose the main policy (recommended: version 6); MiniMax stays on hold.
+1. **Done on 1 January 2027:** the human chose version 6 as the main policy (WD-277). Contributions and paper directions: `24-contributions-and-paper-directions.md`. MiniMax stays on hold.
 2. **The supervisors:** the questions on the slides (main claim, scope, long or short paper).
 3. Literature: searched again on 30 and 31 December (`inputs/rq/literature/CHECK-2026-12-31.md`); left: check the numbers of 2612.08291 and 2609.37590 in the PDFs.
 4. The chapters, when the human says so.

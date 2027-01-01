@@ -1,5 +1,5 @@
 # Names: ours and the reader's
-**Use this page whenever something goes to other people.** Left: the word we use among ourselves and in files. Middle: the only word that may stand in slides, chapters and the paper. Codes from the left and the right column never appear there. Kept by the lead; last change 30 December 2026.
+**Use this page whenever something goes to other people.** Left: the word we use among ourselves and in files. Middle: the only word that may stand in slides, chapters and the paper. Codes from the left and the right column never appear there. Kept by the lead; last change 1 January 2027.
 
 ## 1. The agents we compare
 | We say | Readers see | What it is, in one sentence | Who made it | In files |
@@ -10,7 +10,7 @@
 | v5, version 5, "policy" in tables | **our policy** | the first version, plus reuse of the tools of a similar earlier task, ways to do repeated work in one step, and guards against mistakes | ours | `m5_rabk` |
 | **v5 + programs**, "version 1" in the output of the analysis programs | **our policy with programs** (best candidate until 31 December) | our policy, and the agent may write a short program when a job needs many calls | ours | `m6_tool` |
 | v5 without early choice, "repairs alone" | **our policy without early choice** | to see what choosing early adds | ours | `m5_noexp` |
-| v6, version 6 | **our latest policy** (version 6, "lean start") | our policy with programs, but tools are first shown as one short line each. **Recommended main policy since 31 December** (138 practice tasks, then the 168 used test tasks); the variant with the step rule. The one without it stopped | ours, with borrowed parts | `m7_step` (with step rule), `m7_lean` |
+| v6, version 6 | **our latest policy** (version 6, "lean start") | our policy with programs, but tools are first shown as one short line each. **The main policy of the thesis since 1 January 2027, chosen by the human** (138 practice tasks, then the 168 used test tasks); the variant with the step rule. The one without it stopped | ours, with borrowed parts | `m7_step` (with step rule), `m7_lean` |
 | ODFuse | **ODFuse** | a published prompt for an agent that works by code and does as much as possible in one step | its authors (arXiv 2612.28010) | `ca_odf` |
 | code-only | **code-only agent** | does everything by writing code and reads tool descriptions only when it needs them | the makers of AppWorld | `ca` |
 | "version 2" of 28 December | **code-only agent with early choice** | the code-only agent, told beforehand which tools it will probably need | theirs, with our early choice | `ca_early` |
